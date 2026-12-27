@@ -294,7 +294,10 @@ impl ShopTab {
 
         // --- Category -> Character -> Skin selector group ---
         let character_group = adw::PreferencesGroup::builder()
-            .title(tr(initial_lang, TextKey::SectionCharacter))
+            .title(glib::markup_escape_text(tr(
+                initial_lang,
+                TextKey::SectionCharacter,
+            )))
             .build();
 
         let category_model = build_category_model(&categories.borrow());
@@ -353,19 +356,28 @@ impl ShopTab {
 
         // --- Dynamic Wardrobe & Shop sections ---
         let outfits_group = adw::PreferencesGroup::builder()
-            .title(tr(initial_lang, TextKey::SectionShopOutfits))
+            .title(glib::markup_escape_text(tr(
+                initial_lang,
+                TextKey::SectionShopOutfits,
+            )))
             .build();
         let outfits_flow = make_flow_box();
         outfits_group.add(&outfits_flow);
 
         let accessories_group = adw::PreferencesGroup::builder()
-            .title(tr(initial_lang, TextKey::SectionShopAccessories))
+            .title(glib::markup_escape_text(tr(
+                initial_lang,
+                TextKey::SectionShopAccessories,
+            )))
             .build();
         let accessories_flow = make_flow_box();
         accessories_group.add(&accessories_flow);
 
         let colors_group = adw::PreferencesGroup::builder()
-            .title(tr(initial_lang, TextKey::SectionShopColors))
+            .title(glib::markup_escape_text(tr(
+                initial_lang,
+                TextKey::SectionShopColors,
+            )))
             .build();
         let colors_flow = make_flow_box();
         colors_group.add(&colors_flow);
@@ -902,8 +914,10 @@ impl ShopTab {
         live_catalog: Option<&[ShopItemInfo]>,
         connected: bool,
     ) {
-        self.character_group
-            .set_title(tr(lang, TextKey::SectionCharacter));
+        self.character_group.set_title(&glib::markup_escape_text(tr(
+            lang,
+            TextKey::SectionCharacter,
+        )));
         self.category_row
             .set_title(tr(lang, TextKey::LabelCategory));
         self.character_row
@@ -918,12 +932,19 @@ impl ShopTab {
 
         self.coins_badge
             .set_tooltip_text(Some(tr(lang, TextKey::LabelFishCoins)));
-        self.outfits_group
-            .set_title(tr(lang, TextKey::SectionShopOutfits));
+        self.outfits_group.set_title(&glib::markup_escape_text(tr(
+            lang,
+            TextKey::SectionShopOutfits,
+        )));
         self.accessories_group
-            .set_title(tr(lang, TextKey::SectionShopAccessories));
-        self.colors_group
-            .set_title(tr(lang, TextKey::SectionShopColors));
+            .set_title(&glib::markup_escape_text(tr(
+                lang,
+                TextKey::SectionShopAccessories,
+            )));
+        self.colors_group.set_title(&glib::markup_escape_text(tr(
+            lang,
+            TextKey::SectionShopColors,
+        )));
 
         let lang_changed = self.last_lang.get() != lang;
         if lang_changed {

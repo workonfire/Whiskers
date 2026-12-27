@@ -10,6 +10,7 @@ use ::windows::Win32::UI::WindowsAndMessaging::{
 use crate::{MouseButton, PlatformEvent};
 
 thread_local! {
+    pub(super) static MAIN_PET_HWND: RefCell<Option<HWND>> = const { RefCell::new(None) };
     pub(super) static PENDING_EVENTS: RefCell<Vec<PlatformEvent>> = const { RefCell::new(Vec::new()) };
     pub(super) static ACTIVE_POPUP_HWND: RefCell<Option<HWND>> = const { RefCell::new(None) };
     pub(super) static DISPLAY_CHANGED: Cell<bool> = const { Cell::new(false) };
@@ -82,6 +83,11 @@ pub(super) unsafe extern "system" fn wnd_proc(
             }
             _ => return unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) },
         }
+    }
+
+    let is_main = MAIN_PET_HWND.with(|slot| *slot.borrow() == Some(hwnd));
+    if !is_main {
+        return unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) };
     }
 
     let mut pt = POINT::default();

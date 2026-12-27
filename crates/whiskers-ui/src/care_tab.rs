@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Once;
 
+use gtk4::glib;
 use gtk4::prelude::*;
 use libadwaita as adw;
 use libadwaita::prelude::*;
@@ -338,7 +339,10 @@ impl CareTab {
 
         // --- 2. Dynamic Needs Grid ---
         let needs_group = adw::PreferencesGroup::builder()
-            .title(tr(initial_lang, TextKey::SectionNeeds))
+            .title(glib::markup_escape_text(tr(
+                initial_lang,
+                TextKey::SectionNeeds,
+            )))
             .build();
 
         let needs_grid = gtk4::Grid::builder()
@@ -357,7 +361,10 @@ impl CareTab {
 
         // --- 4. Fixed Desktop Toys (3 icon tiles — Laser, Yarn Ball, Cardboard Box) ---
         let toys_group = adw::PreferencesGroup::builder()
-            .title(tr(initial_lang, TextKey::SectionToys))
+            .title(glib::markup_escape_text(tr(
+                initial_lang,
+                TextKey::SectionToys,
+            )))
             .build();
 
         let laser_tile = ActionTile::build(
@@ -533,7 +540,7 @@ impl CareTab {
                 continue;
             }
             let pref_group = adw::PreferencesGroup::builder()
-                .title(group.title.resolve(lang))
+                .title(glib::markup_escape_text(group.title.resolve(lang)))
                 .build();
 
             match group.style {
@@ -682,8 +689,14 @@ impl CareTab {
 
     pub fn sync(&self, lang: Language, settings: &PetSettings, snap: Option<&PetSnapshot>) {
         // Update static localized section titles & labels
-        self.needs_group.set_title(tr(lang, TextKey::SectionNeeds));
-        self.toys_group.set_title(tr(lang, TextKey::SectionToys));
+        self.needs_group.set_title(&glib::markup_escape_text(tr(
+            lang,
+            TextKey::SectionNeeds,
+        )));
+        self.toys_group.set_title(&glib::markup_escape_text(tr(
+            lang,
+            TextKey::SectionToys,
+        )));
         self.hero_coins_pill
             .set_tooltip_text(Some(tr(lang, TextKey::LabelFishCoins)));
 

@@ -22,7 +22,7 @@ use crate::{
 
 use self::monitors::{enumerate_monitors, query_work_area};
 use self::overlays::{ActiveWinLaser, ActiveWinPopup, upload_layered_window};
-use self::wnd_proc::{DISPLAY_CHANGED, PENDING_EVENTS, wnd_proc};
+use self::wnd_proc::{DISPLAY_CHANGED, MAIN_PET_HWND, PENDING_EVENTS, wnd_proc};
 
 pub struct WindowsPetWindow {
     hwnd: HWND,
@@ -89,6 +89,8 @@ impl WindowsPetWindow {
         }
         .map_err(|e| PlatformError::Windows(e.to_string()))?;
 
+        MAIN_PET_HWND.with(|slot| *slot.borrow_mut() = Some(hwnd));
+
         unsafe {
             let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
         }
@@ -143,6 +145,11 @@ impl Drop for WindowsPetWindow {
     fn drop(&mut self) {
         self.destroy_popup_inner();
         self.destroy_laser_inner();
+        MAIN_PET_HWND.with(|slot| {
+            if *slot.borrow() == Some(self.hwnd) {
+                *slot.borrow_mut() = None;
+            }
+        });
         unsafe {
             let _ = DestroyWindow(self.hwnd);
         }

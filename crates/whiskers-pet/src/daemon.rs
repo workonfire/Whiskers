@@ -10,7 +10,9 @@ use std::sync::{
 use std::time::{Duration, Instant};
 
 use whiskers_assets::load_character_and_skin;
-use whiskers_core::{PetSettings, PetSimulation, TextKey, load_state, save_state, tr};
+use whiskers_core::{PetSettings, PetSimulation, load_state, save_state};
+#[cfg(target_os = "linux")]
+use whiskers_core::{TextKey, tr};
 use whiskers_platform::{BackendKind, PetWindow, WindowConfig, WindowPerchAnchor, create_pet_window};
 
 use crate::audio::AudioEngine;

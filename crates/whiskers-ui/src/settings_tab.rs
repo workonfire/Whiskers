@@ -61,7 +61,10 @@ impl SettingsTab {
 
         // --- Appearance ---
         let appearance_group = adw::PreferencesGroup::builder()
-            .title(tr(initial_lang, TextKey::SectionAppearance))
+            .title(glib::markup_escape_text(tr(
+                initial_lang,
+                TextKey::SectionAppearance,
+            )))
             .build();
 
         let lang_model = gtk4::StringList::new(&["English", "Polski"]);
@@ -98,7 +101,10 @@ impl SettingsTab {
 
         // --- Behavior ---
         let behavior_group = adw::PreferencesGroup::builder()
-            .title(tr(initial_lang, TextKey::SectionBehavior))
+            .title(glib::markup_escape_text(tr(
+                initial_lang,
+                TextKey::SectionBehavior,
+            )))
             .build();
         let sit_windows_row = adw::SwitchRow::builder()
             .title(tr(initial_lang, TextKey::LabelSitOnWindows))
@@ -123,7 +129,10 @@ impl SettingsTab {
 
         // --- System ---
         let system_group = adw::PreferencesGroup::builder()
-            .title(tr(initial_lang, TextKey::SectionSystem))
+            .title(glib::markup_escape_text(tr(
+                initial_lang,
+                TextKey::SectionSystem,
+            )))
             .build();
         let initial_monitor_model =
             gtk4::StringList::new(&[tr(initial_lang, TextKey::MonitorPrimaryAuto)]);
@@ -145,7 +154,10 @@ impl SettingsTab {
         let gnome_wayland_session = is_gnome_wayland_session();
 
         let gnome_group = adw::PreferencesGroup::builder()
-            .title(tr(initial_lang, TextKey::SectionGnomeHelper))
+            .title(glib::markup_escape_text(tr(
+                initial_lang,
+                TextKey::SectionGnomeHelper,
+            )))
             .visible(gnome_wayland_session)
             .build();
         let gnome_status_row = adw::ActionRow::builder()
@@ -379,13 +391,23 @@ impl SettingsTab {
         }
 
         self.appearance_group
-            .set_title(tr(lang, TextKey::SectionAppearance));
+            .set_title(&glib::markup_escape_text(tr(
+                lang,
+                TextKey::SectionAppearance,
+            )));
         self.behavior_group
-            .set_title(tr(lang, TextKey::SectionBehavior));
-        self.system_group
-            .set_title(tr(lang, TextKey::SectionSystem));
-        self.gnome_group
-            .set_title(tr(lang, TextKey::SectionGnomeHelper));
+            .set_title(&glib::markup_escape_text(tr(
+                lang,
+                TextKey::SectionBehavior,
+            )));
+        self.system_group.set_title(&glib::markup_escape_text(tr(
+            lang,
+            TextKey::SectionSystem,
+        )));
+        self.gnome_group.set_title(&glib::markup_escape_text(tr(
+            lang,
+            TextKey::SectionGnomeHelper,
+        )));
 
         self.lang_row.set_title(tr(lang, TextKey::LabelLanguage));
         self.scale_row.set_title(tr(lang, TextKey::LabelScale));

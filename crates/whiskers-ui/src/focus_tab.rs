@@ -1,6 +1,7 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
+use gtk4::glib;
 use gtk4::prelude::*;
 use libadwaita as adw;
 use libadwaita::prelude::*;
@@ -63,12 +64,18 @@ impl FocusTab {
         hero_box.append(&btn_box);
 
         let hero_group = adw::PreferencesGroup::builder()
-            .title(tr(initial_lang, TextKey::SectionPomodoro))
+            .title(glib::markup_escape_text(tr(
+                initial_lang,
+                TextKey::SectionPomodoro,
+            )))
             .build();
         hero_group.add(&hero_box);
 
         let cfg_group = adw::PreferencesGroup::builder()
-            .title(tr(initial_lang, TextKey::SectionPomodoroConfig))
+            .title(glib::markup_escape_text(tr(
+                initial_lang,
+                TextKey::SectionPomodoroConfig,
+            )))
             .build();
 
         let work_spin = adw::SpinRow::with_range(1.0, 180.0, 1.0);
@@ -151,10 +158,14 @@ impl FocusTab {
     }
 
     pub(crate) fn sync(&self, lang: Language, snap: Option<&PetSnapshot>) {
-        self.hero_group
-            .set_title(tr(lang, TextKey::SectionPomodoro));
-        self.cfg_group
-            .set_title(tr(lang, TextKey::SectionPomodoroConfig));
+        self.hero_group.set_title(&glib::markup_escape_text(tr(
+            lang,
+            TextKey::SectionPomodoro,
+        )));
+        self.cfg_group.set_title(&glib::markup_escape_text(tr(
+            lang,
+            TextKey::SectionPomodoroConfig,
+        )));
         self.work_spin
             .set_title(tr(lang, TextKey::LabelWorkMinutes));
         self.break_spin

@@ -1,10 +1,12 @@
 mod effects;
 mod sprite_blit;
+#[cfg(target_os = "linux")]
 mod tray_icon;
 
 #[cfg(test)]
 mod tests;
 
+#[cfg(target_os = "linux")]
 pub use tray_icon::render_tray_icon_argb32;
 
 use tiny_skia::{Color, Path, Pixmap, Transform};
