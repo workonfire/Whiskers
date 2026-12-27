@@ -1,0 +1,54 @@
+.mg-root {
+    padding: 16px;
+}
+.mg-hud-pill {
+    background: alpha(@card_fg_color, 0.07);
+    border: 1px solid alpha(@card_fg_color, 0.10);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.mg-stage-card {
+    background: alpha(@card_fg_color, 0.04);
+    border: 1px solid alpha(@card_fg_color, 0.10);
+    border-radius: 14px;
+    padding: 12px;
+}
+.mg-whack-cell {
+    min-width: 88px;
+    min-height: 68px;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: background-color 120ms ease, border-color 120ms ease;
+}
+.mg-whack-good {
+    background-color: alpha(@accent_bg_color, 0.24);
+    border: 1px solid alpha(@accent_bg_color, 0.65);
+}
+.mg-whack-bad {
+    background-color: alpha(@error_color, 0.24);
+    border: 1px solid alpha(@error_color, 0.70);
+    color: @error_color;
+}
+.mg-cmd-entry {
+    font-family: monospace;
+    font-size: 15px;
+    padding: 8px 12px;
+}
+.mg-cmd-preview {
+    font-family: monospace;
+    font-size: 14px;
+    font-weight: 700;
+}
+.mg-result-score {
+    font-size: 32px;
+    font-weight: 800;
+}
+.mg-result-pill {
+    background: alpha(@accent_bg_color, 0.16);
+    border: 1px solid alpha(@accent_bg_color, 0.40);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-weight: 700;
+}

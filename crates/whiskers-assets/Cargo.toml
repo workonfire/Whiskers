@@ -1,0 +1,16 @@
+[package]
+name = "whiskers-assets"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+directories.workspace = true
+png.workspace = true
+resvg.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tiny-skia.workspace = true
+toml.workspace = true
+whiskers-core.workspace = true

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- Glowing AUR crystal package (yay / paru) -->
+  <polygon points="16,3 27,11 23,27 9,27 5,11" fill="#9E84E4" stroke="#13384F" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="16,3 27,11 16,15 5,11" fill="#C4B5FD" stroke="#13384F" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M16 14 L19.5 22.5 L17.2 21.5 L16 18.5 L14.8 21.5 L12.5 22.5 Z" fill="#FFFFFF"/>
+  <circle cx="25.5" cy="6.5" r="2" fill="#FFD44A" stroke="#13384F" stroke-width="1.1"/>
+</svg>

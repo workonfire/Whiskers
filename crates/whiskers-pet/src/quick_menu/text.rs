@@ -1,0 +1,79 @@
+use tiny_skia::Color;
+
+use crate::text::{measure_text_px, rasterize_text_into, select_font};
+
+use super::QuickMenuBubble;
+
+impl QuickMenuBubble {
+    pub(super) fn measure_text(&self, text: &str, size_logical: f32, semi_bold: bool) -> f32 {
+        let (Some(font), _) = select_font(semi_bold) else {
+            return text.chars().count() as f32 * size_logical * 0.56;
+        };
+        let s = self.scale;
+        measure_text_px(font, text, size_logical * s) / s
+    }
+
+    pub(super) fn draw_text_left(
+        &mut self,
+        text: &str,
+        x: f32,
+        baseline_y: f32,
+        size_logical: f32,
+        color: Color,
+        semi_bold: bool,
+    ) {
+        self.rasterize_text(text, x, baseline_y, size_logical, color, semi_bold);
+    }
+
+    pub(super) fn draw_text_centered(
+        &mut self,
+        text: &str,
+        cx: f32,
+        baseline_y: f32,
+        size_logical: f32,
+        color: Color,
+        semi_bold: bool,
+    ) {
+        let w = self.measure_text(text, size_logical, semi_bold);
+        self.rasterize_text(text, cx - w * 0.5, baseline_y, size_logical, color, semi_bold);
+    }
+
+    pub(super) fn draw_text_right(
+        &mut self,
+        text: &str,
+        right_x: f32,
+        baseline_y: f32,
+        size_logical: f32,
+        color: Color,
+        semi_bold: bool,
+    ) {
+        let w = self.measure_text(text, size_logical, semi_bold);
+        self.rasterize_text(text, right_x - w, baseline_y, size_logical, color, semi_bold);
+    }
+
+    fn rasterize_text(
+        &mut self,
+        text: &str,
+        x_logical: f32,
+        baseline_y_logical: f32,
+        size_logical: f32,
+        color: Color,
+        semi_bold: bool,
+    ) {
+        let (Some(font), faux_bold) = select_font(semi_bold) else {
+            return;
+        };
+        let s = self.scale;
+        rasterize_text_into(
+            &mut self.pixmap,
+            font,
+            text,
+            x_logical * s,
+            baseline_y_logical * s,
+            size_logical * s,
+            color,
+            faux_bold,
+            0.35 * s,
+        );
+    }
+}

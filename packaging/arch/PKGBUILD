@@ -1,0 +1,76 @@
+# Maintainer: workonfire <kolucki62@gmail.com>
+pkgname=whiskers
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Lightweight desktop pet'
+arch=('x86_64' 'aarch64')
+url='https://github.com/workonfire/Whiskers'
+license=('GPL-3.0-or-later')
+depends=(
+    'alsa-lib'
+    'gcc-libs'
+    'glib2'
+    'gtk4'
+    'hicolor-icon-theme'
+    'libadwaita' # dodać emotki chyba
+    'libxkbcommon'
+    'pango'
+)
+makedepends=(
+    'cargo'
+    'pkgconf'
+)
+optdepends=(
+    'gnome-shell: Wayland window helper extension (whiskers-helper@wzium.eu)'
+)
+options=('!lto')
+
+_project_root() {
+    cd "${startdir}/../.." && pwd
+}
+
+prepare() {
+    local root
+    root="$(_project_root)"
+    export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-stable}"
+    cargo fetch --locked \
+        --manifest-path "${root}/Cargo.toml" \
+        --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+    local root
+    root="$(_project_root)"
+    export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-stable}"
+    export CARGO_TARGET_DIR="${srcdir}/target"
+    make -C "${root}" build \
+        CARGO_TARGET_DIR="${CARGO_TARGET_DIR}" \
+        CARGO_FLAGS="--frozen --release --workspace"
+}
+
+check() {
+    local root
+    root="$(_project_root)"
+    export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-stable}"
+    export CARGO_TARGET_DIR="${srcdir}/target"
+    cargo test --frozen --release --manifest-path "${root}/Cargo.toml" --workspace
+}
+
+package() {
+    local root
+    root="$(_project_root)"
+    export CARGO_TARGET_DIR="${srcdir}/target"
+
+    make -C "${root}" install-files \
+        PREFIX=/usr \
+        DESTDIR="${pkgdir}" \
+        CARGO_TARGET_DIR="${CARGO_TARGET_DIR}"
+
+    install -dm755 "${pkgdir}/usr/share/gnome-shell/extensions/whiskers-helper@wzium.eu"
+    install -m644 \
+        "${root}/gnome-extension/metadata.json" \
+        "${root}/gnome-extension/"*.js \
+        "${pkgdir}/usr/share/gnome-shell/extensions/whiskers-helper@wzium.eu/"
+
+    install -Dm644 "${root}/README.md" "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- Gentoo Portage emblem & compiler gear -->
+  <path d="M13 5 C19 5 26 10 26.5 15.5 C27 20 19.5 25.5 12 27 C7 27.5 5 22.5 9.5 19 L12.5 16.8 L8.5 14.5 C5.5 12.5 7.5 5 13 5 Z" fill="#ECEAF7" stroke="#2E254B" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M13 5 C19 5 26 10 26.5 15.5 C27 20 19.5 25.5 12 27" fill="none" stroke="#8E87BE" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="15" cy="13.5" r="2.6" fill="#524678"/>
+  <circle cx="14.2" cy="12.7" r="0.9" fill="#FFFFFF"/>
+</svg>

@@ -1,0 +1,44 @@
+[skin]
+id = "sakura"
+name = "Sakura Mochi"
+name_pl = "Sakura Mochi"
+name_en = "Sakura Mochi"
+author = "Whiskers"
+version = "0.5.0"
+
+[palette]
+outline = [123, 68, 92, 255]
+hair_main = [255, 226, 236, 255]
+hair_shade = [246, 192, 212, 255]
+ear_inner = [255, 158, 192, 255]
+skin = [255, 233, 220, 255]
+hoodie = [249, 189, 208, 255]
+hoodie_accent = [255, 224, 234, 255]
+shorts = [150, 88, 116, 255]
+eye_iris = [92, 196, 164, 255]
+eye_dark = [34, 84, 74, 255]
+
+# Remap applied when wearing shared `replace`-mode outfits (sweater, pajamas, apron, cape)
+[outfit_remap]
+"#554472" = "#7B445C"
+"#7B6B9E" = "#A96B86"
+"#9B6D6A" = "#A46B6E"
+"#64538A" = "#925270"
+"#F3EEFC" = "#FFE2EC"
+"#DDD5F3" = "#F6C0D4"
+"#C2B6E4" = "#E59BB8"
+"#9F91CB" = "#C9789B"
+"#FBB8D2" = "#FF9EC0"
+"#E28BB0" = "#DF6E98"
+"#66A9F0" = "#5CC4A4"
+"#B6E4FF" = "#B0F0DA"
+"#4273C2" = "#38947A"
+"#2B3669" = "#22544A"
+"#4B3B6B" = "#5C364A"
+"#E6DEF9" = "#FFE0EA"
+"#CABEEB" = "#F9BDD0"
+"#AB9CD7" = "#E596B2"
+"#8574B5" = "#C47090"
+"#6A5E96" = "#965874"
+"#EFEAF9" = "#FFE8F0"
+"#CBC0E6" = "#E8B8CA"

@@ -1,0 +1,19 @@
+[package]
+name = "whiskers-platform"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+tracing.workspace = true
+whiskers-core.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+smithay-client-toolkit.workspace = true
+x11rb.workspace = true
+zbus.workspace = true
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows.workspace = true

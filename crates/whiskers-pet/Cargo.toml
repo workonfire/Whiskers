@@ -1,0 +1,20 @@
+[package]
+name = "whiskers-pet"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+ab_glyph.workspace = true
+rodio.workspace = true
+tiny-skia.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+whiskers-assets.workspace = true
+whiskers-core.workspace = true
+whiskers-ipc.workspace = true
+whiskers-platform.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+ksni.workspace = true

@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Whiskers
+GenericName=Desktop Pet
+Comment=Desktop pet with Tamagotchi care and Pomodoro focus mode
+Exec=whiskers-pet
+Icon=eu.wzium.Whiskers
+Terminal=false
+Categories=Game;Amusement;GTK;
+Keywords=pet;shimeji;tamagotchi;catboy;pomodoro;
+StartupNotify=false
+StartupWMClass=eu.wzium.Whiskers
+Actions=open-panel;
+
+[Desktop Action open-panel]
+Name=Open Control Panel
+Name[pl]=Otwórz panel sterowania
+Exec=whiskers-ui

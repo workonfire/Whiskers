@@ -1,0 +1,832 @@
+[character]
+id = "catboy"
+name = "Catboy"
+name_pl = "Catboy"
+name_en = "Catboy"
+category = "cats"
+author = "Whiskers"
+version = "0.5.0"
+schema_version = 2
+default_skin = "default"
+render_mode = "sprite_sheet"
+base_width = 160
+base_height = 160
+pixel_art = true
+supports_wardrobe = true
+voice_profile = "cat"
+
+[hitboxes.head]
+x = 32
+y = 20
+width = 96
+height = 72
+
+[hitboxes.body]
+x = 40
+y = 88
+width = 80
+height = 60
+
+[anchors]
+bubble_x = 80
+bubble_y = 22
+perch_foot_offset = 10
+
+[animations.idle]
+frames = 4
+fps = 5.0
+looping = true
+sprite_sheet = "sprites/idle.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.walk]
+frames = 6
+fps = 7.0
+looping = true
+sprite_sheet = "sprites/walk.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.run]
+frames = 6
+fps = 11.5
+looping = true
+sprite_sheet = "sprites/run.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.sit]
+frames = 4
+fps = 4.0
+looping = true
+sprite_sheet = "sprites/sit.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.stretch]
+frames = 4
+fps = 5.0
+looping = true
+sprite_sheet = "sprites/stretch.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.dragged]
+frames = 2
+fps = 8.0
+looping = true
+sprite_sheet = "sprites/dragged.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.fall]
+frames = 2
+fps = 10.0
+looping = true
+sprite_sheet = "sprites/fall.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.land]
+frames = 2
+fps = 8.0
+looping = false
+sprite_sheet = "sprites/land.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.petted]
+frames = 4
+fps = 7.0
+looping = true
+sprite_sheet = "sprites/petted.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.eat]
+frames = 4
+fps = 8.0
+looping = true
+sprite_sheet = "sprites/eat.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.sleep]
+frames = 4
+fps = 3.0
+looping = true
+sprite_sheet = "sprites/sleep.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.groom]
+frames = 4
+fps = 6.0
+looping = true
+sprite_sheet = "sprites/groom.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.focus]
+frames = 4
+fps = 4.0
+looping = true
+sprite_sheet = "sprites/focus.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.mischief]
+frames = 4
+fps = 8.0
+looping = true
+sprite_sheet = "sprites/mischief.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.in_box]
+frames = 4
+fps = 4.0
+looping = true
+sprite_sheet = "sprites/in_box.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.perch]
+frames = 4
+fps = 4.0
+looping = true
+sprite_sheet = "sprites/perch.svg"
+frame_width = 80
+frame_height = 80
+
+# --- Data-driven Wardrobe Catalog & Pose Anchors ---
+
+[wardrobe.anchors.head]
+hidden = ["sleep"]
+[wardrobe.anchors.head.offsets]
+idle = [[0, 0], [0, 0], [0, 0], [0, 0]]
+walk = [[0, 0], [0, 1], [0, -1], [0, 0], [0, 1], [0, -1]]
+run = [[2, -1], [2, 1], [2, 2], [2, -1], [2, 1], [2, 2]]
+sit = [[0, 4], [0, 4], [0, 4], [0, 4]]
+perch = [[0, 2], [0, 2], [0, 2], [0, 2]]
+stretch = [[0, 0], [0, -4], [0, -4], [0, 0]]
+dragged = [[0, -2], [0, 0]]
+land = [[0, 4], [0, 0]]
+petted = [[0, 0], [0, -2], [0, 0], [0, -2]]
+eat = [[0, 0], [0, 2], [0, 0], [0, 2]]
+groom = [[0, 4], [0, 6], [0, 4], [0, 6]]
+focus = [[0, 4], [0, 4], [0, 4], [0, 4]]
+mischief = [[0, -2], [0, 0], [0, -2], [0, 0]]
+in_box = [[0, 3], [0, 5], [0, 5], [0, 3]]
+
+[wardrobe.anchors.neck]
+hidden = ["sleep", "in_box"]
+[wardrobe.anchors.neck.offsets]
+idle = [[0, 0], [0, 0], [0, 0], [0, 0]]
+walk = [[0, 0], [0, 1], [0, -1], [0, 0], [0, 1], [0, -1]]
+run = [[2, -2], [2, 0], [2, 1], [2, -2], [2, 0], [2, 1]]
+sit = [[0, 4], [0, 4], [0, 4], [0, 4]]
+perch = [[0, 2], [0, 2], [0, 2], [0, 2]]
+stretch = [[0, 0], [0, -4], [0, -4], [0, 0]]
+dragged = [[0, -2], [0, 0]]
+land = [[0, 4], [0, 0]]
+petted = [[0, 0], [0, -2], [0, 0], [0, -2]]
+eat = [[0, 0], [0, 2], [0, 0], [0, 2]]
+groom = [[0, 4], [0, 6], [0, 4], [0, 6]]
+focus = [[0, 4], [0, 4], [0, 4], [0, 4]]
+mischief = [[0, -2], [0, 0], [0, -2], [0, 0]]
+
+[[wardrobe.outfits]]
+id = "hoodie"
+name = "Oversized Hoodie"
+name_pl = "Bluza Oversize"
+name_en = "Oversized Hoodie"
+price = 0
+
+[[wardrobe.outfits]]
+id = "sweater"
+name = "Cozy Sweater"
+name_pl = "Ciepły Sweterek"
+name_en = "Cozy Sweater"
+price = 300
+mode = "replace"
+dir = "wardrobe/outfits/sweater"
+
+[[wardrobe.outfits]]
+id = "pajamas"
+name = "Starry Pajamas"
+name_pl = "Gwiezdna Piżamka"
+name_en = "Starry Pajamas"
+price = 550
+mode = "replace"
+dir = "wardrobe/outfits/pajamas"
+
+[[wardrobe.outfits]]
+id = "apron"
+name = "Café Apron"
+name_pl = "Kawiarniany Fartuszek"
+name_en = "Café Apron"
+price = 700
+mode = "replace"
+dir = "wardrobe/outfits/apron"
+
+[[wardrobe.outfits]]
+id = "rainbow_hoodie"
+name = "Rainbow Hoodie"
+name_pl = "Tęczowa Bluza"
+name_en = "Rainbow Hoodie"
+price = 1200
+tier = "rainbow"
+mode = "replace"
+dir = "wardrobe/outfits/rainbow_hoodie"
+
+[[wardrobe.outfits]]
+id = "cape"
+name = "Starlight Cape"
+name_pl = "Gwiezdna Pelerynka"
+name_en = "Starlight Cape"
+price = 1650
+tier = "shiny"
+mode = "replace"
+dir = "wardrobe/outfits/cape"
+
+[[wardrobe.outfits]]
+id = "royal_cape"
+name = "Royal Gold Cape"
+name_pl = "Królewska Peleryna"
+name_en = "Royal Gold Cape"
+price = 2300
+tier = "shiny"
+mode = "replace"
+dir = "wardrobe/outfits/royal_cape"
+
+[[wardrobe.accessories]]
+id = "none"
+name = "No Accessory"
+name_pl = "Brak akcesorium"
+name_en = "No Accessory"
+price = 0
+
+[[wardrobe.accessories]]
+id = "bell"
+name = "Collar Bell"
+name_pl = "Dzwoneczek na szyję"
+name_en = "Collar Bell"
+price = 150
+anchor = "neck"
+sprite = "wardrobe/accessories/bell.svg"
+animation_sprites = { walk = "wardrobe/accessories/bell_side.svg", run = "wardrobe/accessories/bell_side.svg" }
+
+[[wardrobe.accessories]]
+id = "glasses"
+name = "Round Glasses"
+name_pl = "Okrągłe Okulary"
+name_en = "Round Glasses"
+price = 250
+anchor = "head"
+sprite = "wardrobe/accessories/glasses.svg"
+animation_sprites = { walk = "wardrobe/accessories/glasses_side.svg", run = "wardrobe/accessories/glasses_side.svg" }
+
+[[wardrobe.accessories]]
+id = "ribbon"
+name = "Ear Ribbon"
+name_pl = "Kokardka przy uszku"
+name_en = "Ear Ribbon"
+price = 400
+anchor = "head"
+sprite = "wardrobe/accessories/ribbon.svg"
+animation_sprites = { walk = "wardrobe/accessories/ribbon_side.svg", run = "wardrobe/accessories/ribbon_side.svg" }
+
+[[wardrobe.accessories]]
+id = "headphones"
+name = "Cat-Ear Headphones"
+name_pl = "Kocie Słuchawki"
+name_en = "Cat-Ear Headphones"
+price = 650
+anchor = "head"
+hidden_animations = ["focus"]
+sprite = "wardrobe/accessories/headphones.svg"
+animation_sprites = { walk = "wardrobe/accessories/headphones_side.svg", run = "wardrobe/accessories/headphones_side.svg" }
+
+[[wardrobe.accessories]]
+id = "rainbow_scarf"
+name = "Rainbow Scarf"
+name_pl = "Tęczowy Szalik"
+name_en = "Rainbow Scarf"
+price = 1050
+tier = "rainbow"
+anchor = "neck"
+sprite = "wardrobe/accessories/rainbow_scarf.svg"
+animation_sprites = { walk = "wardrobe/accessories/rainbow_scarf_side.svg", run = "wardrobe/accessories/rainbow_scarf_side.svg" }
+
+[[wardrobe.accessories]]
+id = "star_halo"
+name = "Starlight Halo"
+name_pl = "Gwiezdna Aureola"
+name_en = "Starlight Halo"
+price = 2000
+tier = "shiny"
+anchor = "head"
+sprite = "wardrobe/accessories/star_halo.svg"
+animation_sprites = { walk = "wardrobe/accessories/star_halo_side.svg", run = "wardrobe/accessories/star_halo_side.svg" }
+
+[[wardrobe.colors]]
+id = "default"
+name = "Default (Skin)"
+name_pl = "Domyślny (ze skórki)"
+name_en = "Default (Skin)"
+price = 0
+
+[[wardrobe.colors]]
+id = "midnight"
+name = "Midnight Blue"
+name_pl = "Nocny Granat"
+name_en = "Midnight Blue"
+price = 200
+[wardrobe.colors.remap]
+"#7B6B9E" = "#2A3362"
+"#A96B86" = "#2A3362"
+"#F3EEFC" = "#5668AC"
+"#FFE2EC" = "#5668AC"
+"#DDD5F3" = "#3E4E8C"
+"#F6C0D4" = "#3E4E8C"
+"#C2B6E4" = "#2F3C72"
+"#E59BB8" = "#2F3C72"
+"#9F91CB" = "#242E5A"
+"#C9789B" = "#242E5A"
+"#66A9F0" = "#F4C452"
+"#5CC4A4" = "#F4C452"
+"#B6E4FF" = "#FFE898"
+"#B0F0DA" = "#FFE898"
+"#4273C2" = "#C28624"
+"#38947A" = "#C28624"
+"#2B3669" = "#6A4214"
+"#22544A" = "#6A4214"
+
+[[wardrobe.colors]]
+id = "honey"
+name = "Honey Blonde"
+name_pl = "Miodowy Blond"
+name_en = "Honey Blonde"
+price = 250
+[wardrobe.colors.remap]
+"#7B6B9E" = "#9C7442"
+"#A96B86" = "#9C7442"
+"#F3EEFC" = "#FADC94"
+"#FFE2EC" = "#FADC94"
+"#DDD5F3" = "#E6BC6E"
+"#F6C0D4" = "#E6BC6E"
+"#C2B6E4" = "#CE9C52"
+"#E59BB8" = "#CE9C52"
+"#9F91CB" = "#B07E3C"
+"#C9789B" = "#B07E3C"
+"#66A9F0" = "#5CC48A"
+"#5CC4A4" = "#5CC48A"
+"#B6E4FF" = "#A6ECC2"
+"#B0F0DA" = "#A6ECC2"
+"#4273C2" = "#368E5E"
+"#38947A" = "#368E5E"
+"#2B3669" = "#205438"
+"#22544A" = "#205438"
+
+[[wardrobe.colors]]
+id = "matcha"
+name = "Matcha Mint"
+name_pl = "Matcha Mint"
+name_en = "Matcha Mint"
+price = 350
+[wardrobe.colors.remap]
+"#7B6B9E" = "#4C8268"
+"#A96B86" = "#4C8268"
+"#F3EEFC" = "#B8E8CC"
+"#FFE2EC" = "#B8E8CC"
+"#DDD5F3" = "#8ECEAC"
+"#F6C0D4" = "#8ECEAC"
+"#C2B6E4" = "#6CB08E"
+"#E59BB8" = "#6CB08E"
+"#9F91CB" = "#529072"
+"#C9789B" = "#529072"
+"#66A9F0" = "#E86E9A"
+"#5CC4A4" = "#E86E9A"
+"#B6E4FF" = "#FFB4D0"
+"#B0F0DA" = "#FFB4D0"
+"#4273C2" = "#B64472"
+"#38947A" = "#B64472"
+"#2B3669" = "#6E2444"
+"#22544A" = "#6E2444"
+
+[[wardrobe.colors]]
+id = "cotton_candy"
+name = "Cotton Candy"
+name_pl = "Wata Cukrowa"
+name_en = "Cotton Candy"
+price = 550
+[wardrobe.colors.remap]
+"#7B6B9E" = "#567CB4"
+"#A96B86" = "#567CB4"
+"#F3EEFC" = "#C4E2FF"
+"#FFE2EC" = "#C4E2FF"
+"#DDD5F3" = "#9AC8F6"
+"#F6C0D4" = "#9AC8F6"
+"#C2B6E4" = "#78ACE4"
+"#E59BB8" = "#78ACE4"
+"#9F91CB" = "#5E8EC8"
+"#C9789B" = "#5E8EC8"
+"#66A9F0" = "#E488EA"
+"#5CC4A4" = "#E488EA"
+"#B6E4FF" = "#F8C2FC"
+"#B0F0DA" = "#F8C2FC"
+"#4273C2" = "#AC52B8"
+"#38947A" = "#AC52B8"
+"#2B3669" = "#622C74"
+"#22544A" = "#622C74"
+
+[[wardrobe.colors]]
+id = "prism_rainbow"
+name = "Rainbow Prism"
+name_pl = "Tęczowy Pryzmat"
+name_en = "Rainbow Prism"
+price = 950
+tier = "rainbow"
+[wardrobe.colors.remap]
+"#7B6B9E" = "#7848B4"
+"#A96B86" = "#7848B4"
+"#F3EEFC" = "#FFCCEC"
+"#FFE2EC" = "#FFCCEC"
+"#DDD5F3" = "#E4A4FF"
+"#F6C0D4" = "#E4A4FF"
+"#C2B6E4" = "#B486F8"
+"#E59BB8" = "#B486F8"
+"#9F91CB" = "#8864D8"
+"#C9789B" = "#8864D8"
+"#66A9F0" = "#4CE0C8"
+"#5CC4A4" = "#4CE0C8"
+"#B6E4FF" = "#B8FFF0"
+"#B0F0DA" = "#B8FFF0"
+"#4273C2" = "#2CA898"
+"#38947A" = "#2CA898"
+"#2B3669" = "#186464"
+"#22544A" = "#186464"
+
+[[wardrobe.colors]]
+id = "starlight_gold"
+name = "Starlight Gold"
+name_pl = "Błyszczące Złoto"
+name_en = "Starlight Gold"
+price = 1850
+tier = "shiny"
+[wardrobe.colors.remap]
+"#7B6B9E" = "#966A1E"
+"#A96B86" = "#966A1E"
+"#F3EEFC" = "#FFF6C4"
+"#FFE2EC" = "#FFF6C4"
+"#DDD5F3" = "#FFE278"
+"#F6C0D4" = "#FFE278"
+"#C2B6E4" = "#F0BE42"
+"#E59BB8" = "#F0BE42"
+"#9F91CB" = "#C89224"
+"#C9789B" = "#C89224"
+"#66A9F0" = "#64D4FF"
+"#5CC4A4" = "#64D4FF"
+"#B6E4FF" = "#E0F8FF"
+"#B0F0DA" = "#E0F8FF"
+"#4273C2" = "#3494DA"
+"#38947A" = "#3494DA"
+"#2B3669" = "#1A4C86"
+"#22544A" = "#1A4C86"
+
+# --- Declarative Care Needs, Named Action Groups, Hooks & Sounds ---
+
+[sounds]
+fallback_voice_profile = "cat"
+
+[[needs]]
+id = "hunger"
+name = { pl = "Głód", en = "Hunger" }
+icon = "hunger"
+gtk_icon = "emoji-food-symbolic"
+emoji = "🍽"
+color = "#FFA348"
+initial = 82.0
+min_floor = 10.0
+decay_per_sec = 0.025
+focus_decay_scale = 0.5
+offline_decay_per_sec = 0.010
+offline_min_floor = 15.0
+warn_below = 30.0
+sulk_below = 18.0
+bubble = { pl = "Jeść!", en = "Food!" }
+status_high = { pl = "Najedzony", en = "Full" }
+status_mid = { pl = "Lekko głodny", en = "Peckish" }
+status_low = { pl = "Głodny!", en = "Hungry!" }
+
+[[needs]]
+id = "energy"
+name = { pl = "Energia", en = "Energy" }
+icon = "energy"
+gtk_icon = "battery-full-symbolic"
+emoji = "⚡"
+color = "#F8E45C"
+initial = 86.0
+min_floor = 10.0
+decay_per_sec = 0.020
+focus_decay_scale = 0.5
+offline_decay_per_sec = -0.003
+offline_min_floor = 20.0
+warn_below = 35.0
+bubble = { pl = "Spać!", en = "Sleep!" }
+status_high = { pl = "Wypoczęty", en = "Rested" }
+status_mid = { pl = "Zmęczony", en = "Tired" }
+status_low = { pl = "Śpiący!", en = "Sleepy!" }
+
+[[needs]]
+id = "mood"
+name = { pl = "Nastrój", en = "Mood" }
+icon = "mood"
+gtk_icon = "emote-love-symbolic"
+emoji = "♥"
+color = "#FF78A8"
+initial = 84.0
+min_floor = 12.0
+decay_per_sec = 0.015
+focus_decay_scale = 0.5
+offline_decay_per_sec = 0.006
+offline_min_floor = 18.0
+warn_below = 30.0
+sulk_below = 18.0
+bubble = { pl = "Głaszcz!", en = "Pet me!" }
+status_high = { pl = "Zadowolony", en = "Happy" }
+status_mid = { pl = "Znudzony", en = "Bored" }
+status_low = { pl = "Smutny!", en = "Sad!" }
+
+[[needs]]
+id = "hygiene"
+name = { pl = "Czystość", en = "Hygiene" }
+icon = "hygiene"
+gtk_icon = "starred-symbolic"
+emoji = "✨"
+color = "#62C4F0"
+initial = 90.0
+min_floor = 12.0
+decay_per_sec = 0.010
+focus_decay_scale = 0.5
+offline_decay_per_sec = 0.004
+offline_min_floor = 18.0
+warn_below = 30.0
+bubble = { pl = "Kąpiel!", en = "Bath!" }
+status_high = { pl = "Czyściutki", en = "Sparkling clean" }
+status_mid = { pl = "Przyda się czesanie", en = "Needs brushing" }
+status_low = { pl = "Pora na kąpiel!", en = "Needs a bath!" }
+
+[[action_groups]]
+id = "feeding"
+title = { pl = "Karmienie", en = "Feeding" }
+style = "strip"
+show_in_quick_menu = true
+quick_menu_max_items = 5
+
+[[action_groups]]
+id = "care"
+title = { pl = "Opieka", en = "Care" }
+style = "tiles"
+show_in_quick_menu = true
+quick_menu_max_items = 4
+
+[[actions]]
+id = "milk"
+group = "feeding"
+mode = "instant"
+name = { pl = "Mleczko", en = "Milk" }
+icon = "milk"
+emoji = "🥛"
+cooldown_secs = 30.0
+duration_secs = 2.4
+squash_y = 0.90
+animation = "eat"
+fallback_animations = ["idle"]
+state_label = { pl = "Je smakołyk", en = "Eating" }
+sound = "slurp"
+particle = "badge"
+particle_color = "#DCF2FF"
+effects = { hunger = 8.0, mood = 3.0, energy = 2.0, hygiene = -1.0 }
+[actions.reward]
+coins = 5
+cooldown_secs = 60.0
+cooldown_group = "feeding"
+if_any_below = { hunger = 85.0 }
+
+[[actions]]
+id = "fish"
+group = "feeding"
+mode = "instant"
+name = { pl = "Rybka", en = "Fish" }
+icon = "fish"
+emoji = "🐟"
+cooldown_secs = 30.0
+duration_secs = 2.4
+squash_y = 0.90
+animation = "eat"
+fallback_animations = ["idle"]
+state_label = { pl = "Je smakołyk", en = "Eating" }
+sound = "munch"
+particle = "badge"
+particle_color = "#78BEF5"
+effects = { hunger = 12.0, mood = 6.0, energy = 2.0, hygiene = -2.0 }
+[actions.reward]
+coins = 5
+cooldown_secs = 60.0
+cooldown_group = "feeding"
+if_any_below = { hunger = 85.0 }
+
+[[actions]]
+id = "ramen"
+group = "feeding"
+mode = "instant"
+name = { pl = "Ramen", en = "Ramen" }
+icon = "ramen"
+emoji = "🍜"
+cooldown_secs = 30.0
+duration_secs = 2.4
+squash_y = 0.90
+animation = "eat"
+fallback_animations = ["idle"]
+state_label = { pl = "Je smakołyk", en = "Eating" }
+sound = "munch"
+particle = "badge"
+particle_color = "#FFC65C"
+effects = { hunger = 16.0, mood = 5.0, energy = 4.0, hygiene = -2.0 }
+[actions.reward]
+coins = 5
+cooldown_secs = 60.0
+cooldown_group = "feeding"
+if_any_below = { hunger = 85.0 }
+
+[[actions]]
+id = "tuna"
+group = "feeding"
+mode = "instant"
+name = { pl = "Tuńczyk", en = "Tuna" }
+icon = "tuna"
+emoji = "🥫"
+cooldown_secs = 30.0
+duration_secs = 2.4
+squash_y = 0.90
+animation = "eat"
+fallback_animations = ["idle"]
+state_label = { pl = "Je smakołyk", en = "Eating" }
+sound = "munch"
+particle = "badge"
+particle_color = "#F58484"
+effects = { hunger = 14.0, mood = 7.0, energy = 3.0, hygiene = -2.0 }
+[actions.reward]
+coins = 5
+cooldown_secs = 60.0
+cooldown_group = "feeding"
+if_any_below = { hunger = 85.0 }
+
+[[actions]]
+id = "treat"
+group = "feeding"
+mode = "instant"
+name = { pl = "Smaczek", en = "Treat" }
+icon = "treat"
+emoji = "🍬"
+cooldown_secs = 30.0
+duration_secs = 2.4
+squash_y = 0.90
+animation = "eat"
+fallback_animations = ["idle"]
+state_label = { pl = "Je smakołyk", en = "Eating" }
+sound = "munch"
+particle = "badge"
+particle_color = "#FFAED4"
+effects = { hunger = 4.0, mood = 8.0, energy = 1.0, hygiene = -1.0 }
+[actions.reward]
+coins = 5
+cooldown_secs = 60.0
+cooldown_group = "feeding"
+if_any_below = { hunger = 85.0 }
+
+[[actions]]
+id = "pet"
+group = "care"
+mode = "instant"
+name = { pl = "Pogłaszcz", en = "Pet" }
+short_name = { pl = "Głaszcz", en = "Pet" }
+subtitle = { pl = "+nastrój", en = "+mood" }
+icon = "heart"
+gtk_icon = "emote-love-symbolic"
+emoji = "♥"
+cooldown_secs = 30.0
+duration_secs = 1.8
+squash_y = 0.92
+animation = "petted"
+fallback_animations = ["idle"]
+state_label = { pl = "Zadowolony (głaskanie!)", en = "Happy (petted!)" }
+sound = "happy"
+particle = "hearts"
+effects = { mood = 4.0 }
+[actions.reward]
+coins = 3
+cooldown_secs = 15.0
+
+[[actions]]
+id = "sleep"
+group = "care"
+mode = "toggle_state"
+name = { pl = "Połóż spać", en = "Sleep" }
+short_name = { pl = "Śpij", en = "Sleep" }
+active_name = { pl = "Obudź", en = "Wake up" }
+active_short_name = { pl = "Obudź", en = "Wake" }
+subtitle = { pl = "+energia", en = "+energy" }
+active_subtitle = { pl = "Śpi teraz", en = "Sleeping" }
+icon = "moon"
+active_icon = "sun"
+gtk_icon = "weather-clear-night-symbolic"
+active_gtk_icon = "weather-clear-symbolic"
+emoji = "🌙"
+cooldown_secs = 30.0
+animation = "sleep"
+fallback_animations = ["sit", "idle"]
+exit_animation = "stretch"
+exit_duration_secs = 1.6
+state_label = { pl = "Śpi (Zzz)", en = "Sleeping (Zzz)" }
+sound = "yawn"
+exit_sound = "vocal"
+ambient_sound = "sleep_ambient"
+ambient_interval_secs = [24.0, 42.0]
+particle = "zzz"
+per_sec_effects = { energy = 0.75, mood = 0.06 }
+decay_multiplier = 0.35
+auto_exit_when = { need = "energy", gte = 98.0 }
+auto_enter_when = { need = "energy", lt = 25.0 }
+
+[[actions]]
+id = "brush"
+group = "care"
+mode = "instant"
+name = { pl = "Uczesz", en = "Brush" }
+short_name = { pl = "Uczesz", en = "Brush" }
+subtitle = { pl = "+czystość · +nastrój", en = "+hygiene · +mood" }
+icon = "brush"
+gtk_icon = "starred-symbolic"
+emoji = "✨"
+cooldown_secs = 30.0
+duration_secs = 2.2
+squash_y = 0.94
+animation = "groom"
+fallback_animations = ["idle"]
+state_label = { pl = "Czesany", en = "Being brushed" }
+sound = "happy"
+particle = "sparkle"
+effects = { hygiene = 9.0, mood = 3.0 }
+[actions.reward]
+coins = 4
+cooldown_secs = 60.0
+cooldown_group = "groom"
+if_any_below = { hygiene = 85.0 }
+
+[[actions]]
+id = "bath"
+group = "care"
+mode = "instant"
+name = { pl = "Kąpiel", en = "Bath" }
+short_name = { pl = "Kąpiel", en = "Bath" }
+subtitle = { pl = "++czystość", en = "++hygiene" }
+icon = "bath"
+gtk_icon = "weather-showers-symbolic"
+emoji = "🛁"
+cooldown_secs = 30.0
+duration_secs = 2.2
+squash_y = 0.85
+animation = "groom"
+fallback_animations = ["idle"]
+state_label = { pl = "Kąpiel! (>﹏<)", en = "Bath time! (>﹏<)" }
+sound = "splash"
+particle = "splash"
+effects = { hygiene = 18.0, mood = -3.0 }
+[actions.reward]
+coins = 4
+cooldown_secs = 60.0
+cooldown_group = "groom"
+if_any_below = { hygiene = 85.0 }
+
+[hooks.head_rub]
+effects = { mood = 2.0 }
+animation = "petted"
+fallback_animations = ["idle"]
+duration_secs = 1.3
+sound = "happy"
+particle = "hearts"
+reward_coins = 3
+reward_cooldown_secs = 20.0
+
+[hooks.laser_pounce]
+effects = { mood = 1.5, energy = -0.6 }
+
+[hooks.ball_bat]
+effects = { mood = 1.5, energy = -0.7 }
+
+[hooks.pomodoro_work_complete]
+effects = { mood = 5.0 }

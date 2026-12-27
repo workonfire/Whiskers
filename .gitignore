@@ -1,0 +1,11 @@
+/target/
+**/*.rs.bk
+*.swp
+*.swo
+.idea/
+*.log
+skills/
+/packaging/arch/src/
+/packaging/arch/pkg/
+/packaging/arch/*.pkg.tar.*
+todo.txt

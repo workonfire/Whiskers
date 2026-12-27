@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- Arch Zen & Uptime glowing heart-shield -->
+  <path d="M16 27.5 C16 27.5 5 20.5 5 12.2 C5 8.2 8.1 5.5 11.6 5.5 C13.8 5.5 15.3 6.7 16 8.1 C16.7 6.7 18.2 5.5 20.4 5.5 C23.9 5.5 27 8.2 27 12.2 C27 20.5 16 27.5 16 27.5 Z" fill="#9E84E4" stroke="#13384F" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M9.5 16 H12.5 L14.2 12 L17.2 19.5 L19.2 15.5 H22.5" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

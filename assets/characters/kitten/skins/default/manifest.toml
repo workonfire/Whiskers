@@ -1,0 +1,19 @@
+[skin]
+id = "default"
+name = "Ginger & Cream Tabby"
+name_pl = "Rudy Pręgowany (Domyślny)"
+name_en = "Ginger & Cream Tabby (Default)"
+author = "Whiskers"
+version = "0.4.0"
+
+[palette]
+outline = [74, 48, 42, 255]
+hair_main = [244, 168, 92, 255]
+hair_shade = [214, 128, 60, 255]
+ear_inner = [246, 166, 182, 255]
+skin = [255, 242, 218, 255]
+hoodie = [244, 168, 92, 255]
+hoodie_accent = [254, 204, 134, 255]
+shorts = [182, 96, 42, 255]
+eye_iris = [244, 188, 92, 255]
+eye_dark = [44, 30, 28, 255]

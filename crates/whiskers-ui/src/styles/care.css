@@ -1,0 +1,144 @@
+.care-hero-card {
+    padding: 14px 16px;
+}
+.care-rename-btn {
+    min-width: 26px;
+    min-height: 26px;
+    padding: 0;
+}
+.care-portrait-stage {
+    background: alpha(@card_fg_color, 0.05);
+    border: 1px solid alpha(@card_fg_color, 0.08);
+    border-radius: 14px;
+    padding: 4px;
+}
+.care-state-pill {
+    background: alpha(@card_fg_color, 0.07);
+    border: 1px solid alpha(@card_fg_color, 0.10);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.care-state-pill-accent {
+    background: alpha(@accent_bg_color, 0.18);
+    border: 1px solid alpha(@accent_bg_color, 0.42);
+    color: @accent_color;
+}
+.care-state-pill-warn {
+    background: alpha(@warning_color, 0.16);
+    border: 1px solid alpha(@warning_color, 0.42);
+    color: @warning_color;
+}
+.care-meta-pill {
+    background: alpha(@card_fg_color, 0.055);
+    border: 1px solid alpha(@card_fg_color, 0.08);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.care-hide-btn-active {
+    background: alpha(@accent_bg_color, 0.22);
+    color: @accent_color;
+}
+.care-need-card {
+    padding: 12px 14px;
+    border-radius: 12px;
+}
+.care-need-bar trough {
+    min-height: 7px;
+    border-radius: 999px;
+    background: alpha(@card_fg_color, 0.10);
+}
+.care-need-bar progress {
+    min-height: 7px;
+    border-radius: 999px;
+}
+.care-need-bar.need-warn progress {
+    background-color: @warning_color;
+}
+.care-need-bar.need-critical progress {
+    background-color: @error_color;
+}
+.care-need-status-warn {
+    color: @warning_color;
+}
+.care-need-status-critical {
+    color: @error_color;
+}
+button.care-food-tile {
+    background-color: @card_bg_color;
+    background-image: none;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    padding: 10px 6px;
+    min-height: 76px;
+    transition: background-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+button.care-food-tile:hover {
+    background-color: mix(@card_bg_color, @accent_bg_color, 0.09);
+    background-image: none;
+    border-color: alpha(@accent_bg_color, 0.40);
+}
+button.care-food-tile:active {
+    background-color: mix(@card_bg_color, @accent_bg_color, 0.16);
+    background-image: none;
+    border-color: alpha(@accent_bg_color, 0.55);
+}
+button.care-food-tile.care-tile-cooldown {
+    background-color: @card_bg_color;
+    background-image: none;
+    border-color: transparent;
+}
+.care-food-emoji {
+    font-size: 22px;
+}
+button.care-action-tile {
+    background-color: @card_bg_color;
+    background-image: none;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    padding: 12px 8px;
+    min-height: 80px;
+    transition: background-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+button.care-action-tile:hover {
+    background-color: mix(@card_bg_color, @accent_bg_color, 0.09);
+    background-image: none;
+    border-color: alpha(@accent_bg_color, 0.40);
+}
+button.care-action-tile:active {
+    background-color: mix(@card_bg_color, @accent_bg_color, 0.16);
+    background-image: none;
+    border-color: alpha(@accent_bg_color, 0.55);
+}
+button.care-action-tile.care-tile-active {
+    background-color: mix(@card_bg_color, @accent_bg_color, 0.18);
+    background-image: none;
+    border-color: alpha(@accent_bg_color, 0.55);
+}
+button.care-action-tile.care-tile-active:hover {
+    background-color: mix(@card_bg_color, @accent_bg_color, 0.25);
+    background-image: none;
+    border-color: alpha(@accent_bg_color, 0.72);
+}
+button.care-action-tile.care-tile-active:active {
+    background-color: mix(@card_bg_color, @accent_bg_color, 0.30);
+    background-image: none;
+    border-color: alpha(@accent_bg_color, 0.80);
+}
+button.care-action-tile.care-tile-cooldown {
+    background-color: @card_bg_color;
+    background-image: none;
+    border-color: transparent;
+}
+.care-tile-title {
+    font-size: 13px;
+    font-weight: 600;
+}
+.care-tile-sub {
+    font-size: 11px;
+}

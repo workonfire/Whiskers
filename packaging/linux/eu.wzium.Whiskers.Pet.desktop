@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Whiskers
+GenericName=Desktop Pet
+Comment=Whiskers desktop pet daemon
+Exec=whiskers-pet
+Icon=eu.wzium.Whiskers
+Terminal=false
+NoDisplay=true
+StartupWMClass=eu.wzium.Whiskers.Pet

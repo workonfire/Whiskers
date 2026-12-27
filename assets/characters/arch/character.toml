@@ -1,0 +1,699 @@
+[character]
+id = "arch"
+name = "Arch"
+name_pl = "Arch"
+name_en = "Arch"
+category = "linux_distros"
+author = "Whiskers"
+version = "0.1.0"
+schema_version = 2
+default_skin = "default"
+render_mode = "sprite_sheet"
+base_width = 160
+base_height = 160
+pixel_art = true
+supports_wardrobe = false
+voice_profile = "cute"
+default_facing = "right"
+
+[palette]
+outline = [19, 56, 79, 255]
+hair_main = [106, 197, 243, 255]
+hair_shade = [73, 172, 229, 255]
+ear_inner = [23, 147, 209, 255]
+skin = [188, 231, 252, 255]
+hoodie = [23, 147, 209, 255]
+hoodie_accent = [150, 220, 252, 255]
+shorts = [16, 111, 163, 255]
+eye_iris = [59, 176, 232, 255]
+eye_dark = [22, 68, 94, 255]
+
+[hitboxes.head]
+x = 34
+y = 26
+width = 92
+height = 66
+
+[hitboxes.body]
+x = 24
+y = 90
+width = 112
+height = 58
+
+[anchors]
+bubble_x = 80
+bubble_y = 24
+perch_foot_offset = 10
+
+# --- Sprite-Sheet Animations (80x80 pixel-art SVG per frame) ---
+
+[animations.idle]
+frames = 4
+fps = 5.0
+looping = true
+sprite_sheet = "sprites/idle.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.walk]
+frames = 4
+fps = 8.0
+looping = true
+sprite_sheet = "sprites/walk.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.run]
+frames = 4
+fps = 12.0
+looping = true
+sprite_sheet = "sprites/run.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.sit]
+frames = 4
+fps = 4.0
+looping = true
+sprite_sheet = "sprites/sit.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.stretch]
+frames = 4
+fps = 5.0
+looping = true
+sprite_sheet = "sprites/stretch.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.dragged]
+frames = 2
+fps = 8.0
+looping = true
+sprite_sheet = "sprites/dragged.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.fall]
+frames = 2
+fps = 10.0
+looping = true
+sprite_sheet = "sprites/fall.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.land]
+frames = 2
+fps = 8.0
+looping = false
+sprite_sheet = "sprites/land.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.petted]
+frames = 4
+fps = 7.0
+looping = true
+sprite_sheet = "sprites/petted.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.eat]
+frames = 4
+fps = 8.0
+looping = true
+sprite_sheet = "sprites/eat.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.sleep]
+frames = 4
+fps = 3.0
+looping = true
+sprite_sheet = "sprites/sleep.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.groom]
+frames = 4
+fps = 6.0
+looping = true
+sprite_sheet = "sprites/groom.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.focus]
+frames = 4
+fps = 4.0
+looping = true
+sprite_sheet = "sprites/focus.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.mischief]
+frames = 4
+fps = 8.0
+looping = true
+sprite_sheet = "sprites/mischief.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.in_box]
+frames = 4
+fps = 4.0
+looping = true
+sprite_sheet = "sprites/in_box.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.perch]
+frames = 4
+fps = 4.0
+looping = true
+sprite_sheet = "sprites/perch.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.updating]
+frames = 4
+fps = 8.0
+looping = true
+sprite_sheet = "sprites/updating.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.reading_wiki]
+frames = 4
+fps = 3.5
+looping = true
+sprite_sheet = "sprites/reading_wiki.svg"
+frame_width = 80
+frame_height = 80
+
+# --- Declarative Sound Mappings ---
+
+[sounds]
+fallback_voice_profile = "cute"
+happy = ["sounds/arch_happy_1.wav", "sounds/arch_happy_2.wav"]
+pacman_sync = ["sounds/pacman_sync_1.wav", "sounds/pacman_sync_2.wav"]
+aur_build = ["sounds/aur_build_1.wav", "sounds/aur_build_2.wav"]
+cache_clean = ["sounds/cache_clean_1.wav", "sounds/cache_clean_2.wav"]
+typing_soft = "sounds/typing_soft_*.wav"
+minigame_win = "sounds/minigame_win.wav"
+minigame_fail = "sounds/minigame_fail.wav"
+
+# --- Declarative Virtual Tamagotchi Needs (v2) ---
+
+[[needs]]
+id = "freshness"
+name = { pl = "Aktualność", en = "Freshness" }
+short_name = { pl = "Pakiety", en = "Packages" }
+icon = "icons/pacman.svg"
+gtk_icon = "software-update-available-symbolic"
+emoji = "📦"
+color = "#1793D1"
+initial = 86.0
+min_floor = 10.0
+decay_per_sec = 0.018
+focus_decay_scale = 0.5
+offline_decay_per_sec = 0.006
+offline_min_floor = 16.0
+warn_below = 30.0
+sulk_below = 16.0
+bubble = "pacman -Syu!"
+status_high = { pl = "Bleeding-edge, btw!", en = "Bleeding-edge, btw!" }
+status_mid = { pl = "Czas na mały sync", en = "Ready for a sync" }
+status_low = { pl = "Pakiety z wczoraj! (-Syu!)", en = "Stale packages! (-Syu!)" }
+
+[[needs]]
+id = "mirrors"
+name = { pl = "Mirrory", en = "Mirrors" }
+short_name = { pl = "Mirrory", en = "Mirrors" }
+icon = "icons/reflector.svg"
+gtk_icon = "network-transmit-receive-symbolic"
+emoji = "🌐"
+color = "#5CC8A4"
+initial = 82.0
+min_floor = 10.0
+decay_per_sec = 0.013
+focus_decay_scale = 0.5
+offline_decay_per_sec = 0.005
+offline_min_floor = 16.0
+warn_below = 30.0
+bubble = { pl = "Wolne mirrory!", en = "Slow mirrors!" }
+status_high = { pl = "Błyskawiczny ping!", en = "Blazing-fast ping!" }
+status_mid = { pl = "Warto puścić Reflector", en = "Could use Reflector" }
+status_low = { pl = "Mirrorlist laguje!", en = "Mirrorlist lagging!" }
+
+[[needs]]
+id = "cache"
+name = { pl = "Czysty cache", en = "Pacman Cache" }
+short_name = { pl = "Cache", en = "Cache" }
+icon = "icons/paccache.svg"
+gtk_icon = "user-trash-symbolic"
+emoji = "🧹"
+color = "#F5C211"
+initial = 88.0
+min_floor = 10.0
+decay_per_sec = 0.011
+focus_decay_scale = 0.5
+offline_decay_per_sec = 0.004
+offline_min_floor = 18.0
+warn_below = 30.0
+bubble = { pl = "paccache -rk2!", en = "paccache -rk2!" }
+status_high = { pl = "Lśniący /var/cache", en = "Sparkling /var/cache" }
+status_mid = { pl = "Zbierają się stare .zst", en = "Old .zst piling up" }
+status_low = { pl = "Pełny cache pacmana!", en = "Pacman cache full!" }
+
+[[needs]]
+id = "stability"
+name = { pl = "Zen i Uptime", en = "Uptime & Zen" }
+short_name = { pl = "Zen", en = "Zen" }
+icon = "icons/uptime.svg"
+gtk_icon = "emote-love-symbolic"
+emoji = "💙"
+color = "#9E84E4"
+initial = 85.0
+min_floor = 10.0
+decay_per_sec = 0.014
+focus_decay_scale = 0.45
+offline_decay_per_sec = 0.005
+offline_min_floor = 16.0
+warn_below = 30.0
+sulk_below = 18.0
+bubble = { pl = "Poczytaj Arch Wiki!", en = "Read the Arch Wiki!" }
+status_high = { pl = "I use Arch, btw >ω<", en = "I use Arch, btw >ω<" }
+status_mid = { pl = "Chętnie zerknie na Wiki", en = "Could browse the Wiki" }
+status_low = { pl = "Tęskni za uwagą i Wiki!", en = "Needs care & Wiki!" }
+
+# --- Named Action Groups ---
+
+[[action_groups]]
+id = "quick_cmds"
+title = { pl = "Szybkie komendy", en = "Quick Commands" }
+style = "strip"
+show_in_quick_menu = true
+quick_menu_max_items = 4
+
+[[action_groups]]
+id = "care"
+title = { pl = "Opieka i Wiki", en = "Care & Wiki" }
+style = "tiles"
+show_in_quick_menu = true
+quick_menu_max_items = 2
+
+[[action_groups]]
+id = "minigames"
+title = { pl = "Mini-gierki", en = "Mini-games" }
+style = "tiles"
+show_in_quick_menu = true
+quick_menu_max_items = 4
+
+# --- Strip Actions: Quick Virtual Commands ---
+
+[[actions]]
+id = "pacman_syu"
+group = "quick_cmds"
+mode = "instant"
+name = "pacman -Syu"
+short_name = "-Syu"
+subtitle = { pl = "++aktualność · -cache", en = "++freshness · -cache" }
+tooltip = { pl = "Wirtualna aktualizacja wszystkich pakietów", en = "Virtual full system upgrade" }
+icon = "icons/pacman.svg"
+gtk_icon = "software-update-available-symbolic"
+emoji = "📦"
+cooldown_secs = 28.0
+duration_secs = 2.6
+squash_y = 0.92
+animation = "updating"
+fallback_animations = ["eat", "idle"]
+state_label = { pl = "Aktualizuje system (-Syu)", en = "Upgrading system (-Syu)" }
+sound = "pacman_sync"
+particle = "code"
+particle_color = "#1793D1"
+effects = { freshness = 20.0, cache = -6.0, stability = 3.0 }
+[actions.reward]
+coins = 5
+cooldown_secs = 60.0
+cooldown_group = "arch_sync"
+if_any_below = { freshness = 85.0 }
+
+[[actions]]
+id = "aur_helper"
+group = "quick_cmds"
+mode = "instant"
+name = "yay -Sua"
+short_name = "AUR"
+subtitle = { pl = "+aktualność · +zen", en = "+freshness · +zen" }
+tooltip = { pl = "Wirtualna kompilacja ulubionych paczek z AUR", en = "Virtual AUR package helper run" }
+icon = "icons/aur.svg"
+gtk_icon = "package-x-generic-symbolic"
+emoji = "💎"
+cooldown_secs = 30.0
+duration_secs = 2.5
+squash_y = 0.90
+animation = "eat"
+fallback_animations = ["updating", "idle"]
+state_label = { pl = "Kompiluje z AUR (yay)", en = "Building AUR packages" }
+sound = "aur_build"
+particle = "sparkle"
+particle_color = "#9E84E4"
+effects = { freshness = 12.0, stability = 7.0, cache = -4.0 }
+[actions.reward]
+coins = 5
+cooldown_secs = 60.0
+cooldown_group = "arch_sync"
+if_any_below = { freshness = 85.0, stability = 85.0 }
+
+[[actions]]
+id = "paccache_clean"
+group = "quick_cmds"
+mode = "instant"
+name = "paccache -rk2"
+short_name = "Cache"
+subtitle = { pl = "++czysty cache", en = "++clean cache" }
+tooltip = { pl = "Wirtualne sprzątanie starych archiwów .pkg.tar.zst", en = "Virtual cleanup of old .pkg.tar.zst archives" }
+icon = "icons/paccache.svg"
+gtk_icon = "user-trash-symbolic"
+emoji = "🧹"
+cooldown_secs = 28.0
+duration_secs = 2.3
+squash_y = 0.93
+animation = "groom"
+fallback_animations = ["idle"]
+state_label = { pl = "Czyści /var/cache/pacman", en = "Cleaning pacman cache" }
+sound = "cache_clean"
+particle = "sparkle"
+particle_color = "#F5C211"
+effects = { cache = 22.0, stability = 2.0 }
+[actions.reward]
+coins = 4
+cooldown_secs = 60.0
+cooldown_group = "arch_clean"
+if_any_below = { cache = 85.0 }
+
+[[actions]]
+id = "ping_mirrors"
+group = "quick_cmds"
+mode = "instant"
+name = { pl = "Odśwież mirrory", en = "Refresh Mirrors" }
+short_name = { pl = "Mirrory", en = "Mirrors" }
+subtitle = { pl = "+mirrory · +zen", en = "+mirrors · +zen" }
+tooltip = { pl = "Wirtualny szybki test listy mirrorów", en = "Virtual quick mirrorlist check" }
+icon = "icons/reflector.svg"
+gtk_icon = "network-transmit-receive-symbolic"
+emoji = "🌐"
+cooldown_secs = 28.0
+duration_secs = 2.2
+squash_y = 0.94
+animation = "focus"
+fallback_animations = ["idle"]
+state_label = { pl = "Sprawdza mirrory", en = "Checking mirrors" }
+sound = "pacman_sync"
+particle = "badge"
+particle_color = "#5CC8A4"
+effects = { mirrors = 18.0, stability = 2.0 }
+[actions.reward]
+coins = 4
+cooldown_secs = 60.0
+cooldown_group = "arch_mirrors"
+if_any_below = { mirrors = 85.0 }
+
+# --- Care & Wiki Tiles ---
+
+[[actions]]
+id = "pet_arch"
+group = "care"
+mode = "instant"
+name = { pl = "Pogłaszcz (btw)", en = "Pet (btw)" }
+short_name = { pl = "Głaszcz", en = "Pet" }
+subtitle = { pl = "+zen i uptime", en = "+uptime & zen" }
+icon = "heart"
+gtk_icon = "emote-love-symbolic"
+emoji = "💙"
+cooldown_secs = 20.0
+duration_secs = 1.9
+squash_y = 0.91
+animation = "petted"
+fallback_animations = ["idle"]
+state_label = { pl = "Zadowolony Arch (>ω<)", en = "Happy Arch (>ω<)" }
+sound = "happy"
+particle = "hearts"
+effects = { stability = 8.0 }
+[actions.reward]
+coins = 3
+cooldown_secs = 15.0
+
+[[actions]]
+id = "read_wiki"
+group = "care"
+mode = "toggle_state"
+name = { pl = "Czytaj Arch Wiki", en = "Read Arch Wiki" }
+short_name = { pl = "Arch Wiki", en = "Arch Wiki" }
+active_name = { pl = "Zamknij Wiki", en = "Close Wiki" }
+active_short_name = { pl = "Zamknij", en = "Close" }
+subtitle = { pl = "+zen · regeneracja", en = "+zen · recharge" }
+active_subtitle = { pl = "Czyta dokumentację", en = "Reading docs" }
+icon = "icons/arch_wiki.svg"
+active_icon = "sun"
+gtk_icon = "help-contents-symbolic"
+active_gtk_icon = "weather-clear-symbolic"
+emoji = "📖"
+cooldown_secs = 20.0
+animation = "reading_wiki"
+fallback_animations = ["focus", "sit", "idle"]
+exit_animation = "stretch"
+exit_duration_secs = 1.5
+state_label = { pl = "Czyta Arch Wiki", en = "Reading Arch Wiki" }
+sound = "typing_soft"
+exit_sound = "happy"
+ambient_sound = "typing_soft"
+ambient_interval_secs = [18.0, 32.0]
+particle = "code"
+particle_color = "#6AC5F3"
+per_sec_effects = { stability = 0.80, freshness = 0.08, mirrors = 0.06 }
+decay_multiplier = 0.35
+auto_exit_when = { need = "stability", gte = 98.0 }
+auto_enter_when = { need = "stability", lt = 20.0 }
+
+# --- Mini-game Launchers ---
+
+[[actions]]
+id = "mg_reflector"
+group = "minigames"
+mode = "minigame"
+minigame = "mirror_ping"
+name = "Reflector"
+short_name = "Reflector"
+subtitle = { pl = "++mirrory · refleks", en = "++mirrors · timing" }
+icon = "icons/reflector.svg"
+gtk_icon = "network-transmit-receive-symbolic"
+emoji = "📡"
+cooldown_secs = 40.0
+
+[[actions]]
+id = "mg_paccache"
+group = "minigames"
+mode = "minigame"
+minigame = "cache_sweep"
+name = { pl = "Czyszczenie Cache", en = "Cache Sweep" }
+short_name = { pl = "Cache", en = "Sweep" }
+subtitle = { pl = "++cache · klikaj .zst", en = "++cache · whack .zst" }
+icon = "icons/paccache.svg"
+gtk_icon = "user-trash-symbolic"
+emoji = "🧹"
+cooldown_secs = 40.0
+
+[[actions]]
+id = "mg_pacman_catch"
+group = "minigames"
+mode = "minigame"
+minigame = "pkg_catch"
+name = { pl = "Łap Pakiety", en = "Catch Packages" }
+short_name = { pl = "Pakiety", en = "Catch" }
+subtitle = { pl = "++aktualność · zręczność", en = "++freshness · arcade" }
+icon = "icons/pacman.svg"
+gtk_icon = "package-x-generic-symbolic"
+emoji = "📦"
+cooldown_secs = 40.0
+
+[[actions]]
+id = "mg_terminal_quiz"
+group = "minigames"
+mode = "minigame"
+minigame = "arch_quiz"
+name = { pl = "Sprint Terminala", en = "Terminal Sprint" }
+short_name = "Terminal"
+subtitle = { pl = "++zen · komendy Arch", en = "++zen · Arch cmds" }
+icon = "terminal"
+gtk_icon = "utilities-terminal-symbolic"
+emoji = "⌨️"
+cooldown_secs = 45.0
+
+# --- Declarative Mini-games (all 4 templates) ---
+
+[[minigames]]
+id = "mirror_ping"
+template = "timing_bar"
+title = { pl = "Reflector — Wybierz najszybszy mirror!", en = "Reflector — Lock the Fastest Mirror!" }
+instruction = { pl = "Zatrzymaj wskaźnik w zielonej strefie, aby zsynchronizować mirrory.", en = "Stop the marker inside the target zone to lock low-latency mirrors." }
+accent_color = "#1793D1"
+min_effects = { mirrors = 8.0, stability = 2.0 }
+max_effects = { mirrors = 36.0, stability = 10.0 }
+min_coins = 3
+max_coins = 14
+sound_win = "minigame_win"
+sound_fail = "minigame_fail"
+[minigames.params]
+rounds = 4
+speed = 1.18
+target_width = 0.24
+shrink_per_round = 0.03
+labels = ["pl.mirror.archlinux.org", "de.mirror.archlinux.org", "nl.mirror.archlinux.org", "se.mirror.archlinux.org"]
+
+[[minigames]]
+id = "cache_sweep"
+template = "whack_targets"
+title = { pl = "paccache -r — Sprzątanie Cache", en = "paccache -r — Cache Sweep" }
+instruction = { pl = "Usuwaj stare archiwa .pkg.tar.zst i sieroty, ale nie ruszaj kernela!", en = "Clear old .pkg.tar.zst archives & orphans, but don't touch the kernel!" }
+accent_color = "#F5C211"
+min_effects = { cache = 8.0 }
+max_effects = { cache = 36.0, stability = 8.0 }
+min_coins = 3
+max_coins = 14
+sound_win = "minigame_win"
+sound_fail = "minigame_fail"
+[minigames.params]
+duration_secs = 15.0
+grid_cols = 3
+grid_rows = 3
+spawn_interval_ms = 720
+target_ttl_ms = 1400
+target_score = 10
+good_items = [
+    { label = "old.pkg.zst", icon = "trash", emoji = "🗑️", color = "#F5C211" },
+    { label = { pl = "sierota", en = "orphan" }, icon = "package", emoji = "📦", color = "#6AC5F3" },
+    { label = "cache.tmp", icon = "wrench", emoji = "🧹", color = "#5CC8A4" },
+]
+bad_items = [
+    { label = "vmlinuz-linux", icon = "shield", emoji = "🛡️", color = "#E05263" },
+    { label = "pacman.db", icon = "warning", emoji = "⚠️", color = "#E05263" },
+]
+
+[[minigames]]
+id = "pkg_catch"
+template = "catch_drop"
+title = { pl = "pacman -Syu — Łap Pakiety!", en = "pacman -Syu — Catch Packages!" }
+instruction = { pl = "Łap świeże pakiety Archa i unikaj db.lck, błędów zależności oraz partial upgrade!", en = "Catch fresh Arch packages and dodge db.lck, broken deps, and partial upgrades!" }
+accent_color = "#1793D1"
+min_effects = { freshness = 8.0 }
+max_effects = { freshness = 34.0, stability = 8.0 }
+min_coins = 3
+max_coins = 14
+sound_win = "minigame_win"
+sound_fail = "minigame_fail"
+[minigames.params]
+duration_secs = 18.0
+player_label = "Arch"
+fall_speed = 185.0
+spawn_interval_ms = 600
+target_score = 10
+good_items = [
+    { label = "linux", icon = "cpu", emoji = "🐧", color = "#1793D1" },
+    { label = "linux-zen", icon = "cpu", emoji = "⚡", color = "#6AC5F3" },
+    { label = "linux-lts", icon = "shield", emoji = "🛡️", color = "#5CC8A4" },
+    { label = "pacman", icon = "update", emoji = "📦", color = "#FFD44A" },
+    { label = "glibc", icon = "package", emoji = "🧱", color = "#1793D1" },
+    { label = "systemd", icon = "wrench", emoji = "⚙️", color = "#6AC5F3" },
+    { label = "mesa", icon = "star", emoji = "✨", color = "#5CC8A4" },
+    { label = "vulkan", icon = "star", emoji = "🔺", color = "#9E84E4" },
+    { label = "wayland", icon = "star", emoji = "🌊", color = "#6AC5F3" },
+    { label = "hyprland", icon = "star", emoji = "💠", color = "#45D1FF" },
+    { label = "pipewire", icon = "star", emoji = "🎵", color = "#5CC8A4" },
+    { label = "neovim", icon = "terminal", emoji = "📝", color = "#63E685" },
+    { label = "fastfetch", icon = "terminal", emoji = "🖥️", color = "#1793D1" },
+    { label = "btop", icon = "cpu", emoji = "📊", color = "#9E84E4" },
+    { label = "kitty", icon = "terminal", emoji = "🐱", color = "#F5C211" },
+    { label = "zsh", icon = "terminal", emoji = "⌨️", color = "#6AC5F3" },
+    { label = "git", icon = "wrench", emoji = "🌿", color = "#5CC8A4" },
+    { label = "rustup", icon = "package", emoji = "🦀", color = "#F5C211" },
+    { label = "firefox", icon = "network", emoji = "🦊", color = "#1793D1" },
+    { label = "btrfs", icon = "package", emoji = "💾", color = "#9E84E4" },
+    { label = "yay", icon = "package", emoji = "💎", color = "#9E84E4" },
+    { label = "paru", icon = "package", emoji = "💎", color = "#A98CFF" },
+    { label = "tmux", icon = "terminal", emoji = "🪟", color = "#5CC8A4" },
+    { label = "gcc", icon = "wrench", emoji = "🛠️", color = "#6AC5F3" },
+]
+bad_items = [
+    { label = "db.lck!", icon = "warning", emoji = "🔒", color = "#E05263" },
+    { label = "-Sy trap", icon = "warning", emoji = "💥", color = "#E05263" },
+    { label = "bad dep", icon = "warning", emoji = "⚠️", color = "#FF7B54" },
+    { label = "sig err", icon = "warning", emoji = "🔑", color = "#E05263" },
+    { label = "404 pkg", icon = "warning", emoji = "❌", color = "#FF7B54" },
+    { label = "conflict", icon = "warning", emoji = "🔥", color = "#E05263" },
+    { label = "segfault", icon = "warning", emoji = "💀", color = "#E05263" },
+]
+
+[[minigames]]
+id = "arch_quiz"
+template = "command_type"
+title = { pl = "Sprint Terminala Arch", en = "Arch Terminal Sprint" }
+instruction = { pl = "Wpisz lub wybierz właściwą komendę Arch Linux (czysto wirtualny quiz!).", en = "Type or pick the right Arch Linux command (purely virtual quiz!)." }
+accent_color = "#9E84E4"
+min_effects = { stability = 8.0, freshness = 4.0 }
+max_effects = { stability = 30.0, freshness = 14.0 }
+min_coins = 4
+max_coins = 16
+sound_win = "minigame_win"
+sound_fail = "minigame_fail"
+[minigames.params]
+mode = "type_or_choice"
+rounds = 5
+time_per_round_secs = 14.0
+prompts = [
+    { prompt = { pl = "Pełna aktualizacja systemu", en = "Full system upgrade" }, answer = "pacman -Syu", distractors = ["pacman -Rns", "pacman -Qs"] },
+    { prompt = { pl = "Usuń pakiet wraz z nieużywanymi zależnościami", en = "Remove package and unused dependencies" }, answer = "pacman -Rns", distractors = ["pacman -Syu", "pacman -Si"] },
+    { prompt = { pl = "Wyszukaj pakiet w repozytoriach zdalnych", en = "Search remote repositories for a package" }, answer = "pacman -Ss", distractors = ["pacman -Qi", "pacman -U"] },
+    { prompt = { pl = "Wylistuj osierocone pakiety (orphans)", en = "List orphaned packages" }, answer = "pacman -Qdtq", distractors = ["pacman -Syy", "pacman -Sc"] },
+    { prompt = { pl = "Sprawdź, który pakiet jest właścicielem pliku", en = "Find which package owns a file" }, answer = "pacman -Qo", distractors = ["pacman -Qe", "pacman -Ss"] },
+    { prompt = { pl = "Wylistuj pakiety zainstalowane jawnie", en = "List explicitly installed packages" }, answer = "pacman -Qe", distractors = ["pacman -Qd", "pacman -Qm"] },
+    { prompt = { pl = "Wyczyść cache pacmana (zostaw 2 wersje)", en = "Clean pacman cache (keep 2 versions)" }, answer = "paccache -rk2", distractors = ["pacman -Syu", "reflector --list"] },
+    { prompt = { pl = "Zaktualizuj wyłącznie pakiety z AUR (yay)", en = "Upgrade AUR packages only (yay)" }, answer = "yay -Sua", distractors = ["yay -Yc", "pacman -Sy"] },
+    { prompt = { pl = "Zaktualizuj system i AUR używając paru", en = "Upgrade system and AUR using paru" }, answer = "paru -Syu", distractors = ["paru -Rns", "paru -Qs"] },
+    { prompt = { pl = "Zbuduj i zainstaluj paczkę lokalnie z PKGBUILD", en = "Build and install a package from PKGBUILD" }, answer = "makepkg -si", distractors = ["make install", "pacman -S"] },
+    { prompt = { pl = "Przebuduj wszystkie obrazy initramfs", en = "Regenerate all initramfs presets" }, answer = "mkinitcpio -P", distractors = ["grub-install", "uname -r"] },
+    { prompt = { pl = "Wejdź w chroot zamontowanego systemu Arch", en = "Chroot into a mounted Arch system" }, answer = "arch-chroot /mnt", distractors = ["mount /mnt", "su - root"] },
+    { prompt = { pl = "Zainstaluj bazę przy instalacji Archa", en = "Bootstrap base packages during install" }, answer = "pacstrap /mnt base", distractors = ["pacman -S base", "genfstab /mnt"] },
+    { prompt = { pl = "Wygeneruj plik fstab z UUID dla /mnt", en = "Generate fstab using UUIDs for /mnt" }, answer = "genfstab -U /mnt", distractors = ["blkid /mnt", "lsblk -f"] },
+    { prompt = { pl = "Pobierz 10 najnowszych mirrorów (reflector)", en = "Fetch 10 latest mirrors (reflector)" }, answer = "reflector --latest 10", distractors = ["pacman -Syy", "ping archlinux.org"] },
+    { prompt = { pl = "Włącz i od razu uruchom usługę systemd", en = "Enable and start a systemd service now" }, answer = "systemctl enable --now", distractors = ["systemctl status", "systemctl mask"] },
+    { prompt = { pl = "Pokaż błędy z bieżącego rozruchu (journald)", en = "Show errors from the current boot (journald)" }, answer = "journalctl -p err -b", distractors = ["dmesg -c", "systemctl --failed"] },
+    { prompt = { pl = "Załaduj oficjalne klucze PGP Arch Linux", en = "Populate official Arch Linux PGP keys" }, answer = "pacman-key --populate", distractors = ["gpg --import", "pacman -Sy"] },
+    { prompt = { pl = "Bezpiecznie sprawdź dostępne aktualizacje", en = "Safely check for pending updates" }, answer = "checkupdates", distractors = ["pacman -Sy", "uname -a"] },
+    { prompt = { pl = "Pokaż info o systemie (\"I use Arch, btw\")", en = "Display system info (\"I use Arch, btw\")" }, answer = "fastfetch", distractors = ["lsmod", "hostnamectl"] },
+]
+
+# --- Gameplay Hooks (Toys, Head Rub, Pomodoro) ---
+
+[hooks.head_rub]
+effects = { stability = 3.0 }
+animation = "petted"
+fallback_animations = ["idle"]
+duration_secs = 1.4
+sound = "happy"
+particle = "hearts"
+reward_coins = 3
+reward_cooldown_secs = 20.0
+
+[hooks.laser_pounce]
+effects = { stability = 2.0, mirrors = 0.8 }
+
+[hooks.ball_bat]
+effects = { stability = 2.0, cache = 0.8 }
+
+[hooks.in_box]
+per_sec_effects = { stability = 0.35, mirrors = 0.15 }
+
+[hooks.pomodoro_work_complete]
+effects = { stability = 8.0, freshness = 5.0, mirrors = 3.0 }

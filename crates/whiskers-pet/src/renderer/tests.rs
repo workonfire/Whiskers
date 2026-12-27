@@ -1,0 +1,375 @@
+use super::*;
+use std::collections::HashMap;
+use whiskers_assets::{
+    CharacterIcons, CharacterManifest, CharacterMeta, LoadedCharacter, LoadedSkin, RenderMode,
+    SkinManifest, SkinMeta, SkinPalette, SoundsManifest, VoiceProfile, WardrobeManifest,
+    WardrobeSprites,
+};
+use whiskers_core::{CharacterHooks, CoinPopup, Vec2};
+
+fn default_kitten() -> ResolvedCharacter {
+    let kitten = LoadedCharacter::builtin_kitten();
+    let skin = kitten.resolve_skin("default");
+    ResolvedCharacter {
+        manifest: kitten.manifest,
+        character_root: None,
+        skin,
+        wardrobe: kitten.wardrobe,
+        icons: kitten.icons,
+    }
+}
+
+fn sample_frame(state: PetState) -> PetAnimationFrame {
+    let grounded = !matches!(state, PetState::Falling | PetState::Dragged);
+    PetAnimationFrame {
+        state,
+        facing: Facing::Right,
+        state_time: 0.3,
+        total_time: 0.4,
+        dangle_angle: 0.0,
+        squash_y: 1.0,
+        eye_look: Vec2::ZERO,
+        is_blinking: false,
+        grounded,
+        opacity: 1.0,
+        bubble: None,
+        coin_popup: None,
+        laser_dot_local: None,
+        yarn_ball_local: None,
+        outfit: String::new(),
+        accessory: String::new(),
+        color_variant: "default".into(),
+    }
+}
+
+#[test]
+fn renders_builtin_characters_key_states() {
+    for character in [ResolvedCharacter::builtin_default(), default_kitten()] {
+        let mut renderer = PetRenderer::new(1.0, character);
+        for state in [
+            PetState::Idle,
+            PetState::Walking,
+            PetState::Sleeping,
+            PetState::Dragged,
+            PetState::InBox,
+            PetState::PerchingOnWindow,
+        ] {
+            let frame = sample_frame(state.clone());
+            renderer.render(&frame);
+            assert!(
+                !renderer.compute_input_rects().is_empty(),
+                "rendered frame for {state:?} should be non-empty"
+            );
+        }
+        assert_eq!(renderer.data()[3], 0);
+    }
+}
+
+#[test]
+fn dirty_frame_check_skips_unchanged_sprite_frame_and_redraws_on_change() {
+    let mut renderer = PetRenderer::new(1.0, ResolvedCharacter::builtin_default());
+    let mut frame = sample_frame(PetState::Idle);
+    frame.state_time = 0.0;
+    frame.total_time = 0.0;
+    frame.outfit = "hoodie".into();
+    frame.accessory = "none".into();
+
+    assert!(renderer.needs_render(&frame, false));
+    renderer.render(&frame);
+
+    // Same sprite frame index with no animated overlay skips redraw even when render_due is true.
+    frame.state_time = 0.05;
+    assert!(!renderer.needs_render(&frame, true));
+
+    // Advancing to the next sprite frame triggers a redraw.
+    frame.state_time = 0.25;
+    assert!(renderer.needs_render(&frame, false));
+
+    // Equipping a different outfit triggers an immediate redraw.
+    renderer.render(&frame);
+    frame.outfit = "cape".into();
+    assert!(renderer.needs_render(&frame, false));
+}
+
+#[test]
+fn switching_to_non_square_sprite_character_resizes_and_uses_fallbacks() {
+    let mut renderer = PetRenderer::new(1.0, ResolvedCharacter::builtin_default());
+    assert_eq!((renderer.width(), renderer.height()), (160, 160));
+
+    let sheet = SpriteSheet {
+        width: 32,
+        height: 24,
+        frame_width: 16,
+        frame_height: 24,
+        frame_count: 2,
+        rgba_premultiplied: vec![200u8; 32 * 24 * 4],
+    };
+    let mut sheets = HashMap::new();
+    sheets.insert("idle".to_string(), sheet);
+
+    let custom = ResolvedCharacter {
+        manifest: CharacterManifest {
+            character: CharacterMeta {
+                id: "pixel-buddy".into(),
+                name: "Pixel Buddy".into(),
+                name_pl: None,
+                name_en: None,
+                category: None,
+                category_pl: None,
+                category_en: None,
+                author: "test".into(),
+                version: "0.1.0".into(),
+                schema_version: 1,
+                default_skin: "default".into(),
+                render_mode: RenderMode::SpriteSheet,
+                base_width: 128,
+                base_height: 96,
+                pixel_art: true,
+                supports_wardrobe: false,
+                voice_profile: VoiceProfile::Cute,
+                default_facing: Facing::Right,
+            },
+            hitboxes: None,
+            anchors: None,
+            palette: SkinPalette::default(),
+            animations: HashMap::new(),
+            wardrobe: WardrobeManifest::default(),
+            needs: Vec::new(),
+            action_groups: Vec::new(),
+            actions: Vec::new(),
+            hooks: CharacterHooks::default(),
+            sounds: SoundsManifest::default(),
+            minigames: Vec::new(),
+        },
+        character_root: None,
+        skin: LoadedSkin {
+            manifest: SkinManifest {
+                skin: SkinMeta {
+                    id: "default".into(),
+                    name: "Default".into(),
+                    name_pl: None,
+                    name_en: None,
+                    author: "test".into(),
+                    version: "0.1.0".into(),
+                },
+                palette: SkinPalette::default(),
+                animations: HashMap::new(),
+                outfit_remap: HashMap::new(),
+            },
+            root_dir: None,
+            sheets,
+        },
+        wardrobe: WardrobeSprites::default(),
+        icons: CharacterIcons::default(),
+    };
+
+    renderer.set_character(custom);
+    assert_eq!((renderer.width(), renderer.height()), (128, 96));
+
+    let mut frame = sample_frame(PetState::Mischief);
+    frame.facing = Facing::Left;
+    frame.bubble = Some(BubbleKind::Hearts);
+    frame.color_variant = String::new();
+    renderer.render(&frame);
+    assert!(!renderer.compute_input_rects().is_empty());
+}
+
+#[test]
+fn renders_coin_popup_rainbow_and_shiny_tier_effects() {
+    let mut renderer = PetRenderer::new(1.0, ResolvedCharacter::builtin_default());
+    let mut frame = sample_frame(PetState::Idle);
+    frame.state_time = 0.0;
+    frame.coin_popup = Some(CoinPopup {
+        amount: 35,
+        progress: 0.35,
+    });
+    frame.outfit = "royal_cape".into();
+    frame.accessory = "rainbow_scarf".into();
+    frame.color_variant = "prism_rainbow".into();
+
+    renderer.render(&frame);
+    let first_pixels = renderer.data().to_vec();
+    assert!(!renderer.compute_input_rects().is_empty());
+
+    // Animated tier effects & coin popup request redraw when render_due is true.
+    assert!(renderer.needs_render(&frame, true));
+
+    // Advancing time produces visibly different shimmer/sparkle/popup pixels.
+    frame.total_time = 1.1;
+    frame.coin_popup = Some(CoinPopup {
+        amount: 35,
+        progress: 0.70,
+    });
+    renderer.render(&frame);
+    assert_ne!(renderer.data(), first_pixels.as_slice());
+}
+
+#[test]
+fn coin_popup_is_legibly_sized_and_unclipped_at_default_scale() {
+    // At default 1.0x scale (effective render scale 0.5 -> 80x80 px window),
+    // the coin reward pill should span a clearly readable height and stay inside top/side bounds.
+    let mut renderer = PetRenderer::new(0.5, ResolvedCharacter::builtin_default());
+    let base_frame = sample_frame(PetState::Idle);
+    renderer.render(&base_frame);
+    let without_popup = renderer.data().to_vec();
+
+    let mut popup_frame = base_frame.clone();
+    popup_frame.coin_popup = Some(CoinPopup {
+        amount: 35,
+        progress: 0.5,
+    });
+    renderer.render(&popup_frame);
+    let with_popup = renderer.data();
+
+    let w = renderer.width() as usize;
+    let h = renderer.height() as usize;
+    let mut min_x = w;
+    let mut max_x = 0usize;
+    let mut min_y = h;
+    let mut max_y = 0usize;
+    for y in 0..h {
+        for x in 0..w {
+            let off = (y * w + x) * 4;
+            if with_popup[off..off + 4] != without_popup[off..off + 4] {
+                min_x = min_x.min(x);
+                max_x = max_x.max(x);
+                min_y = min_y.min(y);
+                max_y = max_y.max(y);
+            }
+        }
+    }
+
+    let popup_w = max_x.saturating_sub(min_x) + 1;
+    let popup_h = max_y.saturating_sub(min_y) + 1;
+    assert!(popup_w >= 44, "expected coin popup width >= 44px at 1.0x, got {popup_w}px");
+    assert!(popup_h >= 18, "expected coin popup height >= 18px at 1.0x, got {popup_h}px");
+    assert!(min_x > 0 && max_x + 1 < w, "coin popup clipped horizontally: {min_x}..={max_x}");
+    assert!(min_y > 0, "coin popup clipped at top edge: min_y={min_y}");
+}
+
+#[test]
+fn need_speech_bubbles_render_legibly_unclipped_and_localized_at_default_scale() {
+    let mut renderer = PetRenderer::new(0.5, ResolvedCharacter::builtin_default());
+    let base_frame = sample_frame(PetState::Idle);
+    renderer.render(&base_frame);
+    let without_bubble = renderer.data().to_vec();
+
+    let w = renderer.width() as usize;
+    let h = renderer.height() as usize;
+
+    let mut rendered_pl: Vec<Vec<u8>> = Vec::new();
+    for lang in [Language::Pl, Language::En] {
+        renderer.set_language(lang);
+        for bubble in [
+            BubbleKind::Hungry,
+            BubbleKind::Sleepy,
+            BubbleKind::Lonely,
+            BubbleKind::Dirty,
+        ] {
+            let mut frame = base_frame.clone();
+            frame.bubble = Some(bubble.clone());
+            renderer.render(&frame);
+            let pixels = renderer.data();
+
+            let mut min_x = w;
+            let mut max_x = 0usize;
+            let mut min_y = h;
+            let mut max_y = 0usize;
+            for y in 0..h {
+                for x in 0..w {
+                    let off = (y * w + x) * 4;
+                    if pixels[off..off + 4] != without_bubble[off..off + 4] {
+                        min_x = min_x.min(x);
+                        max_x = max_x.max(x);
+                        min_y = min_y.min(y);
+                        max_y = max_y.max(y);
+                    }
+                }
+            }
+
+            let bw = max_x.saturating_sub(min_x) + 1;
+            let bh = max_y.saturating_sub(min_y) + 1;
+            assert!(
+                bw >= 34,
+                "expected {bubble:?} ({lang:?}) bubble width >= 34px at 1.0x, got {bw}px"
+            );
+            assert!(
+                bh >= 16,
+                "expected {bubble:?} ({lang:?}) bubble height >= 16px at 1.0x, got {bh}px"
+            );
+            assert!(
+                min_x > 0 && max_x + 1 < w,
+                "{bubble:?} ({lang:?}) bubble clipped horizontally: {min_x}..={max_x} (w={w})"
+            );
+            assert!(
+                min_y > 0,
+                "{bubble:?} ({lang:?}) bubble clipped at top edge: min_y={min_y}"
+            );
+
+            if lang == Language::Pl {
+                rendered_pl.push(pixels.to_vec());
+            }
+        }
+    }
+
+    // All 4 need bubbles produce distinct visual output.
+    for i in 0..rendered_pl.len() {
+        for j in (i + 1)..rendered_pl.len() {
+            assert_ne!(
+                rendered_pl[i], rendered_pl[j],
+                "need bubbles {i} and {j} should render distinctly"
+            );
+        }
+    }
+
+    // Switching language invalidates the render signature and changes rendered pixels.
+    let mut frame = base_frame.clone();
+    frame.bubble = Some(BubbleKind::Hungry);
+    renderer.set_language(Language::Pl);
+    renderer.render(&frame);
+    let pl_pixels = renderer.data().to_vec();
+    assert!(!renderer.needs_render(&frame, false));
+
+    renderer.set_language(Language::En);
+    assert!(renderer.needs_render(&frame, false));
+    renderer.render(&frame);
+    assert_ne!(renderer.data(), pl_pixels.as_slice());
+}
+
+#[test]
+fn declarative_action_uses_animation_fallback_chain_and_renders_custom_bubbles() {
+    use whiskers_core::{LocalizedText, ParticleKind};
+
+    let mut renderer = PetRenderer::new(0.5, ResolvedCharacter::builtin_default());
+    let mut frame = sample_frame(PetState::ActionPlaying {
+        action_id: "pacman_syu".into(),
+        animation: "nonexistent_updating".into(),
+        fallback_animations: vec!["eat".into(), "idle".into()],
+        particle: ParticleKind::Code,
+        particle_color: None,
+    });
+
+    // Missing `nonexistent_updating` must fall back to declared `eat` sheet (not `idle`).
+    let (resolved_name, _, _) = renderer
+        .resolve_sheet_for_frame(&frame)
+        .expect("should resolve fallback animation");
+    assert_eq!(resolved_name, "eat");
+
+    // Custom NeedAlert speech bubble renders cleanly with non-empty pixels.
+    frame.bubble = Some(BubbleKind::NeedAlert {
+        need_id: "freshness".into(),
+        text: LocalizedText::en_pl("pacman -Syu!", "Aktualizuj!"),
+        color_rgb: [0x17, 0x93, 0xD1],
+    });
+    renderer.set_language(Language::Pl);
+    renderer.render(&frame);
+    assert!(!renderer.compute_input_rects().is_empty());
+
+    // Code and ActionBadge particles render without panicking.
+    frame.bubble = Some(BubbleKind::Code);
+    renderer.render(&frame);
+    frame.bubble = Some(BubbleKind::ActionBadge {
+        color_rgb: [0x17, 0x93, 0xD1],
+    });
+    renderer.render(&frame);
+}

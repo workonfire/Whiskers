@@ -1,0 +1,15 @@
+{
+  "uuid": "whiskers-helper@wzium.eu",
+  "name": "Whiskers Window Helper",
+  "description": "Lightweight D-Bus window positioning helper for Whiskers desktop pet on GNOME Wayland (zero XWayland).",
+  "shell-version": [
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "version": 4,
+  "url": "https://github.com/workonfire/Whiskers"
+}

@@ -1,0 +1,700 @@
+[character]
+id = "gentoo"
+name = "Gentoo"
+name_pl = "Gentoo"
+name_en = "Gentoo"
+category = "linux_distros"
+author = "Whiskers"
+version = "0.1.0"
+schema_version = 2
+default_skin = "default"
+render_mode = "sprite_sheet"
+base_width = 160
+base_height = 160
+pixel_art = true
+supports_wardrobe = false
+voice_profile = "cute"
+default_facing = "right"
+
+[palette]
+outline = [46, 37, 75, 255]
+hair_main = [142, 135, 190, 255]
+hair_shade = [114, 106, 165, 255]
+ear_inner = [82, 70, 120, 255]
+skin = [236, 234, 247, 255]
+hoodie = [82, 70, 120, 255]
+hoodie_accent = [171, 165, 216, 255]
+shorts = [46, 37, 75, 255]
+eye_iris = [110, 96, 154, 255]
+eye_dark = [82, 70, 120, 255]
+
+[hitboxes.head]
+x = 26
+y = 22
+width = 104
+height = 68
+
+[hitboxes.body]
+x = 26
+y = 88
+width = 106
+height = 58
+
+[anchors]
+bubble_x = 78
+bubble_y = 22
+perch_foot_offset = 10
+
+# --- Sprite-Sheet Animations (80x80 pixel-art SVG per frame) ---
+
+[animations.idle]
+frames = 4
+fps = 5.0
+looping = true
+sprite_sheet = "sprites/idle.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.walk]
+frames = 4
+fps = 8.0
+looping = true
+sprite_sheet = "sprites/walk.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.run]
+frames = 4
+fps = 12.0
+looping = true
+sprite_sheet = "sprites/run.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.sit]
+frames = 4
+fps = 4.0
+looping = true
+sprite_sheet = "sprites/sit.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.stretch]
+frames = 4
+fps = 5.0
+looping = true
+sprite_sheet = "sprites/stretch.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.dragged]
+frames = 2
+fps = 8.0
+looping = true
+sprite_sheet = "sprites/dragged.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.fall]
+frames = 2
+fps = 10.0
+looping = true
+sprite_sheet = "sprites/fall.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.land]
+frames = 2
+fps = 8.0
+looping = false
+sprite_sheet = "sprites/land.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.petted]
+frames = 4
+fps = 7.0
+looping = true
+sprite_sheet = "sprites/petted.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.eat]
+frames = 4
+fps = 8.0
+looping = true
+sprite_sheet = "sprites/eat.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.sleep]
+frames = 4
+fps = 3.0
+looping = true
+sprite_sheet = "sprites/sleep.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.groom]
+frames = 4
+fps = 6.0
+looping = true
+sprite_sheet = "sprites/groom.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.focus]
+frames = 4
+fps = 4.0
+looping = true
+sprite_sheet = "sprites/focus.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.mischief]
+frames = 4
+fps = 8.0
+looping = true
+sprite_sheet = "sprites/mischief.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.in_box]
+frames = 4
+fps = 4.0
+looping = true
+sprite_sheet = "sprites/in_box.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.perch]
+frames = 4
+fps = 4.0
+looping = true
+sprite_sheet = "sprites/perch.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.compiling]
+frames = 4
+fps = 8.0
+looping = true
+sprite_sheet = "sprites/compiling.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.cooling]
+frames = 4
+fps = 4.0
+looping = true
+sprite_sheet = "sprites/cooling.svg"
+frame_width = 80
+frame_height = 80
+
+# --- Declarative Sound Mappings ---
+
+[sounds]
+fallback_voice_profile = "cute"
+happy = ["sounds/gentoo_happy_1.wav", "sounds/gentoo_happy_2.wav"]
+emerge_compile = ["sounds/emerge_compile_1.wav", "sounds/emerge_compile_2.wav"]
+use_toggle = ["sounds/use_toggle_1.wav", "sounds/use_toggle_2.wav"]
+depclean = ["sounds/depclean_1.wav", "sounds/depclean_2.wav"]
+cool_breeze = "sounds/cool_breeze_*.wav"
+minigame_win = "sounds/minigame_win.wav"
+minigame_fail = "sounds/minigame_fail.wav"
+
+# --- Declarative Virtual Tamagotchi Needs (v2) ---
+
+[[needs]]
+id = "world"
+name = { pl = "Świat (@world)", en = "@world Freshness" }
+short_name = "@world"
+icon = "icons/portage.svg"
+gtk_icon = "software-update-available-symbolic"
+emoji = "⚙️"
+color = "#6E56CF"
+initial = 85.0
+min_floor = 10.0
+decay_per_sec = 0.017
+focus_decay_scale = 0.5
+offline_decay_per_sec = 0.006
+offline_min_floor = 16.0
+warn_below = 30.0
+sulk_below = 16.0
+bubble = "emerge @world!"
+status_high = { pl = "Świeżo skompilowany!", en = "Freshly compiled!" }
+status_mid = { pl = "Czekają nowe ebuildy", en = "New ebuilds waiting" }
+status_low = { pl = "Pora na emerge -auDN @world!", en = "Time for emerge -auDN @world!" }
+
+[[needs]]
+id = "thermals"
+name = { pl = "Chłodzenie CPU", en = "CPU Thermals" }
+short_name = { pl = "CPU °C", en = "CPU °C" }
+icon = "icons/thermals.svg"
+gtk_icon = "weather-snow-symbolic"
+emoji = "❄️"
+color = "#4CC9F0"
+initial = 86.0
+min_floor = 10.0
+decay_per_sec = 0.014
+focus_decay_scale = 0.45
+offline_decay_per_sec = 0.004
+offline_min_floor = 18.0
+warn_below = 30.0
+sulk_below = 15.0
+bubble = { pl = "Gorący CPU! 95°C!", en = "CPU toasty! 95°C!" }
+status_high = { pl = "Chłodne 38°C", en = "Chill 38°C" }
+status_mid = { pl = "Wentylatory szumią", en = "Fans spinning up" }
+status_low = { pl = "Throttling! Schłodź CPU!", en = "Throttling! Cool the CPU!" }
+
+[[needs]]
+id = "use_flags"
+name = { pl = "Flagi USE", en = "USE Flags" }
+short_name = "USE"
+icon = "icons/use_flags.svg"
+gtk_icon = "preferences-system-symbolic"
+emoji = "🎛️"
+color = "#B794F4"
+initial = 84.0
+min_floor = 10.0
+decay_per_sec = 0.012
+focus_decay_scale = 0.5
+offline_decay_per_sec = 0.005
+offline_min_floor = 16.0
+warn_below = 30.0
+bubble = { pl = "Uporządkuj USE!", en = "Tidy USE flags!" }
+status_high = { pl = "Idealny make.conf!", en = "Pristine make.conf!" }
+status_mid = { pl = "Czas przejrzeć flagi USE", en = "Review USE flags soon" }
+status_low = { pl = "Bałagan w package.use!", en = "Messy package.use!" }
+
+[[needs]]
+id = "zen"
+name = { pl = "Radość Kompilacji", en = "Compile Zen" }
+short_name = "Zen"
+icon = "icons/handbook.svg"
+gtk_icon = "emote-love-symbolic"
+emoji = "💜"
+color = "#F5A3B7"
+initial = 86.0
+min_floor = 10.0
+decay_per_sec = 0.013
+focus_decay_scale = 0.45
+offline_decay_per_sec = 0.005
+offline_min_floor = 16.0
+warn_below = 30.0
+sulk_below = 18.0
+bubble = { pl = "Gentoo Handbook!", en = "Gentoo Handbook!" }
+status_high = { pl = "-O2 -march=native >ω<", en = "-O2 -march=native >ω<" }
+status_mid = { pl = "Chce trochę uwagi", en = "Could use some love" }
+status_low = { pl = "Zmęczony kompilacją!", en = "Compiler fatigue!" }
+
+# --- Named Action Groups ---
+
+[[action_groups]]
+id = "portage_cmds"
+title = { pl = "Portage i kompilacja", en = "Portage & Compile" }
+style = "strip"
+show_in_quick_menu = true
+quick_menu_max_items = 4
+
+[[action_groups]]
+id = "care"
+title = { pl = "Opieka i chłodzenie", en = "Care & Cooling" }
+style = "tiles"
+show_in_quick_menu = true
+quick_menu_max_items = 2
+
+[[action_groups]]
+id = "minigames"
+title = { pl = "Mini-gierki", en = "Mini-games" }
+style = "tiles"
+show_in_quick_menu = true
+quick_menu_max_items = 4
+
+# --- Strip Actions: Quick Virtual Portage Commands ---
+
+[[actions]]
+id = "emerge_world"
+group = "portage_cmds"
+mode = "instant"
+name = "emerge @world"
+short_name = "@world"
+subtitle = { pl = "++@world · -CPU °C", en = "++@world · -CPU °C" }
+tooltip = { pl = "Wirtualna kompilacja aktualizacji ze źródeł (-auDN @world)", en = "Virtual source build upgrade (-auDN @world)" }
+icon = "icons/portage.svg"
+gtk_icon = "software-update-available-symbolic"
+emoji = "⚙️"
+cooldown_secs = 28.0
+duration_secs = 2.8
+squash_y = 0.92
+animation = "compiling"
+fallback_animations = ["focus", "idle"]
+state_label = { pl = "Kompiluje @world...", en = "Compiling @world..." }
+sound = "emerge_compile"
+particle = "code"
+particle_color = "#B794F4"
+effects = { world = 22.0, thermals = -8.0, zen = 4.0 }
+[actions.reward]
+coins = 5
+cooldown_secs = 60.0
+cooldown_group = "gentoo_build"
+if_any_below = { world = 85.0 }
+
+[[actions]]
+id = "emerge_sync"
+group = "portage_cmds"
+mode = "instant"
+name = "emerge --sync"
+short_name = "--sync"
+subtitle = { pl = "+@world · +USE", en = "+@world · +USE" }
+tooltip = { pl = "Wirtualna synchronizacja drzewa Portage", en = "Virtual Portage tree sync" }
+icon = "icons/cflags.svg"
+gtk_icon = "emblem-synchronizing-symbolic"
+emoji = "🔄"
+cooldown_secs = 28.0
+duration_secs = 2.4
+squash_y = 0.94
+animation = "focus"
+fallback_animations = ["idle"]
+state_label = { pl = "Synchronizuje Portage", en = "Syncing Portage tree" }
+sound = "use_toggle"
+particle = "badge"
+particle_color = "#6E56CF"
+effects = { world = 12.0, use_flags = 8.0, thermals = -2.0 }
+[actions.reward]
+coins = 4
+cooldown_secs = 60.0
+cooldown_group = "gentoo_build"
+if_any_below = { world = 85.0, use_flags = 85.0 }
+
+[[actions]]
+id = "tune_use"
+group = "portage_cmds"
+mode = "instant"
+name = { pl = "Strojenie USE", en = "Tune USE Flags" }
+short_name = "USE"
+subtitle = { pl = "++flagi USE · +zen", en = "++USE flags · +zen" }
+tooltip = { pl = "Wirtualne dopasowanie flag USE w make.conf", en = "Virtual USE flag tuning in make.conf" }
+icon = "icons/use_flags.svg"
+gtk_icon = "preferences-system-symbolic"
+emoji = "🎛️"
+cooldown_secs = 28.0
+duration_secs = 2.4
+squash_y = 0.91
+animation = "eat"
+fallback_animations = ["idle"]
+state_label = { pl = "Stroi flagi USE", en = "Tuning USE flags" }
+sound = "use_toggle"
+particle = "sparkle"
+particle_color = "#B794F4"
+effects = { use_flags = 20.0, zen = 4.0 }
+[actions.reward]
+coins = 4
+cooldown_secs = 60.0
+cooldown_group = "gentoo_use"
+if_any_below = { use_flags = 85.0 }
+
+[[actions]]
+id = "depclean"
+group = "portage_cmds"
+mode = "instant"
+name = "emerge --depclean"
+short_name = "Clean"
+subtitle = { pl = "+USE · +CPU °C", en = "+USE · +CPU °C" }
+tooltip = { pl = "Wirtualne czyszczenie zbędnych zależności", en = "Virtual cleanup of unused dependencies" }
+icon = "icons/depclean.svg"
+gtk_icon = "user-trash-symbolic"
+emoji = "🧹"
+cooldown_secs = 28.0
+duration_secs = 2.3
+squash_y = 0.93
+animation = "groom"
+fallback_animations = ["idle"]
+state_label = { pl = "Sprząta (--depclean)", en = "Cleaning (--depclean)" }
+sound = "depclean"
+particle = "sparkle"
+particle_color = "#FFD44A"
+effects = { use_flags = 14.0, thermals = 8.0, zen = 3.0 }
+[actions.reward]
+coins = 4
+cooldown_secs = 60.0
+cooldown_group = "gentoo_clean"
+if_any_below = { use_flags = 85.0, thermals = 85.0 }
+
+# --- Care & Cooling Tiles ---
+
+[[actions]]
+id = "pet_gentoo"
+group = "care"
+mode = "instant"
+name = { pl = "Pogłaszcz Gentoo", en = "Pet Gentoo" }
+short_name = { pl = "Głaszcz", en = "Pet" }
+subtitle = { pl = "+radość kompilacji", en = "+compile zen" }
+icon = "heart"
+gtk_icon = "emote-love-symbolic"
+emoji = "💜"
+cooldown_secs = 20.0
+duration_secs = 1.9
+squash_y = 0.91
+animation = "petted"
+fallback_animations = ["idle"]
+state_label = { pl = "Mruczy jak GCC (>ω<)", en = "Purring like GCC (>ω<)" }
+sound = "happy"
+particle = "hearts"
+effects = { zen = 8.0 }
+[actions.reward]
+coins = 3
+cooldown_secs = 15.0
+
+[[actions]]
+id = "cool_cpu"
+group = "care"
+mode = "toggle_state"
+name = { pl = "Chłodzenie CPU", en = "Cool CPU" }
+short_name = { pl = "Chłódź", en = "Cool" }
+active_name = { pl = "Wyłącz wiatrak", en = "Stop Fan" }
+active_short_name = { pl = "Stop", en = "Stop" }
+subtitle = { pl = "++CPU °C · relaks", en = "++CPU °C · chill" }
+active_subtitle = { pl = "Chłodzi procesor", en = "Cooling CPU" }
+icon = "icons/thermals.svg"
+active_icon = "sun"
+gtk_icon = "weather-snow-symbolic"
+active_gtk_icon = "weather-clear-symbolic"
+emoji = "❄️"
+cooldown_secs = 20.0
+animation = "cooling"
+fallback_animations = ["sleep", "sit", "idle"]
+exit_animation = "stretch"
+exit_duration_secs = 1.5
+state_label = { pl = "Chłodzi CPU (38°C)", en = "Cooling CPU (38°C)" }
+sound = "cool_breeze"
+exit_sound = "happy"
+ambient_sound = "cool_breeze"
+ambient_interval_secs = [18.0, 32.0]
+particle = "sparkle"
+particle_color = "#7AE4FF"
+per_sec_effects = { thermals = 0.85, zen = 0.12 }
+decay_multiplier = 0.35
+auto_exit_when = { need = "thermals", gte = 98.0 }
+auto_enter_when = { need = "thermals", lt = 18.0 }
+
+# --- Mini-game Launchers ---
+
+[[actions]]
+id = "mg_cflags"
+group = "minigames"
+mode = "minigame"
+minigame = "cflags_tune"
+name = { pl = "Strojenie CFLAGS", en = "CFLAGS Tuning" }
+short_name = "CFLAGS"
+subtitle = { pl = "++USE · refleks", en = "++USE · timing" }
+icon = "icons/cflags.svg"
+gtk_icon = "preferences-system-symbolic"
+emoji = "⚡"
+cooldown_secs = 40.0
+
+[[actions]]
+id = "mg_depclean"
+group = "minigames"
+mode = "minigame"
+minigame = "masked_sweep"
+name = { pl = "Depclean Sweep", en = "Depclean Sweep" }
+short_name = "Depclean"
+subtitle = { pl = "++USE · ++CPU °C", en = "++USE · ++CPU °C" }
+icon = "icons/depclean.svg"
+gtk_icon = "user-trash-symbolic"
+emoji = "🧹"
+cooldown_secs = 40.0
+
+[[actions]]
+id = "mg_emerge_catch"
+group = "minigames"
+mode = "minigame"
+minigame = "ebuild_catch"
+name = { pl = "Łap Ebuildy", en = "Catch Ebuilds" }
+short_name = { pl = "Ebuildy", en = "Ebuilds" }
+subtitle = { pl = "++@world · zręczność", en = "++@world · arcade" }
+icon = "icons/portage.svg"
+gtk_icon = "package-x-generic-symbolic"
+emoji = "⚙️"
+cooldown_secs = 40.0
+
+[[actions]]
+id = "mg_gentoo_quiz"
+group = "minigames"
+mode = "minigame"
+minigame = "portage_quiz"
+name = { pl = "Sprint Portage", en = "Portage Sprint" }
+short_name = "Portage"
+subtitle = { pl = "++zen · komendy Gentoo", en = "++zen · Gentoo cmds" }
+icon = "terminal"
+gtk_icon = "utilities-terminal-symbolic"
+emoji = "⌨️"
+cooldown_secs = 45.0
+
+# --- Declarative Mini-games (all 4 templates) ---
+
+[[minigames]]
+id = "cflags_tune"
+template = "timing_bar"
+title = { pl = "CFLAGS — Dostrój flagi kompilatora!", en = "CFLAGS — Tune Your Compiler Flags!" }
+instruction = { pl = "Zatrzymaj wskaźnik w strefie optymalnej, aby wykręcić idealny make.conf.", en = "Stop the marker inside the target zone to dial in the perfect make.conf." }
+accent_color = "#6E56CF"
+min_effects = { use_flags = 8.0, zen = 2.0 }
+max_effects = { use_flags = 36.0, zen = 12.0 }
+min_coins = 3
+max_coins = 14
+sound_win = "minigame_win"
+sound_fail = "minigame_fail"
+[minigames.params]
+rounds = 4
+speed = 1.20
+target_width = 0.23
+shrink_per_round = 0.03
+labels = ["-O2 -pipe", "-march=native", "-flto=auto", "MAKEOPTS=-j16"]
+
+[[minigames]]
+id = "masked_sweep"
+template = "whack_targets"
+title = { pl = "emerge --depclean — Czyść konflikty!", en = "emerge --depclean — Clear Conflicts!" }
+instruction = { pl = "Klikaj zamaskowane ebuildy i konflikty slotów, ale nie usuwaj stage3 ani make.conf!", en = "Clear masked ebuilds & slot conflicts, but protect stage3 and make.conf!" }
+accent_color = "#B794F4"
+min_effects = { use_flags = 8.0, thermals = 4.0 }
+max_effects = { use_flags = 30.0, thermals = 18.0, zen = 6.0 }
+min_coins = 3
+max_coins = 14
+sound_win = "minigame_win"
+sound_fail = "minigame_fail"
+[minigames.params]
+duration_secs = 15.0
+grid_cols = 3
+grid_rows = 3
+spawn_interval_ms = 720
+target_ttl_ms = 1400
+target_score = 10
+good_items = [
+    { label = "slot-err", icon = "warning", emoji = "🧩", color = "#B794F4" },
+    { label = "old.tbz2", icon = "trash", emoji = "🗑️", color = "#FFD44A" },
+    { label = "masked", icon = "wrench", emoji = "🎭", color = "#6E56CF" },
+]
+bad_items = [
+    { label = "make.conf", icon = "shield", emoji = "🛡️", color = "#E05263" },
+    { label = "stage3", icon = "shield", emoji = "💜", color = "#E05263" },
+]
+
+[[minigames]]
+id = "ebuild_catch"
+template = "catch_drop"
+title = { pl = "emerge @world — Łap Ebuildy!", en = "emerge @world — Catch Ebuilds!" }
+instruction = { pl = "Łap czyste pakiety i ebuildy Gentoo, a unikaj przegrzania CPU, OOM i konfliktów slotów!", en = "Catch fresh Gentoo packages & ebuilds and dodge CPU overheating, OOM, and slot conflicts!" }
+accent_color = "#6E56CF"
+min_effects = { world = 8.0 }
+max_effects = { world = 34.0, zen = 8.0 }
+min_coins = 3
+max_coins = 14
+sound_win = "minigame_win"
+sound_fail = "minigame_fail"
+[minigames.params]
+duration_secs = 18.0
+player_label = "Gentoo"
+fall_speed = 185.0
+spawn_interval_ms = 600
+target_score = 10
+good_items = [
+    { label = "portage", icon = "package", emoji = "⚙️", color = "#6E56CF" },
+    { label = "gcc", icon = "cpu", emoji = "🔧", color = "#8E87BE" },
+    { label = "llvm", icon = "cpu", emoji = "🐉", color = "#B794F4" },
+    { label = "clang", icon = "cpu", emoji = "⚡", color = "#6E56CF" },
+    { label = "glibc", icon = "package", emoji = "🧱", color = "#8E87BE" },
+    { label = "musl", icon = "package", emoji = "🪶", color = "#4CC9F0" },
+    { label = "openrc", icon = "wrench", emoji = "🚀", color = "#6BE68B" },
+    { label = "systemd", icon = "wrench", emoji = "⚙️", color = "#8E87BE" },
+    { label = "stage3", icon = "star", emoji = "💜", color = "#B794F4" },
+    { label = "distcc", icon = "network", emoji = "🌐", color = "#4CC9F0" },
+    { label = "ccache", icon = "star", emoji = "⚡", color = "#FFD44A" },
+    { label = "eselect", icon = "wrench", emoji = "🎛️", color = "#6E56CF" },
+    { label = "gentools", icon = "wrench", emoji = "🛠️", color = "#8E87BE" },
+    { label = "binpkg", icon = "package", emoji = "📦", color = "#6BE68B" },
+    { label = "wayland", icon = "star", emoji = "🌊", color = "#4CC9F0" },
+    { label = "hyprland", icon = "star", emoji = "💠", color = "#7AE4FF" },
+    { label = "mesa", icon = "star", emoji = "✨", color = "#6BE68B" },
+    { label = "pipewire", icon = "star", emoji = "🎵", color = "#B794F4" },
+    { label = "neovim", icon = "terminal", emoji = "📝", color = "#6BE68B" },
+    { label = "rust", icon = "package", emoji = "🦀", color = "#FFD44A" },
+    { label = "firefox", icon = "network", emoji = "🦊", color = "#FF8552" },
+    { label = "btrfs", icon = "package", emoji = "💾", color = "#8E87BE" },
+    { label = "linux", icon = "cpu", emoji = "🐧", color = "#6E56CF" },
+    { label = "gentoo", icon = "star", emoji = "💜", color = "#B794F4" },
+]
+bad_items = [
+    { label = "99°C CPU", icon = "warning", emoji = "🔥", color = "#E05263" },
+    { label = "slot err", icon = "warning", emoji = "💥", color = "#E05263" },
+    { label = "OOM kill", icon = "warning", emoji = "💀", color = "#E05263" },
+    { label = "USE loop", icon = "warning", emoji = "🌀", color = "#FF7B54" },
+    { label = "masked!", icon = "warning", emoji = "🎭", color = "#E05263" },
+    { label = "6h build", icon = "warning", emoji = "⏳", color = "#FF7B54" },
+    { label = "segfault", icon = "warning", emoji = "⚠️", color = "#E05263" },
+]
+
+[[minigames]]
+id = "portage_quiz"
+template = "command_type"
+title = { pl = "Sprint Terminala Gentoo", en = "Gentoo Terminal Sprint" }
+instruction = { pl = "Wpisz lub wybierz właściwą komendę Gentoo / Portage (czysto wirtualny quiz!).", en = "Type or pick the right Gentoo / Portage command (purely virtual quiz!)." }
+accent_color = "#6E56CF"
+min_effects = { zen = 8.0, world = 4.0 }
+max_effects = { zen = 30.0, world = 14.0 }
+min_coins = 4
+max_coins = 16
+sound_win = "minigame_win"
+sound_fail = "minigame_fail"
+[minigames.params]
+mode = "type_or_choice"
+rounds = 5
+time_per_round_secs = 14.0
+prompts = [
+    { prompt = { pl = "Zsynchronizuj drzewo repozytorium Portage", en = "Sync the Portage repository tree" }, answer = "emerge --sync", distractors = ["emerge --info", "emerge --depclean"] },
+    { prompt = { pl = "Pełna aktualizacja @world (ask, update, deep, newuse)", en = "Full @world upgrade (ask, update, deep, newuse)" }, answer = "emerge -auDN @world", distractors = ["emerge --unmerge @world", "emerge --search @world"] },
+    { prompt = { pl = "Usuń zbędne zależności (depclean)", en = "Remove unused dependencies (depclean)" }, answer = "emerge --depclean", distractors = ["emerge --sync", "emerge --fetchonly"] },
+    { prompt = { pl = "Wyszukaj pakiet w drzewie Portage", en = "Search for a package in Portage" }, answer = "emerge --search", distractors = ["emerge --prune", "emerge --config"] },
+    { prompt = { pl = "Wyświetl dostępne profile Gentoo", en = "List available Gentoo profiles" }, answer = "eselect profile list", distractors = ["eselect news purge", "emerge --info"] },
+    { prompt = { pl = "Przeczytaj ogłoszenia (news) Gentoo", en = "Read Gentoo Portage news items" }, answer = "eselect news read", distractors = ["eselect kernel list", "dispatch-conf"] },
+    { prompt = { pl = "Wylistuj zainstalowane źródła kernela", en = "List installed kernel sources" }, answer = "eselect kernel list", distractors = ["uname -a", "genkernel --clean"] },
+    { prompt = { pl = "Zaktualizuj pliki konfiguracyjne (/etc)", en = "Interactively merge updated /etc config files" }, answer = "dispatch-conf", distractors = ["etc-clean", "emerge --sync"] },
+    { prompt = { pl = "Alternatywne narzędzie do łączenia zmian w /etc", en = "Classic tool for updating /etc config files" }, answer = "etc-update", distractors = ["env-update", "revdep-rebuild"] },
+    { prompt = { pl = "Odśwież zmienne środowiskowe po instalacji", en = "Regenerate environment variables after emerge" }, answer = "env-update", distractors = ["etc-update", "emerge --sync"] },
+    { prompt = { pl = "Przebuduj pakiety z uszkodzonymi bibliotekami", en = "Rebuild packages with broken shared libraries" }, answer = "revdep-rebuild", distractors = ["eclean-dist", "quickpkg"] },
+    { prompt = { pl = "Sprawdź flagi USE konkretnego pakietu (gentoolkit)", en = "Inspect USE flags of a package (gentoolkit)" }, answer = "equery uses", distractors = ["equery size", "emerge --info"] },
+    { prompt = { pl = "Sprawdź, do jakiego pakietu należy plik", en = "Find which package owns a file (gentoolkit)" }, answer = "equery belongs", distractors = ["equery files", "equery depends"] },
+    { prompt = { pl = "Wyczyść stare źródła distfiles", en = "Clean obsolete distfiles archives" }, answer = "eclean-dist -d", distractors = ["emerge --sync", "rm -rf /var/db"] },
+    { prompt = { pl = "Dodaj usługę do startu w OpenRC", en = "Add a service to an OpenRC runlevel" }, answer = "rc-update add", distractors = ["rc-status -a", "systemctl mask"] },
+    { prompt = { pl = "Sprawdź stan usług i runleveli OpenRC", en = "Show OpenRC services and runlevel status" }, answer = "rc-status", distractors = ["rc-update del", "openrc-shutdown"] },
+    { prompt = { pl = "Skompiluj i zainstaluj kernel przez genkernel", en = "Build kernel and initramfs with genkernel" }, answer = "genkernel all", distractors = ["make clean", "eselect kernel list"] },
+    { prompt = { pl = "Spakuj zainstalowany pakiet do binpkg", en = "Create a binary package from an installed one" }, answer = "quickpkg", distractors = ["emerge --depclean", "eix-sync"] },
+    { prompt = { pl = "Zaktualizuj indeks szybkiej wyszukiwarki eix", en = "Update the fast eix package search index" }, answer = "eix-update", distractors = ["eix-test-obsolete", "equery list"] },
+    { prompt = { pl = "Pokaż szczegóły środowiska i CFLAGS Portage", en = "Show Portage environment and CFLAGS info" }, answer = "emerge --info", distractors = ["emerge --version", "eselect profile list"] },
+]
+
+# --- Gameplay Hooks (Toys, Head Rub, Pomodoro) ---
+
+[hooks.head_rub]
+effects = { zen = 3.0 }
+animation = "petted"
+fallback_animations = ["idle"]
+duration_secs = 1.4
+sound = "happy"
+particle = "hearts"
+reward_coins = 3
+reward_cooldown_secs = 20.0
+
+[hooks.laser_pounce]
+effects = { zen = 2.0, world = 0.8 }
+
+[hooks.ball_bat]
+effects = { zen = 2.0, use_flags = 0.8 }
+
+[hooks.in_box]
+per_sec_effects = { zen = 0.35, thermals = 0.25 }
+
+[hooks.pomodoro_work_complete]
+effects = { zen = 8.0, world = 5.0, use_flags = 4.0 }
