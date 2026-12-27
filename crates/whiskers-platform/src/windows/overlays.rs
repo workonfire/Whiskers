@@ -46,7 +46,7 @@ pub(super) fn upload_layered_window(
     }
     unsafe {
         let screen_dc = GetDC(None);
-        let mem_dc = CreateCompatibleDC(Some(screen_dc));
+        let mem_dc = CreateCompatibleDC(screen_dc);
         let bmi = BITMAPINFO {
             bmiHeader: BITMAPINFOHEADER {
                 biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
@@ -61,7 +61,7 @@ pub(super) fn upload_layered_window(
         };
 
         let mut bits: *mut std::ffi::c_void = std::ptr::null_mut();
-        if let Ok(hbm) = CreateDIBSection(Some(mem_dc), &bmi, DIB_RGB_COLORS, &mut bits, None, 0) {
+        if let Ok(hbm) = CreateDIBSection(mem_dc, &bmi, DIB_RGB_COLORS, &mut bits, None, 0) {
             if !bits.is_null() {
                 let dst = std::slice::from_raw_parts_mut(bits as *mut u8, pixel_bytes);
                 if swap_rb {
@@ -93,10 +93,10 @@ pub(super) fn upload_layered_window(
                 };
                 let _ = UpdateLayeredWindow(
                     hwnd,
-                    Some(screen_dc),
+                    screen_dc,
                     Some(&dst_pt),
                     Some(&size),
-                    Some(mem_dc),
+                    mem_dc,
                     Some(&src_pt),
                     COLORREF(0),
                     Some(&blend),
@@ -166,9 +166,9 @@ impl WindowsPetWindow {
                 gy,
                 config.width as i32,
                 config.height as i32,
-                Some(self.hwnd),
+                self.hwnd,
                 None,
-                Some(hinstance.into()),
+                hinstance,
                 None,
             )
         }) else {
@@ -247,7 +247,7 @@ impl WindowsPetWindow {
                 LASER_OVERLAY_SIZE as i32,
                 None,
                 None,
-                Some(hinstance.into()),
+                hinstance,
                 None,
             )
         }) else {

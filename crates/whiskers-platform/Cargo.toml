@@ -7,11 +7,11 @@ repository.workspace = true
 
 [dependencies]
 thiserror.workspace = true
-tracing.workspace = true
 whiskers-core.workspace = true
 
 [target.'cfg(target_os = "linux")'.dependencies]
 smithay-client-toolkit.workspace = true
+tracing.workspace = true
 x11rb.workspace = true
 zbus.workspace = true
 

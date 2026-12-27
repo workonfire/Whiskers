@@ -1,4 +1,5 @@
 use std::path::Path as FsPath;
+#[cfg(target_os = "linux")]
 use std::process::Command;
 use std::sync::OnceLock;
 

@@ -1,11 +1,10 @@
 use std::cell::{Cell, RefCell};
 
 use ::windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
-use ::windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture};
+use ::windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture, VK_ESCAPE};
 use ::windows::Win32::UI::WindowsAndMessaging::{
-    DefWindowProcW, GetCursorPos, VK_ESCAPE, WA_INACTIVE, WM_ACTIVATE, WM_CLOSE, WM_DESTROY,
-    WM_DISPLAYCHANGE, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN,
-    WM_RBUTTONUP,
+    DefWindowProcW, GetCursorPos, WA_INACTIVE, WM_ACTIVATE, WM_CLOSE, WM_DESTROY, WM_DISPLAYCHANGE,
+    WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_RBUTTONUP,
 };
 
 use crate::{MouseButton, PlatformEvent};

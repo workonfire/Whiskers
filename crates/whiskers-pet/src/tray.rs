@@ -1,8 +1,10 @@
-use std::sync::{Arc, Mutex, mpsc::Sender};
+use std::sync::mpsc::Sender;
+#[cfg(target_os = "linux")]
+use std::sync::{Arc, Mutex};
 
-use whiskers_core::{
-    ActionGroupStyle, Language, MonitorInfo, PetSettings, PetSimulation, TextKey, tr,
-};
+use whiskers_core::{ActionGroupStyle, Language, MonitorInfo, PetSettings, PetSimulation};
+#[cfg(target_os = "linux")]
+use whiskers_core::{TextKey, tr};
 
 use crate::DaemonCommand;
 

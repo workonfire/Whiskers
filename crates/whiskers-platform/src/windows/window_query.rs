@@ -81,7 +81,7 @@ impl WindowsPetWindow {
             return None;
         }
         unsafe {
-            if !IsWindow(Some(hwnd)).as_bool()
+            if !IsWindow(hwnd).as_bool()
                 || !IsWindowVisible(hwnd).as_bool()
                 || IsIconic(hwnd).as_bool()
             {

@@ -83,7 +83,7 @@ impl WindowsPetWindow {
                 height as i32,
                 None,
                 None,
-                Some(hinstance.into()),
+                hinstance,
                 None,
             )
         }

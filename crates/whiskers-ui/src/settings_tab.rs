@@ -40,6 +40,7 @@ pub(crate) struct SettingsTab {
     monitor_ids: Rc<RefCell<Vec<Option<String>>>>,
     monitor_labels: Rc<RefCell<Vec<String>>>,
     syncing: Rc<Cell<bool>>,
+    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     gnome_wayland_session: bool,
 }
 
