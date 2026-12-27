@@ -1,6 +1,5 @@
 use serde::{Deserialize, Serialize};
 
-use crate::care::FoodKind;
 use crate::care_schema::{CareSchema, LocalizedText, ParticleKind};
 use crate::i18n::{Language, TextKey, tr};
 use crate::physics::Vec2;
@@ -22,11 +21,7 @@ pub enum PetState {
     Dragged,
     Falling,
     Landing { hard: bool },
-    Petted,
-    Eating { food: FoodKind },
-    Sleeping,
-    Grooming { bath: bool },
-    /// Declarative timed action state (replaces fixed Eating/Petted/Grooming states).
+    /// Declarative timed action state.
     ActionPlaying {
         action_id: String,
         animation: String,
@@ -37,7 +32,7 @@ pub enum PetState {
         #[serde(default)]
         particle_color: Option<[u8; 3]>,
     },
-    /// Declarative sustained toggleable state (replaces fixed Sleeping state).
+    /// Declarative sustained toggleable state (e.g. sleeping, reading wiki, compiling).
     SustainedAction {
         action_id: String,
         animation: String,
@@ -58,7 +53,7 @@ pub enum PetState {
 
 impl PetState {
     pub fn is_sustained(&self) -> bool {
-        matches!(self, Self::Sleeping | Self::SustainedAction { .. })
+        matches!(self, Self::SustainedAction { .. })
     }
 
     pub fn active_action_id(&self) -> Option<&str> {
@@ -66,17 +61,6 @@ impl PetState {
             Self::ActionPlaying { action_id, .. } | Self::SustainedAction { action_id, .. } => {
                 Some(action_id.as_str())
             }
-            Self::Sleeping => Some("sleep"),
-            Self::Petted => Some("pet"),
-            Self::Grooming { bath: false } => Some("brush"),
-            Self::Grooming { bath: true } => Some("bath"),
-            Self::Eating { food } => Some(match food {
-                FoodKind::Milk => "milk",
-                FoodKind::Fish => "fish",
-                FoodKind::Ramen => "ramen",
-                FoodKind::Tuna => "tuna",
-                FoodKind::Treat => "treat",
-            }),
             _ => None,
         }
     }
@@ -90,11 +74,6 @@ impl PetState {
             Self::Dragged => TextKey::StateDragged,
             Self::Falling => TextKey::StateFalling,
             Self::Landing { .. } => TextKey::StateLanding,
-            Self::Petted => TextKey::StatePetted,
-            Self::Eating { .. } => TextKey::StateEating,
-            Self::Sleeping => TextKey::StateSleeping,
-            Self::Grooming { bath: false } => TextKey::StateGrooming,
-            Self::Grooming { bath: true } => TextKey::StateBath,
             Self::ActionPlaying { action_id, .. } => match action_id.as_str() {
                 "pet" | "head_rub" => TextKey::StatePetted,
                 "milk" | "fish" | "ramen" | "tuna" | "treat" => TextKey::StateEating,
@@ -150,10 +129,6 @@ impl PetState {
             Self::Dragged => "dragged",
             Self::Falling => "fall",
             Self::Landing { .. } => "land",
-            Self::Petted => "petted",
-            Self::Eating { .. } => "eat",
-            Self::Sleeping => "sleep",
-            Self::Grooming { .. } => "groom",
             Self::ActionPlaying { animation, .. } | Self::SustainedAction { animation, .. } => {
                 animation.as_str()
             }
@@ -182,17 +157,12 @@ impl PetState {
 pub enum BubbleKind {
     Hearts,
     Zzz,
-    Food(FoodKind),
     ActionBadge {
         color_rgb: [u8; 3],
     },
     Code,
     Sparkle,
     Splash,
-    Hungry,
-    Sleepy,
-    Lonely,
-    Dirty,
     NeedAlert {
         need_id: String,
         text: LocalizedText,
@@ -203,33 +173,19 @@ pub enum BubbleKind {
 }
 
 impl BubbleKind {
-    /// Returns the localized message key for legacy care-need speech bubbles.
-    pub fn need_message_key(&self) -> Option<TextKey> {
-        match self {
-            Self::Hungry => Some(TextKey::BubbleHungry),
-            Self::Sleepy => Some(TextKey::BubbleSleepy),
-            Self::Lonely => Some(TextKey::BubbleLonely),
-            Self::Dirty => Some(TextKey::BubbleDirty),
-            _ => None,
-        }
-    }
-
-    /// Resolves localized speech-bubble text for both declarative `NeedAlert` and legacy need bubbles.
+    /// Resolves localized speech-bubble text for declarative `NeedAlert` bubbles.
     pub fn need_message_text(&self, lang: Language) -> Option<&str> {
         match self {
             Self::NeedAlert { text, .. } => {
                 let resolved = text.resolve(lang);
                 (!resolved.is_empty()).then_some(resolved)
             }
-            _ => self.need_message_key().map(|k| tr(lang, k)),
+            _ => None,
         }
     }
 
     pub fn is_need_bubble(&self) -> bool {
-        matches!(
-            self,
-            Self::Hungry | Self::Sleepy | Self::Lonely | Self::Dirty | Self::NeedAlert { .. }
-        )
+        matches!(self, Self::NeedAlert { .. })
     }
 
     pub fn from_particle(particle: ParticleKind, color_rgb: Option<[u8; 3]>) -> Option<Self> {

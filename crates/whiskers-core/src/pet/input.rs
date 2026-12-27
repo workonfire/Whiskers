@@ -144,7 +144,6 @@ impl PetSimulation {
                             },
                             hook.duration_secs.max(0.2),
                         );
-                        self.sync_legacy_mirrors();
                     }
                 }
             }

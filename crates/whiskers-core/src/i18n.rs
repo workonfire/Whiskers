@@ -186,12 +186,6 @@ pub enum TextKey {
     GnomeNotificationOpenSettings,
     GnomeBannerMissing,
     ActionOpenSettings,
-    // Foods
-    FoodMilk,
-    FoodFish,
-    FoodRamen,
-    FoodTuna,
-    FoodTreat,
     // States
     StateIdle,
     StateWalking,
@@ -212,11 +206,7 @@ pub enum TextKey {
     StateFocusWorking,
     StateFocusBreak,
     StateMischief,
-    // Bubbles / Hints
-    BubbleHungry,
-    BubbleSleepy,
-    BubbleLonely,
-    BubbleDirty,
+    // Hints
     GnomeExtensionHint,
     // Compact speech-bubble quick menu labels
     QuickTilePet,

@@ -335,7 +335,6 @@ impl PetRenderer {
         if frame.grounded && !matches!(frame.state, PetState::PerchingOnWindow) {
             let shadow_path = match &frame.state {
                 PetState::Sitting
-                | PetState::Sleeping
                 | PetState::SustainedAction { .. }
                 | PetState::Sulking
                 | PetState::FocusWorking => &self.static_paths.shadow_36,

@@ -96,7 +96,17 @@ impl DaemonApp {
         }
         settings = settings.sanitized();
 
-        let resolved = load_character_and_skin(&settings.character_id, &settings.skin_id);
+        let resolved = match load_character_and_skin(&settings.character_id, &settings.skin_id) {
+            Ok(ch) => ch,
+            Err(err) => {
+                tracing::error!(
+                    character = %settings.character_id,
+                    skin = %settings.skin_id,
+                    "Failed to load character pack: {err}"
+                );
+                std::process::exit(1);
+            }
+        };
         settings.set_active_character_skin(resolved.character_id(), resolved.skin_id());
         let (base_w, base_h) = resolved.base_size();
         let render_scale = settings.effective_render_scale();
@@ -170,10 +180,9 @@ impl DaemonApp {
         sim.set_character_catalog(resolved.character_id(), resolved.shop_catalog());
         apply_character_geometry(&mut sim, &resolved);
 
-        let voice_profile = resolved.manifest.effective_voice_profile();
+        let voice_profile = resolved.manifest.character.voice_profile;
         let sounds_manifest = resolved.manifest.sounds.clone();
         let asset_roots = resolved.asset_roots();
-        let sound_dirs = resolved.sound_dirs();
         let char_icons = resolved.icons.clone();
         let mut renderer = PetRenderer::new(render_scale, resolved);
         renderer.set_language(settings.language);
@@ -186,7 +195,6 @@ impl DaemonApp {
             voice_profile,
             sounds_manifest,
             asset_roots,
-            sound_dirs,
         );
 
         let (init_x, init_y) = sim.window_position();

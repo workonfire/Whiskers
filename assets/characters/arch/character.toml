@@ -6,13 +6,11 @@ name_en = "Arch"
 category = "linux_distros"
 author = "Whiskers"
 version = "0.1.0"
-schema_version = 2
+schema_version = 1
 default_skin = "default"
-render_mode = "sprite_sheet"
 base_width = 160
 base_height = 160
 pixel_art = true
-supports_wardrobe = false
 voice_profile = "cute"
 default_facing = "right"
 
@@ -194,7 +192,6 @@ frame_height = 80
 # --- Declarative Sound Mappings ---
 
 [sounds]
-fallback_voice_profile = "cute"
 happy = ["sounds/arch_happy_1.wav", "sounds/arch_happy_2.wav"]
 pacman_sync = ["sounds/pacman_sync_1.wav", "sounds/pacman_sync_2.wav"]
 aur_build = ["sounds/aur_build_1.wav", "sounds/aur_build_2.wav"]

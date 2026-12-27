@@ -1,6 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::care::FoodKind;
 use crate::care_schema::{ActionMode, ActionSpec, SoundId};
 use crate::economy::ShopCategory;
 use crate::physics::Vec2;
@@ -107,7 +106,7 @@ impl PetSimulation {
         );
     }
 
-    /// Exits any currently active `SustainedAction` (or legacy `Sleeping`), playing its exit animation and sound.
+    /// Exits any currently active `SustainedAction`, playing its exit animation and sound.
     pub fn stop_sustained_action(&mut self) -> bool {
         let Some(action_id) = self.active_sustained_action().map(str::to_string) else {
             return false;
@@ -137,7 +136,6 @@ impl PetSimulation {
                 exit_dur,
             );
         }
-        self.sync_legacy_mirrors();
         true
     }
 
@@ -166,7 +164,6 @@ impl PetSimulation {
                     self.push_sound(sound.clone());
                 }
                 self.enter_sustained_action(&action);
-                self.sync_legacy_mirrors();
                 ActionTriggerResult::Triggered
             }
             ActionMode::Instant => {
@@ -220,7 +217,6 @@ impl PetSimulation {
                         action.duration_secs.max(0.2),
                     );
                 }
-                self.sync_legacy_mirrors();
                 ActionTriggerResult::Triggered
             }
             ActionMode::Minigame => {
@@ -244,7 +240,6 @@ impl PetSimulation {
                     action_id: action.id.clone(),
                     minigame_id: minigame_id.clone(),
                 });
-                self.sync_legacy_mirrors();
                 ActionTriggerResult::LaunchMinigame {
                     session_token,
                     action_id: action.id,
@@ -337,7 +332,6 @@ impl PetSimulation {
             );
         }
 
-        self.sync_legacy_mirrors();
         Ok(MinigameOutcome {
             action_id: pending.action_id,
             minigame_id: pending.minigame_id,
@@ -345,45 +339,6 @@ impl PetSimulation {
             coins_earned,
             applied_effects,
         })
-    }
-
-    // --- Compatibility wrappers for classic pet actions (delegating to `trigger_action`) ---
-
-    pub fn feed(&mut self, food: FoodKind) -> bool {
-        let action_id = match food {
-            FoodKind::Milk => "milk",
-            FoodKind::Fish => "fish",
-            FoodKind::Ramen => "ramen",
-            FoodKind::Tuna => "tuna",
-            FoodKind::Treat => "treat",
-        };
-        matches!(
-            self.trigger_action(action_id),
-            ActionTriggerResult::Triggered
-        )
-    }
-
-    pub fn pet_now(&mut self) -> bool {
-        matches!(self.trigger_action("pet"), ActionTriggerResult::Triggered)
-    }
-
-    pub fn put_to_sleep(&mut self) -> bool {
-        if self.active_sustained_action() == Some("sleep") {
-            return false;
-        }
-        matches!(self.trigger_action("sleep"), ActionTriggerResult::Triggered)
-    }
-
-    pub fn wake_up(&mut self) {
-        self.stop_sustained_action();
-    }
-
-    pub fn groom(&mut self, bath: bool) -> bool {
-        let action_id = if bath { "bath" } else { "brush" };
-        matches!(
-            self.trigger_action(action_id),
-            ActionTriggerResult::Triggered
-        )
     }
 
     // --- Desktop Toys (unchanged) ---

@@ -6,13 +6,11 @@ name_en = "Catboy"
 category = "cats"
 author = "Whiskers"
 version = "0.5.0"
-schema_version = 2
+schema_version = 1
 default_skin = "default"
-render_mode = "sprite_sheet"
 base_width = 160
 base_height = 160
 pixel_art = true
-supports_wardrobe = true
 voice_profile = "cat"
 
 [hitboxes.head]
@@ -496,10 +494,7 @@ tier = "shiny"
 "#2B3669" = "#1A4C86"
 "#22544A" = "#1A4C86"
 
-# --- Declarative Care Needs, Named Action Groups, Hooks & Sounds ---
-
-[sounds]
-fallback_voice_profile = "cat"
+# --- Declarative Care Needs, Named Action Groups & Hooks ---
 
 [[needs]]
 id = "hunger"

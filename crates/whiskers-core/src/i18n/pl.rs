@@ -154,11 +154,6 @@ pub(super) fn tr(key: TextKey) -> &'static str {
             "Rozszerzenie GNOME Wayland nie jest aktywne — przejdź do Ustawień, aby je zainstalować."
         }
         TextKey::ActionOpenSettings => "Ustawienia",
-        TextKey::FoodMilk => "Mleczko",
-        TextKey::FoodFish => "Rybka",
-        TextKey::FoodRamen => "Ramen",
-        TextKey::FoodTuna => "Tuńczyk",
-        TextKey::FoodTreat => "Smaczek",
         TextKey::StateIdle => "Odpoczywa",
         TextKey::StateWalking => "Spaceruje",
         TextKey::StateSitting => "Siedzi",
@@ -178,10 +173,6 @@ pub(super) fn tr(key: TextKey) -> &'static str {
         TextKey::StateFocusWorking => "Skupiony (słuchawki + nauka)",
         TextKey::StateFocusBreak => "Przerwa! Rozciągamy się!",
         TextKey::StateMischief => "Wesoły! :3",
-        TextKey::BubbleHungry => "Jeść!",
-        TextKey::BubbleSleepy => "Spać!",
-        TextKey::BubbleLonely => "Głaszcz!",
-        TextKey::BubbleDirty => "Kąpiel!",
         TextKey::GnomeExtensionHint => {
             "Wykryto GNOME Wayland bez aktywnego rozszerzenia whiskers-helper@wzium.eu. Uruchom ./gnome-extension/install.sh i włącz rozszerzenie, aby uzyskać natywne pozycjonowanie i always-on-top."
         }

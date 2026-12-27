@@ -49,11 +49,7 @@ pub(crate) fn cursor_poll_interval(
         return Some(Duration::ZERO);
     }
     match &sim.state {
-        PetState::Sleeping
-        | PetState::SustainedAction { .. }
-        | PetState::Petted
-        | PetState::Eating { .. }
-        | PetState::Grooming { .. }
+        PetState::SustainedAction { .. }
         | PetState::ActionPlaying { .. }
         | PetState::Stretching
         | PetState::FocusBreak
@@ -89,9 +85,6 @@ pub(crate) fn target_frame_interval(sim: &PetSimulation, effectively_hidden: boo
         | PetState::Mischief => Duration::from_secs_f64(1.0 / 60.0),
 
         PetState::Walking
-        | PetState::Petted
-        | PetState::Eating { .. }
-        | PetState::Grooming { .. }
         | PetState::ActionPlaying { .. }
         | PetState::Stretching
         | PetState::FocusBreak => Duration::from_secs_f64(1.0 / 30.0),
@@ -102,7 +95,7 @@ pub(crate) fn target_frame_interval(sim: &PetSimulation, effectively_hidden: boo
         | PetState::FocusWorking
         | PetState::InBox => Duration::from_secs_f64(1.0 / 12.0),
 
-        PetState::Sleeping | PetState::SustainedAction { .. } => Duration::from_secs_f64(1.0 / 5.0),
+        PetState::SustainedAction { .. } => Duration::from_secs_f64(1.0 / 5.0),
     };
     if sim.has_active_coin_popup() {
         state_interval.min(Duration::from_secs_f64(1.0 / 30.0))

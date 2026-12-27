@@ -1,15 +1,14 @@
 use super::*;
 use std::collections::HashMap;
 use whiskers_assets::{
-    CharacterIcons, CharacterManifest, CharacterMeta, LoadedCharacter, LoadedSkin, RenderMode,
-    SkinManifest, SkinMeta, SkinPalette, SoundsManifest, VoiceProfile, WardrobeManifest,
-    WardrobeSprites,
+    CharacterIcons, CharacterManifest, CharacterMeta, LoadedCharacter, LoadedSkin, SkinManifest,
+    SkinMeta, SkinPalette, SoundsManifest, VoiceProfile, WardrobeManifest, WardrobeSprites,
 };
-use whiskers_core::{CharacterHooks, CoinPopup, Vec2};
+use whiskers_core::{CharacterHooks, CoinPopup, LocalizedText, ParticleKind, Vec2};
 
 fn default_kitten() -> ResolvedCharacter {
     let kitten = LoadedCharacter::builtin_kitten();
-    let skin = kitten.resolve_skin("default");
+    let skin = kitten.resolve_skin("default").unwrap();
     ResolvedCharacter {
         manifest: kitten.manifest,
         character_root: None,
@@ -49,7 +48,12 @@ fn renders_builtin_characters_key_states() {
         for state in [
             PetState::Idle,
             PetState::Walking,
-            PetState::Sleeping,
+            PetState::SustainedAction {
+                action_id: "sleep".into(),
+                animation: "sleep".into(),
+                fallback_animations: vec!["idle".into()],
+                particle: ParticleKind::Zzz,
+            },
             PetState::Dragged,
             PetState::InBox,
             PetState::PerchingOnWindow,
@@ -121,11 +125,9 @@ fn switching_to_non_square_sprite_character_resizes_and_uses_fallbacks() {
                 version: "0.1.0".into(),
                 schema_version: 1,
                 default_skin: "default".into(),
-                render_mode: RenderMode::SpriteSheet,
                 base_width: 128,
                 base_height: 96,
                 pixel_art: true,
-                supports_wardrobe: false,
                 voice_profile: VoiceProfile::Cute,
                 default_facing: Facing::Right,
             },
@@ -257,15 +259,33 @@ fn need_speech_bubbles_render_legibly_unclipped_and_localized_at_default_scale()
     let w = renderer.width() as usize;
     let h = renderer.height() as usize;
 
+    let need_bubbles = [
+        BubbleKind::NeedAlert {
+            need_id: "hunger".into(),
+            text: LocalizedText::en_pl("Food!", "Jeść!"),
+            color_rgb: [218, 102, 48],
+        },
+        BubbleKind::NeedAlert {
+            need_id: "energy".into(),
+            text: LocalizedText::en_pl("Sleep!", "Spać!"),
+            color_rgb: [98, 118, 212],
+        },
+        BubbleKind::NeedAlert {
+            need_id: "mood".into(),
+            text: LocalizedText::en_pl("Pet me!", "Głaszcz!"),
+            color_rgb: [216, 92, 144],
+        },
+        BubbleKind::NeedAlert {
+            need_id: "hygiene".into(),
+            text: LocalizedText::en_pl("Bath!", "Kąpiel!"),
+            color_rgb: [56, 158, 212],
+        },
+    ];
+
     let mut rendered_pl: Vec<Vec<u8>> = Vec::new();
     for lang in [Language::Pl, Language::En] {
         renderer.set_language(lang);
-        for bubble in [
-            BubbleKind::Hungry,
-            BubbleKind::Sleepy,
-            BubbleKind::Lonely,
-            BubbleKind::Dirty,
-        ] {
+        for bubble in &need_bubbles {
             let mut frame = base_frame.clone();
             frame.bubble = Some(bubble.clone());
             renderer.render(&frame);
@@ -324,7 +344,7 @@ fn need_speech_bubbles_render_legibly_unclipped_and_localized_at_default_scale()
 
     // Switching language invalidates the render signature and changes rendered pixels.
     let mut frame = base_frame.clone();
-    frame.bubble = Some(BubbleKind::Hungry);
+    frame.bubble = Some(need_bubbles[0].clone());
     renderer.set_language(Language::Pl);
     renderer.render(&frame);
     let pl_pixels = renderer.data().to_vec();

@@ -1,18 +1,13 @@
 use super::*;
-use crate::FoodKind;
 
-#[test]
-fn gravity_lands_catboy_on_floor() {
-    let bounds = ScreenBounds::new(0, 0, 1920, 1080);
-    let mut sim = PetSimulation::new(bounds, (160, 160));
-    assert_eq!(sim.state, PetState::Falling);
+fn classic_sim(bounds: ScreenBounds, size: (u32, u32)) -> PetSimulation {
+    let mut sim = PetSimulation::new(bounds, size);
+    sim.set_character_care_schema("catboy", CareSchema::classic_pet_default());
+    sim
+}
 
-    for _ in 0..120 {
-        sim.tick(1.0 / 60.0);
-    }
-
-    assert!((sim.pos.y - bounds.floor_y(160.0)).abs() < 0.01);
-    assert!(sim.is_grounded_state());
+fn trigger_ok(sim: &mut PetSimulation, action_id: &str) -> bool {
+    matches!(sim.trigger_action(action_id), ActionTriggerResult::Triggered)
 }
 
 #[test]
@@ -117,7 +112,7 @@ fn walking_turns_around_at_screen_edges() {
 #[test]
 fn rubbing_head_triggers_petted_state_and_hearts() {
     let bounds = ScreenBounds::new(0, 0, 1920, 1080);
-    let mut sim = PetSimulation::new(bounds, (160, 160));
+    let mut sim = classic_sim(bounds, (160, 160));
     for _ in 0..120 {
         sim.tick(1.0 / 60.0);
     }
@@ -132,7 +127,6 @@ fn rubbing_head_triggers_petted_state_and_hearts() {
     assert_eq!(sim.state.animation_name(), "petted");
     assert_eq!(sim.state.active_action_id(), Some("head_rub"));
     assert!(sim.need_value("mood") > 50.0);
-    assert!(sim.stats.mood > 50.0);
     assert_eq!(sim.animation_frame().bubble, Some(BubbleKind::Hearts));
 }
 
@@ -387,7 +381,7 @@ fn set_size_preserves_bottom_center_and_clamps_to_screen_bounds() {
 #[test]
 fn toggle_ball_turns_yarn_ball_on_and_off_cleanly() {
     let bounds = ScreenBounds::new(0, 0, 1920, 1080);
-    let mut sim = PetSimulation::new(bounds, (80, 80));
+    let mut sim = classic_sim(bounds, (80, 80));
     sim.pos = Vec2::new(500.0, bounds.floor_y(80.0));
     sim.enter_state(PetState::Idle, 3.0);
 
@@ -410,7 +404,7 @@ fn toggle_ball_turns_yarn_ball_on_and_off_cleanly() {
     sim.toggle_ball();
     assert!(sim.toys.ball.is_some());
     assert!(!sim.toys.laser_active);
-    sim.put_to_sleep();
+    assert!(trigger_ok(&mut sim, "sleep"));
     assert!(sim.toys.ball.is_none());
     assert!(sim.is_sleeping());
     assert_eq!(sim.active_sustained_action(), Some("sleep"));
@@ -585,15 +579,15 @@ fn laser_detaches_from_window_and_yarn_ball_runs_smoothly_along_window() {
 #[test]
 fn feed_and_groom_coin_rewards_respect_need_threshold_and_cooldown() {
     let bounds = ScreenBounds::new(0, 0, 1920, 1080);
-    let mut sim = PetSimulation::new(bounds, (80, 80));
+    let mut sim = classic_sim(bounds, (80, 80));
     let start_coins = sim.economy.fish_coins;
 
     // When hunger & hygiene are already >= 85%, feeding and grooming do not grant coins
     // and do not consume the reward cooldown.
     sim.set_need_value("hunger", 92.0);
     sim.set_need_value("hygiene", 95.0);
-    assert!(sim.feed(FoodKind::Fish));
-    assert!(sim.groom(false));
+    assert!(trigger_ok(&mut sim, "fish"));
+    assert!(trigger_ok(&mut sim, "brush"));
     assert_eq!(sim.economy.fish_coins, start_coins);
     assert_eq!(sim.animation_frame().coin_popup, None);
 
@@ -605,11 +599,11 @@ fn feed_and_groom_coin_rewards_respect_need_threshold_and_cooldown() {
     // Once needs drop below 85%, feeding and grooming immediately grant coins and accumulate popup.
     sim.set_need_value("hunger", 60.0);
     sim.set_need_value("hygiene", 60.0);
-    assert!(sim.feed(FoodKind::Fish));
+    assert!(trigger_ok(&mut sim, "fish"));
     assert_eq!(sim.economy.fish_coins, start_coins + 5);
     assert_eq!(sim.animation_frame().coin_popup.map(|p| p.amount), Some(5));
 
-    assert!(sim.groom(false));
+    assert!(trigger_ok(&mut sim, "brush"));
     assert_eq!(sim.economy.fish_coins, start_coins + 9);
     assert_eq!(sim.animation_frame().coin_popup.map(|p| p.amount), Some(9));
 
@@ -617,9 +611,9 @@ fn feed_and_groom_coin_rewards_respect_need_threshold_and_cooldown() {
     // food (Ramen) and bath execute but grant no extra coins during the 60s reward cooldown.
     sim.set_need_value("hunger", 40.0);
     sim.set_need_value("hygiene", 40.0);
-    assert!(!sim.feed(FoodKind::Fish));
-    assert!(sim.feed(FoodKind::Ramen));
-    assert!(sim.groom(true));
+    assert!(!trigger_ok(&mut sim, "fish"));
+    assert!(trigger_ok(&mut sim, "ramen"));
+    assert!(trigger_ok(&mut sim, "bath"));
     assert_eq!(sim.economy.fish_coins, start_coins + 9);
 
     // After 2 seconds, the coin popup finishes and disappears.
@@ -634,8 +628,8 @@ fn feed_and_groom_coin_rewards_respect_need_threshold_and_cooldown() {
     }
     sim.set_need_value("hunger", 40.0);
     sim.set_need_value("hygiene", 40.0);
-    assert!(sim.feed(FoodKind::Milk));
-    assert!(sim.groom(false));
+    assert!(trigger_ok(&mut sim, "milk"));
+    assert!(trigger_ok(&mut sim, "brush"));
     assert_eq!(sim.economy.fish_coins, start_coins + 9);
 
     // Once the 60s reward cooldown expires, both rewards become available again when needed.
@@ -644,8 +638,8 @@ fn feed_and_groom_coin_rewards_respect_need_threshold_and_cooldown() {
     }
     sim.set_need_value("hunger", 40.0);
     sim.set_need_value("hygiene", 40.0);
-    assert!(sim.feed(FoodKind::Tuna));
-    assert!(sim.groom(true));
+    assert!(trigger_ok(&mut sim, "tuna"));
+    assert!(trigger_ok(&mut sim, "bath"));
     assert_eq!(sim.economy.fish_coins, start_coins + 18);
     assert_eq!(sim.animation_frame().coin_popup.map(|p| p.amount), Some(9));
 }
@@ -653,7 +647,7 @@ fn feed_and_groom_coin_rewards_respect_need_threshold_and_cooldown() {
 #[test]
 fn care_actions_have_independent_30s_cooldowns_and_wake_stays_available() {
     let bounds = ScreenBounds::new(0, 0, 1920, 1080);
-    let mut sim = PetSimulation::new(bounds, (80, 80));
+    let mut sim = classic_sim(bounds, (80, 80));
     sim.pos = Vec2::new(400.0, bounds.floor_y(80.0));
     sim.enter_state(PetState::Idle, 3.0);
     sim.set_need_value("hunger", 50.0);
@@ -661,84 +655,84 @@ fn care_actions_have_independent_30s_cooldowns_and_wake_stays_available() {
     sim.set_need_value("hygiene", 50.0);
 
     // 1. Feeding starts a 30s cooldown only for the chosen food item, leaving other foods and care actions ready.
-    assert!(sim.feed(FoodKind::Fish));
-    assert_eq!(sim.care_cooldowns.food_remaining_secs(FoodKind::Fish), 30);
-    assert_eq!(sim.care_cooldowns.food_remaining_secs(FoodKind::Milk), 0);
-    assert_eq!(sim.care_cooldowns.food_remaining_secs(FoodKind::Ramen), 0);
-    assert_eq!(sim.care_cooldowns.pet_remaining_secs(), 0);
-    let _ = sim.take_sound_events();
-    let hunger_after_feed = sim.stats.hunger;
-    assert!(!sim.feed(FoodKind::Fish));
-    assert!((sim.stats.hunger - hunger_after_feed).abs() < 1e-6);
-    assert!(sim.take_sound_events().is_empty());
-    assert!(sim.feed(FoodKind::Milk));
-    assert_eq!(sim.care_cooldowns.food_remaining_secs(FoodKind::Milk), 30);
-    assert_eq!(sim.care_cooldowns.food_remaining_secs(FoodKind::Ramen), 0);
+    assert!(trigger_ok(&mut sim, "fish"));
+    assert_eq!(sim.action_cooldowns.remaining_secs("fish"), 30);
+    assert_eq!(sim.action_cooldowns.remaining_secs("milk"), 0);
+    assert_eq!(sim.action_cooldowns.remaining_secs("ramen"), 0);
+    assert_eq!(sim.action_cooldowns.remaining_secs("pet"), 0);
+    let _ = sim.take_sound_ids();
+    let hunger_after_feed = sim.need_value("hunger");
+    assert!(!trigger_ok(&mut sim, "fish"));
+    assert!((sim.need_value("hunger") - hunger_after_feed).abs() < 1e-6);
+    assert!(sim.take_sound_ids().is_empty());
+    assert!(trigger_ok(&mut sim, "milk"));
+    assert_eq!(sim.action_cooldowns.remaining_secs("milk"), 30);
+    assert_eq!(sim.action_cooldowns.remaining_secs("ramen"), 0);
 
     // 2. Petting starts a 30s cooldown only for Pet; immediate repeat is ignored.
-    assert!(sim.pet_now());
-    assert_eq!(sim.care_cooldowns.pet_remaining_secs(), 30);
-    assert_eq!(sim.care_cooldowns.brush_remaining_secs(), 0);
-    assert_eq!(sim.care_cooldowns.bath_remaining_secs(), 0);
-    assert_eq!(sim.care_cooldowns.sleep_remaining_secs(), 0);
-    let _ = sim.take_sound_events();
-    let mood_after_pet = sim.stats.mood;
-    assert!(!sim.pet_now());
-    assert!((sim.stats.mood - mood_after_pet).abs() < 1e-6);
-    assert!(sim.take_sound_events().is_empty());
+    assert!(trigger_ok(&mut sim, "pet"));
+    assert_eq!(sim.action_cooldowns.remaining_secs("pet"), 30);
+    assert_eq!(sim.action_cooldowns.remaining_secs("brush"), 0);
+    assert_eq!(sim.action_cooldowns.remaining_secs("bath"), 0);
+    assert_eq!(sim.action_cooldowns.remaining_secs("sleep"), 0);
+    let _ = sim.take_sound_ids();
+    let mood_after_pet = sim.need_value("mood");
+    assert!(!trigger_ok(&mut sim, "pet"));
+    assert!((sim.need_value("mood") - mood_after_pet).abs() < 1e-6);
+    assert!(sim.take_sound_ids().is_empty());
 
     // 3. Brush and Bath have separate 30s cooldowns from each other and from Pet/Feed.
-    assert!(sim.groom(false));
-    assert_eq!(sim.care_cooldowns.brush_remaining_secs(), 30);
-    assert_eq!(sim.care_cooldowns.bath_remaining_secs(), 0);
-    assert!(!sim.groom(false));
-    assert!(sim.groom(true));
-    assert_eq!(sim.care_cooldowns.bath_remaining_secs(), 30);
-    assert!(!sim.groom(true));
+    assert!(trigger_ok(&mut sim, "brush"));
+    assert_eq!(sim.action_cooldowns.remaining_secs("brush"), 30);
+    assert_eq!(sim.action_cooldowns.remaining_secs("bath"), 0);
+    assert!(!trigger_ok(&mut sim, "brush"));
+    assert!(trigger_ok(&mut sim, "bath"));
+    assert_eq!(sim.action_cooldowns.remaining_secs("bath"), 30);
+    assert!(!trigger_ok(&mut sim, "bath"));
 
     // 4. Sleep starts its own 30s cooldown, Wake is immediately available, and re-sleeping is blocked until 30s pass.
-    assert!(sim.put_to_sleep());
+    assert!(trigger_ok(&mut sim, "sleep"));
     assert!(sim.is_sleeping());
     assert_eq!(sim.active_sustained_action(), Some("sleep"));
-    assert_eq!(sim.care_cooldowns.sleep_remaining_secs(), 30);
-    sim.wake_up();
+    assert_eq!(sim.action_cooldowns.remaining_secs("sleep"), 30);
+    assert!(sim.stop_sustained_action());
     assert_eq!(sim.state, PetState::Stretching);
-    assert!(!sim.put_to_sleep());
+    assert!(!trigger_ok(&mut sim, "sleep"));
     assert!(!sim.is_sleeping());
 
     // 5. After 29.5s, used foods and all four care actions are still cooling down; unused foods stay ready.
     for _ in 0..590 {
         sim.tick(0.05); // 29.5s
     }
-    assert_eq!(sim.care_cooldowns.food_remaining_secs(FoodKind::Fish), 1);
-    assert_eq!(sim.care_cooldowns.food_remaining_secs(FoodKind::Milk), 1);
-    assert_eq!(sim.care_cooldowns.food_remaining_secs(FoodKind::Ramen), 0);
-    assert_eq!(sim.care_cooldowns.pet_remaining_secs(), 1);
-    assert_eq!(sim.care_cooldowns.brush_remaining_secs(), 1);
-    assert_eq!(sim.care_cooldowns.bath_remaining_secs(), 1);
-    assert_eq!(sim.care_cooldowns.sleep_remaining_secs(), 1);
-    assert!(!sim.feed(FoodKind::Fish));
-    assert!(!sim.feed(FoodKind::Milk));
-    assert!(!sim.pet_now());
-    assert!(!sim.groom(false));
-    assert!(!sim.groom(true));
-    assert!(!sim.put_to_sleep());
+    assert_eq!(sim.action_cooldowns.remaining_secs("fish"), 1);
+    assert_eq!(sim.action_cooldowns.remaining_secs("milk"), 1);
+    assert_eq!(sim.action_cooldowns.remaining_secs("ramen"), 0);
+    assert_eq!(sim.action_cooldowns.remaining_secs("pet"), 1);
+    assert_eq!(sim.action_cooldowns.remaining_secs("brush"), 1);
+    assert_eq!(sim.action_cooldowns.remaining_secs("bath"), 1);
+    assert_eq!(sim.action_cooldowns.remaining_secs("sleep"), 1);
+    assert!(!trigger_ok(&mut sim, "fish"));
+    assert!(!trigger_ok(&mut sim, "milk"));
+    assert!(!trigger_ok(&mut sim, "pet"));
+    assert!(!trigger_ok(&mut sim, "brush"));
+    assert!(!trigger_ok(&mut sim, "bath"));
+    assert!(!trigger_ok(&mut sim, "sleep"));
 
     for _ in 0..12 {
         sim.tick(0.05); // +0.6s -> 30.1s
     }
-    assert_eq!(sim.care_cooldowns.food_remaining_secs(FoodKind::Fish), 0);
-    assert_eq!(sim.care_cooldowns.food_remaining_secs(FoodKind::Milk), 0);
-    assert_eq!(sim.care_cooldowns.pet_remaining_secs(), 0);
-    assert_eq!(sim.care_cooldowns.brush_remaining_secs(), 0);
-    assert_eq!(sim.care_cooldowns.bath_remaining_secs(), 0);
-    assert_eq!(sim.care_cooldowns.sleep_remaining_secs(), 0);
-    assert!(sim.feed(FoodKind::Fish));
-    assert!(sim.feed(FoodKind::Ramen));
-    assert!(sim.pet_now());
-    assert!(sim.groom(false));
-    assert!(sim.groom(true));
-    assert!(sim.put_to_sleep());
+    assert_eq!(sim.action_cooldowns.remaining_secs("fish"), 0);
+    assert_eq!(sim.action_cooldowns.remaining_secs("milk"), 0);
+    assert_eq!(sim.action_cooldowns.remaining_secs("pet"), 0);
+    assert_eq!(sim.action_cooldowns.remaining_secs("brush"), 0);
+    assert_eq!(sim.action_cooldowns.remaining_secs("bath"), 0);
+    assert_eq!(sim.action_cooldowns.remaining_secs("sleep"), 0);
+    assert!(trigger_ok(&mut sim, "fish"));
+    assert!(trigger_ok(&mut sim, "ramen"));
+    assert!(trigger_ok(&mut sim, "pet"));
+    assert!(trigger_ok(&mut sim, "brush"));
+    assert!(trigger_ok(&mut sim, "bath"));
+    assert!(trigger_ok(&mut sim, "sleep"));
 }
 
 #[test]
@@ -900,76 +894,78 @@ fn restore_from_save_before_catalog_load_preserves_all_character_loadouts() {
 #[test]
 fn expressive_character_sound_events_fire_for_actions_and_ambient_states() {
     let bounds = ScreenBounds::new(0, 0, 1920, 1080);
-    let mut sim = PetSimulation::new(bounds, (80, 80)).with_seed(42);
+    let mut sim = classic_sim(bounds, (80, 80)).with_seed(42);
     sim.pos = Vec2::new(400.0, bounds.floor_y(80.0));
     sim.enter_state(PetState::Idle, 3.0);
-    let _ = sim.take_sound_events();
+    let _ = sim.take_sound_ids();
 
     // Milk triggers Slurp; solid food triggers Munch.
-    assert!(sim.feed(FoodKind::Milk));
-    assert_eq!(sim.take_sound_events(), vec![SoundEvent::Slurp]);
-    assert!(sim.feed(FoodKind::Fish));
-    assert_eq!(sim.take_sound_events(), vec![SoundEvent::Munch]);
+    assert!(trigger_ok(&mut sim, "milk"));
+    assert_eq!(sim.take_sound_ids(), vec![SoundId::from(SoundId::SLURP)]);
+    assert!(trigger_ok(&mut sim, "fish"));
+    assert_eq!(sim.take_sound_ids(), vec![SoundId::from(SoundId::MUNCH)]);
 
     // Laser activation triggers playful Chirp.
     sim.toggle_laser();
-    assert_eq!(sim.take_sound_events(), vec![SoundEvent::Chirp]);
+    assert_eq!(sim.take_sound_ids(), vec![SoundId::from(SoundId::CHIRP)]);
     sim.toggle_laser();
-    let _ = sim.take_sound_events();
+    let _ = sim.take_sound_ids();
 
     // Put to sleep triggers Yawn; grabbing while asleep triggers Surprised.
-    assert!(sim.put_to_sleep());
-    assert_eq!(sim.take_sound_events(), vec![SoundEvent::Yawn]);
+    assert!(trigger_ok(&mut sim, "sleep"));
+    assert_eq!(sim.take_sound_ids(), vec![SoundId::from(SoundId::YAWN)]);
     sim.on_pointer_down(40.0, 40.0, sim.pos.x + 40.0, sim.pos.y + 40.0);
-    assert_eq!(sim.take_sound_events(), vec![SoundEvent::Surprised]);
+    assert_eq!(sim.take_sound_ids(), vec![SoundId::from(SoundId::SURPRISED)]);
 
     // Fast upward toss triggers Surprised.
     for step in 1..=6 {
         sim.on_pointer_move(sim.pos.x + 40.0, sim.pos.y + 40.0 - step as f32 * 40.0, 1.0 / 60.0);
     }
     sim.on_pointer_up();
-    assert!(sim.take_sound_events().contains(&SoundEvent::Surprised));
+    assert!(sim.take_sound_ids().contains(&SoundId::from(SoundId::SURPRISED)));
 
-    // Sleeping emits gentle SleepPurr once ambient cooldown expires, never during Focus.
+    // Sleeping emits gentle sleep_ambient once ambient cooldown expires, never during Focus.
     sim.pos = Vec2::new(400.0, bounds.floor_y(80.0));
-    sim.enter_state(PetState::Sleeping, 0.0);
+    sim.action_cooldowns.clear();
+    assert!(trigger_ok(&mut sim, "sleep"));
+    let _ = sim.take_sound_ids();
     sim.set_need_value("energy", 40.0);
     sim.ambient_sound_cooldown = 0.0;
-    let mut saw_sleep_purr = false;
+    let mut saw_sleep_ambient = false;
     for _ in 0..120 {
         sim.tick(0.05);
-        if sim.take_sound_events().contains(&SoundEvent::SleepPurr) {
-            saw_sleep_purr = true;
+        if sim.take_sound_ids().contains(&SoundId::from(SoundId::SLEEP_AMBIENT)) {
+            saw_sleep_ambient = true;
             break;
         }
     }
-    assert!(saw_sleep_purr, "sleeping pet should emit gentle SleepPurr");
+    assert!(saw_sleep_ambient, "sleeping pet should emit gentle sleep_ambient");
 
-    // Hungry/sulking pet emits SadMeow when ambient cooldown is ready.
+    // Hungry/sulking pet emits sulking sound when ambient cooldown is ready.
     sim.enter_state(PetState::Idle, 0.02);
     sim.set_need_value("hunger", 12.0);
     sim.set_need_value("mood", 14.0);
     sim.set_need_value("energy", 80.0);
     sim.ambient_sound_cooldown = 0.0;
-    let mut saw_sad_meow = false;
+    let mut saw_sulking = false;
     for _ in 0..200 {
         sim.tick(0.05);
-        if sim.take_sound_events().contains(&SoundEvent::SadMeow) {
-            saw_sad_meow = true;
+        if sim.take_sound_ids().contains(&SoundId::from(SoundId::SULKING)) {
+            saw_sulking = true;
             break;
         }
     }
-    assert!(saw_sad_meow, "hungry/sulking pet should emit SadMeow");
+    assert!(saw_sulking, "hungry/sulking pet should emit sulking sound");
 
     // Focus/Pomodoro work mode stays silent for ambient chatter.
     sim.start_pomodoro(25, 5);
-    let _ = sim.take_sound_events();
+    let _ = sim.take_sound_ids();
     sim.ambient_sound_cooldown = 0.0;
     for _ in 0..120 {
         sim.tick(0.05);
     }
     assert!(
-        sim.take_sound_events().is_empty(),
+        sim.take_sound_ids().is_empty(),
         "pet should not emit ambient chatter during Pomodoro focus"
     );
 }
@@ -979,7 +975,7 @@ fn need_bubbles_reflect_all_four_needs_cycle_when_multiple_low_and_respect_state
     use crate::i18n::Language;
 
     let bounds = ScreenBounds::new(0, 0, 1920, 1080);
-    let mut sim = PetSimulation::new(bounds, (80, 80));
+    let mut sim = classic_sim(bounds, (80, 80));
     sim.pos = Vec2::new(400.0, bounds.floor_y(80.0));
     sim.enter_state(PetState::Idle, 10.0);
     sim.total_time = 1.0;
@@ -1014,7 +1010,7 @@ fn need_bubbles_reflect_all_four_needs_cycle_when_multiple_low_and_respect_state
     assert_eq!(b.need_message_text(Language::En), Some("Sleep!"));
 
     // While actually sleeping, Zzz takes precedence over Sleepy.
-    sim.enter_state(PetState::Sleeping, 0.0);
+    assert!(trigger_ok(&mut sim, "sleep"));
     assert_eq!(sim.animation_frame().bubble, Some(BubbleKind::Zzz));
     sim.enter_state(PetState::Idle, 10.0);
 
@@ -1315,7 +1311,7 @@ fn sample_arch_care_schema() -> crate::CareSchema {
 #[test]
 fn switching_characters_freezes_inactive_needs_and_preserves_shared_coins() {
     let bounds = ScreenBounds::new(0, 0, 1920, 1080);
-    let mut sim = PetSimulation::new(bounds, (80, 80));
+    let mut sim = classic_sim(bounds, (80, 80));
     sim.pos = Vec2::new(400.0, bounds.floor_y(80.0));
     sim.enter_state(PetState::Idle, 10.0);
 

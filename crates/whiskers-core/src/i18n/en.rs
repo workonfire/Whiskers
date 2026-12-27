@@ -152,11 +152,6 @@ pub(super) fn tr(key: TextKey) -> &'static str {
             "GNOME Wayland extension is not active — go to Settings to install it."
         }
         TextKey::ActionOpenSettings => "Settings",
-        TextKey::FoodMilk => "Milk",
-        TextKey::FoodFish => "Fish",
-        TextKey::FoodRamen => "Ramen",
-        TextKey::FoodTuna => "Tuna",
-        TextKey::FoodTreat => "Treat",
         TextKey::StateIdle => "Idle",
         TextKey::StateWalking => "Walking",
         TextKey::StateSitting => "Sitting",
@@ -176,10 +171,6 @@ pub(super) fn tr(key: TextKey) -> &'static str {
         TextKey::StateFocusWorking => "Studying (headphones on)",
         TextKey::StateFocusBreak => "Break time! Stretch!",
         TextKey::StateMischief => "Playful! :3",
-        TextKey::BubbleHungry => "Food!",
-        TextKey::BubbleSleepy => "Sleep!",
-        TextKey::BubbleLonely => "Pet me!",
-        TextKey::BubbleDirty => "Bath!",
         TextKey::GnomeExtensionHint => {
             "Detected GNOME Wayland without active whiskers-helper@wzium.eu extension. Run ./gnome-extension/install.sh and enable the extension for native positioning and always-on-top."
         }

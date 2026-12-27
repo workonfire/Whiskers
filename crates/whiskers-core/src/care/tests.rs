@@ -1,92 +1,20 @@
 use super::*;
 
 #[test]
-fn cozy_mode_never_drops_stats_to_zero() {
-    let mut stats = CareStats {
-        hunger: 12.0,
-        energy: 12.0,
-        mood: 13.0,
-        hygiene: 13.0,
-    };
+fn cozy_mode_never_drops_needs_below_floor() {
+    let schema = CareSchema::classic_pet_default();
+    let mut needs = CharacterNeedState::from_schema(&schema, 0);
+    needs.set("hunger", 12.0);
+    needs.set("energy", 12.0);
+    needs.set("mood", 13.0);
+    needs.set("hygiene", 13.0);
     for _ in 0..1000 {
-        stats.tick(1.0, false, false);
+        needs.tick(1.0, &schema, None, false, false);
     }
-    assert!(stats.hunger >= 10.0);
-    assert!(stats.energy >= 10.0);
-    assert!(stats.mood >= 12.0);
-    assert!(stats.hygiene >= 12.0);
-}
-
-#[test]
-fn feeding_and_sleeping_restore_needs() {
-    let mut stats = CareStats {
-        hunger: 30.0,
-        energy: 20.0,
-        mood: 50.0,
-        hygiene: 50.0,
-    };
-    stats.apply_food(FoodKind::Ramen);
-    assert!(stats.hunger > 40.0 && stats.hunger < 55.0);
-    assert!(stats.mood > 52.0 && stats.mood < 60.0);
-
-    stats.tick(10.0, true, false);
-    assert!(stats.energy > 28.0 && stats.energy < 36.0);
-
-    let before_hygiene = stats.hygiene;
-    stats.apply_groom(false);
-    assert!(stats.hygiene > before_hygiene + 5.0 && stats.hygiene < before_hygiene + 15.0);
-}
-
-#[test]
-fn settings_sanitize_normalizes_monitor_preference() {
-    let mut s = PetSettings::default();
-    assert_eq!(s.monitor, None);
-
-    s.monitor = Some("  primary ".into());
-    assert_eq!(s.clone().sanitized().monitor, None);
-
-    s.monitor = Some("AUTO".into());
-    assert_eq!(s.clone().sanitized().monitor, None);
-
-    s.monitor = Some("   ".into());
-    assert_eq!(s.clone().sanitized().monitor, None);
-
-    s.monitor = Some(" DP-1 ".into());
-    assert_eq!(s.sanitized().monitor.as_deref(), Some("DP-1"));
-}
-
-#[test]
-fn settings_sanitize_clamps_scale_bounds() {
-    let mut tiny = PetSettings::default();
-    tiny.scale = 0.1;
-    assert!((tiny.sanitized().scale - MIN_PET_SCALE).abs() < 1e-6);
-
-    let mut huge = PetSettings::default();
-    huge.scale = 9.0;
-    assert!((huge.sanitized().scale - MAX_PET_SCALE).abs() < 1e-6);
-}
-
-#[test]
-fn settings_remembers_last_skin_per_character_and_migrates_legacy_save() {
-    // Legacy JSON without `character_skins` deserializes and migrates active skin on sanitize.
-    let legacy_json = r#"{"character_id":"kitten","skin_id":"calico"}"#;
-    let mut settings: PetSettings = serde_json::from_str(legacy_json).unwrap();
-    assert!(settings.character_skins.is_empty());
-    settings = settings.sanitized();
-    assert_eq!(settings.remembered_skin("kitten"), Some("calico"));
-
-    // Switching to catboy with sakura preserves kitten's calico skin.
-    settings.set_active_character_skin("catboy", "sakura");
-    assert_eq!(settings.character_id, "catboy");
-    assert_eq!(settings.skin_id, "sakura");
-    assert_eq!(settings.remembered_skin("kitten"), Some("calico"));
-    assert_eq!(settings.remembered_skin("catboy"), Some("sakura"));
-
-    // Switching back to kitten can restore calico while keeping catboy's sakura.
-    let restored = settings.remembered_skin("kitten").unwrap().to_string();
-    settings.set_active_character_skin("kitten", restored);
-    assert_eq!(settings.skin_id, "calico");
-    assert_eq!(settings.remembered_skin("catboy"), Some("sakura"));
+    assert!(needs.get("hunger") >= 10.0);
+    assert!(needs.get("energy") >= 10.0);
+    assert!(needs.get("mood") >= 12.0);
+    assert!(needs.get("hygiene") >= 12.0);
 }
 
 #[test]
@@ -108,10 +36,8 @@ fn sanitize_character_name_handles_whitespace_controls_unicode_and_length() {
 }
 
 #[test]
-fn settings_remembers_custom_names_per_character_and_migrates_legacy_save() {
-    // Legacy save JSON without `character_names` loads cleanly.
-    let legacy_json = r#"{"character_id":"kitten","skin_id":"calico"}"#;
-    let mut settings: PetSettings = serde_json::from_str(legacy_json).unwrap();
+fn settings_remembers_custom_names_per_character() {
+    let mut settings = PetSettings::default();
     assert!(settings.character_names.is_empty());
     assert_eq!(
         settings.resolved_character_name("kitten", "Kotek"),

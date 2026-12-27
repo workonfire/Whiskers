@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 use rodio::{Decoder, OutputStream, OutputStreamHandle, Sink};
 use whiskers_assets::{SoundsManifest, VoiceProfile, default_sound_search_dirs};
-use whiskers_core::{SoundEvent, SoundId};
+use whiskers_core::SoundId;
 
 const IDLE_STREAM_TIMEOUT: Duration = Duration::from_secs(3);
 const RETRY_AUDIO_INIT_COOLDOWN: Duration = Duration::from_secs(30);
@@ -15,8 +15,8 @@ const MAX_NUMBERED_VARIANTS: usize = 8;
 /// Asset-driven sound engine backed by `rodio` with lazy on-demand stream creation.
 ///
 /// Plays `.wav` / `.ogg` audio files declared in `[sounds]` of `character.toml`
-/// (including exact paths, lists, and `*` wildcards) or discovered from per-skin,
-/// per-character, user, and bundled `assets/sounds/` directories (`_1.._8` variants).
+/// (including exact paths, lists, and `*` wildcards) or resolved from global
+/// `assets/sounds/` directories for built-in `SoundId`s (`_1.._8` variants).
 pub struct AudioEngine {
     stream: Option<OutputStream>,
     handle: Option<OutputStreamHandle>,
@@ -28,7 +28,6 @@ pub struct AudioEngine {
     voice_profile: VoiceProfile,
     sounds_manifest: SoundsManifest,
     character_roots: Vec<PathBuf>,
-    character_sound_dirs: Vec<PathBuf>,
     global_sound_dirs: Vec<PathBuf>,
     volume: f32,
     muted: bool,
@@ -43,7 +42,6 @@ impl AudioEngine {
         voice_profile: VoiceProfile,
         sounds_manifest: SoundsManifest,
         character_roots: Vec<PathBuf>,
-        character_sound_dirs: Vec<PathBuf>,
     ) -> Self {
         Self {
             stream: None,
@@ -56,7 +54,6 @@ impl AudioEngine {
             voice_profile,
             sounds_manifest,
             character_roots,
-            character_sound_dirs,
             global_sound_dirs: default_sound_search_dirs(),
             volume: volume.clamp(0.0, 1.0),
             muted,
@@ -69,7 +66,6 @@ impl AudioEngine {
         voice_profile: VoiceProfile,
         sounds_manifest: SoundsManifest,
         character_roots: Vec<PathBuf>,
-        sound_dirs: Vec<PathBuf>,
     ) {
         if self.voice_profile != voice_profile || self.sounds_manifest != sounds_manifest {
             self.last_variant.clear();
@@ -77,7 +73,6 @@ impl AudioEngine {
         self.voice_profile = voice_profile;
         self.sounds_manifest = sounds_manifest;
         self.character_roots = character_roots;
-        self.character_sound_dirs = sound_dirs;
     }
 
     pub fn set_volume(&mut self, volume: f32, muted: bool) {
@@ -176,7 +171,6 @@ impl AudioEngine {
             self.voice_profile,
             &self.sounds_manifest,
             &self.character_roots,
-            &self.character_sound_dirs,
             &self.global_sound_dirs,
         );
         if paths.is_empty() {
@@ -207,32 +201,12 @@ impl AudioEngine {
         self.active_sinks.push(sink);
         self.last_activity = Some(Instant::now());
     }
-
-    #[allow(dead_code)]
-    pub fn play(&mut self, event: SoundEvent) {
-        self.play_sound_id(&event.to_sound_id());
-    }
-}
-
-fn sound_event_stems(event: SoundEvent) -> &'static [&'static str] {
-    match event {
-        SoundEvent::Happy => &["purr", "happy"],
-        SoundEvent::Vocal => &["meow", "vocal"],
-        SoundEvent::Chirp => &["chirp", "trill", "prrt", "meow", "vocal"],
-        SoundEvent::Yawn => &["yawn", "stretch"],
-        SoundEvent::SleepPurr => &["sleep_purr", "sleep", "snore", "purr", "happy"],
-        SoundEvent::SadMeow => &["sad_meow", "sad", "hungry", "whine", "meow", "vocal"],
-        SoundEvent::Surprised => &["surprised", "squeak", "meow", "vocal"],
-        SoundEvent::Munch => &["munch", "eat"],
-        SoundEvent::Slurp => &["slurp", "drink", "munch"],
-        SoundEvent::Splash => &["splash", "bath"],
-        SoundEvent::Bounce => &["bounce", "boing"],
-        SoundEvent::Coin => &["coin", "chime", "bell"],
-        SoundEvent::PomodoroBell => &["bell", "pomodoro"],
-    }
 }
 
 fn collect_stem_files(dir: &Path, stem: &str) -> Vec<PathBuf> {
+    if !dir.is_dir() {
+        return Vec::new();
+    }
     let mut found = Vec::new();
     for ext in ["wav", "ogg"] {
         let exact = dir.join(format!("{stem}.{ext}"));
@@ -247,19 +221,6 @@ fn collect_stem_files(dir: &Path, stem: &str) -> Vec<PathBuf> {
         }
     }
     found
-}
-
-fn search_dir_for_stems(dir: &Path, stems: &[&str]) -> Vec<PathBuf> {
-    if !dir.is_dir() {
-        return Vec::new();
-    }
-    for stem in stems {
-        let matches = collect_stem_files(dir, stem);
-        if !matches.is_empty() {
-            return matches;
-        }
-    }
-    Vec::new()
 }
 
 /// Expands a relative file path or simple filename wildcard (e.g. `"sounds/keys_*.wav"`)
@@ -313,14 +274,13 @@ fn resolve_manifest_pattern(root: &Path, pattern: &str) -> Vec<PathBuf> {
 ///
 /// Search priority:
 /// 1. Explicit `[sounds]` manifest entry in `character.toml` (skin root first, then character root).
-/// 2. Per-skin and per-character `sounds/` directories (exact `sound_id` stem first, then built-in stems).
-/// 3. For built-in events, `<global_dir>/<voice_profile>/` (if vocal and not `Silent`) then `<global_dir>/`.
+/// 2. For built-in `SoundId`s, `<global_dir>/<voice_profile>/` (if vocal and not `Silent`)
+///    or `<global_dir>/` (for shared non-vocal SFX), matching canonical `sound_id` stems 1:1.
 pub(crate) fn find_sound_assets_for_id(
     sound_id: &SoundId,
     voice_profile: VoiceProfile,
     sounds_manifest: &SoundsManifest,
     character_roots: &[PathBuf],
-    character_sound_dirs: &[PathBuf],
     global_sound_dirs: &[PathBuf],
 ) -> Vec<PathBuf> {
     // 1. Explicit `[sounds]` entry in `character.toml`.
@@ -336,42 +296,22 @@ pub(crate) fn find_sound_assets_for_id(
         }
     }
 
-    let builtin = SoundEvent::from_sound_id(sound_id);
-
-    // 2. Convention `sounds/` directories inside skin/character pack.
-    for dir in character_sound_dirs {
-        let direct = collect_stem_files(dir, sound_id.as_str());
-        if !direct.is_empty() {
-            return direct;
-        }
-        if let Some(ev) = builtin {
-            let matches = search_dir_for_stems(dir, sound_event_stems(ev));
-            if !matches.is_empty() {
-                return matches;
-            }
-        }
-    }
-
-    // 3. Global bundled/user `assets/sounds/` directories for built-in events.
-    if let Some(ev) = builtin {
-        let stems = sound_event_stems(ev);
-        if ev.is_vocal() {
+    // 2. Global bundled/user `assets/sounds/` directories for built-in SoundIds (canonical 1:1 stem).
+    if sound_id.is_builtin() {
+        let stem = sound_id.as_str();
+        if sound_id.is_vocal() {
             let Some(profile_dir) = voice_profile.dir_name() else {
                 return Vec::new();
             };
             for global_dir in global_sound_dirs {
-                let matches = search_dir_for_stems(&global_dir.join(profile_dir), stems);
-                if !matches.is_empty() {
-                    return matches;
-                }
-                let matches = search_dir_for_stems(global_dir, stems);
+                let matches = collect_stem_files(&global_dir.join(profile_dir), stem);
                 if !matches.is_empty() {
                     return matches;
                 }
             }
         } else {
             for global_dir in global_sound_dirs {
-                let matches = search_dir_for_stems(global_dir, stems);
+                let matches = collect_stem_files(global_dir, stem);
                 if !matches.is_empty() {
                     return matches;
                 }
@@ -380,23 +320,6 @@ pub(crate) fn find_sound_assets_for_id(
     }
 
     Vec::new()
-}
-
-#[cfg(test)]
-pub(crate) fn find_sound_assets(
-    event: SoundEvent,
-    voice_profile: VoiceProfile,
-    character_sound_dirs: &[PathBuf],
-    global_sound_dirs: &[PathBuf],
-) -> Vec<PathBuf> {
-    find_sound_assets_for_id(
-        &event.to_sound_id(),
-        voice_profile,
-        &SoundsManifest::default(),
-        &[],
-        character_sound_dirs,
-        global_sound_dirs,
-    )
 }
 
 #[cfg(test)]

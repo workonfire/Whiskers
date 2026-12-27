@@ -3,11 +3,11 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 
-use crate::care_schema::{ActionSpec, CareSchema, SoundId};
+use crate::care_schema::{ActionSpec, CareSchema};
 use crate::economy::EconomyState;
 use crate::i18n::Language;
 
-pub const SAVE_VERSION: u32 = 6;
+pub const SAVE_VERSION: u32 = 1;
 pub const DEFAULT_CHARACTER_ID: &str = "catboy";
 pub const DEFAULT_SKIN_ID: &str = "default";
 pub const MAX_CHARACTER_NAME_LEN: usize = 32;
@@ -15,391 +15,8 @@ pub const MIN_PET_SCALE: f32 = 0.5;
 pub const MAX_PET_SCALE: f32 = 4.0;
 pub const DEFAULT_PET_SCALE: f32 = 1.0;
 /// Base render multiplier applied to character `base_size` (typically 160×160),
-/// so default `1.0x` renders at half the legacy size (80×80 logical px, 1:1 native sprites).
+/// so default `1.0x` renders at 80×80 logical px (1:1 native sprites).
 pub const BASE_RENDER_SCALE: f32 = 0.5;
-/// Per-action cooldown duration (in seconds) for each Care action (feed, pet, sleep, brush, bath).
-pub const CARE_ACTION_COOLDOWN_SECS: f32 = 30.0;
-
-/// Remaining per-action cooldown durations (in seconds) for each food item and the four Care actions.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct CareCooldowns {
-    pub food_secs: [f32; 5],
-    pub pet_secs: f32,
-    pub sleep_secs: f32,
-    pub brush_secs: f32,
-    pub bath_secs: f32,
-}
-
-impl CareCooldowns {
-    pub fn tick(&mut self, dt: f32) {
-        for secs in &mut self.food_secs {
-            *secs = (*secs - dt).max(0.0);
-        }
-        self.pet_secs = (self.pet_secs - dt).max(0.0);
-        self.sleep_secs = (self.sleep_secs - dt).max(0.0);
-        self.brush_secs = (self.brush_secs - dt).max(0.0);
-        self.bath_secs = (self.bath_secs - dt).max(0.0);
-    }
-
-    pub fn food_secs(&self, food: FoodKind) -> f32 {
-        self.food_secs[food.index()]
-    }
-
-    pub fn set_food_secs(&mut self, food: FoodKind, secs: f32) {
-        self.food_secs[food.index()] = secs.max(0.0);
-    }
-
-    pub fn food_remaining_secs(&self, food: FoodKind) -> u32 {
-        Self::ceil_secs(self.food_secs[food.index()])
-    }
-
-    pub fn food_remaining_array(&self) -> [u32; 5] {
-        [
-            Self::ceil_secs(self.food_secs[0]),
-            Self::ceil_secs(self.food_secs[1]),
-            Self::ceil_secs(self.food_secs[2]),
-            Self::ceil_secs(self.food_secs[3]),
-            Self::ceil_secs(self.food_secs[4]),
-        ]
-    }
-
-    pub fn food_on_cooldown_array(&self) -> [bool; 5] {
-        [
-            self.food_secs[0] > 0.0,
-            self.food_secs[1] > 0.0,
-            self.food_secs[2] > 0.0,
-            self.food_secs[3] > 0.0,
-            self.food_secs[4] > 0.0,
-        ]
-    }
-
-    pub fn pet_remaining_secs(&self) -> u32 {
-        Self::ceil_secs(self.pet_secs)
-    }
-
-    pub fn sleep_remaining_secs(&self) -> u32 {
-        Self::ceil_secs(self.sleep_secs)
-    }
-
-    pub fn brush_remaining_secs(&self) -> u32 {
-        Self::ceil_secs(self.brush_secs)
-    }
-
-    pub fn bath_remaining_secs(&self) -> u32 {
-        Self::ceil_secs(self.bath_secs)
-    }
-
-    fn ceil_secs(secs: f32) -> u32 {
-        if secs <= 0.0 {
-            0
-        } else {
-            secs.ceil() as u32
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SoundEvent {
-    /// Warm happy purr / affectionate vocalization (petting, brushing, box, equip).
-    Happy,
-    /// Expressive meow / greeting vocalization (pickup, wake-up, friendly chatter).
-    Vocal,
-    /// Playful trill / chirrup ("mrrp!" / "prrt!") for mischief, laser, pouncing, perching.
-    Chirp,
-    /// Soft sleepy yawn / stretch sigh (stretching, going to sleep).
-    Yawn,
-    /// Ultra-gentle low sleeping purr / snooze while asleep.
-    SleepPurr,
-    /// Plaintive hungry / sulking meow.
-    SadMeow,
-    /// Quick startled squeak / "mrow!" (fast toss, hard landing, startled awake).
-    Surprised,
-    /// Crunchy eating sound for solid foods.
-    Munch,
-    /// Gentle liquid lapping sound for milk.
-    Slurp,
-    /// Bubbly water splash for baths.
-    Splash,
-    /// Soft playful bounce / thump for toys and hops.
-    Bounce,
-    /// Crisp cheerful coin chime for shop purchases.
-    Coin,
-    /// Clear two-tone Pomodoro study timer bell.
-    PomodoroBell,
-}
-
-impl SoundEvent {
-    pub const COUNT: usize = 13;
-
-    pub const ALL: [Self; Self::COUNT] = [
-        Self::Happy,
-        Self::Vocal,
-        Self::Chirp,
-        Self::Yawn,
-        Self::SleepPurr,
-        Self::SadMeow,
-        Self::Surprised,
-        Self::Munch,
-        Self::Slurp,
-        Self::Splash,
-        Self::Bounce,
-        Self::Coin,
-        Self::PomodoroBell,
-    ];
-
-    pub const fn index(self) -> usize {
-        match self {
-            Self::Happy => 0,
-            Self::Vocal => 1,
-            Self::Chirp => 2,
-            Self::Yawn => 3,
-            Self::SleepPurr => 4,
-            Self::SadMeow => 5,
-            Self::Surprised => 6,
-            Self::Munch => 7,
-            Self::Slurp => 8,
-            Self::Splash => 9,
-            Self::Bounce => 10,
-            Self::Coin => 11,
-            Self::PomodoroBell => 12,
-        }
-    }
-
-    /// Returns `true` for character voice sounds (suppressed under `VoiceProfile::Silent`
-    /// unless overridden by a custom character audio file).
-    pub const fn is_vocal(self) -> bool {
-        matches!(
-            self,
-            Self::Happy
-                | Self::Vocal
-                | Self::Chirp
-                | Self::Yawn
-                | Self::SleepPurr
-                | Self::SadMeow
-                | Self::Surprised
-        )
-    }
-
-    pub fn to_sound_id(self) -> SoundId {
-        SoundId::from(match self {
-            Self::Happy => SoundId::HAPPY,
-            Self::Vocal => SoundId::VOCAL,
-            Self::Chirp => SoundId::CHIRP,
-            Self::Yawn => SoundId::YAWN,
-            Self::SleepPurr => SoundId::SLEEP_AMBIENT,
-            Self::SadMeow => SoundId::SULKING,
-            Self::Surprised => SoundId::SURPRISED,
-            Self::Munch => SoundId::MUNCH,
-            Self::Slurp => SoundId::SLURP,
-            Self::Splash => SoundId::SPLASH,
-            Self::Bounce => SoundId::BOUNCE,
-            Self::Coin => SoundId::COIN,
-            Self::PomodoroBell => SoundId::POMODORO_BELL,
-        })
-    }
-
-    pub fn from_sound_id(id: &SoundId) -> Option<Self> {
-        match id.as_str() {
-            SoundId::HAPPY | "purr" => Some(Self::Happy),
-            SoundId::VOCAL | "meow" => Some(Self::Vocal),
-            SoundId::CHIRP => Some(Self::Chirp),
-            SoundId::YAWN => Some(Self::Yawn),
-            SoundId::SLEEP_AMBIENT | "sleep_purr" | "sleep" => Some(Self::SleepPurr),
-            SoundId::SULKING | "sad_meow" | "sad" => Some(Self::SadMeow),
-            SoundId::SURPRISED => Some(Self::Surprised),
-            SoundId::MUNCH => Some(Self::Munch),
-            SoundId::SLURP => Some(Self::Slurp),
-            SoundId::SPLASH => Some(Self::Splash),
-            SoundId::BOUNCE => Some(Self::Bounce),
-            SoundId::COIN => Some(Self::Coin),
-            SoundId::POMODORO_BELL | "bell" => Some(Self::PomodoroBell),
-            _ => None,
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum FoodKind {
-    Milk,
-    Fish,
-    Ramen,
-    Tuna,
-    Treat,
-}
-
-impl FoodKind {
-    pub const ALL: [Self; 5] = [
-        Self::Milk,
-        Self::Fish,
-        Self::Ramen,
-        Self::Tuna,
-        Self::Treat,
-    ];
-
-    pub const fn index(self) -> usize {
-        match self {
-            Self::Milk => 0,
-            Self::Fish => 1,
-            Self::Ramen => 2,
-            Self::Tuna => 3,
-            Self::Treat => 4,
-        }
-    }
-
-    pub fn label_key(self) -> crate::i18n::TextKey {
-        use crate::i18n::TextKey;
-        match self {
-            Self::Milk => TextKey::FoodMilk,
-            Self::Fish => TextKey::FoodFish,
-            Self::Ramen => TextKey::FoodRamen,
-            Self::Tuna => TextKey::FoodTuna,
-            Self::Treat => TextKey::FoodTreat,
-        }
-    }
-
-    /// Returns `(hunger_gain, mood_gain, energy_gain, hygiene_delta)`.
-    pub fn effects(self) -> (f32, f32, f32, f32) {
-        match self {
-            Self::Milk => (8.0, 3.0, 2.0, -1.0),
-            Self::Fish => (12.0, 6.0, 2.0, -2.0),
-            Self::Ramen => (16.0, 5.0, 4.0, -2.0),
-            Self::Tuna => (14.0, 7.0, 3.0, -2.0),
-            Self::Treat => (4.0, 8.0, 1.0, -1.0),
-        }
-    }
-}
-
-/// Four core Tamagotchi care metrics, each in `0.0..=100.0`.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
-pub struct CareStats {
-    pub hunger: f32,
-    pub energy: f32,
-    pub mood: f32,
-    pub hygiene: f32,
-}
-
-impl Default for CareStats {
-    fn default() -> Self {
-        Self {
-            hunger: 82.0,
-            energy: 86.0,
-            mood: 84.0,
-            hygiene: 90.0,
-        }
-    }
-}
-
-impl CareStats {
-    pub fn clamp_all(&mut self) {
-        self.hunger = self.hunger.clamp(0.0, 100.0);
-        self.energy = self.energy.clamp(0.0, 100.0);
-        self.mood = self.mood.clamp(0.0, 100.0);
-        self.hygiene = self.hygiene.clamp(0.0, 100.0);
-    }
-
-    pub fn overall_score(&self) -> f32 {
-        (self.hunger + self.energy + self.mood + self.hygiene) * 0.25
-    }
-
-    pub fn is_hungry(&self) -> bool {
-        self.hunger < 30.0
-    }
-
-    pub fn is_sleepy(&self) -> bool {
-        self.energy < 25.0
-    }
-
-    pub fn is_lonely(&self) -> bool {
-        self.mood < 30.0
-    }
-
-    pub fn is_dirty(&self) -> bool {
-        self.hygiene < 30.0
-    }
-
-    pub fn is_sulking(&self) -> bool {
-        self.hunger < 18.0 || self.mood < 18.0
-    }
-
-    /// Advances stat decay / recovery by `dt` seconds in stress-free cozy care mode.
-    pub fn tick(&mut self, dt: f32, is_sleeping: bool, is_focusing: bool) {
-        let calm_scale = if is_focusing { 0.5 } else { 1.0 };
-
-        let hunger_decay = if is_sleeping { 0.008 } else { 0.025 } * calm_scale;
-        let mood_decay = if self.hunger < 25.0 || self.hygiene < 25.0 {
-            0.032
-        } else {
-            0.015 * calm_scale
-        };
-        let hygiene_decay = if is_sleeping { 0.004 } else { 0.010 } * calm_scale;
-
-        self.hunger -= hunger_decay * dt;
-        self.mood -= mood_decay * dt;
-        self.hygiene -= hygiene_decay * dt;
-
-        if is_sleeping {
-            self.energy += 0.75 * dt;
-            self.mood += 0.06 * dt;
-        } else {
-            self.energy -= 0.020 * calm_scale * dt;
-        }
-
-        self.hunger = self.hunger.max(10.0);
-        self.energy = self.energy.max(10.0);
-        self.mood = self.mood.max(12.0);
-        self.hygiene = self.hygiene.max(12.0);
-
-        self.clamp_all();
-    }
-
-    /// Applies gentle offline decay when loading an older save file.
-    pub fn apply_offline_elapsed(&mut self, elapsed_secs: u64) {
-        let capped = (elapsed_secs.min(8 * 3600) as f32) * 0.25;
-        self.hunger -= capped * 0.010;
-        self.energy += capped * 0.003;
-        self.mood -= capped * 0.006;
-        self.hygiene -= capped * 0.004;
-
-        self.hunger = self.hunger.max(15.0);
-        self.energy = self.energy.max(20.0);
-        self.mood = self.mood.max(18.0);
-        self.hygiene = self.hygiene.max(18.0);
-        self.clamp_all();
-    }
-
-    pub fn apply_food(&mut self, food: FoodKind) {
-        let (h, m, e, hyg) = food.effects();
-        self.hunger += h;
-        self.mood += m;
-        self.energy += e;
-        self.hygiene += hyg;
-        self.clamp_all();
-    }
-
-    pub fn apply_petting(&mut self, amount: f32) {
-        self.mood += amount;
-        self.clamp_all();
-    }
-
-    pub fn apply_play(&mut self, mood_gain: f32, energy_cost: f32) {
-        self.mood += mood_gain;
-        self.energy -= energy_cost;
-        self.clamp_all();
-    }
-
-    pub fn apply_groom(&mut self, bath: bool) {
-        if bath {
-            self.hygiene += 18.0;
-            self.mood -= 3.0;
-        } else {
-            self.hygiene += 9.0;
-            self.mood += 3.0;
-        }
-        self.clamp_all();
-    }
-}
 
 /// Dynamic per-character declarative need state (`0.0..=100.0` per need ID).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -415,18 +32,6 @@ impl CharacterNeedState {
         for need in &schema.needs {
             values.insert(need.id.clone(), need.initial.clamp(0.0, 100.0));
         }
-        Self {
-            values,
-            last_active_unix: now_unix,
-        }
-    }
-
-    pub fn from_legacy_stats(stats: CareStats, now_unix: u64) -> Self {
-        let mut values = BTreeMap::new();
-        values.insert("hunger".to_string(), stats.hunger.clamp(0.0, 100.0));
-        values.insert("energy".to_string(), stats.energy.clamp(0.0, 100.0));
-        values.insert("mood".to_string(), stats.mood.clamp(0.0, 100.0));
-        values.insert("hygiene".to_string(), stats.hygiene.clamp(0.0, 100.0));
         Self {
             values,
             last_active_unix: now_unix,
@@ -574,23 +179,6 @@ impl CharacterNeedState {
             self.values.insert(need.id.clone(), next.clamp(0.0, 100.0));
         }
     }
-
-    /// Projects classic pet need IDs (`hunger`, `energy`, `mood`, `hygiene`) into `CareStats`.
-    pub fn to_legacy_stats(&self) -> CareStats {
-        let defaults = CareStats::default();
-        let mut s = CareStats {
-            hunger: self.values.get("hunger").copied().unwrap_or(defaults.hunger),
-            energy: self.values.get("energy").copied().unwrap_or(defaults.energy),
-            mood: self.values.get("mood").copied().unwrap_or(defaults.mood),
-            hygiene: self
-                .values
-                .get("hygiene")
-                .copied()
-                .unwrap_or(defaults.hygiene),
-        };
-        s.clamp_all();
-        s
-    }
 }
 
 /// Dynamic per-action and per-reward cooldown tracker keyed by action/group ID.
@@ -658,22 +246,6 @@ impl ActionCooldowns {
     pub fn clear(&mut self) {
         self.action_secs.clear();
         self.reward_secs.clear();
-    }
-
-    pub fn to_legacy_cooldowns(&self) -> CareCooldowns {
-        CareCooldowns {
-            food_secs: [
-                self.action_secs("milk"),
-                self.action_secs("fish"),
-                self.action_secs("ramen"),
-                self.action_secs("tuna"),
-                self.action_secs("treat"),
-            ],
-            pet_secs: self.action_secs("pet"),
-            sleep_secs: self.action_secs("sleep"),
-            brush_secs: self.action_secs("brush"),
-            bath_secs: self.action_secs("bath"),
-        }
     }
 }
 
@@ -848,15 +420,9 @@ impl PetSettings {
             }
         }
         self.character_names = clean_names;
-        let active_char = self.character_id.clone();
-        let active_skin = self.skin_id.clone();
-        self.remember_skin(&active_char, &active_skin);
         self.monitor = self.monitor.and_then(|m| {
             let trimmed = m.trim();
-            if trimmed.is_empty()
-                || trimmed.eq_ignore_ascii_case("primary")
-                || trimmed.eq_ignore_ascii_case("auto")
-            {
+            if trimmed.is_empty() {
                 None
             } else {
                 Some(trimmed.to_string())
@@ -869,13 +435,13 @@ impl PetSettings {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SaveData {
     pub version: u32,
-    #[serde(default)]
-    pub stats: CareStats,
-    /// Per-character declarative need states (SAVE_VERSION >= 6).
+    /// Per-character declarative need states.
     /// Inactive characters remain frozen at their saved values.
     #[serde(default)]
     pub character_needs: HashMap<String, CharacterNeedState>,
+    #[serde(default)]
     pub settings: PetSettings,
+    #[serde(default)]
     pub last_saved_unix: u64,
     #[serde(default)]
     pub pomodoro_completed: u32,
@@ -887,7 +453,6 @@ impl Default for SaveData {
     fn default() -> Self {
         Self {
             version: SAVE_VERSION,
-            stats: CareStats::default(),
             character_needs: HashMap::new(),
             settings: PetSettings::default(),
             last_saved_unix: unix_now(),
@@ -898,21 +463,12 @@ impl Default for SaveData {
 }
 
 impl SaveData {
-    /// Migrates legacy v5 (or earlier) saves into v6 per-character `character_needs`
-    /// and clamps all need values cleanly.
-    pub fn migrate_if_needed(&mut self) {
-        self.stats.clamp_all();
+    /// Clamps need values and sanitizes loaded settings.
+    pub fn sanitize(&mut self) {
         self.settings = self.settings.clone().sanitized();
-        if self.version < SAVE_VERSION && self.character_needs.is_empty() {
-            self.character_needs.insert(
-                self.settings.character_id.clone(),
-                CharacterNeedState::from_legacy_stats(self.stats, self.last_saved_unix),
-            );
-        }
         for state in self.character_needs.values_mut() {
             state.clamp_all();
         }
-        self.version = SAVE_VERSION;
     }
 }
 

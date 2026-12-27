@@ -6,8 +6,7 @@ use whiskers_core::{CareSchema, ShopItemInfo};
 
 use crate::{
     AnimationSpec, AssetError, CharacterIcons, CharacterManifest, DEFAULT_CHARACTER_CATEGORY,
-    DEFAULT_SKIN_ID, RenderMode, SkinManifest, SkinMeta, SpriteSheet, builtin,
-    resolve_category_display_name,
+    DEFAULT_SKIN_ID, SkinManifest, SkinMeta, SpriteSheet, builtin, resolve_category_display_name,
 };
 
 /// A loaded skin belonging to a character, with optional decoded PNG/SVG sprite-sheets.
@@ -139,7 +138,7 @@ impl WardrobeSprites {
     pub fn load_from_dir(char_dir: &Path, manifest: &CharacterManifest) -> Self {
         let mut outfits = HashMap::new();
 
-        // 1. Load declared outfits from `character.toml` (`[[wardrobe.outfits]]`).
+        // Load declared outfits from `character.toml` (`[[wardrobe.outfits]]`).
         for spec in &manifest.wardrobe.outfits {
             let Some(rel_dir) = &spec.dir else {
                 continue;
@@ -151,27 +150,6 @@ impl WardrobeSprites {
             let anim_map = load_outfit_dir_sheets(&outfit_dir, manifest);
             if !anim_map.is_empty() {
                 outfits.insert(spec.id.clone(), anim_map);
-            }
-        }
-
-        // 2. Also scan `wardrobe/outfits/<id>/` for any convention-based directories not explicitly mapped.
-        let outfits_dir = char_dir.join("wardrobe/outfits");
-        if let Ok(entries) = std::fs::read_dir(&outfits_dir) {
-            for entry in entries.flatten() {
-                let outfit_dir = entry.path();
-                if !outfit_dir.is_dir() {
-                    continue;
-                }
-                let Some(outfit_key) = outfit_dir.file_name().and_then(|s| s.to_str()) else {
-                    continue;
-                };
-                if outfits.contains_key(outfit_key) {
-                    continue;
-                }
-                let anim_map = load_outfit_dir_sheets(&outfit_dir, manifest);
-                if !anim_map.is_empty() {
-                    outfits.insert(outfit_key.to_string(), anim_map);
-                }
             }
         }
 
@@ -187,7 +165,7 @@ impl WardrobeSprites {
             .and_then(|a| a.frame_height)
             .unwrap_or(manifest.base_size().1);
 
-        // 1. Load declared accessories from `character.toml` (`[[wardrobe.accessories]]`).
+        // Load declared accessories from `character.toml` (`[[wardrobe.accessories]]`).
         let mut accessory_animation_sprites: HashMap<String, HashMap<String, SpriteSheet>> =
             HashMap::new();
         for spec in &manifest.wardrobe.accessories {
@@ -212,29 +190,6 @@ impl WardrobeSprites {
                 }
                 if !per_anim.is_empty() {
                     accessory_animation_sprites.insert(spec.id.clone(), per_anim);
-                }
-            }
-        }
-
-        // 2. Also scan `wardrobe/accessories/` for convention-based sprites.
-        let acc_dir = char_dir.join("wardrobe/accessories");
-        if let Ok(entries) = std::fs::read_dir(&acc_dir) {
-            for entry in entries.flatten() {
-                let path = entry.path();
-                let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
-                if !ext.eq_ignore_ascii_case("svg") && !ext.eq_ignore_ascii_case("png") {
-                    continue;
-                }
-                let Some(stem) = path.file_stem().and_then(|s| s.to_str()) else {
-                    continue;
-                };
-                if accessories.contains_key(stem) {
-                    continue;
-                }
-                if let Ok(sheet) = SpriteSheet::load_path(&path, default_fw, default_fh, 1) {
-                    if ext.eq_ignore_ascii_case("svg") || !accessories.contains_key(stem) {
-                        accessories.insert(stem.to_string(), sheet);
-                    }
                 }
             }
         }
@@ -346,19 +301,14 @@ impl LoadedCharacter {
         })
     }
 
-    pub fn resolve_skin(&self, skin_id: &str) -> LoadedSkin {
+    pub fn resolve_skin(&self, skin_id: &str) -> Result<LoadedSkin, AssetError> {
         self.skins
             .iter()
             .find(|s| s.manifest.skin.id == skin_id)
-            .or_else(|| {
-                self.skins
-                    .iter()
-                    .find(|s| s.manifest.skin.id == self.manifest.character.default_skin)
-            })
-            .or_else(|| self.skins.first())
             .cloned()
-            .unwrap_or_else(|| {
-                LoadedSkin::synthesized_default(&self.manifest, self.root_dir.as_deref())
+            .ok_or_else(|| AssetError::SkinNotFound {
+                character_id: self.manifest.character.id.clone(),
+                skin_id: skin_id.to_string(),
             })
     }
 
@@ -373,9 +323,6 @@ impl LoadedCharacter {
             category_en: self.manifest.character.category_en.clone(),
             author: self.manifest.character.author.clone(),
             default_skin: self.manifest.character.default_skin.clone(),
-            render_mode: self.manifest.character.render_mode,
-            supports_wardrobe: !self.manifest.wardrobe.is_empty()
-                || self.manifest.character.supports_wardrobe,
             skins: self.skins.iter().map(|s| s.summary()).collect(),
             shop_catalog: self.manifest.wardrobe.shop_catalog(),
             care_schema: self.manifest.resolved_care_schema(),
@@ -397,7 +344,9 @@ pub struct ResolvedCharacter {
 impl ResolvedCharacter {
     pub fn builtin_default() -> Self {
         let catboy = LoadedCharacter::builtin_catboy();
-        let skin = catboy.resolve_skin(DEFAULT_SKIN_ID);
+        let skin = catboy
+            .resolve_skin(DEFAULT_SKIN_ID)
+            .expect("built-in catboy must have default skin");
         Self {
             manifest: catboy.manifest,
             character_root: catboy.root_dir,
@@ -433,24 +382,6 @@ impl ResolvedCharacter {
             && !dirs.contains(char_root)
         {
             dirs.push(char_root.clone());
-        }
-        dirs
-    }
-
-    /// Candidate per-skin and per-character `sounds/` directories ordered by highest priority first.
-    pub fn sound_dirs(&self) -> Vec<PathBuf> {
-        let mut dirs = Vec::new();
-        if let Some(skin_root) = &self.skin.root_dir {
-            let p = skin_root.join("sounds");
-            if p.is_dir() {
-                dirs.push(p);
-            }
-        }
-        if let Some(char_root) = &self.character_root {
-            let p = char_root.join("sounds");
-            if p.is_dir() && !dirs.contains(&p) {
-                dirs.push(p);
-            }
         }
         dirs
     }
@@ -496,8 +427,6 @@ pub struct CharacterSummary {
     pub category_en: Option<String>,
     pub author: String,
     pub default_skin: String,
-    pub render_mode: RenderMode,
-    pub supports_wardrobe: bool,
     pub skins: Vec<SkinSummary>,
     #[serde(default)]
     pub shop_catalog: Vec<ShopItemInfo>,

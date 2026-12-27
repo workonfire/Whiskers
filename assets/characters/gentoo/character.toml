@@ -6,13 +6,11 @@ name_en = "Gentoo"
 category = "linux_distros"
 author = "Whiskers"
 version = "0.1.0"
-schema_version = 2
+schema_version = 1
 default_skin = "default"
-render_mode = "sprite_sheet"
 base_width = 160
 base_height = 160
 pixel_art = true
-supports_wardrobe = false
 voice_profile = "cute"
 default_facing = "right"
 
@@ -194,7 +192,6 @@ frame_height = 80
 # --- Declarative Sound Mappings ---
 
 [sounds]
-fallback_voice_profile = "cute"
 happy = ["sounds/gentoo_happy_1.wav", "sounds/gentoo_happy_2.wav"]
 emerge_compile = ["sounds/emerge_compile_1.wav", "sounds/emerge_compile_2.wav"]
 use_toggle = ["sounds/use_toggle_1.wav", "sounds/use_toggle_2.wav"]

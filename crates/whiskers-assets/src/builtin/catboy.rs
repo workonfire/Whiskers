@@ -251,24 +251,29 @@ pub fn builtin_catboy() -> LoadedCharacter {
     }
 }
 
-pub(crate) fn builtin_catboy_resolved(skin_id: &str) -> ResolvedCharacter {
+pub(crate) fn builtin_catboy_resolved(skin_id: &str) -> Result<ResolvedCharacter, crate::AssetError> {
     let manifest = builtin_catboy_manifest();
-    let (skin_toml, sheets) = if skin_id == "sakura" {
-        (
-            CATBOY_SKIN_SAKURA_TOML,
-            embed_catboy_full_anim_set!("catboy/skins/sakura/sprites"),
-        )
-    } else {
-        (
+    let (skin_toml, sheets) = match skin_id {
+        "default" => (
             CATBOY_SKIN_DEFAULT_TOML,
             embed_catboy_full_anim_set!("catboy/skins/default/sprites"),
-        )
+        ),
+        "sakura" => (
+            CATBOY_SKIN_SAKURA_TOML,
+            embed_catboy_full_anim_set!("catboy/skins/sakura/sprites"),
+        ),
+        other => {
+            return Err(crate::AssetError::SkinNotFound {
+                character_id: manifest.character.id.clone(),
+                skin_id: other.to_string(),
+            });
+        }
     };
     let mut skin_manifest = SkinManifest::from_toml_str(skin_toml)
         .expect("embedded catboy skin manifest must be valid");
     skin_manifest.inherit_animations(&manifest);
 
-    ResolvedCharacter {
+    Ok(ResolvedCharacter {
         manifest,
         character_root: None,
         skin: LoadedSkin {
@@ -278,7 +283,7 @@ pub(crate) fn builtin_catboy_resolved(skin_id: &str) -> ResolvedCharacter {
         },
         wardrobe: builtin_catboy_wardrobe(),
         icons: CharacterIcons::default(),
-    }
+    })
 }
 
 pub(crate) fn builtin_catboy_preview(skin_id: &str) -> CharacterPreviewAssets {

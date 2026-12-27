@@ -1,5 +1,5 @@
 use tiny_skia::{Color, Path, PathBuilder, Pixmap, Transform};
-use whiskers_core::{BubbleKind, CoinPopup, FoodKind};
+use whiskers_core::{BubbleKind, CoinPopup};
 
 use crate::gfx::{
     ellipse_path, fill_and_stroke, fill_path, four_point_star_path, heart_path, hsv_to_rgb,
@@ -107,29 +107,6 @@ impl PetRenderer {
                     }
                 }
             }
-            BubbleKind::Food(food) => {
-                let bob = (t * 5.0).sin() * 2.0;
-                if let Some(p) = rounded_rect_path(112.0, 12.0 + bob, 36.0, 28.0, 10.0) {
-                    fill_and_stroke(
-                        &mut self.pixmap,
-                        &p,
-                        Color::from_rgba8(255, 252, 244, 240),
-                        outline,
-                        2.0,
-                        xf,
-                    );
-                }
-                let food_color = match food {
-                    FoodKind::Milk => Color::from_rgba8(220, 242, 255, 255),
-                    FoodKind::Fish => Color::from_rgba8(120, 190, 245, 255),
-                    FoodKind::Ramen => Color::from_rgba8(255, 198, 92, 255),
-                    FoodKind::Tuna => Color::from_rgba8(245, 132, 132, 255),
-                    FoodKind::Treat => Color::from_rgba8(255, 174, 212, 255),
-                };
-                if let Some(p) = ellipse_path(130.0, 26.0 + bob, 10.0, 7.0) {
-                    fill_and_stroke(&mut self.pixmap, &p, food_color, outline, 1.8, xf);
-                }
-            }
             BubbleKind::Sparkle => {
                 let gold = Color::from_rgba8(255, 224, 96, 245);
                 for (sx, sy, ph) in [(44.0, 24.0, 0.0), (118.0, 20.0, 1.5), (124.0, 44.0, 3.0)] {
@@ -196,11 +173,7 @@ impl PetRenderer {
                     }
                 }
             }
-            BubbleKind::Hungry
-            | BubbleKind::Sleepy
-            | BubbleKind::Lonely
-            | BubbleKind::Dirty
-            | BubbleKind::NeedAlert { .. } => {}
+            BubbleKind::NeedAlert { .. } => {}
             BubbleKind::MusicNotes => {
                 let note_col = Color::from_rgba8(152, 134, 248, 240);
                 for i in 0..2 {
@@ -255,39 +228,17 @@ impl PetRenderer {
         let Some(label) = bubble.need_message_text(self.language) else {
             return;
         };
-        let (fill, border, text_col) = match bubble {
-            BubbleKind::Hungry => (
-                Color::from_rgba8(255, 247, 238, 248),
-                Color::from_rgba8(218, 102, 48, 255),
-                Color::from_rgba8(62, 26, 14, 255),
-            ),
-            BubbleKind::Sleepy => (
-                Color::from_rgba8(242, 246, 255, 248),
-                Color::from_rgba8(98, 118, 212, 255),
-                Color::from_rgba8(28, 34, 78, 255),
-            ),
-            BubbleKind::Lonely => (
-                Color::from_rgba8(255, 243, 249, 248),
-                Color::from_rgba8(216, 92, 144, 255),
-                Color::from_rgba8(74, 22, 48, 255),
-            ),
-            BubbleKind::Dirty => (
-                Color::from_rgba8(238, 250, 255, 248),
-                Color::from_rgba8(56, 158, 212, 255),
-                Color::from_rgba8(18, 52, 78, 255),
-            ),
-            BubbleKind::NeedAlert { color_rgb, .. } => {
-                let [r, g, b] = *color_rgb;
-                let tint = |c: u8| ((c as f32) * 0.08 + 255.0 * 0.92).round() as u8;
-                let dark = |c: u8| ((c as f32) * 0.28).round() as u8;
-                (
-                    Color::from_rgba8(tint(r), tint(g), tint(b), 248),
-                    Color::from_rgba8(r, g, b, 255),
-                    Color::from_rgba8(dark(r), dark(g), dark(b), 255),
-                )
-            }
-            _ => return,
+        let BubbleKind::NeedAlert { color_rgb, .. } = bubble else {
+            return;
         };
+        let [r, g, b] = *color_rgb;
+        let tint = |c: u8| ((c as f32) * 0.08 + 255.0 * 0.92).round() as u8;
+        let dark = |c: u8| ((c as f32) * 0.28).round() as u8;
+        let (fill, border, text_col) = (
+            Color::from_rgba8(tint(r), tint(g), tint(b), 248),
+            Color::from_rgba8(r, g, b, 255),
+            Color::from_rgba8(dark(r), dark(g), dark(b), 255),
+        );
 
         let (font_opt, faux_bold) = select_font(true);
         let base_font_size = 25.0_f32;

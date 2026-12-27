@@ -391,7 +391,7 @@ pub(super) fn resolve_character_meta(
             display_name,
             custom_name,
             subtitle,
-            care_schema: CareSchema::classic_pet_default(),
+            care_schema: CareSchema::default(),
             root_dir: None,
         };
     };
@@ -415,11 +415,7 @@ pub(super) fn resolve_character_meta(
     let custom_name = settings.custom_name(&c.id).map(str::to_string);
     let display_name = custom_name.clone().unwrap_or_else(|| default_name.clone());
     let subtitle = format_character_subtitle(&default_name, &display_name, &skin_name);
-    let care_schema = if c.care_schema.is_empty() {
-        CareSchema::classic_pet_default()
-    } else {
-        c.care_schema.clone()
-    };
+    let care_schema = c.care_schema.clone();
 
     ResolvedCharacterMeta {
         char_id: c.id.clone(),
@@ -552,51 +548,4 @@ pub(super) fn format_action_tooltip(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn formats_character_subtitle_with_and_without_custom_name() {
-        assert_eq!(
-            format_character_subtitle("Kotek", "Kotek", "Domyślna"),
-            "Domyślna"
-        );
-        assert_eq!(
-            format_character_subtitle("Kotek", "Mruczek", "Domyślna"),
-            "Kotek · Domyślna"
-        );
-        assert_eq!(format_character_subtitle("Kotek", "Mruczek", ""), "Kotek");
-    }
-
-    #[test]
-    fn formats_declarative_hints_tooltips_and_need_statuses() {
-        let schema = CareSchema::classic_pet_default();
-        let fish = schema.find_action("fish").unwrap();
-        assert_eq!(format_action_primary_hint(fish, &schema), "+12 🍽");
-        let tip = format_action_tooltip(fish, &schema, Language::Pl);
-        assert!(tip.contains("Rybka"));
-        assert!(tip.contains("+12"));
-
-        let treat = schema.find_action("treat").unwrap();
-        assert_eq!(format_action_primary_hint(treat, &schema), "+8 ♥");
-
-        let energy = schema.find_need("energy").unwrap();
-        let sleep = schema.find_action("sleep").unwrap();
-        assert_eq!(
-            resolve_need_status(energy, 40.0, Some(sleep), Language::Pl),
-            "Śpi teraz"
-        );
-        assert_eq!(
-            resolve_need_status(energy, 85.0, None, Language::En),
-            "Rested"
-        );
-        assert_eq!(
-            fallback_gtk_icon_name(Some("update")),
-            "software-update-available-symbolic"
-        );
-        assert_eq!(
-            fallback_gtk_icon_name(Some("terminal")),
-            "utilities-terminal-symbolic"
-        );
-    }
-}
+mod tests;

@@ -6,7 +6,7 @@ use std::sync::{
 use std::time::Duration;
 
 use whiskers_assets::ResolvedCharacter;
-use whiskers_core::{FoodKind, Language, PetSettings, ShopCategory};
+use whiskers_core::{Language, PetSettings, ShopCategory};
 use whiskers_ipc::{IpcRequest, IpcResponse, PetSnapshot};
 
 use crate::quick_menu::QuickMenuAction;
@@ -24,11 +24,6 @@ pub enum DaemonCommand {
         score: f32,
         reply: Sender<IpcResponse>,
     },
-    Feed(FoodKind),
-    Pet,
-    Sleep,
-    Wake,
-    Groom { bath: bool },
     ToggleLaser,
     SpawnBall,
     ToggleBox,
@@ -192,26 +187,6 @@ pub(crate) fn spawn_ipc_thread(cmd_tx: Sender<DaemonCommand>, running: Arc<Atomi
                                 message: "timeout".into(),
                             },
                         }
-                    }
-                    IpcRequest::Feed { food } => {
-                        let _ = tx.send(DaemonCommand::Feed(food));
-                        IpcResponse::Ok
-                    }
-                    IpcRequest::Pet => {
-                        let _ = tx.send(DaemonCommand::Pet);
-                        IpcResponse::Ok
-                    }
-                    IpcRequest::Sleep => {
-                        let _ = tx.send(DaemonCommand::Sleep);
-                        IpcResponse::Ok
-                    }
-                    IpcRequest::Wake => {
-                        let _ = tx.send(DaemonCommand::Wake);
-                        IpcResponse::Ok
-                    }
-                    IpcRequest::Groom { bath } => {
-                        let _ = tx.send(DaemonCommand::Groom { bath });
-                        IpcResponse::Ok
                     }
                     IpcRequest::ToggleLaser => {
                         let _ = tx.send(DaemonCommand::ToggleLaser);

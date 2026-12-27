@@ -5,8 +5,9 @@ use directories::ProjectDirs;
 
 use crate::character::sort_skins;
 use crate::{
-    CharacterIcons, CharacterManifest, CharacterSummary, DEFAULT_CHARACTER_ID, LoadedCharacter,
-    LoadedSkin, ResolvedCharacter, SkinManifest, SkinSummary, WardrobeSprites, builtin,
+    AssetError, CharacterIcons, CharacterManifest, CharacterSummary, DEFAULT_CHARACTER_ID,
+    LoadedCharacter, LoadedSkin, ResolvedCharacter, SkinManifest, SkinSummary, WardrobeSprites,
+    builtin,
 };
 
 pub fn user_characters_dir() -> Option<PathBuf> {
@@ -82,7 +83,6 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
         let id = manifest.character.id.clone();
         let shop_catalog = manifest.wardrobe.shop_catalog();
         let care_schema = manifest.resolved_care_schema();
-        let supports_wardrobe = !shop_catalog.is_empty() || manifest.character.supports_wardrobe;
         by_id.insert(
             id,
             CharacterSummary {
@@ -95,8 +95,6 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
                 category_en: manifest.character.category_en,
                 author: manifest.character.author,
                 default_skin: manifest.character.default_skin,
-                render_mode: manifest.character.render_mode,
-                supports_wardrobe,
                 skins,
                 shop_catalog,
                 care_schema,
@@ -155,8 +153,6 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
                 let id = manifest.character.id.clone();
                 let shop_catalog = manifest.wardrobe.shop_catalog();
                 let care_schema = manifest.resolved_care_schema();
-                let supports_wardrobe =
-                    !shop_catalog.is_empty() || manifest.character.supports_wardrobe;
                 let entry_ref = by_id.entry(id.clone()).or_insert_with(|| CharacterSummary {
                     id,
                     name: manifest.character.name.clone(),
@@ -167,8 +163,6 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
                     category_en: manifest.character.category_en.clone(),
                     author: manifest.character.author.clone(),
                     default_skin: def_skin.clone(),
-                    render_mode: manifest.character.render_mode,
-                    supports_wardrobe,
                     skins: Vec::new(),
                     shop_catalog: shop_catalog.clone(),
                     care_schema: care_schema.clone(),
@@ -180,7 +174,6 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
                 entry_ref.shop_catalog = shop_catalog;
                 entry_ref.care_schema = care_schema;
                 entry_ref.root_dir = Some(char_dir.clone());
-                entry_ref.supports_wardrobe = supports_wardrobe;
                 for sk in skin_summaries {
                     if let Some(slot) = entry_ref.skins.iter_mut().find(|s| s.id == sk.id) {
                         *slot = sk;
@@ -347,17 +340,19 @@ fn upsert_skin(character: &mut LoadedCharacter, skin: LoadedSkin) {
     );
 }
 
-/// Resolves a `(character_id, skin_id)` pair, loading ONLY the requested character and skin
-/// (instead of decoding every character pack and skin on disk), falling back to `catboy` and
-/// the character's default skin.
-pub fn load_character_and_skin(character_id: &str, skin_id: &str) -> ResolvedCharacter {
+/// Resolves a `(character_id, skin_id)` pair, loading ONLY the requested character and skin.
+/// Returns an error if the requested character or skin does not exist.
+pub fn load_character_and_skin(
+    character_id: &str,
+    skin_id: &str,
+) -> Result<ResolvedCharacter, AssetError> {
     let mut search_dirs = default_character_search_dirs();
     if let Some(user_dir) = user_characters_dir() {
         search_dirs.push(user_dir);
     }
 
-    if let Some(resolved) = load_single_character_from_dirs(&search_dirs, character_id, skin_id) {
-        return resolved;
+    if let Some(result) = load_single_character_from_dirs(&search_dirs, character_id, skin_id) {
+        return result;
     }
 
     if character_id == "kitten" {
@@ -367,15 +362,14 @@ pub fn load_character_and_skin(character_id: &str, skin_id: &str) -> ResolvedCha
         return builtin::builtin_catboy_resolved(skin_id);
     }
 
-    load_single_character_from_dirs(&search_dirs, DEFAULT_CHARACTER_ID, skin_id)
-        .unwrap_or_else(|| builtin::builtin_catboy_resolved(skin_id))
+    Err(AssetError::CharacterNotFound(character_id.to_string()))
 }
 
 fn load_single_character_from_dirs(
     search_dirs: &[PathBuf],
     character_id: &str,
     skin_id: &str,
-) -> Option<ResolvedCharacter> {
+) -> Option<Result<ResolvedCharacter, AssetError>> {
     let mut char_dirs: Vec<PathBuf> = Vec::new();
     let mut extra_skin_dirs: Vec<PathBuf> = Vec::new();
 
@@ -410,65 +404,72 @@ fn load_single_character_from_dirs(
         if !extra_skin_dirs.is_empty()
             && (character_id == DEFAULT_CHARACTER_ID || character_id == "kitten")
         {
-            let mut base = if character_id == "kitten" {
+            let builtin_manifest = if character_id == "kitten" {
+                builtin::builtin_kitten_manifest()
+            } else {
+                builtin::builtin_catboy_manifest()
+            };
+            let mut override_skin = None;
+            for extra in &extra_skin_dirs {
+                if let Some(loaded_skin) =
+                    find_and_load_skin_in_root(extra, &builtin_manifest, skin_id)
+                {
+                    override_skin = Some(loaded_skin);
+                }
+            }
+            if let Some(loaded_skin) = override_skin {
+                let mut base = if character_id == "kitten" {
+                    builtin::builtin_kitten_resolved(&builtin_manifest.character.default_skin)
+                } else {
+                    builtin::builtin_catboy_resolved(&builtin_manifest.character.default_skin)
+                };
+                if let Ok(ref mut resolved) = base {
+                    resolved.skin = loaded_skin;
+                }
+                return Some(base);
+            }
+            return Some(if character_id == "kitten" {
                 builtin::builtin_kitten_resolved(skin_id)
             } else {
                 builtin::builtin_catboy_resolved(skin_id)
-            };
-            for extra in &extra_skin_dirs {
-                if let Some(loaded_skin) =
-                    find_and_load_skin_in_root(extra, &base.manifest, skin_id)
-                {
-                    base.skin = loaded_skin;
-                }
-            }
-            return Some(base);
+            });
         }
         return None;
     }
 
     let primary_dir = char_dirs.last()?.clone();
-    let manifest = CharacterManifest::load_from_dir(&primary_dir).ok()?;
+    let manifest = match CharacterManifest::load_from_dir(&primary_dir) {
+        Ok(m) => m,
+        Err(err) => return Some(Err(err)),
+    };
 
-    // Resolve ONLY the requested skin (or default skin fallback) across matching roots.
-    let mut resolved_skin: Option<LoadedSkin> = None;
     let candidate_roots: Vec<&Path> = char_dirs
         .iter()
         .chain(extra_skin_dirs.iter())
         .map(PathBuf::as_path)
         .collect();
 
-    for want_id in [skin_id, manifest.character.default_skin.as_str()] {
-        if want_id.is_empty() {
-            continue;
-        }
+    let mut resolved_skin: Option<LoadedSkin> = None;
+    if !skin_id.is_empty() {
         for &root in &candidate_roots {
-            if let Some(loaded) = find_and_load_skin_in_root(root, &manifest, want_id) {
+            if let Some(loaded) = find_and_load_skin_in_root(root, &manifest, skin_id) {
                 resolved_skin = Some(loaded);
             }
         }
-        if resolved_skin.is_some() {
-            break;
-        }
     }
 
-    let skin = resolved_skin.unwrap_or_else(|| {
-        // Fall back to first available skin dir if neither requested nor default exists.
-        for &root in &candidate_roots {
-            if let Ok(entries) = std::fs::read_dir(root.join("skins")) {
-                for entry in entries.flatten() {
-                    let sdir = entry.path();
-                    if sdir.is_dir()
-                        && sdir.join("manifest.toml").exists()
-                        && let Ok(loaded) = LoadedSkin::load_from_dir(&sdir, &manifest, Some(root))
-                    {
-                        return loaded;
-                    }
-                }
-            }
+    let skin = match resolved_skin {
+        Some(loaded) => loaded,
+        None if skin_id == manifest.character.default_skin && !manifest.animations.is_empty() => {
+            LoadedSkin::synthesized_default(&manifest, Some(&primary_dir))
         }
-        LoadedSkin::synthesized_default(&manifest, Some(&primary_dir))
-    });
+        None => {
+            return Some(Err(AssetError::SkinNotFound {
+                character_id: character_id.to_string(),
+                skin_id: skin_id.to_string(),
+            }));
+        }
+    };
 
     let mut wardrobe = WardrobeSprites::default();
     let care_schema = manifest.resolved_care_schema();
@@ -482,13 +483,13 @@ fn load_single_character_from_dirs(
         ));
     }
 
-    Some(ResolvedCharacter {
+    Some(Ok(ResolvedCharacter {
         manifest,
         character_root: Some(primary_dir),
         skin,
         wardrobe,
         icons,
-    })
+    }))
 }
 
 fn find_and_load_skin_in_root(
@@ -517,25 +518,17 @@ pub fn resolve_character_from_list(
     characters: &[LoadedCharacter],
     character_id: &str,
     skin_id: &str,
-) -> ResolvedCharacter {
-    let chosen = characters
+) -> Result<ResolvedCharacter, AssetError> {
+    let ch = characters
         .iter()
         .find(|c| c.manifest.character.id == character_id)
-        .or_else(|| {
-            characters
-                .iter()
-                .find(|c| c.manifest.character.id == DEFAULT_CHARACTER_ID)
-        })
-        .or_else(|| characters.first());
+        .ok_or_else(|| AssetError::CharacterNotFound(character_id.to_string()))?;
 
-    match chosen {
-        Some(ch) => ResolvedCharacter {
-            manifest: ch.manifest.clone(),
-            character_root: ch.root_dir.clone(),
-            skin: ch.resolve_skin(skin_id),
-            wardrobe: ch.wardrobe.clone(),
-            icons: ch.icons.clone(),
-        },
-        None => ResolvedCharacter::builtin_default(),
-    }
+    Ok(ResolvedCharacter {
+        manifest: ch.manifest.clone(),
+        character_root: ch.root_dir.clone(),
+        skin: ch.resolve_skin(skin_id)?,
+        wardrobe: ch.wardrobe.clone(),
+        icons: ch.icons.clone(),
+    })
 }

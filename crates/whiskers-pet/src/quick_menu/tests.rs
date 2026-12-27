@@ -1,17 +1,23 @@
 use std::collections::BTreeMap;
 
-use whiskers_assets::{CharacterIcons, LoadedIcon};
+use whiskers_assets::{CharacterIcons, CharacterManifest, LoadedIcon};
 use whiskers_core::{
-    ActionGroupSpec, ActionGroupStyle, ActionMode, ActionSpec, CareSchema, CharacterHooks,
-    FoodKind, Language, LocalizedText, MinigameConfig, MinigameSpec, NeedSpec, ParticleKind,
+    ActionGroupSpec, ActionGroupStyle, ActionMode, ActionSpec, ActionTriggerResult, CareSchema,
+    CharacterHooks, Language, LocalizedText, MinigameConfig, MinigameSpec, NeedSpec, ParticleKind,
     PetSettings, PetSimulation, ScreenBounds, TimingBarParams,
 };
 
 use super::*;
 
+fn catboy_sim() -> PetSimulation {
+    let mut sim = PetSimulation::new(ScreenBounds::new(0, 0, 1920, 1080), (160, 160));
+    sim.set_character_care_schema("catboy", CharacterManifest::builtin_catboy().resolved_care_schema());
+    sim
+}
+
 #[test]
 fn renders_speech_bubble_and_hit_tests_actions() {
-    let sim = PetSimulation::new(ScreenBounds::new(0, 0, 1920, 1080), (160, 160));
+    let sim = catboy_sim();
     let model = QuickMenuModel::from_sim(&sim, Language::Pl, false);
     let mut bubble = QuickMenuBubble::new();
 
@@ -84,12 +90,12 @@ fn flips_tail_to_top_when_placed_below_pet() {
 
 #[test]
 fn care_action_cooldowns_disable_hit_zones_while_wake_remains_clickable() {
-    let mut sim = PetSimulation::new(ScreenBounds::new(0, 0, 1920, 1080), (160, 160));
-    assert!(sim.feed(FoodKind::Milk));
-    assert!(sim.pet_now());
-    assert!(sim.groom(false));
-    assert!(sim.put_to_sleep());
-    sim.wake_up();
+    let mut sim = catboy_sim();
+    assert_eq!(sim.trigger_action("milk"), ActionTriggerResult::Triggered);
+    assert_eq!(sim.trigger_action("pet"), ActionTriggerResult::Triggered);
+    assert_eq!(sim.trigger_action("brush"), ActionTriggerResult::Triggered);
+    assert_eq!(sim.trigger_action("sleep"), ActionTriggerResult::Triggered);
+    assert!(sim.stop_sustained_action());
 
     let model = QuickMenuModel::from_sim(&sim, Language::Pl, false);
     let mut bubble = QuickMenuBubble::new();
@@ -113,7 +119,7 @@ fn care_action_cooldowns_disable_hit_zones_while_wake_remains_clickable() {
 
     // While sleeping (SustainedAction active), toggling sleep off (Wake) is clickable even if cooldown > 0.
     sim.action_cooldowns.set_action_secs("sleep", 0.0);
-    assert!(sim.put_to_sleep());
+    assert_eq!(sim.trigger_action("sleep"), ActionTriggerResult::Triggered);
     let sleeping_model = QuickMenuModel::from_sim(&sim, Language::Pl, false);
     bubble.render(&sleeping_model, 1.0);
     assert!(bubble.hit_zones.iter().any(|z| z.action == QuickMenuAction::TriggerAction("sleep".into())));

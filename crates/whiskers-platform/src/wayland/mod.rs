@@ -441,10 +441,6 @@ impl WaylandPetWindow {
             self.state.gnome_anchor_active = false;
             return;
         };
-        if !helper.supports_window_anchor() {
-            self.state.gnome_anchor_active = false;
-            return;
-        }
 
         match self.state.gnome_anchor {
             Some(anchor) => {

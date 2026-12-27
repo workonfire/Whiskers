@@ -201,19 +201,6 @@ export default class WhiskersHelperExtension extends Extension {
         return [Math.round(x), Math.round(y)];
     }
 
-    GetActiveWindowRect() {
-        const win = this._getTrackedDesktopWindow();
-        if (!win || win.get_window_type() !== Meta.WindowType.NORMAL) {
-            return [false, 0, 0, 0, 0];
-        }
-        const rect = win.get_frame_rect();
-        return [true, rect.x, rect.y, rect.width, rect.height];
-    }
-
-    IsFullscreenActive() {
-        return this._tracker.isAnyFullscreenActive();
-    }
-
     GetDesktopState() {
         return this._computeDesktopState();
     }

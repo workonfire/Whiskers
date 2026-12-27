@@ -106,33 +106,6 @@ impl DaemonApp {
                 };
                 let _ = reply.send(resp);
             }
-            DaemonCommand::Feed(food) => {
-                if self.sim.feed(food) {
-                    self.manual_hidden = false;
-                    self.dirty_save = true;
-                }
-            }
-            DaemonCommand::Pet => {
-                if self.sim.pet_now() {
-                    self.manual_hidden = false;
-                    self.dirty_save = true;
-                }
-            }
-            DaemonCommand::Sleep => {
-                if self.sim.put_to_sleep() {
-                    self.dirty_save = true;
-                }
-            }
-            DaemonCommand::Wake => {
-                self.sim.wake_up();
-                self.dirty_save = true;
-            }
-            DaemonCommand::Groom { bath } => {
-                if self.sim.groom(bath) {
-                    self.manual_hidden = false;
-                    self.dirty_save = true;
-                }
-            }
             DaemonCommand::ToggleLaser => {
                 self.manual_hidden = false;
                 self.sim.toggle_laser();
@@ -340,8 +313,6 @@ impl DaemonApp {
                     height: self.renderer.height(),
                     state: self.sim.state.clone(),
                     facing: self.sim.facing,
-                    stats: self.sim.stats,
-                    care_cooldowns: self.sim.care_cooldowns,
                     care_schema: self.sim.care_schema().clone(),
                     needs: self.sim.need_values.values.clone(),
                     action_cooldowns: self.sim.action_cooldowns.remaining_map(),
@@ -405,12 +376,20 @@ impl DaemonApp {
         let cmd_tx = self.cmd_tx.clone();
         let _ = std::thread::Builder::new()
             .name("whiskers-char-load".into())
-            .spawn(move || {
-                let loaded = load_character_and_skin(&character_id, &skin_id);
-                let _ = cmd_tx.send(DaemonCommand::CharacterLoaded {
-                    generation,
-                    character: Box::new(loaded),
-                });
+            .spawn(move || match load_character_and_skin(&character_id, &skin_id) {
+                Ok(loaded) => {
+                    let _ = cmd_tx.send(DaemonCommand::CharacterLoaded {
+                        generation,
+                        character: Box::new(loaded),
+                    });
+                }
+                Err(err) => {
+                    tracing::warn!(
+                        character = %character_id,
+                        skin = %skin_id,
+                        "Failed to load character pack: {err}"
+                    );
+                }
             });
     }
 
@@ -435,10 +414,9 @@ impl DaemonApp {
             .set_character_catalog(next.character_id(), next.shop_catalog());
         apply_character_geometry(&mut self.sim, &next);
         self.audio.set_character_audio(
-            next.manifest.effective_voice_profile(),
+            next.manifest.character.voice_profile,
             next.manifest.sounds.clone(),
             next.asset_roots(),
-            next.sound_dirs(),
         );
         self.quick_menu.set_icons(next.icons.clone());
         self.renderer.set_character(next);

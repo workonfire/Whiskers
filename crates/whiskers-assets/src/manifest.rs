@@ -3,23 +3,14 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 use whiskers_core::{
-    ActionGroupSpec, ActionSpec, CareSchema, CharacterHooks, Facing, MinigameSpec, NeedSpec,
-    ShopCategory, ShopItemInfo, ShopTier,
+    ActionGroupSpec, ActionSpec, CURRENT_CHARACTER_SCHEMA_VERSION, CareSchema, CharacterHooks,
+    Facing, MinigameSpec, NeedSpec, ShopCategory, ShopItemInfo, ShopTier,
 };
 
 use crate::{AssetError, builtin};
 
 pub const DEFAULT_CHARACTER_ID: &str = "catboy";
 pub const DEFAULT_SKIN_ID: &str = "default";
-
-/// How a character is rendered by `whiskers-pet`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum RenderMode {
-    /// Texture/sprite-sheet character pack (PNG animations, including pixel art).
-    #[default]
-    SpriteSheet,
-}
 
 /// Voice sound-pack profile selecting the default subdirectory under `assets/sounds/`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -130,10 +121,6 @@ fn default_facing_right() -> Facing {
     Facing::Right
 }
 
-fn default_schema_version() -> u32 {
-    1
-}
-
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct CharacterMeta {
     pub id: String,
@@ -155,20 +142,15 @@ pub struct CharacterMeta {
     pub author: String,
     #[serde(default)]
     pub version: String,
-    #[serde(default = "default_schema_version")]
     pub schema_version: u32,
     #[serde(default = "default_skin_field")]
     pub default_skin: String,
-    #[serde(default)]
-    pub render_mode: RenderMode,
     #[serde(default = "default_base_dim")]
     pub base_width: u32,
     #[serde(default = "default_base_dim")]
     pub base_height: u32,
     #[serde(default)]
     pub pixel_art: bool,
-    #[serde(default)]
-    pub supports_wardrobe: bool,
     #[serde(default)]
     pub voice_profile: VoiceProfile,
     /// Direction the character's unflipped base sprite sheets face (`"right"` by default, or `"left"`).
@@ -462,8 +444,6 @@ impl SoundSourceSpec {
 /// Declarative per-character sound mapping (`[sounds]` in `character.toml`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SoundsManifest {
-    #[serde(default)]
-    pub fallback_voice_profile: Option<VoiceProfile>,
     #[serde(flatten)]
     pub entries: BTreeMap<String, SoundSourceSpec>,
 }
@@ -484,8 +464,7 @@ pub struct CharacterManifest {
     /// Optional data-driven wardrobe catalog (outfits, accessories, colors & pose anchors).
     #[serde(default)]
     pub wardrobe: WardrobeManifest,
-    /// Declarative care needs (`[[needs]]`). When both `needs` and `actions` are empty,
-    /// legacy `schema_version = 1` packs inherit `CareSchema::classic_pet_default()`.
+    /// Declarative care needs (`[[needs]]`).
     #[serde(default)]
     pub needs: Vec<NeedSpec>,
     /// Named action groups (`[[action_groups]]`).
@@ -507,7 +486,14 @@ pub struct CharacterManifest {
 
 impl CharacterManifest {
     pub fn from_toml_str(src: &str) -> Result<Self, AssetError> {
-        Ok(toml::from_str(src)?)
+        let manifest: Self = toml::from_str(src)?;
+        if manifest.character.schema_version != CURRENT_CHARACTER_SCHEMA_VERSION {
+            return Err(AssetError::UnsupportedSchemaVersion {
+                found: manifest.character.schema_version,
+                expected: CURRENT_CHARACTER_SCHEMA_VERSION,
+            });
+        }
+        Ok(manifest)
     }
 
     pub fn load_from_dir(dir: &Path) -> Result<Self, AssetError> {
@@ -515,33 +501,20 @@ impl CharacterManifest {
         Self::from_toml_str(&content)
     }
 
-    /// Returns the effective `CareSchema` for this character, falling back to
-    /// `CareSchema::classic_pet_default()` for legacy `schema_version = 1` packs
-    /// that do not declare custom needs/actions.
+    /// Returns the declarative `CareSchema` defined in this character's manifest.
     pub fn resolved_care_schema(&self) -> CareSchema {
-        if self.needs.is_empty() && self.actions.is_empty() {
-            CareSchema::classic_pet_default()
-        } else {
-            CareSchema {
-                needs: self.needs.clone(),
-                action_groups: self.action_groups.clone(),
-                actions: self.actions.clone(),
-                hooks: self.hooks.clone(),
-                minigames: self.minigames.clone(),
-            }
+        CareSchema {
+            needs: self.needs.clone(),
+            action_groups: self.action_groups.clone(),
+            actions: self.actions.clone(),
+            hooks: self.hooks.clone(),
+            minigames: self.minigames.clone(),
         }
     }
 
     /// Validates the character's resolved `CareSchema` and returns any warning messages.
     pub fn validate_care_schema(&self) -> Vec<String> {
         self.resolved_care_schema().validate()
-    }
-
-    /// Returns the effective voice profile (`[sounds].fallback_voice_profile` overriding `[character].voice_profile`).
-    pub fn effective_voice_profile(&self) -> VoiceProfile {
-        self.sounds
-            .fallback_voice_profile
-            .unwrap_or(self.character.voice_profile)
     }
 
     pub fn builtin_catboy() -> Self {

@@ -6,13 +6,11 @@ name_en = "Kitten"
 category = "cats"
 author = "Whiskers"
 version = "0.5.0"
-schema_version = 2
+schema_version = 1
 default_skin = "default"
-render_mode = "sprite_sheet"
 base_width = 160
 base_height = 160
 pixel_art = true
-supports_wardrobe = true
 voice_profile = "cat"
 default_facing = "left"
 
@@ -395,10 +393,7 @@ tier = "shiny"
 "#CC4844" = "#B8ECFF"
 "#C44454" = "#B8ECFF"
 
-# --- Declarative Care Needs, Named Action Groups, Hooks & Sounds ---
-
-[sounds]
-fallback_voice_profile = "cat"
+# --- Declarative Care Needs, Named Action Groups & Hooks ---
 
 [[needs]]
 id = "hunger"

@@ -12,10 +12,7 @@ use zbus::blocking::{Connection, Proxy};
 const BUS_NAME: &str = "eu.wzium.Whiskers.GnomeHelper";
 const OBJECT_PATH: &str = "/eu/wzium/Whiskers/GnomeHelper";
 const INTERFACE: &str = "eu.wzium.Whiskers.GnomeHelper";
-const SIGNAL_HELPER_VERSION_V2: &str = "whiskers-gnome-helper-2";
-const SIGNAL_HELPER_VERSION_V3: &str = "whiskers-gnome-helper-3";
-const SIGNAL_HELPER_VERSION_V4: &str = "whiskers-gnome-helper-4";
-const SIGNAL_HELPER_VERSION_V5: &str = "whiskers-gnome-helper-5";
+const HELPER_VERSION: &str = "whiskers-gnome-helper-1";
 pub const GNOME_EXTENSION_UUID: &str = "whiskers-helper@wzium.eu";
 
 const EMBEDDED_EXTENSION_FILES: &[(&str, &str)] = &[
@@ -138,9 +135,6 @@ struct DesktopSignalCache {
 pub struct GnomeHelperClient {
     conn: Connection,
     active: bool,
-    supports_window_anchor: bool,
-    supports_monitors: bool,
-    supports_laser_overlay: bool,
     signal_cache: Option<Arc<DesktopSignalCache>>,
 }
 
@@ -153,7 +147,7 @@ impl GnomeHelperClient {
         conn.call_method(Some(BUS_NAME), OBJECT_PATH, Some(INTERFACE), "Ping", &())
             .ok()
             .and_then(|msg| msg.body().deserialize::<String>().ok())
-            .is_some()
+            .is_some_and(|v| v == HELPER_VERSION)
     }
 
     pub fn try_connect() -> Option<Self> {
@@ -161,32 +155,19 @@ impl GnomeHelperClient {
         let mut client = Self {
             conn,
             active: false,
-            supports_window_anchor: false,
-            supports_monitors: false,
-            supports_laser_overlay: false,
             signal_cache: None,
         };
         let version = client.ping_version()?;
-        client.active = true;
-
-        if version == SIGNAL_HELPER_VERSION_V5 {
-            client.supports_window_anchor = true;
-            client.supports_monitors = true;
-            client.supports_laser_overlay = true;
-            client.start_desktop_state_signals();
-        } else if version == SIGNAL_HELPER_VERSION_V4 {
-            client.supports_window_anchor = true;
-            client.supports_monitors = true;
-            client.start_desktop_state_signals();
-        } else if version == SIGNAL_HELPER_VERSION_V3 {
-            client.supports_window_anchor = true;
-            client.start_desktop_state_signals();
-        } else if version == SIGNAL_HELPER_VERSION_V2 {
-            client.start_desktop_state_signals();
-            tracing::info!(
-                "GNOME Shell helper v2 active; reinstall/reload extension for v4 multi-monitor & compositor-synced window perching"
+        if version != HELPER_VERSION {
+            tracing::warn!(
+                found = %version,
+                expected = HELPER_VERSION,
+                "GNOME Shell helper version mismatch; reinstall/reload whiskers-helper@wzium.eu"
             );
+            return None;
         }
+        client.active = true;
+        client.start_desktop_state_signals();
         Some(client)
     }
 
@@ -194,12 +175,8 @@ impl GnomeHelperClient {
         self.active
     }
 
-    pub fn supports_window_anchor(&self) -> bool {
-        self.supports_window_anchor
-    }
-
     pub fn ping(&mut self) -> bool {
-        self.ping_version().is_some()
+        self.ping_version().is_some_and(|v| v == HELPER_VERSION)
     }
 
     fn ping_version(&mut self) -> Option<String> {
@@ -338,9 +315,6 @@ impl GnomeHelperClient {
         pet_width: i32,
         pet_height: i32,
     ) -> Option<ScreenBounds> {
-        if !self.supports_window_anchor {
-            return self.get_active_window_rect();
-        }
         let msg = self
             .conn
             .call_method(
@@ -369,9 +343,6 @@ impl GnomeHelperClient {
         pet_height: i32,
         target_rect: Option<ScreenBounds>,
     ) -> bool {
-        if !self.supports_window_anchor {
-            return false;
-        }
         let target = target_rect.unwrap_or(ScreenBounds::new(0, 0, 0, 0));
         let reply = self.conn.call_method(
             Some(BUS_NAME),
@@ -431,9 +402,6 @@ impl GnomeHelperClient {
     }
 
     pub fn get_monitors(&mut self) -> Option<Vec<MonitorInfo>> {
-        if !self.supports_monitors {
-            return None;
-        }
         let msg = self
             .conn
             .call_method(
@@ -480,9 +448,6 @@ impl GnomeHelperClient {
     }
 
     pub fn set_laser_overlay(&mut self, visible: bool, x: i32, y: i32) -> bool {
-        if !self.supports_laser_overlay {
-            return false;
-        }
         match self.conn.call_method(
             Some(BUS_NAME),
             OBJECT_PATH,
@@ -499,42 +464,16 @@ impl GnomeHelperClient {
     }
 
     pub fn is_fullscreen_active(&mut self) -> bool {
-        if let Some(cached) = self.cached_desktop_state() {
-            return cached.fullscreen;
-        }
-        let Ok(msg) = self.conn.call_method(
-            Some(BUS_NAME),
-            OBJECT_PATH,
-            Some(INTERFACE),
-            "IsFullscreenActive",
-            &(),
-        ) else {
-            return false;
-        };
-        msg.body().deserialize::<bool>().unwrap_or(false)
+        self.cached_desktop_state()
+            .or_else(|| self.query_desktop_state())
+            .map(|s| s.fullscreen)
+            .unwrap_or(false)
     }
 
     pub fn get_active_window_rect(&mut self) -> Option<ScreenBounds> {
-        if let Some(cached) = self.cached_desktop_state() {
-            return cached.active_window;
-        }
-        let msg = self
-            .conn
-            .call_method(
-                Some(BUS_NAME),
-                OBJECT_PATH,
-                Some(INTERFACE),
-                "GetActiveWindowRect",
-                &(),
-            )
-            .ok()?;
-        let (found, x, y, width, height): (bool, i32, i32, i32, i32) =
-            msg.body().deserialize().ok()?;
-        if found && width > 0 && height > 0 {
-            Some(ScreenBounds::new(x, y, width, height))
-        } else {
-            None
-        }
+        self.cached_desktop_state()
+            .or_else(|| self.query_desktop_state())
+            .and_then(|s| s.active_window)
     }
 }
 

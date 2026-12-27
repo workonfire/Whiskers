@@ -13,8 +13,8 @@ pub use state::{BubbleKind, CoinPopup, Facing, PetAnimationFrame, PetState};
 use std::collections::HashMap;
 
 use crate::care::{
-    ActionCooldowns, CareCooldowns, CareStats, CharacterNeedState, DEFAULT_CHARACTER_ID,
-    PetSettings, SAVE_VERSION, SaveData, SoundEvent, unix_now,
+    ActionCooldowns, CharacterNeedState, DEFAULT_CHARACTER_ID, PetSettings, SAVE_VERSION,
+    SaveData, unix_now,
 };
 use crate::care_schema::{ActionSpec, CareSchema, SoundId};
 use crate::economy::{EconomyState, ShopCategory, ShopItemInfo};
@@ -43,10 +43,6 @@ pub struct PetSimulation {
     pub facing: Facing,
     pub state_time: f32,
     pub total_time: f32,
-    /// Legacy classic stats projection (kept synchronized with `need_values` during migration).
-    pub stats: CareStats,
-    /// Legacy classic cooldowns projection (kept synchronized with `action_cooldowns` during migration).
-    pub care_cooldowns: CareCooldowns,
     /// Authoritative declarative need values for the currently active character.
     pub need_values: CharacterNeedState,
     /// Authoritative per-action and per-reward cooldowns for the currently active character.
@@ -133,9 +129,8 @@ impl PetSimulation {
         let pet_h = size.1 as f32;
         let start_x = bounds.left() + ((bounds.width as f32 - pet_w) * 0.5).max(0.0);
         let start_y = (bounds.floor_y(pet_h) - 120.0).max(bounds.top());
-        let care_schema = CareSchema::classic_pet_default();
+        let care_schema = CareSchema::default();
         let need_values = CharacterNeedState::from_schema(&care_schema, unix_now());
-        let stats = need_values.to_legacy_stats();
 
         Self {
             pos: Vec2::new(start_x, start_y),
@@ -147,8 +142,6 @@ impl PetSimulation {
             facing: Facing::Right,
             state_time: 0.0,
             total_time: 0.0,
-            stats,
-            care_cooldowns: CareCooldowns::default(),
             need_values,
             action_cooldowns: ActionCooldowns::default(),
             move_speed_multiplier: 1.0,
@@ -211,20 +204,8 @@ impl PetSimulation {
         std::mem::take(&mut self.sound_queue)
     }
 
-    pub fn take_sound_events(&mut self) -> Vec<SoundEvent> {
-        std::mem::take(&mut self.sound_queue)
-            .into_iter()
-            .filter_map(|id| SoundEvent::from_sound_id(&id))
-            .collect()
-    }
-
     pub(super) fn push_sound(&mut self, sound: impl Into<SoundId>) {
         self.sound_queue.push(sound.into());
-    }
-
-    pub(super) fn sync_legacy_mirrors(&mut self) {
-        self.stats = self.need_values.to_legacy_stats();
-        self.care_cooldowns = self.action_cooldowns.to_legacy_cooldowns();
     }
 
     pub fn care_schema(&self) -> &CareSchema {
@@ -241,7 +222,6 @@ impl PetSimulation {
 
     pub fn set_need_value(&mut self, need_id: &str, value: f32) {
         self.need_values.set(need_id, value);
-        self.sync_legacy_mirrors();
     }
 
     pub fn overall_wellbeing(&self) -> f32 {
@@ -251,7 +231,6 @@ impl PetSimulation {
     pub fn active_sustained_action(&self) -> Option<&str> {
         match &self.state {
             PetState::SustainedAction { action_id, .. } => Some(action_id.as_str()),
-            PetState::Sleeping => Some("sleep"),
             _ => None,
         }
     }
@@ -331,12 +310,7 @@ impl PetSimulation {
 
             if matches!(
                 self.state,
-                PetState::ActionPlaying { .. }
-                    | PetState::SustainedAction { .. }
-                    | PetState::Petted
-                    | PetState::Eating { .. }
-                    | PetState::Grooming { .. }
-                    | PetState::Sleeping
+                PetState::ActionPlaying { .. } | PetState::SustainedAction { .. }
             ) {
                 self.enter_state(PetState::Idle, 2.0);
             }
@@ -344,7 +318,6 @@ impl PetSimulation {
             self.care_schema = schema;
             self.need_values.ensure_schema_defaults(&self.care_schema);
         }
-        self.sync_legacy_mirrors();
     }
 
     pub fn active_catalog(&self) -> &[ShopItemInfo] {
@@ -361,36 +334,35 @@ impl PetSimulation {
             .find(|it| it.id == item_id && category.map(|c| it.category == c).unwrap_or(true))
     }
 
-    /// Restores simulation state from a save file (automatically migrating v5 → v6).
+    /// Restores simulation state from a save file.
     /// Offline elapsed decay is applied ONLY to the character that was active in the save;
     /// all other characters remain frozen at their saved need values.
     pub fn restore_from_save(&mut self, save: &SaveData) {
-        let mut migrated = save.clone();
-        migrated.migrate_if_needed();
+        let mut sanitized = save.clone();
+        sanitized.sanitize();
 
-        self.active_character_id = migrated.settings.character_id.clone();
-        self.saved_character_needs = migrated.character_needs.clone();
-        self.pomodoro.completed_sessions = migrated.pomodoro_completed;
-        self.economy = migrated.economy.clone();
+        self.active_character_id = sanitized.settings.character_id.clone();
+        self.saved_character_needs = sanitized.character_needs.clone();
+        self.pomodoro.completed_sessions = sanitized.pomodoro_completed;
+        self.economy = sanitized.economy.clone();
         if !self.active_catalog.is_empty() {
             self.economy
                 .ensure_defaults_for(&self.active_character_id, &self.active_catalog);
         }
-        self.apply_settings(&migrated.settings);
+        self.apply_settings(&sanitized.settings);
 
         let now = unix_now();
         let mut active_needs = self
             .saved_character_needs
             .get(&self.active_character_id)
             .cloned()
-            .unwrap_or_else(|| CharacterNeedState::from_legacy_stats(migrated.stats, now));
+            .unwrap_or_else(|| CharacterNeedState::from_schema(&self.care_schema, now));
         active_needs.ensure_schema_defaults(&self.care_schema);
-        if now > migrated.last_saved_unix {
-            active_needs.apply_offline_elapsed(now - migrated.last_saved_unix, &self.care_schema);
+        if now > sanitized.last_saved_unix {
+            active_needs.apply_offline_elapsed(now - sanitized.last_saved_unix, &self.care_schema);
         }
         active_needs.last_active_unix = now;
         self.need_values = active_needs;
-        self.sync_legacy_mirrors();
     }
 
     pub fn to_save_data(&self, settings: &PetSettings) -> SaveData {
@@ -402,7 +374,6 @@ impl PetSimulation {
 
         SaveData {
             version: SAVE_VERSION,
-            stats: self.need_values.to_legacy_stats(),
             character_needs,
             settings: settings.clone(),
             last_saved_unix: now,
@@ -509,11 +480,6 @@ impl PetSimulation {
 
     pub fn animation_frame(&self) -> PetAnimationFrame {
         let bubble = match &self.state {
-            PetState::Petted => Some(BubbleKind::Hearts),
-            PetState::Sleeping => Some(BubbleKind::Zzz),
-            PetState::Eating { food } => Some(BubbleKind::Food(*food)),
-            PetState::Grooming { bath: false } => Some(BubbleKind::Sparkle),
-            PetState::Grooming { bath: true } => Some(BubbleKind::Splash),
             PetState::ActionPlaying {
                 particle,
                 particle_color,

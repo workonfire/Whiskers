@@ -783,7 +783,6 @@ impl CareTab {
                 PetState::FocusWorking
                     | PetState::ChasingLaser
                     | PetState::ChasingBall
-                    | PetState::Petted
                     | PetState::ActionPlaying { .. }
             )
         {

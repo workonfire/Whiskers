@@ -55,14 +55,10 @@ impl PetSimulation {
                 }
             }
             PetState::Walking => self.tick_walking(dt),
-            PetState::Sleeping | PetState::SustainedAction { .. } => {
+            PetState::SustainedAction { .. } => {
                 self.tick_sustained_action(active_sustained.as_ref());
             }
-            PetState::Petted
-            | PetState::Eating { .. }
-            | PetState::Grooming { .. }
-            | PetState::ActionPlaying { .. }
-            | PetState::Mischief => {
+            PetState::ActionPlaying { .. } | PetState::Mischief => {
                 self.dangle_angle = 0.0;
                 self.vel = Vec2::ZERO;
                 if self.state_time >= self.state_duration {
@@ -74,8 +70,6 @@ impl PetSimulation {
                 self.tick_idle_or_resting();
             }
         }
-
-        self.sync_legacy_mirrors();
     }
 
     fn tick_sustained_action(&mut self, spec: Option<&crate::care_schema::ActionSpec>) {
@@ -92,18 +86,14 @@ impl PetSimulation {
                 let max_s = lo.max(hi).max(min_s);
                 self.push_sound(ambient);
                 self.ambient_sound_cooldown = self.rand_range(min_s, max_s);
-            } else if matches!(self.state, PetState::Sleeping) {
-                self.push_sound(SoundId::SLEEP_AMBIENT);
-                self.ambient_sound_cooldown = self.rand_range(24.0, 42.0);
             }
         }
 
         if self.state_time > 3.0 {
-            let should_exit = if let Some(cond) = spec.and_then(|s| s.auto_exit_when.as_ref()) {
-                cond.matches(self.need_values.get(&cond.need))
-            } else {
-                matches!(self.state, PetState::Sleeping) && self.need_values.get("energy") >= 98.0
-            };
+            let should_exit = spec
+                .and_then(|s| s.auto_exit_when.as_ref())
+                .map(|cond| cond.matches(self.need_values.get(&cond.need)))
+                .unwrap_or(false);
             if should_exit {
                 self.stop_sustained_action();
             }

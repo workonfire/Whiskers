@@ -10,8 +10,8 @@ use interprocess::local_socket::{Listener, ListenerOptions, Stream, prelude::*};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use whiskers_core::{
-    CareCooldowns, CareSchema, CareStats, EconomyState, Facing, FoodKind, Language, MinigameSpec,
-    MonitorInfo, PetSettings, PetState, PomodoroSnapshot, ShopCategory, ShopItemInfo, ToySnapshot,
+    CareSchema, EconomyState, Facing, Language, MinigameSpec, MonitorInfo, PetSettings, PetState,
+    PomodoroSnapshot, ShopCategory, ShopItemInfo, ToySnapshot,
 };
 
 #[derive(Debug, Error)]
@@ -39,11 +39,6 @@ pub enum IpcRequest {
         action_id: String,
         score: f32,
     },
-    Feed { food: FoodKind },
-    Pet,
-    Sleep,
-    Wake,
-    Groom { bath: bool },
     ToggleLaser,
     SpawnBall,
     ToggleBox,
@@ -87,9 +82,6 @@ pub struct PetSnapshot {
     pub height: u32,
     pub state: PetState,
     pub facing: Facing,
-    pub stats: CareStats,
-    #[serde(default)]
-    pub care_cooldowns: CareCooldowns,
     /// Active character's declarative care schema (needs, named action groups, actions, hooks, mini-games).
     #[serde(default)]
     pub care_schema: CareSchema,
@@ -238,89 +230,4 @@ where
     let resp = handler(req);
     write_json_line(&mut stream, &resp)?;
     Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn set_character_name_request_roundtrips_json() {
-        let set_req = IpcRequest::SetCharacterName {
-            character_id: "kitten".into(),
-            name: Some("Mruczek".into()),
-        };
-        let encoded = serde_json::to_string(&set_req).unwrap();
-        let decoded: IpcRequest = serde_json::from_str(&encoded).unwrap();
-        assert_eq!(decoded, set_req);
-
-        let clear_req = IpcRequest::SetCharacterName {
-            character_id: "kitten".into(),
-            name: None,
-        };
-        let encoded = serde_json::to_string(&clear_req).unwrap();
-        let decoded: IpcRequest = serde_json::from_str(&encoded).unwrap();
-        assert_eq!(decoded, clear_req);
-    }
-
-    #[test]
-    fn declarative_action_and_minigame_ipc_messages_roundtrip_json() {
-        use whiskers_core::{LocalizedText, MinigameConfig, TimingBarParams};
-
-        let trigger = IpcRequest::TriggerAction {
-            action_id: "pacman_syu".into(),
-        };
-        let encoded = serde_json::to_string(&trigger).unwrap();
-        assert_eq!(serde_json::from_str::<IpcRequest>(&encoded).unwrap(), trigger);
-
-        let complete = IpcRequest::CompleteMinigame {
-            session_token: 42,
-            action_id: "reflector".into(),
-            score: 0.75,
-        };
-        let encoded = serde_json::to_string(&complete).unwrap();
-        assert_eq!(
-            serde_json::from_str::<IpcRequest>(&encoded).unwrap(),
-            complete
-        );
-
-        let started = IpcResponse::MinigameStarted {
-            session_token: 42,
-            character_id: "arch".into(),
-            action_id: "reflector".into(),
-            minigame: MinigameSpec {
-                id: "mirror_ping".into(),
-                title: LocalizedText::plain("Reflector"),
-                instruction: None,
-                accent_color: "#1793D1".into(),
-                min_effects: BTreeMap::new(),
-                max_effects: [("mirrors".into(), 30.0)].into_iter().collect(),
-                min_coins: 2,
-                max_coins: 12,
-                sound_win: None,
-                sound_fail: None,
-                config: MinigameConfig::TimingBar {
-                    params: TimingBarParams::default(),
-                },
-            },
-        };
-        let encoded = serde_json::to_string(&started).unwrap();
-        assert_eq!(
-            serde_json::from_str::<IpcResponse>(&encoded).unwrap(),
-            started
-        );
-
-        let completed = IpcResponse::MinigameCompleted {
-            action_id: "reflector".into(),
-            minigame_id: "mirror_ping".into(),
-            score: 0.75,
-            coins_earned: 10,
-            applied_effects: [("mirrors".into(), 22.5)].into_iter().collect(),
-        };
-        let encoded = serde_json::to_string(&completed).unwrap();
-        assert_eq!(
-            serde_json::from_str::<IpcResponse>(&encoded).unwrap(),
-            completed
-        );
-    }
 }

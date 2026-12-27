@@ -1,6 +1,5 @@
 use tiny_skia::{Color, Path, PathBuilder, Pixmap, Transform};
 use whiskers_assets::{CharacterIcons, LoadedIcon};
-use whiskers_core::FoodKind;
 
 use crate::gfx::{ellipse_path, fill_path, rounded_rect_path, stroke_path};
 
@@ -189,9 +188,9 @@ pub(super) fn draw_mini_fish_icon(pm: &mut Pixmap, cx: f32, cy: f32, color: Colo
     }
 }
 
-pub(super) fn draw_food_icon(pm: &mut Pixmap, food: FoodKind, cx: f32, cy: f32, xf: Transform) {
-    match food {
-        FoodKind::Milk => {
+pub(super) fn draw_food_icon(pm: &mut Pixmap, food_key: &str, cx: f32, cy: f32, xf: Transform) {
+    match food_key {
+        "milk" => {
             if let Some(body) = rounded_rect_path(cx - 5.5, cy - 3.5, 11.0, 12.5, 3.0) {
                 fill_path(pm, &body, Color::from_rgba8(232, 245, 255, 255), xf);
             }
@@ -205,7 +204,7 @@ pub(super) fn draw_food_icon(pm: &mut Pixmap, food: FoodKind, cx: f32, cy: f32, 
                 fill_path(pm, &band, Color::from_rgba8(120, 174, 237, 170), xf);
             }
         }
-        FoodKind::Fish => {
+        "fish" => {
             let col = Color::from_rgba8(116, 194, 248, 255);
             if let Some(body) = ellipse_path(cx - 2.0, cy, 7.2, 4.6) {
                 fill_path(pm, &body, col, xf);
@@ -222,7 +221,7 @@ pub(super) fn draw_food_icon(pm: &mut Pixmap, food: FoodKind, cx: f32, cy: f32, 
                 fill_path(pm, &eye, Color::from_rgba8(24, 30, 42, 255), xf);
             }
         }
-        FoodKind::Ramen => {
+        "ramen" => {
             let mut bowl = PathBuilder::new();
             bowl.move_to(cx - 8.5, cy - 0.5);
             bowl.line_to(cx + 8.5, cy - 0.5);
@@ -244,7 +243,7 @@ pub(super) fn draw_food_icon(pm: &mut Pixmap, food: FoodKind, cx: f32, cy: f32, 
                 stroke_path(pm, &p, Color::from_rgba8(242, 214, 166, 255), 1.5, xf);
             }
         }
-        FoodKind::Tuna => {
+        "tuna" => {
             if let Some(can) = rounded_rect_path(cx - 8.0, cy - 4.2, 16.0, 10.5, 4.5) {
                 fill_path(pm, &can, Color::from_rgba8(168, 178, 194, 255), xf);
             }
@@ -260,7 +259,7 @@ pub(super) fn draw_food_icon(pm: &mut Pixmap, food: FoodKind, cx: f32, cy: f32, 
                 stroke_path(pm, &p, Color::from_rgba8(255, 210, 216, 220), 1.3, xf);
             }
         }
-        FoodKind::Treat => {
+        "treat" => {
             let mut wings = PathBuilder::new();
             wings.move_to(cx - 4.5, cy);
             wings.line_to(cx - 9.2, cy - 4.2);
@@ -280,6 +279,7 @@ pub(super) fn draw_food_icon(pm: &mut Pixmap, food: FoodKind, cx: f32, cy: f32, 
                 fill_path(pm, &shine, Color::from_rgba8(255, 240, 248, 220), xf);
             }
         }
+        _ => {}
     }
 }
 
@@ -690,24 +690,8 @@ pub(super) fn draw_declarative_action_icon(
             return;
         }
         match key {
-            "milk" => {
-                draw_food_icon(pm, FoodKind::Milk, cx, cy, xf);
-                return;
-            }
-            "fish" => {
-                draw_food_icon(pm, FoodKind::Fish, cx, cy, xf);
-                return;
-            }
-            "ramen" => {
-                draw_food_icon(pm, FoodKind::Ramen, cx, cy, xf);
-                return;
-            }
-            "tuna" => {
-                draw_food_icon(pm, FoodKind::Tuna, cx, cy, xf);
-                return;
-            }
-            "treat" => {
-                draw_food_icon(pm, FoodKind::Treat, cx, cy, xf);
+            "milk" | "fish" | "ramen" | "tuna" | "treat" => {
+                draw_food_icon(pm, key, cx, cy, xf);
                 return;
             }
             "heart" | "mood" => {

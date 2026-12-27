@@ -92,12 +92,11 @@ name = "Pixel Fox"
 name_pl = "Pikselowy Lisek"
 author = "test"
 version = "0.1.0"
+schema_version = 1
 default_skin = "default"
-render_mode = "sprite_sheet"
 base_width = 128
 base_height = 96
 pixel_art = true
-supports_wardrobe = false
 voice_profile = "cute"
 
 [hitboxes.head]
@@ -160,20 +159,25 @@ version = "0.1.0"
     assert_eq!(fox.manifest.character.display_name("pl"), "Pikselowy Lisek");
     assert_eq!(fox.manifest.base_size(), (128, 96));
     assert!(fox.manifest.character.pixel_art);
-    assert!(!fox.manifest.character.supports_wardrobe);
+    assert!(fox.manifest.wardrobe.is_empty());
     assert_eq!(fox.skins.len(), 2);
     assert_eq!(fox.skins[0].manifest.skin.id, "default");
     assert!(fox.skins[0].sheets.contains_key("idle"));
     assert_eq!(fox.skins[1].manifest.skin.id, "arctic");
     assert!(fox.skins[1].sheets.contains_key("idle"));
 
-    let resolved = resolve_character_from_list(&list, "fox", "nonexistent");
+    let resolved = resolve_character_from_list(&list, "fox", "arctic").unwrap();
     assert_eq!(resolved.character_id(), "fox");
-    assert_eq!(resolved.skin_id(), "default");
+    assert_eq!(resolved.skin_id(), "arctic");
 
-    let fallback = resolve_character_from_list(&list, "unknown-char", "default");
-    assert_eq!(fallback.character_id(), "catboy");
-    assert_eq!(fallback.skin_id(), "default");
+    assert!(matches!(
+        resolve_character_from_list(&list, "fox", "nonexistent"),
+        Err(AssetError::SkinNotFound { .. })
+    ));
+    assert!(matches!(
+        resolve_character_from_list(&list, "unknown-char", "default"),
+        Err(AssetError::CharacterNotFound(_))
+    ));
 
     let _ = std::fs::remove_dir_all(&tmp_dir);
 }
@@ -237,7 +241,7 @@ fn rasterizes_svg_sprite_sheet_with_exact_pixel_colors() {
 }
 
 #[test]
-fn builtin_v2_manifests_have_valid_explicit_care_schemas() {
+fn builtin_manifests_have_valid_explicit_care_schemas() {
     for manifest in [
         CharacterManifest::builtin_catboy(),
         CharacterManifest::builtin_kitten(),
@@ -246,12 +250,12 @@ fn builtin_v2_manifests_have_valid_explicit_care_schemas() {
         assert_eq!(
             manifest.character.schema_version,
             whiskers_core::CURRENT_CHARACTER_SCHEMA_VERSION,
-            "{id} should declare schema_version = 2"
+            "{id} should declare schema_version = 1"
         );
         assert_eq!(manifest.character.category_id(), "cats");
         assert_eq!(manifest.character.display_category("pl"), "Kocie");
         assert_eq!(manifest.character.display_category("en"), "Cats");
-        assert_eq!(manifest.effective_voice_profile(), VoiceProfile::Cat);
+        assert_eq!(manifest.character.voice_profile, VoiceProfile::Cat);
         let warnings = manifest.validate_care_schema();
         assert!(
             warnings.is_empty(),
@@ -266,280 +270,6 @@ fn builtin_v2_manifests_have_valid_explicit_care_schemas() {
         assert!(schema.hooks.ball_bat.is_some());
         assert!(schema.hooks.pomodoro_work_complete.is_some());
     }
-}
-
-#[test]
-fn loads_declarative_linux_distro_fixture_with_icons_sounds_and_minigames() {
-    use whiskers_core::{ActionGroupStyle, ActionMode, Language, MinigameConfig};
-
-    let tmp_dir = std::env::temp_dir().join("whiskers_test_arch_fixture");
-    let _ = std::fs::remove_dir_all(&tmp_dir);
-    let arch_dir = tmp_dir.join("arch_test");
-    let icons_dir = arch_dir.join("icons");
-    let sprites_dir = arch_dir.join("sprites");
-    std::fs::create_dir_all(&icons_dir).unwrap();
-    std::fs::create_dir_all(&sprites_dir).unwrap();
-
-    write_test_png(&sprites_dir.join("idle.png"), 64, 32);
-    write_test_png(&icons_dir.join("cache.png"), 16, 16);
-    std::fs::write(
-        icons_dir.join("pacman.svg"),
-        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
-<rect x="2" y="2" width="12" height="12" fill="#1793D1"/>
-</svg>"##,
-    )
-    .unwrap();
-
-    std::fs::write(
-        arch_dir.join("character.toml"),
-        r##"
-[character]
-id = "arch_test"
-name = "Arch"
-name_pl = "Arch"
-name_en = "Arch"
-author = "test"
-version = "0.1.0"
-schema_version = 2
-base_width = 160
-base_height = 160
-pixel_art = true
-
-[animations.idle]
-frames = 2
-fps = 5.0
-looping = true
-sprite_sheet = "sprites/idle.png"
-frame_width = 32
-frame_height = 32
-
-[sounds]
-fallback_voice_profile = "cute"
-pacman_sync = ["sounds/pacman_1.wav", "sounds/pacman_2.wav"]
-typing_soft = "sounds/keys_*.wav"
-
-[[needs]]
-id = "freshness"
-name = { pl = "Aktualność", en = "System Freshness" }
-icon = "icons/pacman.svg"
-color = "#1793D1"
-initial = 85.0
-decay_per_sec = 0.020
-warn_below = 30.0
-sulk_below = 18.0
-bubble = "pacman -Syu!"
-
-[[needs]]
-id = "mirrors"
-name = { pl = "Mirrory", en = "Mirrors" }
-icon = "network"
-color = "#5CC8A4"
-initial = 80.0
-
-[[needs]]
-id = "cache"
-name = { pl = "Czysty cache", en = "Pacman Cache" }
-icon = "icons/cache.png"
-color = "#F5C211"
-initial = 90.0
-
-[[needs]]
-id = "stability"
-name = { pl = "Stabilność", en = "Uptime & Zen" }
-icon = "heart"
-color = "#9E84E4"
-initial = 84.0
-
-[[action_groups]]
-id = "maintenance"
-title = { pl = "Konserwacja", en = "Maintenance" }
-style = "tiles"
-show_in_quick_menu = true
-
-[[action_groups]]
-id = "minigames_group"
-title = { pl = "Mini-gierki", en = "Mini-games" }
-style = "tiles"
-show_in_quick_menu = true
-
-[[actions]]
-id = "pacman_syu"
-group = "maintenance"
-mode = "instant"
-name = "pacman -Syu"
-icon = "icons/pacman.svg"
-cooldown_secs = 30.0
-animation = "updating"
-fallback_animations = ["eat", "idle"]
-sound = "pacman_sync"
-particle = "code"
-effects = { freshness = 24.0, cache = -6.0, stability = 3.0 }
-
-[[actions]]
-id = "read_wiki"
-group = "maintenance"
-mode = "toggle_state"
-name = { pl = "Arch Wiki", en = "Read Wiki" }
-active_name = { pl = "Zamknij Wiki", en = "Stop Reading" }
-icon = "book"
-active_icon = "sun"
-animation = "sleep"
-fallback_animations = ["idle"]
-ambient_sound = "typing_soft"
-per_sec_effects = { stability = 0.75, freshness = 0.05 }
-auto_exit_when = { need = "stability", gte = 98.0 }
-
-[[actions]]
-id = "reflector"
-group = "minigames_group"
-mode = "minigame"
-minigame = "mirror_ping"
-name = "Reflector"
-icon = "network"
-cooldown_secs = 45.0
-
-[[minigames]]
-id = "mirror_ping"
-template = "timing_bar"
-title = { pl = "Reflector", en = "Reflector" }
-accent_color = "#1793D1"
-min_effects = { mirrors = 6.0 }
-max_effects = { mirrors = 35.0, stability = 8.0 }
-min_coins = 2
-max_coins = 12
-[minigames.params]
-rounds = 3
-speed = 1.2
-labels = ["pl.mirror", "de.mirror", "nl.mirror"]
-
-[[minigames]]
-id = "cache_sweep"
-template = "whack_targets"
-title = "paccache -r"
-max_effects = { cache = 30.0 }
-max_coins = 10
-[minigames.params]
-duration_secs = 14.0
-grid_cols = 3
-grid_rows = 3
-good_items = [{ label = "pkg.zst", icon = "trash" }]
-bad_items = [{ label = "vmlinuz", icon = "shield" }]
-
-[[minigames]]
-id = "pkg_catch"
-template = "catch_drop"
-title = { pl = "Łap pakiety", en = "Catch Packages" }
-max_effects = { freshness = 28.0 }
-max_coins = 12
-[minigames.params]
-duration_secs = 16.0
-good_items = [{ label = "core", icon = "package" }]
-bad_items = [{ label = "broken dep", icon = "warning" }]
-
-[[minigames]]
-id = "terminal_quiz"
-template = "command_type"
-title = "Terminal Sprint"
-max_effects = { stability = 25.0 }
-max_coins = 12
-[minigames.params]
-mode = "type_or_choice"
-rounds = 2
-prompts = [
-    { prompt = { pl = "Zaktualizuj system", en = "Upgrade system" }, answer = "pacman -Syu", distractors = ["pacman -Rns", "pacman -Qs"] }
-]
-
-[hooks.head_rub]
-effects = { stability = 2.0 }
-sound = "happy"
-particle = "hearts"
-reward_coins = 3
-
-[hooks.laser_pounce]
-effects = { stability = 1.5 }
-
-[hooks.pomodoro_work_complete]
-effects = { stability = 5.0, freshness = 2.0 }
-"##,
-    )
-    .unwrap();
-
-    let loaded = LoadedCharacter::load_from_dir(&arch_dir).unwrap();
-    let warnings = loaded.manifest.validate_care_schema();
-    assert!(warnings.is_empty(), "unexpected warnings: {warnings:?}");
-
-    let schema = loaded.manifest.resolved_care_schema();
-    assert_eq!(schema.needs.len(), 4);
-    assert_eq!(schema.needs[0].name.resolve(Language::Pl), "Aktualność");
-    assert_eq!(schema.action_groups.len(), 2);
-    assert_eq!(schema.action_groups[0].style, ActionGroupStyle::Tiles);
-    assert_eq!(schema.actions.len(), 3);
-    assert_eq!(
-        schema.find_action("reflector").unwrap().mode,
-        ActionMode::Minigame
-    );
-    assert_eq!(schema.minigames.len(), 4);
-    assert!(matches!(
-        schema.find_minigame("mirror_ping").unwrap().config,
-        MinigameConfig::TimingBar { .. }
-    ));
-    assert!(matches!(
-        schema.find_minigame("cache_sweep").unwrap().config,
-        MinigameConfig::WhackTargets { .. }
-    ));
-    assert!(matches!(
-        schema.find_minigame("pkg_catch").unwrap().config,
-        MinigameConfig::CatchDrop { .. }
-    ));
-    assert!(matches!(
-        schema.find_minigame("terminal_quiz").unwrap().config,
-        MinigameConfig::CommandType { .. }
-    ));
-
-    // Verify custom SVG and PNG icons were loaded and rasterized.
-    let svg_icon = loaded
-        .icons
-        .get("icons/pacman.svg")
-        .expect("pacman.svg icon should be loaded");
-    assert_eq!((svg_icon.width, svg_icon.height), (DEFAULT_ICON_PX, DEFAULT_ICON_PX));
-    assert!(svg_icon.rgba_premultiplied.chunks_exact(4).any(|p| p[3] > 0));
-
-    let png_icon = loaded
-        .icons
-        .get("icons/cache.png")
-        .expect("cache.png icon should be loaded");
-    assert_eq!((png_icon.width, png_icon.height), (16, 16));
-    assert!(loaded.icons.get("pacman").is_some());
-
-    // Verify custom sounds manifest parsed cleanly.
-    assert_eq!(loaded.manifest.effective_voice_profile(), VoiceProfile::Cute);
-    assert_eq!(
-        loaded
-            .manifest
-            .sounds
-            .entries
-            .get("pacman_sync")
-            .unwrap()
-            .patterns(),
-        vec!["sounds/pacman_1.wav", "sounds/pacman_2.wav"]
-    );
-    assert_eq!(
-        loaded
-            .manifest
-            .sounds
-            .entries
-            .get("typing_soft")
-            .unwrap()
-            .patterns(),
-        vec!["sounds/keys_*.wav"]
-    );
-
-    // Verify CharacterSummary exposes the care_schema and root_dir.
-    let summary = loaded.summary();
-    assert_eq!(summary.care_schema.needs.len(), 4);
-    assert_eq!(summary.root_dir.as_deref(), Some(arch_dir.as_path()));
-
-    let _ = std::fs::remove_dir_all(&tmp_dir);
 }
 
 #[test]

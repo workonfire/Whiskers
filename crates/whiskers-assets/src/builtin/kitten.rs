@@ -214,9 +214,13 @@ pub fn builtin_kitten() -> LoadedCharacter {
     }
 }
 
-pub(crate) fn builtin_kitten_resolved(skin_id: &str) -> ResolvedCharacter {
+pub(crate) fn builtin_kitten_resolved(skin_id: &str) -> Result<ResolvedCharacter, crate::AssetError> {
     let manifest = builtin_kitten_manifest();
     let (skin_toml, sheets) = match skin_id {
+        "default" => (
+            KITTEN_SKIN_DEFAULT_TOML,
+            embed_kitten_full_anim_set!("kitten/skins/default/sprites"),
+        ),
         "calico" => (
             KITTEN_SKIN_CALICO_TOML,
             embed_kitten_full_anim_set!("kitten/skins/calico/sprites"),
@@ -225,16 +229,18 @@ pub(crate) fn builtin_kitten_resolved(skin_id: &str) -> ResolvedCharacter {
             KITTEN_SKIN_TUXEDO_TOML,
             embed_kitten_full_anim_set!("kitten/skins/tuxedo/sprites"),
         ),
-        _ => (
-            KITTEN_SKIN_DEFAULT_TOML,
-            embed_kitten_full_anim_set!("kitten/skins/default/sprites"),
-        ),
+        other => {
+            return Err(crate::AssetError::SkinNotFound {
+                character_id: manifest.character.id.clone(),
+                skin_id: other.to_string(),
+            });
+        }
     };
     let mut skin_manifest = SkinManifest::from_toml_str(skin_toml)
         .expect("embedded kitten skin manifest must be valid");
     skin_manifest.inherit_animations(&manifest);
 
-    ResolvedCharacter {
+    Ok(ResolvedCharacter {
         manifest,
         character_root: None,
         skin: LoadedSkin {
@@ -244,7 +250,7 @@ pub(crate) fn builtin_kitten_resolved(skin_id: &str) -> ResolvedCharacter {
         },
         wardrobe: builtin_kitten_wardrobe(),
         icons: CharacterIcons::default(),
-    }
+    })
 }
 
 pub(crate) fn builtin_kitten_preview(skin_id: &str) -> CharacterPreviewAssets {

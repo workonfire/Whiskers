@@ -1,6 +1,6 @@
 export const BUS_NAME = 'eu.wzium.Whiskers.GnomeHelper';
 export const OBJECT_PATH = '/eu/wzium/Whiskers/GnomeHelper';
-export const HELPER_VERSION = 'whiskers-gnome-helper-5';
+export const HELPER_VERSION = 'whiskers-gnome-helper-1';
 export const STATE_EMIT_INTERVAL_MS = 16;
 
 export const DBUS_IFACE_XML = `
@@ -60,16 +60,6 @@ export const DBUS_IFACE_XML = `
       <arg type="i" direction="in" name="x"/>
       <arg type="i" direction="in" name="y"/>
       <arg type="b" direction="out" name="ok"/>
-    </method>
-    <method name="GetActiveWindowRect">
-      <arg type="b" direction="out" name="found"/>
-      <arg type="i" direction="out" name="x"/>
-      <arg type="i" direction="out" name="y"/>
-      <arg type="i" direction="out" name="width"/>
-      <arg type="i" direction="out" name="height"/>
-    </method>
-    <method name="IsFullscreenActive">
-      <arg type="b" direction="out" name="fullscreen"/>
     </method>
     <method name="GetDesktopState">
       <arg type="b" direction="out" name="fullscreen"/>

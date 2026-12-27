@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use directories::ProjectDirs;
 
-use crate::care::{SaveData, unix_now};
+use crate::care::{SAVE_VERSION, SaveData, unix_now};
 
 pub fn state_file_path() -> Option<PathBuf> {
     let dirs = ProjectDirs::from("eu", "wzium", "Whiskers")?;
@@ -24,7 +24,10 @@ pub fn save_state(data: &SaveData) -> std::io::Result<()> {
 pub fn load_state_from_path(path: &std::path::Path) -> Option<SaveData> {
     let raw = std::fs::read_to_string(path).ok()?;
     let mut parsed: SaveData = serde_json::from_str(&raw).ok()?;
-    parsed.migrate_if_needed();
+    if parsed.version != SAVE_VERSION {
+        return None;
+    }
+    parsed.sanitize();
     Some(parsed)
 }
 

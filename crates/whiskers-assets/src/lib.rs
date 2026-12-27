@@ -26,10 +26,10 @@ pub use icons::{CharacterIcons, DEFAULT_ICON_PX, LoadedIcon};
 pub use manifest::{
     AnimationSpec, CharacterAnchors, CharacterHitboxes, CharacterManifest, CharacterMeta,
     DEFAULT_CHARACTER_CATEGORY, DEFAULT_CHARACTER_ID, DEFAULT_SKIN_ID, HitboxRect, OutfitMode,
-    PartialAnchors, PartialHitboxes, RenderMode, SkinManifest, SkinMeta, SkinPalette,
-    SoundSourceSpec, SoundsManifest, VoiceProfile, WardrobeAccessorySpec, WardrobeAnchorSpec,
-    WardrobeColorSpec, WardrobeManifest, WardrobeOutfitSpec, category_sort_key,
-    parse_hex_remap_table, parse_hex_rgb, resolve_category_display_name,
+    PartialAnchors, PartialHitboxes, SkinManifest, SkinMeta, SkinPalette, SoundSourceSpec,
+    SoundsManifest, VoiceProfile, WardrobeAccessorySpec, WardrobeAnchorSpec, WardrobeColorSpec,
+    WardrobeManifest, WardrobeOutfitSpec, category_sort_key, parse_hex_remap_table, parse_hex_rgb,
+    resolve_category_display_name,
 };
 pub use preview::{CharacterPreviewAssets, load_character_preview_assets};
 pub use sprite::SpriteSheet;

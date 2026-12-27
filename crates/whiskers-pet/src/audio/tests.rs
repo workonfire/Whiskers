@@ -11,7 +11,7 @@ fn repo_sounds_dir() -> PathBuf {
 }
 
 #[test]
-fn bundled_wav_assets_exist_and_decode_for_all_events_and_profiles() {
+fn bundled_wav_assets_exist_and_decode_for_all_builtin_ids_and_profiles() {
     let global_dirs = vec![repo_sounds_dir()];
 
     for profile in [
@@ -21,18 +21,25 @@ fn bundled_wav_assets_exist_and_decode_for_all_events_and_profiles() {
         VoiceProfile::Bird,
         VoiceProfile::Silent,
     ] {
-        for ev in SoundEvent::ALL {
-            let paths = find_sound_assets(ev, profile, &[], &global_dirs);
-            if profile == VoiceProfile::Silent && ev.is_vocal() {
+        for raw_id in SoundId::ALL_BUILTIN {
+            let sound_id = SoundId::from(raw_id);
+            let paths = find_sound_assets_for_id(
+                &sound_id,
+                profile,
+                &SoundsManifest::default(),
+                &[],
+                &global_dirs,
+            );
+            if profile == VoiceProfile::Silent && sound_id.is_vocal() {
                 assert!(
                     paths.is_empty(),
-                    "Silent profile should not resolve global vocal assets for {ev:?}"
+                    "Silent profile should not resolve global vocal assets for {raw_id}"
                 );
                 continue;
             }
             assert!(
                 !paths.is_empty(),
-                "missing bundled audio asset for ({ev:?}, {profile:?})"
+                "missing bundled audio asset for ({raw_id}, {profile:?})"
             );
             for path in paths {
                 let file = File::open(&path)
@@ -60,7 +67,6 @@ fn variant_picker_avoids_immediate_repeats() {
         VoiceProfile::Cat,
         SoundsManifest::default(),
         Vec::new(),
-        Vec::new(),
     );
     let mut prev = engine.pick_variant_index(SoundId::VOCAL, 4);
     for _ in 0..24 {
@@ -75,67 +81,7 @@ fn variant_picker_avoids_immediate_repeats() {
 }
 
 #[test]
-fn character_sound_overrides_support_numbered_variants_and_fallbacks() {
-    let base = std::env::temp_dir().join(format!(
-        "whiskers_audio_asset_test_{}",
-        std::process::id()
-    ));
-    let _ = std::fs::remove_dir_all(&base);
-    std::fs::create_dir_all(&base).unwrap();
-
-    std::fs::write(base.join("meow.ogg"), b"fake").unwrap();
-    std::fs::write(base.join("meow_1.ogg"), b"fake").unwrap();
-    std::fs::write(base.join("meow_2.wav"), b"fake").unwrap();
-    std::fs::write(base.join("purr_1.wav"), b"fake").unwrap();
-
-    let char_dirs = vec![base.clone()];
-    let global_dirs = vec![repo_sounds_dir()];
-
-    // Character directory overrides global assets/sounds/cat/.
-    let vocal = find_sound_assets(SoundEvent::Vocal, VoiceProfile::Cat, &char_dirs, &global_dirs);
-    assert_eq!(vocal.len(), 3);
-    assert!(vocal.iter().all(|p| p.starts_with(&base)));
-
-    // SadMeow falls back to character's custom `meow` files before global defaults.
-    let sad = find_sound_assets(SoundEvent::SadMeow, VoiceProfile::Cat, &char_dirs, &global_dirs);
-    assert_eq!(sad.len(), 3);
-    assert!(sad.iter().all(|p| p.starts_with(&base)));
-
-    // Happy picks up numbered `purr_1.wav` from character directory.
-    let purr = find_sound_assets(SoundEvent::Happy, VoiceProfile::Cat, &char_dirs, &global_dirs);
-    assert_eq!(purr, vec![base.join("purr_1.wav")]);
-
-    // Even under VoiceProfile::Silent, an explicit character override still resolves.
-    let silent_override =
-        find_sound_assets(SoundEvent::Happy, VoiceProfile::Silent, &char_dirs, &global_dirs);
-    assert_eq!(silent_override, vec![base.join("purr_1.wav")]);
-
-    let _ = std::fs::remove_dir_all(&base);
-}
-
-#[test]
-fn lazy_audio_engine_starts_without_open_stream() {
-    let mut engine = AudioEngine::new(
-        0.8,
-        false,
-        true,
-        VoiceProfile::Cat,
-        SoundsManifest::default(),
-        Vec::new(),
-        Vec::new(),
-    );
-    assert!(engine.stream.is_none());
-    assert!(engine.handle.is_none());
-    engine.play(SoundEvent::Vocal);
-    engine.play(SoundEvent::Happy);
-    engine.play(SoundEvent::Chirp);
-    assert!(engine.stream.is_none());
-    engine.release_if_idle();
-    assert!(engine.stream.is_none());
-}
-
-#[test]
-fn declarative_sounds_manifest_supports_custom_ids_lists_and_wildcards() {
+fn declarative_sounds_manifest_supports_custom_ids_lists_wildcards_and_skin_overrides() {
     use whiskers_assets::SoundSourceSpec;
 
     let base = std::env::temp_dir().join(format!(
@@ -153,11 +99,10 @@ fn declarative_sounds_manifest_supports_custom_ids_lists_and_wildcards() {
     std::fs::write(char_sounds.join("pacman_2.wav"), b"fake").unwrap();
     std::fs::write(char_sounds.join("keys_a.wav"), b"fake").unwrap();
     std::fs::write(char_sounds.join("keys_b.wav"), b"fake").unwrap();
-    std::fs::write(char_sounds.join("convention_sfx_1.ogg"), b"fake").unwrap();
+    std::fs::write(char_sounds.join("undeclared_sfx_1.ogg"), b"fake").unwrap();
     std::fs::write(skin_sounds.join("pacman_1.wav"), b"skin-override").unwrap();
 
     let mut manifest = SoundsManifest::default();
-    manifest.fallback_voice_profile = Some(VoiceProfile::Cute);
     manifest.entries.insert(
         "pacman_sync".into(),
         SoundSourceSpec::Multiple(vec![
@@ -169,9 +114,12 @@ fn declarative_sounds_manifest_supports_custom_ids_lists_and_wildcards() {
         "typing_soft".into(),
         SoundSourceSpec::Single("sounds/keys_*.wav".into()),
     );
+    manifest.entries.insert(
+        SoundId::HAPPY.into(),
+        SoundSourceSpec::Single("sounds/pacman_1.wav".into()),
+    );
 
     let roots = vec![skin_root.clone(), base.clone()];
-    let sound_dirs = vec![skin_sounds.clone(), char_sounds.clone()];
     let global_dirs = vec![repo_sounds_dir()];
 
     // Skin root takes priority when resolving manifest entry.
@@ -180,10 +128,19 @@ fn declarative_sounds_manifest_supports_custom_ids_lists_and_wildcards() {
         VoiceProfile::Cute,
         &manifest,
         &roots,
-        &sound_dirs,
         &global_dirs,
     );
     assert_eq!(sync, vec![skin_sounds.join("pacman_1.wav")]);
+
+    // Explicit manifest override works even under VoiceProfile::Silent.
+    let silent_override = find_sound_assets_for_id(
+        &SoundId::from(SoundId::HAPPY),
+        VoiceProfile::Silent,
+        &manifest,
+        &roots,
+        &global_dirs,
+    );
+    assert_eq!(silent_override, vec![skin_sounds.join("pacman_1.wav")]);
 
     // Wildcard pattern expands deterministically from character root.
     let typing = find_sound_assets_for_id(
@@ -191,7 +148,6 @@ fn declarative_sounds_manifest_supports_custom_ids_lists_and_wildcards() {
         VoiceProfile::Cute,
         &manifest,
         &roots,
-        &sound_dirs,
         &global_dirs,
     );
     assert_eq!(
@@ -199,16 +155,15 @@ fn declarative_sounds_manifest_supports_custom_ids_lists_and_wildcards() {
         vec![char_sounds.join("keys_a.wav"), char_sounds.join("keys_b.wav")]
     );
 
-    // Custom SoundId without explicit [sounds] entry resolves via sounds/<id>_1.ogg convention.
-    let conv = find_sound_assets_for_id(
-        &SoundId::from("convention_sfx"),
+    // Undeclared files in `sounds/` are not picked up by convention scanning.
+    let undeclared = find_sound_assets_for_id(
+        &SoundId::from("undeclared_sfx"),
         VoiceProfile::Cute,
         &manifest,
         &roots,
-        &sound_dirs,
         &global_dirs,
     );
-    assert_eq!(conv, vec![char_sounds.join("convention_sfx_1.ogg")]);
+    assert!(undeclared.is_empty());
 
     // Unknown custom SoundId gracefully resolves to empty without panicking.
     let missing = find_sound_assets_for_id(
@@ -216,7 +171,6 @@ fn declarative_sounds_manifest_supports_custom_ids_lists_and_wildcards() {
         VoiceProfile::Cute,
         &manifest,
         &roots,
-        &sound_dirs,
         &global_dirs,
     );
     assert!(missing.is_empty());
