@@ -78,7 +78,7 @@ pub(super) fn upload_layered_window(
                     dst.copy_from_slice(&pixels[..pixel_bytes]);
                 }
 
-                let old = SelectObject(mem_dc, hbm.into());
+                let old = SelectObject(mem_dc, hbm);
                 let size = SIZE {
                     cx: width as i32,
                     cy: height as i32,
@@ -104,7 +104,7 @@ pub(super) fn upload_layered_window(
                 );
                 SelectObject(mem_dc, old);
             }
-            let _ = DeleteObject(hbm.into());
+            let _ = DeleteObject(hbm);
         }
         let _ = DeleteDC(mem_dc);
         ReleaseDC(None, screen_dc);
