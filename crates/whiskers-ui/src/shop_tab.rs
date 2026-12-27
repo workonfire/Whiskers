@@ -4,7 +4,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Once;
 use std::sync::mpsc::{self, TryRecvError};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use gtk4::glib;
 use gtk4::prelude::*;
@@ -26,6 +26,7 @@ use cards::{
 };
 
 const MAIN_PREVIEW_SIZE: u32 = 160;
+const PREVIEW_ANIM_INTERVAL_MS: u64 = 40;
 const WARDROBE_CSS: &str = include_str!("styles/wardrobe.css");
 
 static CSS_INIT: Once = Once::new();
@@ -88,6 +89,8 @@ pub struct ShopTab {
     last_connected: Rc<Cell<bool>>,
     hovered_item: Rc<RefCell<Option<ShopItemInfo>>>,
     hover_leave_timer: Rc<RefCell<Option<glib::SourceId>>>,
+    anim_start: Instant,
+    anim_timer: Rc<RefCell<Option<glib::SourceId>>>,
     last_preview_key: Rc<RefCell<Option<PreviewRenderKey>>>,
     last_thumb_key: Rc<RefCell<Option<ThumbRenderKey>>>,
     settings_state: Rc<RefCell<PetSettings>>,
@@ -175,6 +178,8 @@ impl ShopTab {
         let last_connected = Rc::new(Cell::new(false));
         let hovered_item: Rc<RefCell<Option<ShopItemInfo>>> = Rc::new(RefCell::new(None));
         let hover_leave_timer: Rc<RefCell<Option<glib::SourceId>>> = Rc::new(RefCell::new(None));
+        let anim_start = Instant::now();
+        let anim_timer: Rc<RefCell<Option<glib::SourceId>>> = Rc::new(RefCell::new(None));
         let last_preview_key: Rc<RefCell<Option<PreviewRenderKey>>> = Rc::new(RefCell::new(None));
         let last_thumb_key: Rc<RefCell<Option<ThumbRenderKey>>> = Rc::new(RefCell::new(None));
 
@@ -455,6 +460,8 @@ impl ShopTab {
             last_connected,
             hovered_item,
             hover_leave_timer,
+            anim_start,
+            anim_timer,
             last_preview_key,
             last_thumb_key,
             settings_state,
@@ -636,6 +643,20 @@ impl ShopTab {
             });
         }
 
+        {
+            let tab_ref = tab.clone();
+            tab.root.connect_map(move |_| {
+                tab_ref.tick_animated_previews();
+                tab_ref.sync_anim_timer();
+            });
+        }
+        {
+            let tab_ref = tab.clone();
+            tab.root.connect_unmap(move |_| {
+                tab_ref.stop_anim_timer();
+            });
+        }
+
         let initial_catalog = tab
             .active_category_chars
             .borrow()
@@ -645,6 +666,81 @@ impl ShopTab {
         tab.rebuild_catalog_cards(&initial_catalog, initial_lang);
         tab.update_main_preview(initial_lang);
         tab
+    }
+
+    pub(super) fn anim_elapsed_secs(&self) -> f32 {
+        self.anim_start.elapsed().as_secs_f32()
+    }
+
+    fn current_preview_loadout(&self) -> (String, String, String) {
+        let loadout = self.active_loadout.borrow().clone();
+        let hovered = self.hovered_item.borrow().clone();
+        let mut outfit = loadout.outfit;
+        let mut accessory = loadout.accessory;
+        let mut color = loadout.color;
+        if let Some(ref item) = hovered {
+            match item.category {
+                ShopCategory::Outfit => outfit = item.id.clone(),
+                ShopCategory::Accessory => accessory = item.id.clone(),
+                ShopCategory::Color => color = item.id.clone(),
+            }
+        }
+        (outfit, accessory, color)
+    }
+
+    fn has_any_animated_preview(&self) -> bool {
+        let assets = self.preview_loader.borrow_assets();
+        let (outfit, accessory, color) = self.current_preview_loadout();
+        assets.loadout_has_animated_tier(&outfit, &accessory, &color)
+            || self.has_animated_card_thumbnails(&assets)
+    }
+
+    fn stop_anim_timer(&self) {
+        if let Some(source_id) = self.anim_timer.borrow_mut().take() {
+            source_id.remove();
+        }
+    }
+
+    pub(super) fn sync_anim_timer(&self) {
+        let should_run = self.root.is_mapped() && self.has_any_animated_preview();
+        if should_run {
+            if self.anim_timer.borrow().is_none() {
+                let tab_ref = self.clone();
+                let source_id = glib::timeout_add_local(
+                    Duration::from_millis(PREVIEW_ANIM_INTERVAL_MS),
+                    move || {
+                        if !tab_ref.root.is_mapped() || !tab_ref.has_any_animated_preview() {
+                            *tab_ref.anim_timer.borrow_mut() = None;
+                            return glib::ControlFlow::Break;
+                        }
+                        tab_ref.tick_animated_previews();
+                        glib::ControlFlow::Continue
+                    },
+                );
+                *self.anim_timer.borrow_mut() = Some(source_id);
+            }
+        } else {
+            self.stop_anim_timer();
+        }
+    }
+
+    fn tick_animated_previews(&self) {
+        let t = self.anim_elapsed_secs();
+        let assets = self.preview_loader.borrow_assets();
+        let (outfit, accessory, color) = self.current_preview_loadout();
+        if assets.loadout_has_animated_tier(&outfit, &accessory, &color) {
+            let rgba = assets.render_idle_rgba_at(
+                &outfit,
+                &accessory,
+                &color,
+                MAIN_PREVIEW_SIZE,
+                MAIN_PREVIEW_SIZE,
+                t,
+            );
+            let texture = rgba_to_texture(rgba, MAIN_PREVIEW_SIZE, MAIN_PREVIEW_SIZE);
+            self.preview_picture.set_paintable(Some(&texture));
+        }
+        self.tick_animated_card_thumbnails(&assets, t);
     }
 
     pub fn has_pending_selection(&self) -> bool {
@@ -894,16 +990,18 @@ impl ShopTab {
             return;
         }
 
-        let rgba = self.preview_loader.borrow_assets().render_idle_rgba(
+        let rgba = self.preview_loader.borrow_assets().render_idle_rgba_at(
             &outfit,
             &accessory,
             &color,
             MAIN_PREVIEW_SIZE,
             MAIN_PREVIEW_SIZE,
+            self.anim_elapsed_secs(),
         );
         let texture = rgba_to_texture(rgba, MAIN_PREVIEW_SIZE, MAIN_PREVIEW_SIZE);
         self.preview_picture.set_paintable(Some(&texture));
         *self.last_preview_key.borrow_mut() = Some(render_key);
+        self.sync_anim_timer();
     }
 
     pub fn sync(

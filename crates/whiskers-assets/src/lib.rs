@@ -6,6 +6,7 @@ mod icons;
 mod manifest;
 mod preview;
 mod sprite;
+mod tier_effects;
 mod tray_icon;
 
 #[cfg(test)]
@@ -33,6 +34,10 @@ pub use manifest::{
 };
 pub use preview::{CharacterPreviewAssets, load_character_preview_assets};
 pub use sprite::SpriteSheet;
+pub use tier_effects::{
+    PaletteRemapEntry, SpriteTierEffect, apply_tier_pixel_effect, build_palette_remap,
+    draw_rainbow_aura_into, draw_shiny_sparkles_into, hsv_to_rgb, shiny_sweep_phase,
+};
 pub use tray_icon::{
     APP_ICON_NAME, APP_ICON_SYMBOLIC_NAME, embedded_app_icon_rgba_premultiplied,
     embedded_tray_icons_argb32, icon_theme_search_dirs, tray_icon_theme_path,

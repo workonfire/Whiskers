@@ -95,38 +95,3 @@ pub(crate) fn heart_path(cx: f32, cy: f32, size: f32) -> Option<Path> {
     pb.close();
     pb.finish()
 }
-
-pub(crate) fn four_point_star_path(cx: f32, cy: f32, r: f32) -> Option<Path> {
-    let inner = r * 0.30;
-    let mut pb = PathBuilder::new();
-    pb.move_to(cx, cy - r);
-    pb.line_to(cx + inner, cy - inner);
-    pb.line_to(cx + r, cy);
-    pb.line_to(cx + inner, cy + inner);
-    pb.line_to(cx, cy + r);
-    pb.line_to(cx - inner, cy + inner);
-    pb.line_to(cx - r, cy);
-    pb.line_to(cx - inner, cy - inner);
-    pb.close();
-    pb.finish()
-}
-
-pub(crate) fn hsv_to_rgb(h_deg: f32, s: f32, v: f32) -> [u8; 3] {
-    let h = ((h_deg % 360.0) + 360.0) % 360.0;
-    let c = v * s;
-    let x = c * (1.0 - ((h / 60.0) % 2.0 - 1.0).abs());
-    let m = v - c;
-    let (r1, g1, b1) = match h as u32 {
-        0..=59 => (c, x, 0.0),
-        60..=119 => (x, c, 0.0),
-        120..=179 => (0.0, c, x),
-        180..=239 => (0.0, x, c),
-        240..=299 => (x, 0.0, c),
-        _ => (c, 0.0, x),
-    };
-    [
-        ((r1 + m) * 255.0).round().clamp(0.0, 255.0) as u8,
-        ((g1 + m) * 255.0).round().clamp(0.0, 255.0) as u8,
-        ((b1 + m) * 255.0).round().clamp(0.0, 255.0) as u8,
-    ]
-}

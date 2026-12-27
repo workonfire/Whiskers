@@ -38,7 +38,7 @@ fn groups_and_orders_character_categories_in_pl_and_en() {
         vec![
             ("cats", "Kocie"),
             ("linux_distros", "Dystrybucje Linuksa"),
-            ("other", "Kotopodobne"),
+            ("other", "Inne"),
         ]
     );
 

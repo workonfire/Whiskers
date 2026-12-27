@@ -1,10 +1,16 @@
 use std::collections::HashMap;
 use std::path::Path;
 
+use tiny_skia::{PixmapMut, Transform};
+
 use crate::{
-    CharacterManifest, DEFAULT_CHARACTER_ID, OutfitMode, SkinManifest, SpriteSheet,
-    builtin, default_character_search_dirs, parse_hex_remap_table, user_characters_dir,
+    CharacterManifest, DEFAULT_CHARACTER_ID, OutfitMode, PaletteRemapEntry, SkinManifest,
+    SpriteSheet, SpriteTierEffect, apply_tier_pixel_effect, build_palette_remap, builtin,
+    default_character_search_dirs, draw_rainbow_aura_into, draw_shiny_sparkles_into,
+    parse_hex_remap_table, shiny_sweep_phase, user_characters_dir,
 };
+
+const VIRTUAL_AURA_SIZE: f32 = 160.0;
 
 /// Lightweight idle-only character assets loaded on demand by the UI for crisp pixel-art previews.
 #[derive(Debug, Clone)]
@@ -17,6 +23,44 @@ pub struct CharacterPreviewAssets {
 }
 
 impl CharacterPreviewAssets {
+    /// Returns `(has_rainbow, has_shiny)` across the given wardrobe loadout.
+    pub fn loadout_tier_effects(
+        &self,
+        outfit_id: &str,
+        accessory_id: &str,
+        color_id: &str,
+    ) -> (bool, bool) {
+        let w = &self.manifest.wardrobe;
+        let tiers = [
+            w.outfit_tier(outfit_id),
+            w.accessory_tier(accessory_id),
+            w.color_tier(color_id),
+        ];
+        (
+            tiers.iter().any(|t| t.is_rainbow()),
+            tiers.iter().any(|t| t.is_shiny()),
+        )
+    }
+
+    /// Returns `true` if any item in the loadout has an animated prestige tier (`Rainbow` or `Shiny`).
+    pub fn loadout_has_animated_tier(
+        &self,
+        outfit_id: &str,
+        accessory_id: &str,
+        color_id: &str,
+    ) -> bool {
+        let (has_rainbow, has_shiny) = self.loadout_tier_effects(outfit_id, accessory_id, color_id);
+        has_rainbow || has_shiny
+    }
+
+    /// Returns `true` if the given accessory has an animated prestige tier (`Rainbow` or `Shiny`).
+    pub fn accessory_is_animated(&self, accessory_id: &str) -> bool {
+        self.manifest
+            .wardrobe
+            .accessory_tier(accessory_id)
+            .is_animated()
+    }
+
     /// Renders frame 0 of the character's `idle` animation with the specified wardrobe loadout
     /// into a premultiplied RGBA8 buffer of size `out_w x out_h` using nearest-neighbor scaling.
     pub fn render_idle_rgba(
@@ -27,11 +71,26 @@ impl CharacterPreviewAssets {
         out_w: u32,
         out_h: u32,
     ) -> Vec<u8> {
+        self.render_idle_rgba_at(outfit_id, accessory_id, color_id, out_w, out_h, 0.0)
+    }
+
+    /// Renders frame 0 of the character's `idle` animation at animation timestamp `total_time`,
+    /// including animated Rainbow/Shiny pixel shaders and prestige aura particles.
+    pub fn render_idle_rgba_at(
+        &self,
+        outfit_id: &str,
+        accessory_id: &str,
+        color_id: &str,
+        out_w: u32,
+        out_h: u32,
+        total_time: f32,
+    ) -> Vec<u8> {
         let w = out_w.max(1) as usize;
         let h = out_h.max(1) as usize;
         let mut dst = vec![0u8; w * h * 4];
 
-        let outfit_spec = self.manifest.wardrobe.find_outfit(outfit_id);
+        let wardrobe = &self.manifest.wardrobe;
+        let outfit_spec = wardrobe.find_outfit(outfit_id);
         let replace_sheet = outfit_spec
             .filter(|o| o.mode == OutfitMode::Replace)
             .and_then(|o| self.outfit_idles.get(&o.id));
@@ -45,29 +104,59 @@ impl CharacterPreviewAssets {
             return dst;
         };
 
-        let remap = build_preview_palette_remap(
+        let remap = build_palette_remap(
             &self.manifest,
             &self.skin_manifest,
             from_replace_outfit,
             color_id,
         );
-        blit_frame_nearest(&mut dst, (w, h), sheet, (0, 0), &remap);
+        let color_fx = SpriteTierEffect::from_tier(wardrobe.color_tier(color_id));
+        let outfit_fx = SpriteTierEffect::from_tier(wardrobe.outfit_tier(outfit_id));
+        let base_fx = if from_replace_outfit {
+            outfit_fx
+        } else {
+            SpriteTierEffect::None
+        };
+        let outfit_diff_base = if from_replace_outfit && base_fx != SpriteTierEffect::None {
+            self.base_idle.as_ref()
+        } else {
+            None
+        };
+        blit_frame_nearest(
+            &mut dst,
+            (w, h),
+            sheet,
+            (0, 0),
+            &remap,
+            base_fx,
+            color_fx,
+            outfit_diff_base,
+            total_time,
+        );
 
         // Composite Overlay-mode outfit on top of the active skin sprite.
         if let Some(spec) = outfit_spec.filter(|o| o.mode == OutfitMode::Overlay)
             && let Some(overlay_sheet) = self.outfit_idles.get(&spec.id)
         {
-            blit_frame_nearest(&mut dst, (w, h), overlay_sheet, (0, 0), &[]);
+            blit_frame_nearest(
+                &mut dst,
+                (w, h),
+                overlay_sheet,
+                (0, 0),
+                &[],
+                outfit_fx,
+                SpriteTierEffect::None,
+                None,
+                total_time,
+            );
         }
 
         // Composite wardrobe accessory using its `idle` frame-0 anchor offset.
-        if let Some(acc_spec) = self.manifest.wardrobe.find_accessory(accessory_id) {
+        if let Some(acc_spec) = wardrobe.find_accessory(accessory_id) {
             let hidden = acc_spec.hidden_animations.iter().any(|a| a == "idle");
             if !hidden {
                 let anchor_offset = match acc_spec.anchor.as_deref() {
-                    Some(anchor_name) => self
-                        .manifest
-                        .wardrobe
+                    Some(anchor_name) => wardrobe
                         .anchors
                         .get(anchor_name)
                         .map(|a| a.offset_for("idle", 0))
@@ -77,8 +166,36 @@ impl CharacterPreviewAssets {
                 if let Some(offset) = anchor_offset
                     && let Some(acc_sheet) = self.accessories.get(&acc_spec.id)
                 {
-                    blit_frame_nearest(&mut dst, (w, h), acc_sheet, offset, &[]);
+                    let acc_fx = SpriteTierEffect::from_tier(wardrobe.accessory_tier(&acc_spec.id));
+                    blit_frame_nearest(
+                        &mut dst,
+                        (w, h),
+                        acc_sheet,
+                        offset,
+                        &[],
+                        acc_fx,
+                        SpriteTierEffect::None,
+                        None,
+                        total_time,
+                    );
                 }
+            }
+        }
+
+        let (has_rainbow, has_shiny) = self.loadout_tier_effects(outfit_id, accessory_id, color_id);
+        if (has_rainbow || has_shiny)
+            && let Some(mut pm) = PixmapMut::from_bytes(&mut dst, w as u32, h as u32)
+        {
+            let xf = Transform::from_scale(
+                w as f32 / VIRTUAL_AURA_SIZE,
+                h as f32 / VIRTUAL_AURA_SIZE,
+            );
+            let outline = self.skin_manifest.palette.outline;
+            if has_rainbow {
+                draw_rainbow_aura_into(&mut pm, total_time, xf, outline);
+            }
+            if has_shiny {
+                draw_shiny_sparkles_into(&mut pm, total_time, xf, outline);
             }
         }
 
@@ -91,6 +208,17 @@ impl CharacterPreviewAssets {
         &self,
         accessory_id: &str,
         out_size: u32,
+    ) -> Option<Vec<u8>> {
+        self.render_accessory_thumbnail_rgba_at(accessory_id, out_size, 0.0)
+    }
+
+    /// Renders a zoomed, centered nearest-neighbor thumbnail of a single accessory sprite at
+    /// animation timestamp `total_time`, including Rainbow/Shiny shaders and aura sparkles.
+    pub fn render_accessory_thumbnail_rgba_at(
+        &self,
+        accessory_id: &str,
+        out_size: u32,
+        total_time: f32,
     ) -> Option<Vec<u8>> {
         let sheet = self.accessories.get(accessory_id)?;
         let fw = sheet.frame_width as usize;
@@ -131,7 +259,12 @@ impl CharacterPreviewAssets {
         let crop_x0 = (cx - crop_side as f32 * 0.5).round() as i32;
         let crop_y0 = (cy - crop_side as f32 * 0.5).round() as i32;
 
+        let tier = self.manifest.wardrobe.accessory_tier(accessory_id);
+        let acc_fx = SpriteTierEffect::from_tier(tier);
+        let shiny_sweep = shiny_sweep_phase(total_time);
+
         let out = out_size.max(1) as usize;
+        let inv_out = 1.0 / (out as f32);
         let mut dst = vec![0u8; out * out * 4];
         for dy in 0..out {
             let sy_i = crop_y0 + (dy * crop_side / out) as i32;
@@ -139,6 +272,7 @@ impl CharacterPreviewAssets {
                 continue;
             }
             let sy = sy_i as usize;
+            let y_norm = dy as f32 * inv_out;
             for dx in 0..out {
                 let sx_i = crop_x0 + (dx * crop_side / out) as i32;
                 if sx_i < 0 || sx_i >= fw as i32 {
@@ -147,11 +281,45 @@ impl CharacterPreviewAssets {
                 let src_off = (sy * sheet_w + sx_i as usize) * 4;
                 let dst_off = (dy * out + dx) * 4;
                 if src_off + 4 <= sheet.rgba_premultiplied.len() {
-                    dst[dst_off..dst_off + 4]
-                        .copy_from_slice(&sheet.rgba_premultiplied[src_off..src_off + 4]);
+                    let mut sr = sheet.rgba_premultiplied[src_off];
+                    let mut sg = sheet.rgba_premultiplied[src_off + 1];
+                    let mut sb = sheet.rgba_premultiplied[src_off + 2];
+                    let sa = sheet.rgba_premultiplied[src_off + 3];
+                    if sa == 255 && acc_fx != SpriteTierEffect::None {
+                        [sr, sg, sb] = apply_tier_pixel_effect(
+                            [sr, sg, sb],
+                            acc_fx,
+                            false,
+                            dx as f32 * inv_out,
+                            y_norm,
+                            total_time,
+                            shiny_sweep,
+                        );
+                    }
+                    dst[dst_off] = sr;
+                    dst[dst_off + 1] = sg;
+                    dst[dst_off + 2] = sb;
+                    dst[dst_off + 3] = sa;
                 }
             }
         }
+
+        if tier.is_animated()
+            && let Some(mut pm) = PixmapMut::from_bytes(&mut dst, out as u32, out as u32)
+        {
+            let xf = Transform::from_scale(
+                out as f32 / VIRTUAL_AURA_SIZE,
+                out as f32 / VIRTUAL_AURA_SIZE,
+            );
+            let outline = self.skin_manifest.palette.outline;
+            if tier.is_rainbow() {
+                draw_rainbow_aura_into(&mut pm, total_time, xf, outline);
+            }
+            if tier.is_shiny() {
+                draw_shiny_sparkles_into(&mut pm, total_time, xf, outline);
+            }
+        }
+
         Some(dst)
     }
 
@@ -438,45 +606,17 @@ fn load_outfit_idle(outfit_dir: &Path, manifest: &CharacterManifest) -> Option<S
     None
 }
 
-fn build_preview_palette_remap(
-    manifest: &CharacterManifest,
-    skin_manifest: &SkinManifest,
-    from_replace_outfit: bool,
-    color_variant_id: &str,
-) -> Vec<([u8; 3], [u8; 3])> {
-    let mut table: Vec<([u8; 3], [u8; 3])> = Vec::new();
-
-    if from_replace_outfit && !skin_manifest.outfit_remap.is_empty() {
-        table = parse_hex_remap_table(&skin_manifest.outfit_remap);
-    }
-
-    if let Some(color_spec) = manifest.wardrobe.find_color(color_variant_id)
-        && !color_spec.remap.is_empty()
-    {
-        let color_pairs = parse_hex_remap_table(&color_spec.remap);
-        for (_, dst) in &mut table {
-            if let Some(&(_, final_dst)) = color_pairs.iter().find(|(src, _)| *src == *dst) {
-                *dst = final_dst;
-            }
-        }
-        for (k, v) in color_pairs {
-            if let Some(slot) = table.iter_mut().find(|(ek, _)| *ek == k) {
-                slot.1 = v;
-            } else {
-                table.push((k, v));
-            }
-        }
-    }
-
-    table
-}
-
+#[allow(clippy::too_many_arguments)]
 fn blit_frame_nearest(
     dst: &mut [u8],
     (dst_w, dst_h): (usize, usize),
     sheet: &SpriteSheet,
     (x_offset_src, y_offset_src): (i32, i32),
-    remap: &[([u8; 3], [u8; 3])],
+    remap: &[PaletteRemapEntry],
+    tier_effect: SpriteTierEffect,
+    remap_tier_effect: SpriteTierEffect,
+    outfit_diff_base: Option<&SpriteSheet>,
+    total_time: f32,
 ) {
     let fw = sheet.frame_width as usize;
     let fh = sheet.frame_height as usize;
@@ -484,6 +624,9 @@ fn blit_frame_nearest(
     if fw == 0 || fh == 0 {
         return;
     }
+    let inv_fw = 1.0 / (fw.max(1) as f32);
+    let inv_fh = 1.0 / (fh.max(1) as f32);
+    let shiny_sweep = shiny_sweep_phase(total_time);
 
     for dy in 0..dst_h {
         let sy_i = (dy * fh / dst_h) as i32 - y_offset_src;
@@ -491,6 +634,7 @@ fn blit_frame_nearest(
             continue;
         }
         let sy = sy_i as usize;
+        let y_norm = sy as f32 * inv_fh;
         for dx in 0..dst_w {
             let sx_i = (dx * fw / dst_w) as i32 - x_offset_src;
             if sx_i < 0 || sx_i >= fw as i32 {
@@ -507,16 +651,65 @@ fn blit_frame_nearest(
                 if sa == 0 {
                     continue;
                 }
+                let mut skin_rgb = [sr, sg, sb];
+                let mut color_remapped = false;
                 if sa == 255 && !remap.is_empty() {
                     let key = [sr, sg, sb];
-                    for &(from, to) in remap {
-                        if key == from {
-                            sr = to[0];
-                            sg = to[1];
-                            sb = to[2];
+                    for entry in remap {
+                        if key == entry.from {
+                            skin_rgb = entry.skin_mapped;
+                            sr = entry.final_to[0];
+                            sg = entry.final_to[1];
+                            sb = entry.final_to[2];
+                            color_remapped = entry.from_color_variant;
                             break;
                         }
                     }
+                }
+                let is_outfit_pixel = match outfit_diff_base {
+                    Some(base)
+                        if base.width == sheet.width
+                            && base.height == sheet.height
+                            && src_off + 4 <= base.rgba_premultiplied.len() =>
+                    {
+                        let ba = base.rgba_premultiplied[src_off + 3];
+                        if ba == 0 {
+                            true
+                        } else {
+                            let dr =
+                                (skin_rgb[0] as i16 - base.rgba_premultiplied[src_off] as i16)
+                                    .abs();
+                            let dg =
+                                (skin_rgb[1] as i16 - base.rgba_premultiplied[src_off + 1] as i16)
+                                    .abs();
+                            let db =
+                                (skin_rgb[2] as i16 - base.rgba_premultiplied[src_off + 2] as i16)
+                                    .abs();
+                            dr.max(dg).max(db) > 20
+                        }
+                    }
+                    _ => true,
+                };
+                let outfit_fx_here = if is_outfit_pixel {
+                    tier_effect
+                } else {
+                    SpriteTierEffect::None
+                };
+                let active_fx = if color_remapped {
+                    outfit_fx_here.combine(remap_tier_effect)
+                } else {
+                    outfit_fx_here
+                };
+                if sa == 255 && active_fx != SpriteTierEffect::None {
+                    [sr, sg, sb] = apply_tier_pixel_effect(
+                        [sr, sg, sb],
+                        active_fx,
+                        color_remapped,
+                        sx as f32 * inv_fw,
+                        y_norm,
+                        total_time,
+                        shiny_sweep,
+                    );
                 }
                 if sa == 255 {
                     dst[dst_off] = sr;

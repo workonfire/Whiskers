@@ -1,9 +1,9 @@
 use tiny_skia::{Color, Path, PathBuilder, Pixmap, Transform};
+use whiskers_assets::{draw_rainbow_aura_into, draw_shiny_sparkles_into};
 use whiskers_core::{BubbleKind, CoinPopup};
 
 use crate::gfx::{
-    ellipse_path, fill_and_stroke, fill_path, four_point_star_path, heart_path, hsv_to_rgb,
-    rounded_rect_path, stroke_path,
+    ellipse_path, fill_and_stroke, fill_path, heart_path, rounded_rect_path, stroke_path,
 };
 use crate::text::{measure_text_ink_bounds_px, measure_text_px, rasterize_text_into, select_font};
 
@@ -329,72 +329,12 @@ impl PetRenderer {
         }
     }
 
-    pub(super) fn draw_rainbow_aura(&mut self, t: f32, xf: Transform, outline: Color) {
-        let spots = [
-            (36.0_f32, 62.0_f32, 0.0_f32),
-            (126.0, 56.0, 90.0),
-            (46.0, 118.0, 180.0),
-            (120.0, 112.0, 270.0),
-        ];
-        for (i, (bx, by, hue_off)) in spots.iter().enumerate() {
-            let phase = (t * 0.9 + i as f32 * 0.25) % 1.0;
-            let pulse = (phase * std::f32::consts::PI).sin();
-            if pulse < 0.08 {
-                continue;
-            }
-            let x = bx + (t * 2.1 + i as f32 * 1.7).sin() * 4.5;
-            let y = by - phase * 10.0;
-            let sz = 2.6 + pulse * 3.4;
-            let [r, g, b] = hsv_to_rgb((t * 110.0 + hue_off) % 360.0, 0.82, 1.0);
-            let alpha = (pulse * 225.0).round() as u8;
-            let fill = Color::from_rgba8(r, g, b, alpha);
-            let stroke = Color::from_rgba8(
-                (outline.red() * 255.0) as u8,
-                (outline.green() * 255.0) as u8,
-                (outline.blue() * 255.0) as u8,
-                (pulse * 170.0).round() as u8,
-            );
-            if let Some(star) = four_point_star_path(x, y, sz) {
-                fill_and_stroke(&mut self.pixmap, &star, fill, stroke, 0.9, xf);
-            }
-        }
+    pub(super) fn draw_rainbow_aura(&mut self, t: f32, xf: Transform, outline: [u8; 4]) {
+        draw_rainbow_aura_into(&mut self.pixmap.as_mut(), t, xf, outline);
     }
 
-    pub(super) fn draw_shiny_sparkles(&mut self, t: f32, xf: Transform, outline: Color) {
-        let spots = [
-            (38.0_f32, 46.0_f32, 0.0_f32, 6.2_f32),
-            (124.0, 42.0, 0.22, 7.0),
-            (32.0, 102.0, 0.48, 5.4),
-            (128.0, 96.0, 0.70, 5.8),
-            (80.0, 26.0, 0.86, 5.5),
-        ];
-        for (x, y, phase_off, max_sz) in spots {
-            let phase = (t * 0.85 + phase_off) % 1.0;
-            let pulse = if phase < 0.55 {
-                (phase / 0.55 * std::f32::consts::PI).sin().powf(1.3)
-            } else {
-                0.0
-            };
-            if pulse < 0.06 {
-                continue;
-            }
-            let sz = 1.8 + pulse * max_sz;
-            let alpha = (pulse * 250.0).round() as u8;
-            let gold = Color::from_rgba8(255, 232, 118, alpha);
-            let core = Color::from_rgba8(255, 255, 244, alpha);
-            let stroke = Color::from_rgba8(
-                (outline.red() * 255.0) as u8,
-                (outline.green() * 255.0) as u8,
-                (outline.blue() * 255.0) as u8,
-                (pulse * 185.0).round() as u8,
-            );
-            if let Some(star) = four_point_star_path(x, y, sz) {
-                fill_and_stroke(&mut self.pixmap, &star, gold, stroke, 1.0, xf);
-            }
-            if let Some(inner) = four_point_star_path(x, y, sz * 0.45) {
-                fill_path(&mut self.pixmap, &inner, core, xf);
-            }
-        }
+    pub(super) fn draw_shiny_sparkles(&mut self, t: f32, xf: Transform, outline: [u8; 4]) {
+        draw_shiny_sparkles_into(&mut self.pixmap.as_mut(), t, xf, outline);
     }
 
     pub(super) fn draw_coin_popup(

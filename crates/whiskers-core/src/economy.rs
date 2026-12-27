@@ -46,6 +46,10 @@ impl ShopTier {
     pub fn is_shiny(self) -> bool {
         matches!(self, Self::Shiny)
     }
+
+    pub fn is_animated(self) -> bool {
+        self.is_rainbow() || self.is_shiny()
+    }
 }
 
 /// Data-driven wardrobe/shop item definition loaded from the active character's manifest.

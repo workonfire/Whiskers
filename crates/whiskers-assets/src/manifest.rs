@@ -181,8 +181,8 @@ pub fn resolve_category_display_name(
         ("cats", _) => "Cats".to_string(),
         ("linux_distros", "pl") => "Dystrybucje Linuksa".to_string(),
         ("linux_distros", _) => "Linux Distros".to_string(),
-        ("other", "pl") => "Kotopodobne".to_string(),
-        ("other", _) => "Cat-like".to_string(),
+        ("other", "pl") => "Inne".to_string(),
+        ("other", _) => "Other".to_string(),
         (custom, _) => custom.to_string(),
     }
 }

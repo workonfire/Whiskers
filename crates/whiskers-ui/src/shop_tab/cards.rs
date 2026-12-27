@@ -4,8 +4,10 @@ use std::time::Duration;
 use gtk4::glib;
 use gtk4::prelude::*;
 use libadwaita as adw;
-use whiskers_assets::{CharacterSummary, SkinSummary, category_sort_key};
-use whiskers_core::{Language, PetSettings, ShopCategory, ShopItemInfo, ShopTier, TextKey, tr};
+use whiskers_assets::{CharacterPreviewAssets, CharacterSummary, SkinSummary, category_sort_key};
+use whiskers_core::{
+    CharacterLoadout, Language, PetSettings, ShopCategory, ShopItemInfo, ShopTier, TextKey, tr,
+};
 use whiskers_ipc::{IpcRequest, IpcResponse};
 
 use super::ShopTab;
@@ -135,7 +137,92 @@ pub(super) fn make_flow_box() -> gtk4::FlowBox {
         .build()
 }
 
+fn card_thumbnail_is_animated(
+    assets: &CharacterPreviewAssets,
+    item: &ShopItemInfo,
+    loadout: &CharacterLoadout,
+) -> bool {
+    match item.category {
+        ShopCategory::Outfit => {
+            assets.loadout_has_animated_tier(&item.id, "none", &loadout.color)
+        }
+        ShopCategory::Accessory => assets.accessory_is_animated(&item.id),
+        ShopCategory::Color => {
+            assets.loadout_has_animated_tier(&loadout.outfit, "none", &item.id)
+        }
+    }
+}
+
+fn render_card_thumbnail(
+    assets: &CharacterPreviewAssets,
+    card: &ShopCard,
+    loadout: &CharacterLoadout,
+    total_time: f32,
+) {
+    let Some(ref picture) = card.thumb_picture else {
+        return;
+    };
+    match card.item.category {
+        ShopCategory::Outfit => {
+            let rgba = assets.render_idle_rgba_at(
+                &card.item.id,
+                "none",
+                &loadout.color,
+                CARD_THUMB_SIZE,
+                CARD_THUMB_SIZE,
+                total_time,
+            );
+            let tex = rgba_to_texture(rgba, CARD_THUMB_SIZE, CARD_THUMB_SIZE);
+            picture.set_paintable(Some(&tex));
+        }
+        ShopCategory::Accessory => {
+            if let Some(rgba) = assets.render_accessory_thumbnail_rgba_at(
+                &card.item.id,
+                ACCESSORY_THUMB_SIZE,
+                total_time,
+            ) {
+                let tex = rgba_to_texture(rgba, ACCESSORY_THUMB_SIZE, ACCESSORY_THUMB_SIZE);
+                picture.set_paintable(Some(&tex));
+            }
+        }
+        ShopCategory::Color => {
+            let rgba = assets.render_idle_rgba_at(
+                &loadout.outfit,
+                "none",
+                &card.item.id,
+                CARD_THUMB_SIZE,
+                CARD_THUMB_SIZE,
+                total_time,
+            );
+            let tex = rgba_to_texture(rgba, CARD_THUMB_SIZE, CARD_THUMB_SIZE);
+            picture.set_paintable(Some(&tex));
+        }
+    }
+}
+
 impl ShopTab {
+    pub(super) fn has_animated_card_thumbnails(&self, assets: &CharacterPreviewAssets) -> bool {
+        let loadout = self.active_loadout.borrow();
+        self.cards.borrow().iter().any(|card| {
+            card.thumb_picture.is_some() && card_thumbnail_is_animated(assets, &card.item, &loadout)
+        })
+    }
+
+    pub(super) fn tick_animated_card_thumbnails(
+        &self,
+        assets: &CharacterPreviewAssets,
+        total_time: f32,
+    ) {
+        let loadout = self.active_loadout.borrow().clone();
+        for card in self.cards.borrow().iter() {
+            if card.thumb_picture.is_some()
+                && card_thumbnail_is_animated(assets, &card.item, &loadout)
+            {
+                render_card_thumbnail(assets, card, &loadout, total_time);
+            }
+        }
+    }
+
     pub(super) fn refresh_card_thumbnails(&self) {
         let (char_id, skin_id) = self.preview_loader.loaded_key();
         let loadout = self.active_loadout.borrow().clone();
@@ -149,46 +236,15 @@ impl ShopTab {
             return;
         }
 
-        let assets = self.preview_loader.borrow_assets();
-        for card in self.cards.borrow().iter() {
-            let Some(ref picture) = card.thumb_picture else {
-                continue;
-            };
-            match card.item.category {
-                ShopCategory::Outfit => {
-                    let rgba = assets.render_idle_rgba(
-                        &card.item.id,
-                        "none",
-                        &loadout.color,
-                        CARD_THUMB_SIZE,
-                        CARD_THUMB_SIZE,
-                    );
-                    let tex = rgba_to_texture(rgba, CARD_THUMB_SIZE, CARD_THUMB_SIZE);
-                    picture.set_paintable(Some(&tex));
-                }
-                ShopCategory::Accessory => {
-                    if let Some(rgba) =
-                        assets.render_accessory_thumbnail_rgba(&card.item.id, ACCESSORY_THUMB_SIZE)
-                    {
-                        let tex =
-                            rgba_to_texture(rgba, ACCESSORY_THUMB_SIZE, ACCESSORY_THUMB_SIZE);
-                        picture.set_paintable(Some(&tex));
-                    }
-                }
-                ShopCategory::Color => {
-                    let rgba = assets.render_idle_rgba(
-                        &loadout.outfit,
-                        "none",
-                        &card.item.id,
-                        CARD_THUMB_SIZE,
-                        CARD_THUMB_SIZE,
-                    );
-                    let tex = rgba_to_texture(rgba, CARD_THUMB_SIZE, CARD_THUMB_SIZE);
-                    picture.set_paintable(Some(&tex));
-                }
+        let t = self.anim_elapsed_secs();
+        {
+            let assets = self.preview_loader.borrow_assets();
+            for card in self.cards.borrow().iter() {
+                render_card_thumbnail(&assets, card, &loadout, t);
             }
         }
         *self.last_thumb_key.borrow_mut() = Some(thumb_key);
+        self.sync_anim_timer();
     }
 
     pub(super) fn rebuild_catalog_cards(&self, catalog: &[ShopItemInfo], lang: Language) {

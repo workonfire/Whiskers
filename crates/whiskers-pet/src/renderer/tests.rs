@@ -393,3 +393,153 @@ fn declarative_action_uses_animation_fallback_chain_and_renders_custom_bubbles()
     });
     renderer.render(&frame);
 }
+
+#[test]
+fn renders_arch_wardrobe_outfits_accessories_and_colors() {
+    let arch_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../assets/characters/arch");
+    let loaded = LoadedCharacter::load_from_dir(&arch_dir)
+        .expect("assets/characters/arch should load");
+    let skin = loaded.resolve_skin("default").unwrap();
+    let arch = ResolvedCharacter {
+        manifest: loaded.manifest,
+        character_root: loaded.root_dir,
+        skin,
+        wardrobe: loaded.wardrobe,
+        icons: loaded.icons,
+    };
+
+    let mut renderer = PetRenderer::new(1.0, arch);
+    let mut base_frame = sample_frame(PetState::Idle);
+    base_frame.outfit = "none".into();
+    base_frame.accessory = "none".into();
+    base_frame.color_variant = "default".into();
+    renderer.render(&base_frame);
+    let base_pixels = renderer.data().to_vec();
+
+    // Equip outfit + accessory + color variant -> visibly distinct output.
+    let mut dressed = base_frame.clone();
+    dressed.outfit = "royal_cape".into();
+    dressed.accessory = "crown".into();
+    dressed.color_variant = "sakura".into();
+    renderer.render(&dressed);
+    assert_ne!(renderer.data(), base_pixels.as_slice());
+
+    // Glasses accessory is hidden during `focus` and `reading_wiki` (Arch wears built-in glasses there).
+    let mut wiki_no_acc = sample_frame(PetState::SustainedAction {
+        action_id: "read_wiki".into(),
+        animation: "reading_wiki".into(),
+        fallback_animations: vec!["focus".into(), "idle".into()],
+        particle: ParticleKind::Code,
+    });
+    wiki_no_acc.outfit = "sweater".into();
+    wiki_no_acc.accessory = "none".into();
+    renderer.render(&wiki_no_acc);
+    let wiki_without_glasses = renderer.data().to_vec();
+
+    let mut wiki_with_glasses = wiki_no_acc.clone();
+    wiki_with_glasses.accessory = "glasses".into();
+    renderer.render(&wiki_with_glasses);
+    assert_eq!(
+        renderer.data(),
+        wiki_without_glasses.as_slice(),
+        "glasses accessory should stay hidden during reading_wiki"
+    );
+
+    // Rainbow & Shiny tier animations render cleanly across states.
+    for state in [
+        PetState::Walking,
+        PetState::ChasingLaser,
+        PetState::Sitting,
+        PetState::InBox,
+        PetState::ActionPlaying {
+            action_id: "pacman_syu".into(),
+            animation: "updating".into(),
+            fallback_animations: vec!["idle".into()],
+            particle: ParticleKind::Code,
+            particle_color: None,
+        },
+    ] {
+        let mut f = sample_frame(state);
+        f.outfit = "rainbow_cape".into();
+        f.accessory = "star_halo".into();
+        f.color_variant = "starlight_gold".into();
+        renderer.render(&f);
+        assert!(!renderer.compute_input_rects().is_empty());
+    }
+}
+
+#[test]
+fn renders_gentoo_wardrobe_outfits_accessories_and_colors() {
+    let gentoo_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../assets/characters/gentoo");
+    let loaded = LoadedCharacter::load_from_dir(&gentoo_dir)
+        .expect("assets/characters/gentoo should load");
+    let skin = loaded.resolve_skin("default").unwrap();
+    let gentoo = ResolvedCharacter {
+        manifest: loaded.manifest,
+        character_root: loaded.root_dir,
+        skin,
+        wardrobe: loaded.wardrobe,
+        icons: loaded.icons,
+    };
+
+    let mut renderer = PetRenderer::new(1.0, gentoo);
+    let mut base_frame = sample_frame(PetState::Idle);
+    base_frame.outfit = "none".into();
+    base_frame.accessory = "none".into();
+    base_frame.color_variant = "default".into();
+    renderer.render(&base_frame);
+    let base_pixels = renderer.data().to_vec();
+
+    // Equip outfit + accessory + color variant -> visibly distinct output.
+    let mut dressed = base_frame.clone();
+    dressed.outfit = "royal_cape".into();
+    dressed.accessory = "crown".into();
+    dressed.color_variant = "arch_cyan".into();
+    renderer.render(&dressed);
+    assert_ne!(renderer.data(), base_pixels.as_slice());
+
+    // Glasses accessory is hidden during `focus` and `compiling` (Gentoo wears built-in glasses there).
+    let mut compiling_no_acc = sample_frame(PetState::ActionPlaying {
+        action_id: "emerge_world".into(),
+        animation: "compiling".into(),
+        fallback_animations: vec!["focus".into(), "idle".into()],
+        particle: ParticleKind::Code,
+        particle_color: None,
+    });
+    compiling_no_acc.outfit = "sweater".into();
+    compiling_no_acc.accessory = "none".into();
+    renderer.render(&compiling_no_acc);
+    let compiling_without_glasses = renderer.data().to_vec();
+
+    let mut compiling_with_glasses = compiling_no_acc.clone();
+    compiling_with_glasses.accessory = "glasses".into();
+    renderer.render(&compiling_with_glasses);
+    assert_eq!(
+        renderer.data(),
+        compiling_without_glasses.as_slice(),
+        "glasses accessory should stay hidden during compiling"
+    );
+
+    // Rainbow & Shiny tier animations render cleanly across states.
+    for state in [
+        PetState::Walking,
+        PetState::ChasingLaser,
+        PetState::Sitting,
+        PetState::InBox,
+        PetState::SustainedAction {
+            action_id: "cool_cpu".into(),
+            animation: "cooling".into(),
+            fallback_animations: vec!["sleep".into(), "idle".into()],
+            particle: ParticleKind::Sparkle,
+        },
+    ] {
+        let mut f = sample_frame(state);
+        f.outfit = "rainbow_cape".into();
+        f.accessory = "star_halo".into();
+        f.color_variant = "starlight_gold".into();
+        renderer.render(&f);
+        assert!(!renderer.compute_input_rects().is_empty());
+    }
+}

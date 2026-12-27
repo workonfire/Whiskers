@@ -189,6 +189,349 @@ sprite_sheet = "sprites/reading_wiki.svg"
 frame_width = 80
 frame_height = 80
 
+# --- Data-driven Wardrobe Catalog & Pose Anchors for Arch ---
+
+[wardrobe.anchors.peak]
+hidden = ["sleep"]
+[wardrobe.anchors.peak.offsets]
+idle = [[0, 0], [0, 1], [0, -1], [0, 0]]
+walk = [[3, -1], [4, -4], [3, -1], [2, 0]]
+run = [[8, 3], [10, -3], [8, 3], [8, -3]]
+sit = [[0, 8], [0, 9], [0, 8], [0, 9]]
+perch = [[0, 2], [0, 2], [0, 2], [0, 2]]
+stretch = [[0, 6], [0, -4], [0, -4], [0, 0]]
+dragged = [[-2, -4], [2, -4]]
+fall = [[0, -4], [0, -4]]
+land = [[0, 15], [0, 1]]
+petted = [[0, 5], [0, 8], [0, 3], [0, 7]]
+eat = [[0, 0], [2, 3], [0, 0], [2, 3]]
+groom = [[2, 2], [-2, 1], [2, 2], [-2, 1]]
+focus = [[-4, 2], [-3, 2], [-4, 2], [-3, 2]]
+mischief = [[-2, 3], [3, -4], [2, 3], [-3, -4]]
+in_box = [[0, 3], [0, 4], [0, 4], [0, 3]]
+updating = [[-2, 3], [-2, -3], [-2, 3], [-2, -2]]
+reading_wiki = [[0, 7], [0, 8], [0, 7], [0, 7]]
+
+[wardrobe.anchors.ear]
+hidden = ["sleep"]
+[wardrobe.anchors.ear.offsets]
+idle = [[0, 0], [-1, 1], [0, 0], [0, 1]]
+walk = [[0, 1], [2, -2], [0, 1], [-3, 2]]
+run = [[3, 4], [3, 1], [2, 4], [1, 1]]
+sit = [[-1, 6], [-2, 7], [-1, 6], [-2, 7]]
+perch = [[-1, 0], [-1, 0], [-1, 0], [-1, 0]]
+stretch = [[-1, 4], [-2, -2], [-1, -3], [1, 0]]
+dragged = [[1, -6], [3, -6]]
+fall = [[-2, -4], [-3, -3]]
+land = [[-4, 11], [-1, 1]]
+petted = [[-1, 4], [-2, 6], [-1, 3], [-2, 6]]
+eat = [[0, 0], [0, 3], [0, 0], [0, 3]]
+groom = [[0, 2], [-2, 0], [0, 2], [-2, 0]]
+focus = [[-4, 2], [-4, 1], [-4, 2], [-4, 1]]
+mischief = [[-3, 2], [3, -4], [1, 2], [-1, -3]]
+in_box = [[1, 1], [1, 2], [1, 2], [1, 1]]
+updating = [[-3, 2], [-2, -2], [-3, 2], [-2, -1]]
+reading_wiki = [[-1, 5], [-1, 6], [-1, 6], [-1, 5]]
+
+[wardrobe.anchors.head]
+hidden = ["sleep"]
+[wardrobe.anchors.head.offsets]
+idle = [[0, 0], [0, 0], [0, -1], [0, 0]]
+walk = [[2, -1], [2, -4], [2, -1], [1, -2]]
+run = [[4, 1], [5, -4], [4, 1], [4, -4]]
+sit = [[0, 4], [0, 5], [0, 4], [0, 4]]
+perch = [[0, -1], [0, -1], [0, -1], [0, -1]]
+stretch = [[0, 3], [0, -3], [0, -4], [0, 0]]
+dragged = [[-1, -6], [1, -6]]
+fall = [[0, -6], [0, -5]]
+land = [[0, 8], [0, 0]]
+petted = [[0, 2], [0, 4], [0, 2], [0, 4]]
+eat = [[0, 0], [0, 3], [-1, 0], [1, 3]]
+groom = [[1, 1], [-1, 0], [1, 1], [-1, 0]]
+focus = [[-4, 1], [-4, 1], [-4, 1], [-4, 1]]
+mischief = [[-1, 1], [2, -5], [1, 1], [-2, -4]]
+in_box = [[0, 0], [0, 1], [0, 2], [0, 0]]
+updating = [[-3, 1], [-3, -1], [-3, 1], [-3, 0]]
+reading_wiki = [[0, 4], [0, 4], [0, 4], [0, 4]]
+
+[wardrobe.anchors.neck]
+hidden = ["sleep", "in_box"]
+[wardrobe.anchors.neck.offsets]
+idle = [[0, 0], [0, 0], [0, -1], [0, 0]]
+walk = [[2, -1], [2, -4], [2, -1], [1, -2]]
+run = [[4, 1], [5, -4], [4, 1], [4, -4]]
+sit = [[0, 4], [0, 5], [0, 4], [0, 4]]
+perch = [[0, -1], [0, -1], [0, -1], [0, -1]]
+stretch = [[0, 3], [0, -3], [0, -4], [0, 0]]
+dragged = [[-1, -6], [1, -6]]
+fall = [[0, -6], [0, -5]]
+land = [[0, 8], [0, 0]]
+petted = [[0, 2], [0, 4], [0, 2], [0, 4]]
+eat = [[0, 0], [0, 2], [0, 0], [1, 2]]
+groom = [[1, 1], [-1, 0], [1, 1], [-1, 0]]
+focus = [[-4, 1], [-4, 1], [-4, 1], [-4, 1]]
+mischief = [[-1, 1], [2, -5], [1, 1], [-2, -4]]
+updating = [[-3, 1], [-3, -2], [-3, 1], [-3, -1]]
+reading_wiki = [[0, 4], [0, 4], [0, 4], [0, 4]]
+
+[[wardrobe.outfits]]
+id = "none"
+name = "Default (No Outfit)"
+name_pl = "Domyślny (Bez ubranka)"
+name_en = "Default (No Outfit)"
+price = 0
+
+[[wardrobe.outfits]]
+id = "sweater"
+name = "Cozy Sweater"
+name_pl = "Ciepły Sweterek"
+name_en = "Cozy Sweater"
+price = 300
+mode = "overlay"
+dir = "wardrobe/outfits/sweater"
+
+[[wardrobe.outfits]]
+id = "raincoat"
+name = "Yellow Raincoat"
+name_pl = "Żółty Płaszczyk"
+name_en = "Yellow Raincoat"
+price = 480
+mode = "overlay"
+dir = "wardrobe/outfits/raincoat"
+
+[[wardrobe.outfits]]
+id = "pajamas"
+name = "Starry Pajamas"
+name_pl = "Piżamka w Gwiazdki"
+name_en = "Starry Pajamas"
+price = 650
+mode = "overlay"
+dir = "wardrobe/outfits/pajamas"
+
+[[wardrobe.outfits]]
+id = "rainbow_cape"
+name = "Rainbow Cape"
+name_pl = "Tęczowa Pelerynka"
+name_en = "Rainbow Cape"
+price = 1150
+tier = "rainbow"
+mode = "overlay"
+dir = "wardrobe/outfits/rainbow_cape"
+
+[[wardrobe.outfits]]
+id = "cape"
+name = "Starlight Cape"
+name_pl = "Gwiezdna Pelerynka"
+name_en = "Starlight Cape"
+price = 1600
+tier = "shiny"
+mode = "overlay"
+dir = "wardrobe/outfits/cape"
+
+[[wardrobe.outfits]]
+id = "royal_cape"
+name = "Royal Gold Cape"
+name_pl = "Królewska Peleryna"
+name_en = "Royal Gold Cape"
+price = 2200
+tier = "shiny"
+mode = "overlay"
+dir = "wardrobe/outfits/royal_cape"
+
+[[wardrobe.accessories]]
+id = "none"
+name = "No Accessory"
+name_pl = "Brak akcesorium"
+name_en = "No Accessory"
+price = 0
+
+[[wardrobe.accessories]]
+id = "leaf"
+name = "Sprout Leaf"
+name_pl = "Zielony Listek"
+name_en = "Sprout Leaf"
+price = 150
+anchor = "peak"
+sprite = "wardrobe/accessories/leaf.svg"
+
+[[wardrobe.accessories]]
+id = "bell"
+name = "Collar Bell"
+name_pl = "Dzwoneczek na szyję"
+name_en = "Collar Bell"
+price = 220
+anchor = "neck"
+sprite = "wardrobe/accessories/bell.svg"
+
+[[wardrobe.accessories]]
+id = "bowtie"
+name = "Dapper Bowtie"
+name_pl = "Elegancka Muszka"
+name_en = "Dapper Bowtie"
+price = 320
+anchor = "neck"
+sprite = "wardrobe/accessories/bowtie.svg"
+
+[[wardrobe.accessories]]
+id = "ribbon"
+name = "Ear Ribbon"
+name_pl = "Kokardka przy uszku"
+name_en = "Ear Ribbon"
+price = 380
+anchor = "ear"
+sprite = "wardrobe/accessories/ribbon.svg"
+
+[[wardrobe.accessories]]
+id = "glasses"
+name = "Round Glasses"
+name_pl = "Okrągłe Okulary"
+name_en = "Round Glasses"
+price = 420
+anchor = "head"
+hidden_animations = ["focus", "reading_wiki"]
+sprite = "wardrobe/accessories/glasses.svg"
+
+[[wardrobe.accessories]]
+id = "rainbow_scarf"
+name = "Rainbow Scarf"
+name_pl = "Tęczowy Szalik"
+name_en = "Rainbow Scarf"
+price = 950
+tier = "rainbow"
+anchor = "neck"
+sprite = "wardrobe/accessories/rainbow_scarf.svg"
+
+[[wardrobe.accessories]]
+id = "crown"
+name = "Mini Crown"
+name_pl = "Mini Korona"
+name_en = "Mini Crown"
+price = 1650
+tier = "shiny"
+anchor = "peak"
+sprite = "wardrobe/accessories/crown.svg"
+
+[[wardrobe.accessories]]
+id = "star_halo"
+name = "Starlight Halo"
+name_pl = "Gwiezdna Aureola"
+name_en = "Starlight Halo"
+price = 2100
+tier = "shiny"
+anchor = "peak"
+sprite = "wardrobe/accessories/star_halo.svg"
+
+[[wardrobe.colors]]
+id = "default"
+name = "Arch Blue (Default)"
+name_pl = "Arch Blue (Domyślny)"
+name_en = "Arch Blue (Default)"
+price = 0
+
+[[wardrobe.colors]]
+id = "midnight"
+name = "Midnight Navy"
+name_pl = "Nocny Granat"
+name_en = "Midnight Navy"
+price = 200
+[wardrobe.colors.remap]
+"#13384F" = "#121738"
+"#16445E" = "#18224E"
+"#1793D1" = "#29429E"
+"#3BB0E8" = "#4464CA"
+"#49ACE5" = "#344EA8"
+"#6AC5F3" = "#4C6CC8"
+"#96DCFC" = "#7B98EC"
+"#BCE7FC" = "#B4C8FF"
+"#E0F5FF" = "#DCE6FF"
+
+[[wardrobe.colors]]
+id = "mint"
+name = "Terminal Mint"
+name_pl = "Miętowy Terminal"
+name_en = "Terminal Mint"
+price = 250
+[wardrobe.colors.remap]
+"#13384F" = "#123D30"
+"#16445E" = "#184C3C"
+"#1793D1" = "#1F9C72"
+"#3BB0E8" = "#3AC496"
+"#49ACE5" = "#38BA8E"
+"#6AC5F3" = "#5EE0B4"
+"#96DCFC" = "#96F2D2"
+"#BCE7FC" = "#C8FAE8"
+"#E0F5FF" = "#E8FFF7"
+
+[[wardrobe.colors]]
+id = "sakura"
+name = "Sakura Pink"
+name_pl = "Sakura Róż"
+name_en = "Sakura Pink"
+price = 350
+[wardrobe.colors.remap]
+"#13384F" = "#4A1B34"
+"#16445E" = "#5E2242"
+"#1793D1" = "#D65488"
+"#3BB0E8" = "#F078A8"
+"#49ACE5" = "#E878A6"
+"#6AC5F3" = "#FFA0C6"
+"#96DCFC" = "#FFC6DE"
+"#BCE7FC" = "#FFE0EE"
+"#E0F5FF" = "#FFF2F8"
+
+[[wardrobe.colors]]
+id = "lavender"
+name = "Lavender"
+name_pl = "Lawendowy"
+name_en = "Lavender"
+price = 550
+[wardrobe.colors.remap]
+"#13384F" = "#2D1D54"
+"#16445E" = "#3C286E"
+"#1793D1" = "#7854D0"
+"#3BB0E8" = "#9B78F0"
+"#49ACE5" = "#9272E6"
+"#6AC5F3" = "#B69AF8"
+"#96DCFC" = "#D4C2FF"
+"#BCE7FC" = "#E8DEFF"
+"#E0F5FF" = "#F4F0FF"
+
+[[wardrobe.colors]]
+id = "prism_rainbow"
+name = "Rainbow Prism"
+name_pl = "Tęczowy Pryzmat"
+name_en = "Rainbow Prism"
+price = 950
+tier = "rainbow"
+[wardrobe.colors.remap]
+"#13384F" = "#2A163E"
+"#16445E" = "#361C50"
+"#1793D1" = "#8C54E0"
+"#3BB0E8" = "#B878FF"
+"#49ACE5" = "#A874F4"
+"#6AC5F3" = "#D4A0FF"
+"#96DCFC" = "#F4C8FF"
+"#BCE7FC" = "#FFE2FA"
+"#E0F5FF" = "#FFF2FD"
+
+[[wardrobe.colors]]
+id = "starlight_gold"
+name = "Starlight Gold"
+name_pl = "Błyszczące Złoto"
+name_en = "Starlight Gold"
+price = 1850
+tier = "shiny"
+[wardrobe.colors.remap]
+"#13384F" = "#3E2606"
+"#16445E" = "#52320A"
+"#1793D1" = "#CC8814"
+"#3BB0E8" = "#ECA828"
+"#49ACE5" = "#E4A426"
+"#6AC5F3" = "#FFD24A"
+"#96DCFC" = "#FFEA90"
+"#BCE7FC" = "#FFF6C4"
+"#E0F5FF" = "#FFFCE4"
+
 # --- Declarative Sound Mappings ---
 
 [sounds]

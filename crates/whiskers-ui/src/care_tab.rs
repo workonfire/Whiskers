@@ -4,6 +4,7 @@ use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Once;
+use std::time::{Duration, Instant};
 
 use gtk4::glib;
 use gtk4::prelude::*;
@@ -24,6 +25,7 @@ use widgets::{
 };
 
 const HERO_PORTRAIT_SIZE: u32 = 84;
+const PORTRAIT_ANIM_INTERVAL_MS: u64 = 40;
 const CARE_CSS: &str = include_str!("styles/care.css");
 
 static CSS_INIT: Once = Once::new();
@@ -94,6 +96,8 @@ pub struct CareTab {
     characters: Rc<RefCell<Vec<CharacterSummary>>>,
     preview_loader: PreviewAssetLoader,
     active_loadout: Rc<RefCell<CharacterLoadout>>,
+    anim_start: Instant,
+    anim_timer: Rc<RefCell<Option<glib::SourceId>>>,
     last_render_key: Rc<RefCell<Option<PortraitRenderKey>>>,
 }
 
@@ -114,6 +118,8 @@ impl CareTab {
         let preview_loader =
             PreviewAssetLoader::new(init_meta.char_id.clone(), init_meta.skin_id.clone());
         let active_loadout = Rc::new(RefCell::new(CharacterLoadout::default()));
+        let anim_start = Instant::now();
+        let anim_timer: Rc<RefCell<Option<glib::SourceId>>> = Rc::new(RefCell::new(None));
         let last_render_key: Rc<RefCell<Option<PortraitRenderKey>>> = Rc::new(RefCell::new(None));
 
         // --- 1. Hero Card ---
@@ -474,8 +480,24 @@ impl CareTab {
             characters,
             preview_loader,
             active_loadout,
+            anim_start,
+            anim_timer,
             last_render_key,
         };
+
+        {
+            let tab_ref = tab.clone();
+            tab.root.connect_map(move |_| {
+                tab_ref.tick_animated_portrait();
+                tab_ref.sync_anim_timer();
+            });
+        }
+        {
+            let tab_ref = tab.clone();
+            tab.root.connect_unmap(move |_| {
+                tab_ref.stop_anim_timer();
+            });
+        }
 
         tab.ensure_dynamic_widgets(
             &init_meta.char_id,
@@ -972,6 +994,60 @@ impl CareTab {
         self.box_tile.button.set_sensitive(sensitive);
     }
 
+    fn has_animated_portrait(&self) -> bool {
+        let loadout = self.active_loadout.borrow();
+        self.preview_loader
+            .borrow_assets()
+            .loadout_has_animated_tier(&loadout.outfit, &loadout.accessory, &loadout.color)
+    }
+
+    fn stop_anim_timer(&self) {
+        if let Some(source_id) = self.anim_timer.borrow_mut().take() {
+            source_id.remove();
+        }
+    }
+
+    fn sync_anim_timer(&self) {
+        let should_run = self.root.is_mapped() && self.has_animated_portrait();
+        if should_run {
+            if self.anim_timer.borrow().is_none() {
+                let tab_ref = self.clone();
+                let source_id = glib::timeout_add_local(
+                    Duration::from_millis(PORTRAIT_ANIM_INTERVAL_MS),
+                    move || {
+                        if !tab_ref.root.is_mapped() || !tab_ref.has_animated_portrait() {
+                            *tab_ref.anim_timer.borrow_mut() = None;
+                            return glib::ControlFlow::Break;
+                        }
+                        tab_ref.tick_animated_portrait();
+                        glib::ControlFlow::Continue
+                    },
+                );
+                *self.anim_timer.borrow_mut() = Some(source_id);
+            }
+        } else {
+            self.stop_anim_timer();
+        }
+    }
+
+    fn tick_animated_portrait(&self) {
+        let loadout = self.active_loadout.borrow().clone();
+        let assets = self.preview_loader.borrow_assets();
+        if !assets.loadout_has_animated_tier(&loadout.outfit, &loadout.accessory, &loadout.color) {
+            return;
+        }
+        let rgba = assets.render_idle_rgba_at(
+            &loadout.outfit,
+            &loadout.accessory,
+            &loadout.color,
+            HERO_PORTRAIT_SIZE,
+            HERO_PORTRAIT_SIZE,
+            self.anim_start.elapsed().as_secs_f32(),
+        );
+        let tex = rgba_to_texture(rgba, HERO_PORTRAIT_SIZE, HERO_PORTRAIT_SIZE);
+        self.portrait_picture.set_paintable(Some(&tex));
+    }
+
     fn render_portrait(&self) {
         let (char_id, skin_id) = self.preview_loader.loaded_key();
         let loadout = self.active_loadout.borrow().clone();
@@ -985,15 +1061,17 @@ impl CareTab {
         if self.last_render_key.borrow().as_ref() == Some(&key) {
             return;
         }
-        let rgba = self.preview_loader.borrow_assets().render_idle_rgba(
+        let rgba = self.preview_loader.borrow_assets().render_idle_rgba_at(
             &key.outfit,
             &key.accessory,
             &key.color,
             HERO_PORTRAIT_SIZE,
             HERO_PORTRAIT_SIZE,
+            self.anim_start.elapsed().as_secs_f32(),
         );
         let tex = rgba_to_texture(rgba, HERO_PORTRAIT_SIZE, HERO_PORTRAIT_SIZE);
         self.portrait_picture.set_paintable(Some(&tex));
         *self.last_render_key.borrow_mut() = Some(key);
+        self.sync_anim_timer();
     }
 }

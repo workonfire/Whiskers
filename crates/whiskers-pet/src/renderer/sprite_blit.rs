@@ -1,95 +1,20 @@
 use tiny_skia::Pixmap;
-use whiskers_assets::{ResolvedCharacter, SpriteSheet, parse_hex_remap_table};
-use whiskers_core::ShopTier;
+use whiskers_assets::{
+    PaletteRemapEntry, ResolvedCharacter, SpriteSheet, SpriteTierEffect, apply_tier_pixel_effect,
+    build_palette_remap as build_manifest_palette_remap, shiny_sweep_phase,
+};
 
-use crate::gfx::hsv_to_rgb;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum SpriteTierEffect {
-    None,
-    Rainbow,
-    Shiny,
-}
-
-impl SpriteTierEffect {
-    pub(super) fn from_tier(tier: ShopTier) -> Self {
-        match tier {
-            ShopTier::Rainbow => Self::Rainbow,
-            ShopTier::Shiny => Self::Shiny,
-            _ => Self::None,
-        }
-    }
-
-    pub(super) fn combine(self, other: Self) -> Self {
-        match (self, other) {
-            (Self::Shiny, _) | (_, Self::Shiny) => Self::Shiny,
-            (Self::Rainbow, _) | (_, Self::Rainbow) => Self::Rainbow,
-            _ => Self::None,
-        }
-    }
-}
-
-pub(super) struct PaletteRemapEntry {
-    from: [u8; 3],
-    /// RGB after active skin's `[outfit_remap]` (before any shop color variant), used to
-    /// distinguish `Replace`-mode outfit pixels from the underlying character body.
-    skin_mapped: [u8; 3],
-    /// Final RGB after both `[outfit_remap]` and shop `[wardrobe.colors.remap]`.
-    final_to: [u8; 3],
-    from_color_variant: bool,
-}
-
-/// Builds the exact RGB color-swap table purely from manifest data:
-/// 1. Active skin's `[outfit_remap]` (when wearing a shared `Replace`-mode outfit),
-/// 2. Active color variant's `[wardrobe.colors.remap]` from `character.toml`.
 pub(super) fn build_palette_remap(
     character: &ResolvedCharacter,
     from_replace_outfit: bool,
     color_variant_id: &str,
 ) -> Vec<PaletteRemapEntry> {
-    let mut table: Vec<PaletteRemapEntry> = Vec::new();
-
-    if from_replace_outfit && !character.skin.manifest.outfit_remap.is_empty() {
-        table = parse_hex_remap_table(&character.skin.manifest.outfit_remap)
-            .into_iter()
-            .map(|(k, v)| PaletteRemapEntry {
-                from: k,
-                skin_mapped: v,
-                final_to: v,
-                from_color_variant: false,
-            })
-            .collect();
-    }
-
-    if let Some(color_spec) = character.manifest.wardrobe.find_color(color_variant_id) {
-        if !color_spec.remap.is_empty() {
-            let color_pairs = parse_hex_remap_table(&color_spec.remap);
-            // If an entry in `table` maps `A -> B` and `color_pairs` maps `B -> C`, chain to `A -> C`.
-            for entry in &mut table {
-                if let Some(&(_, final_dst)) =
-                    color_pairs.iter().find(|(src, _)| *src == entry.final_to)
-                {
-                    entry.final_to = final_dst;
-                    entry.from_color_variant = true;
-                }
-            }
-            for (k, v) in color_pairs {
-                if let Some(slot) = table.iter_mut().find(|e| e.from == k) {
-                    slot.final_to = v;
-                    slot.from_color_variant = true;
-                } else {
-                    table.push(PaletteRemapEntry {
-                        from: k,
-                        skin_mapped: k,
-                        final_to: v,
-                        from_color_variant: true,
-                    });
-                }
-            }
-        }
-    }
-
-    table
+    build_manifest_palette_remap(
+        &character.manifest,
+        &character.skin.manifest,
+        from_replace_outfit,
+        color_variant_id,
+    )
 }
 
 pub(super) fn animation_fallbacks(anim_name: &str) -> &'static [&'static str] {
@@ -136,7 +61,7 @@ pub(super) fn blit_sprite_frame(
     let dst = pixmap.data_mut();
     let inv_fw = 1.0 / (fw.max(1) as f32);
     let inv_fh = 1.0 / (fh.max(1) as f32);
-    let shiny_sweep = ((total_time * 0.45) % 1.0) * 2.6 - 0.5;
+    let shiny_sweep = shiny_sweep_phase(total_time);
 
     for dy in 0..dst_h {
         let sy_i = (dy * fh / dst_h) as i32 - y_offset_src;
@@ -215,39 +140,15 @@ pub(super) fn blit_sprite_frame(
                     outfit_fx_here
                 };
                 if sa == 255 && active_fx != SpriteTierEffect::None {
-                    let max_ch = sr.max(sg).max(sb);
-                    // Preserve dark pixel-art outlines while tinting/gleaming fill pixels.
-                    if max_ch >= 64 {
-                        let x_norm = sx_i as f32 * inv_fw;
-                        match active_fx {
-                            SpriteTierEffect::Rainbow => {
-                                let hue =
-                                    (x_norm * 240.0 + y_norm * 140.0 + total_time * 150.0) % 360.0;
-                                let [rr, rg, rb] = hsv_to_rgb(hue, 0.80, 1.0);
-                                let mix = if color_remapped { 52u16 } else { 32u16 };
-                                let keep = 100 - mix;
-                                sr = ((sr as u16 * keep + rr as u16 * mix) / 100) as u8;
-                                sg = ((sg as u16 * keep + rg as u16 * mix) / 100) as u8;
-                                sb = ((sb as u16 * keep + rb as u16 * mix) / 100) as u8;
-                            }
-                            SpriteTierEffect::Shiny => {
-                                let diag = x_norm + y_norm * 0.75;
-                                let dist = (diag - shiny_sweep).abs();
-                                if dist < 0.18 {
-                                    let strength =
-                                        ((1.0 - dist / 0.18).powi(2) * 0.72).clamp(0.0, 0.72);
-                                    let inv = 1.0 - strength;
-                                    sr = (sr as f32 * inv + 255.0 * strength).round().min(255.0)
-                                        as u8;
-                                    sg = (sg as f32 * inv + 250.0 * strength).round().min(255.0)
-                                        as u8;
-                                    sb = (sb as f32 * inv + 210.0 * strength).round().min(255.0)
-                                        as u8;
-                                }
-                            }
-                            SpriteTierEffect::None => {}
-                        }
-                    }
+                    [sr, sg, sb] = apply_tier_pixel_effect(
+                        [sr, sg, sb],
+                        active_fx,
+                        color_remapped,
+                        sx_i as f32 * inv_fw,
+                        y_norm,
+                        total_time,
+                        shiny_sweep,
+                    );
                 }
                 if sa == 255 {
                     dst[dst_off] = sr;

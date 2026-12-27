@@ -397,6 +397,96 @@ fn loads_arch_character_pack_with_valid_schema_sprites_icons_and_sounds() {
             "declared sound '{sound_key}' matched 0 files on disk"
         );
     }
+
+    // All declared wardrobe outfits, accessories, anchors, and colors must load cleanly.
+    assert!(!loaded.manifest.wardrobe.is_empty());
+    assert_eq!(loaded.manifest.wardrobe.outfits.len(), 7);
+    assert_eq!(loaded.manifest.wardrobe.accessories.len(), 9);
+    assert_eq!(loaded.manifest.wardrobe.colors.len(), 7);
+    for anchor_name in ["peak", "ear", "head", "neck"] {
+        assert!(
+            loaded.manifest.wardrobe.anchors.contains_key(anchor_name),
+            "arch missing wardrobe anchor '{anchor_name}'"
+        );
+    }
+    for outfit in &loaded.manifest.wardrobe.outfits {
+        if outfit.dir.is_some() {
+            let sheets = loaded.wardrobe.outfits.get(&outfit.id).unwrap_or_else(|| {
+                panic!("arch outfit '{}' declared dir but failed to load", outfit.id)
+            });
+            for anim_name in [
+                "idle",
+                "walk",
+                "run",
+                "sit",
+                "stretch",
+                "dragged",
+                "fall",
+                "land",
+                "petted",
+                "eat",
+                "sleep",
+                "groom",
+                "focus",
+                "mischief",
+                "perch",
+                "updating",
+                "reading_wiki",
+            ] {
+                let sheet = sheets.get(anim_name).unwrap_or_else(|| {
+                    panic!(
+                        "arch outfit '{}' missing animation sheet '{anim_name}'",
+                        outfit.id
+                    )
+                });
+                assert_eq!((sheet.frame_width, sheet.frame_height), (80, 80));
+                assert!(
+                    sheet.rgba_premultiplied.chunks_exact(4).any(|px| px[3] > 0),
+                    "arch outfit '{}' animation '{anim_name}' should contain visible pixels",
+                    outfit.id
+                );
+            }
+        }
+    }
+    for acc in &loaded.manifest.wardrobe.accessories {
+        if acc.sprite.is_some() {
+            let sheet = loaded.wardrobe.accessories.get(&acc.id).unwrap_or_else(|| {
+                panic!(
+                    "arch accessory '{}' declared sprite but failed to load",
+                    acc.id
+                )
+            });
+            assert_eq!((sheet.frame_width, sheet.frame_height), (80, 80));
+            assert!(
+                sheet.rgba_premultiplied.chunks_exact(4).any(|px| px[3] > 0),
+                "arch accessory '{}' should contain visible pixels",
+                acc.id
+            );
+            if let Some(anchor) = &acc.anchor {
+                assert!(
+                    loaded.manifest.wardrobe.anchors.contains_key(anchor),
+                    "arch accessory '{}' references unknown anchor '{anchor}'",
+                    acc.id
+                );
+            }
+        }
+    }
+    for color in &loaded.manifest.wardrobe.colors {
+        if color.id != "default" {
+            let parsed = parse_hex_remap_table(&color.remap);
+            assert_eq!(
+                parsed.len(),
+                color.remap.len(),
+                "arch color '{}' contains invalid hex entries",
+                color.id
+            );
+            assert!(
+                !parsed.is_empty(),
+                "arch color '{}' should declare remap entries",
+                color.id
+            );
+        }
+    }
 }
 
 #[test]
@@ -520,5 +610,98 @@ fn loads_gentoo_character_pack_with_valid_schema_sprites_icons_and_sounds() {
             matched > 0,
             "declared sound '{sound_key}' matched 0 files on disk"
         );
+    }
+
+    // All declared wardrobe outfits, accessories, anchors, and colors must load cleanly.
+    assert!(!loaded.manifest.wardrobe.is_empty());
+    assert_eq!(loaded.manifest.wardrobe.outfits.len(), 7);
+    assert_eq!(loaded.manifest.wardrobe.accessories.len(), 9);
+    assert_eq!(loaded.manifest.wardrobe.colors.len(), 7);
+    for anchor_name in ["crown", "ear", "head", "neck"] {
+        assert!(
+            loaded.manifest.wardrobe.anchors.contains_key(anchor_name),
+            "gentoo missing wardrobe anchor '{anchor_name}'"
+        );
+    }
+    for outfit in &loaded.manifest.wardrobe.outfits {
+        if outfit.dir.is_some() {
+            let sheets = loaded.wardrobe.outfits.get(&outfit.id).unwrap_or_else(|| {
+                panic!(
+                    "gentoo outfit '{}' declared dir but failed to load",
+                    outfit.id
+                )
+            });
+            for anim_name in [
+                "idle",
+                "walk",
+                "run",
+                "sit",
+                "stretch",
+                "dragged",
+                "fall",
+                "land",
+                "petted",
+                "eat",
+                "sleep",
+                "groom",
+                "focus",
+                "mischief",
+                "perch",
+                "compiling",
+                "cooling",
+            ] {
+                let sheet = sheets.get(anim_name).unwrap_or_else(|| {
+                    panic!(
+                        "gentoo outfit '{}' missing animation sheet '{anim_name}'",
+                        outfit.id
+                    )
+                });
+                assert_eq!((sheet.frame_width, sheet.frame_height), (80, 80));
+                assert!(
+                    sheet.rgba_premultiplied.chunks_exact(4).any(|px| px[3] > 0),
+                    "gentoo outfit '{}' animation '{anim_name}' should contain visible pixels",
+                    outfit.id
+                );
+            }
+        }
+    }
+    for acc in &loaded.manifest.wardrobe.accessories {
+        if acc.sprite.is_some() {
+            let sheet = loaded.wardrobe.accessories.get(&acc.id).unwrap_or_else(|| {
+                panic!(
+                    "gentoo accessory '{}' declared sprite but failed to load",
+                    acc.id
+                )
+            });
+            assert_eq!((sheet.frame_width, sheet.frame_height), (80, 80));
+            assert!(
+                sheet.rgba_premultiplied.chunks_exact(4).any(|px| px[3] > 0),
+                "gentoo accessory '{}' should contain visible pixels",
+                acc.id
+            );
+            if let Some(anchor) = &acc.anchor {
+                assert!(
+                    loaded.manifest.wardrobe.anchors.contains_key(anchor),
+                    "gentoo accessory '{}' references unknown anchor '{anchor}'",
+                    acc.id
+                );
+            }
+        }
+    }
+    for color in &loaded.manifest.wardrobe.colors {
+        if color.id != "default" {
+            let parsed = parse_hex_remap_table(&color.remap);
+            assert_eq!(
+                parsed.len(),
+                color.remap.len(),
+                "gentoo color '{}' contains invalid hex entries",
+                color.id
+            );
+            assert!(
+                !parsed.is_empty(),
+                "gentoo color '{}' should declare remap entries",
+                color.id
+            );
+        }
     }
 }

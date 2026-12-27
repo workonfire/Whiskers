@@ -10,16 +10,14 @@ mod tests;
 pub use tray_icon::render_tray_icon_argb32;
 
 use tiny_skia::{Color, Path, Pixmap, Transform};
-use whiskers_assets::{OutfitMode, ResolvedCharacter, SpriteSheet};
+use whiskers_assets::{OutfitMode, ResolvedCharacter, SpriteSheet, SpriteTierEffect};
 use whiskers_core::{BubbleKind, Facing, Language, PetAnimationFrame, PetState};
 use whiskers_platform::InputRect;
 
 use crate::gfx::{ellipse_path, fill_and_stroke, fill_path, rgba};
 
 use self::effects::{draw_cardboard_box_back_into, draw_cardboard_box_front_into};
-use self::sprite_blit::{
-    SpriteTierEffect, animation_fallbacks, blit_sprite_frame, build_palette_remap,
-};
+use self::sprite_blit::{animation_fallbacks, blit_sprite_frame, build_palette_remap};
 
 pub const BASE_SIZE: u32 = 160;
 
@@ -481,10 +479,10 @@ impl PetRenderer {
         // 3. Prestige tier aura particles (Rainbow prism motes & Shiny golden sparkles).
         let (has_rainbow, has_shiny) = self.equipped_tier_effects(frame);
         if has_rainbow {
-            self.draw_rainbow_aura(frame.total_time, box_xf, outline);
+            self.draw_rainbow_aura(frame.total_time, box_xf, palette.outline);
         }
         if has_shiny {
-            self.draw_shiny_sparkles(frame.total_time, box_xf, outline);
+            self.draw_shiny_sparkles(frame.total_time, box_xf, palette.outline);
         }
 
         // 4. Render unflipped bubbles, coin popups & toys using character anchors.
