@@ -107,7 +107,6 @@ pub(crate) fn reap_finished_children(children: &mut Vec<Child>) {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum UiLaunchMode {
     Panel,
-    QuickMenu,
     Settings,
     Minigame {
         session_token: u64,
@@ -121,9 +120,6 @@ pub(crate) fn launch_ui(mode: UiLaunchMode, ui_children: &mut Vec<Child>) {
     let mut cmd = Command::new(&bin);
     match mode {
         UiLaunchMode::Panel => {}
-        UiLaunchMode::QuickMenu => {
-            cmd.arg("--quick-menu");
-        }
         UiLaunchMode::Settings => {
             cmd.arg("--settings");
         }

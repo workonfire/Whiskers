@@ -3,14 +3,40 @@ use ::windows::Win32::Graphics::Gdi::{
     GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow,
 };
 use ::windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GWL_EXSTYLE, GetForegroundWindow, GetWindowLongW, GetWindowRect, IsIconic,
-    IsWindow, IsWindowVisible, WS_EX_TOOLWINDOW,
+    EnumWindows, GWL_EXSTYLE, GWL_STYLE, GetClassNameW, GetDesktopWindow, GetForegroundWindow,
+    GetShellWindow, GetWindowLongW, GetWindowRect, IsIconic, IsWindow, IsWindowVisible, IsZoomed,
+    WS_CAPTION, WS_CHILD, WS_EX_TOOLWINDOW,
 };
 use whiskers_core::ScreenBounds;
 
 use crate::{WindowPerchAnchor, is_perch_occluded_by};
 
 use super::WindowsPetWindow;
+
+fn is_shell_or_desktop_window(hwnd: HWND) -> bool {
+    unsafe {
+        if hwnd == GetDesktopWindow() || hwnd == GetShellWindow() {
+            return true;
+        }
+        let mut buf = [0u16; 64];
+        let len = GetClassNameW(hwnd, &mut buf);
+        if len <= 0 {
+            return false;
+        }
+        let class_name = String::from_utf16_lossy(&buf[..len as usize]);
+        matches!(
+            class_name.as_str(),
+            "Progman"
+                | "WorkerW"
+                | "Shell_TrayWnd"
+                | "Shell_SecondaryTrayWnd"
+                | "MultitaskingViewFrame"
+                | "TaskListThumbnailWnd"
+                | "NotifyIconOverflowWindow"
+                | "XamlExplorerHostIslandWindow"
+        )
+    }
+}
 
 impl WindowsPetWindow {
     fn is_latched_hwnd_occluded(&self, latched: HWND, latched_rect: ScreenBounds) -> bool {
@@ -36,7 +62,10 @@ impl WindowsPetWindow {
                 return BOOL(1);
             }
             unsafe {
-                if !IsWindowVisible(hwnd).as_bool() || IsIconic(hwnd).as_bool() {
+                if !IsWindowVisible(hwnd).as_bool()
+                    || IsIconic(hwnd).as_bool()
+                    || is_shell_or_desktop_window(hwnd)
+                {
                     return BOOL(1);
                 }
                 let ex_style = GetWindowLongW(hwnd, GWL_EXSTYLE) as u32;
@@ -84,6 +113,7 @@ impl WindowsPetWindow {
             if !IsWindow(hwnd).as_bool()
                 || !IsWindowVisible(hwnd).as_bool()
                 || IsIconic(hwnd).as_bool()
+                || is_shell_or_desktop_window(hwnd)
             {
                 return None;
             }
@@ -101,20 +131,26 @@ impl WindowsPetWindow {
 
     pub(super) fn is_fullscreen_active_impl(&mut self) -> bool {
         let fg = unsafe { GetForegroundWindow() };
-        if fg.0.is_null() || self.is_own_hwnd(fg) {
+        if fg.0.is_null() || self.is_own_hwnd(fg) || is_shell_or_desktop_window(fg) {
             return false;
+        }
+        unsafe {
+            if !IsWindowVisible(fg).as_bool() || IsIconic(fg).as_bool() {
+                return false;
+            }
+            let style = GetWindowLongW(fg, GWL_STYLE) as u32;
+            let ex_style = GetWindowLongW(fg, GWL_EXSTYLE) as u32;
+            if (style & WS_CHILD.0) != 0 || (ex_style & WS_EX_TOOLWINDOW.0) != 0 {
+                return false;
+            }
+            // Normal maximized desktop windows (even with an auto-hidden taskbar) keep WS_CAPTION
+            // and should not be treated as fullscreen apps.
+            if IsZoomed(fg).as_bool() && (style & WS_CAPTION.0) == WS_CAPTION.0 {
+                return false;
+            }
         }
         let mut rect = RECT::default();
         if unsafe { GetWindowRect(fg, &mut rect).is_err() } {
-            return false;
-        }
-        let fg_bounds = ScreenBounds::new(
-            rect.left,
-            rect.top,
-            rect.right - rect.left,
-            rect.bottom - rect.top,
-        );
-        if !fg_bounds.intersects(self.bounds) {
             return false;
         }
         unsafe {
@@ -124,12 +160,22 @@ impl WindowsPetWindow {
                 ..Default::default()
             };
             if GetMonitorInfoW(hmon, &mut mi).as_bool() {
-                let mw = mi.rcMonitor.right - mi.rcMonitor.left;
-                let mh = mi.rcMonitor.bottom - mi.rcMonitor.top;
-                return fg_bounds.width >= mw && fg_bounds.height >= mh;
+                let mon_bounds = ScreenBounds::new(
+                    mi.rcMonitor.left,
+                    mi.rcMonitor.top,
+                    mi.rcMonitor.right - mi.rcMonitor.left,
+                    mi.rcMonitor.bottom - mi.rcMonitor.top,
+                );
+                if !mon_bounds.intersects(self.bounds) {
+                    return false;
+                }
+                return rect.left <= mi.rcMonitor.left
+                    && rect.top <= mi.rcMonitor.top
+                    && rect.right >= mi.rcMonitor.right
+                    && rect.bottom >= mi.rcMonitor.bottom;
             }
         }
-        fg_bounds.width >= self.bounds.width && fg_bounds.height >= self.bounds.height
+        false
     }
 
     pub(super) fn active_window_rect_impl(&mut self) -> Option<ScreenBounds> {
@@ -186,7 +232,10 @@ impl WindowsPetWindow {
                 return BOOL(1);
             }
             unsafe {
-                if !IsWindowVisible(hwnd).as_bool() || IsIconic(hwnd).as_bool() {
+                if !IsWindowVisible(hwnd).as_bool()
+                    || IsIconic(hwnd).as_bool()
+                    || is_shell_or_desktop_window(hwnd)
+                {
                     return BOOL(1);
                 }
                 let ex_style = GetWindowLongW(hwnd, GWL_EXSTYLE) as u32;

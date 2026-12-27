@@ -314,12 +314,12 @@ impl QuickMenuBubble {
         }
 
         let inner_x = card.x + 12.0;
-        let inner_w = card.w - 24.0; // 252.0
+        let inner_w = card.w - 24.0; // 276.0
         let mut cursor_y = card.y + 12.0;
 
         // 2. Top Mini-HUD: dynamic 1..4 need bars + shared Fish Coins pill.
         self.draw_mini_hud(model, inner_x, cursor_y, inner_w, xf);
-        cursor_y += 30.0;
+        cursor_y += 32.0;
 
         self.draw_divider(inner_x, cursor_y + 4.0, inner_w, xf);
         cursor_y += 12.0;
@@ -331,11 +331,11 @@ impl QuickMenuBubble {
 
         // 4. Fixed Desktop Toys row (Laser, Yarn Ball, Cardboard Box — always unchanged).
         self.draw_toys_row(model, inner_x, cursor_y, inner_w, xf);
-        cursor_y += 62.0;
+        cursor_y += 66.0;
 
         // 5. Focus / Pomodoro Strip
         self.draw_focus_strip(model, inner_x, cursor_y, inner_w, xf);
-        cursor_y += 42.0;
+        cursor_y += 44.0;
 
         self.draw_divider(inner_x, cursor_y, inner_w, xf);
         cursor_y += 9.0;

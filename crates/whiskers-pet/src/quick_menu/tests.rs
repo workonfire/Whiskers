@@ -37,14 +37,14 @@ fn renders_speech_bubble_and_hit_tests_actions() {
 
     // Fractional HiDPI scale (e.g. KDE 125% and 150%) produces exact rounded physical buffers.
     bubble.render(&model, 1.25);
-    assert_eq!(bubble.buffer_size(), (375, 463));
-    assert_eq!(bubble.data().len(), 375 * 463 * 4);
+    assert_eq!(bubble.buffer_size(), (405, 480));
+    assert_eq!(bubble.data().len(), 405 * 480 * 4);
     assert!(!bubble.needs_render(&model, 1.25));
     assert!(bubble.needs_render(&model, 1.5));
 
     bubble.render(&model, 1.5);
-    assert_eq!(bubble.buffer_size(), (450, 555));
-    assert_eq!(bubble.data().len(), 450 * 555 * 4);
+    assert_eq!(bubble.buffer_size(), (486, 576));
+    assert_eq!(bubble.data().len(), 486 * 576 * 4);
 
     // Every expected action zone should be present (5 foods + 4 care + 3 toys + 1 focus + 3 footer = 16).
     assert_eq!(bubble.hit_zones.len(), 16);

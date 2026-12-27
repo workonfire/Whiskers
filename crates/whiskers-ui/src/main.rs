@@ -3,7 +3,6 @@ mod focus_tab;
 mod minigames;
 mod panel;
 mod preview_loader;
-mod quick_menu;
 mod settings_tab;
 mod shop_tab;
 
@@ -12,7 +11,6 @@ use gtk4::{gio, glib};
 use libadwaita as adw;
 
 const APP_ID: &str = "eu.wzium.Whiskers";
-const QUICK_MENU_APP_ID: &str = "eu.wzium.Whiskers.QuickMenu";
 const MINIGAME_APP_ID: &str = "eu.wzium.Whiskers.Minigame";
 
 fn configure_app_icon() {
@@ -25,18 +23,6 @@ fn configure_app_icon() {
     gtk4::Window::set_default_icon_name(APP_ID);
 }
 
-pub(crate) fn present_existing_window(app: &adw::Application) -> bool {
-    if let Some(window) = app
-        .active_window()
-        .or_else(|| app.windows().into_iter().next())
-    {
-        window.present();
-        true
-    } else {
-        false
-    }
-}
-
 fn main() {
     tracing_subscriber::fmt()
         .with_env_filter(
@@ -46,7 +32,6 @@ fn main() {
         .init();
 
     let args: Vec<String> = std::env::args().collect();
-    let is_quick_menu = args.iter().any(|a| a == "--quick-menu");
     let minigame_arg = args
         .windows(2)
         .find(|w| w[0] == "--minigame")
@@ -64,13 +49,6 @@ fn main() {
         app.connect_activate(move |app| {
             minigames::build_standalone_minigame_window(app, action_id.clone(), session_token);
         });
-        app.run_with_args::<&str>(&[]);
-    } else if is_quick_menu {
-        let app = adw::Application::builder()
-            .application_id(QUICK_MENU_APP_ID)
-            .build();
-        app.connect_startup(|_| configure_app_icon());
-        app.connect_activate(quick_menu::build_quick_menu);
         app.run_with_args::<&str>(&[]);
     } else {
         let app = adw::Application::builder()

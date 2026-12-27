@@ -23,8 +23,8 @@ impl QuickMenuBubble {
         w: f32,
         xf: Transform,
     ) {
-        let coins_w = 58.0;
-        let meters_w = w - coins_w - 8.0; // 186.0
+        let coins_w = 64.0;
+        let meters_w = w - coins_w - 8.0; // 204.0
         let count = model.needs.len();
         if count > 0 {
             let gap = 5.0;
@@ -44,21 +44,22 @@ impl QuickMenuBubble {
                     &self.icons,
                     need.icon.as_deref(),
                     mx + 6.0,
-                    y + 7.0,
+                    y + 7.5,
                     color,
                     xf,
                 );
                 let label = format!("{}", pct.round() as u32);
-                self.draw_text_left(
+                self.draw_text_left_fitted(
                     &label,
                     mx + 15.0,
-                    y + 11.0,
-                    10.5,
+                    y + 12.0,
+                    12.0,
+                    item_w - 15.0,
                     Color::from_rgba8(226, 226, 232, 235),
                     false,
                 );
 
-                let bar_y = y + 17.5;
+                let bar_y = y + 19.5;
                 let bar_h = 4.5;
                 if let Some(track) = rounded_rect_path(mx, bar_y, item_w, bar_h, 2.25) {
                     fill_path(
@@ -80,8 +81,8 @@ impl QuickMenuBubble {
         // Shared Fish Coins Pill on the right
         let pill_x = x + w - coins_w;
         let pill_y = y + 1.0;
-        let pill_h = 24.0;
-        if let Some(pill) = rounded_rect_path(pill_x, pill_y, coins_w, pill_h, 12.0) {
+        let pill_h = 26.0;
+        if let Some(pill) = rounded_rect_path(pill_x, pill_y, coins_w, pill_h, 13.0) {
             fill_path(
                 &mut self.pixmap,
                 &pill,
@@ -104,11 +105,12 @@ impl QuickMenuBubble {
             xf,
         );
         let coin_txt = format!("{}", model.fish_coins);
-        self.draw_text_centered(
+        self.draw_text_centered_fitted(
             &coin_txt,
-            pill_x + 39.0,
-            pill_y + 16.0,
-            11.5,
+            pill_x + 41.0,
+            pill_y + 17.5,
+            12.5,
+            coins_w - 24.0,
             Color::from_rgba8(224, 238, 255, 255),
             true,
         );
@@ -145,9 +147,9 @@ impl QuickMenuBubble {
         self.draw_text_left(
             &group.title,
             x + 1.0,
-            y + 10.0,
-            11.0,
-            Color::from_rgba8(168, 168, 178, 255),
+            y + 12.0,
+            12.0,
+            Color::from_rgba8(178, 178, 188, 255),
             true,
         );
 
@@ -157,14 +159,14 @@ impl QuickMenuBubble {
             self.draw_text_right(
                 &item.label,
                 x + w - 1.0,
-                y + 10.0,
-                11.0,
+                y + 12.0,
+                12.0,
                 Color::from_rgba8(120, 174, 237, 255),
                 true,
             );
         }
 
-        let btn_y = y + 16.0;
+        let btn_y = y + 18.0;
         let btn_h = 34.0;
         let gap = 6.0;
         let count = group.items.len().max(1) as f32;
@@ -210,11 +212,12 @@ impl QuickMenuBubble {
                     );
                 }
                 let cd_label = format!("{}s", item.cooldown_secs);
-                self.draw_text_centered(
+                self.draw_text_centered_fitted(
                     &cd_label,
                     rect.cx(),
-                    rect.cy() + 4.0,
-                    11.0,
+                    rect.cy() + 4.5,
+                    12.5,
+                    rect.w - 6.0,
                     Color::from_rgba8(220, 226, 238, 245),
                     true,
                 );
@@ -268,9 +271,9 @@ impl QuickMenuBubble {
             self.draw_text_left(
                 &group.title,
                 x + 1.0,
-                cursor_y + 10.0,
-                11.0,
-                Color::from_rgba8(168, 168, 178, 255),
+                cursor_y + 12.0,
+                12.0,
+                Color::from_rgba8(178, 178, 188, 255),
                 true,
             );
             cursor_y += TILE_HEADER_H;
@@ -308,7 +311,7 @@ impl QuickMenuBubble {
                         &self.icons,
                         item.icon.as_deref(),
                         rect.cx(),
-                        rect.y + 21.0,
+                        rect.y + 21.5,
                         18.0,
                         false,
                         xf,
@@ -322,11 +325,12 @@ impl QuickMenuBubble {
                         );
                     }
                     let cd_label = format!("{}s", item.cooldown_secs);
-                    self.draw_text_centered(
+                    self.draw_text_centered_fitted(
                         &cd_label,
                         rect.cx(),
-                        rect.y + 45.0,
-                        10.6,
+                        rect.y + 47.5,
+                        12.0,
+                        rect.w - 8.0,
                         Color::from_rgba8(174, 182, 198, 240),
                         true,
                     );
@@ -366,12 +370,20 @@ impl QuickMenuBubble {
                     &self.icons,
                     item.icon.as_deref(),
                     rect.cx(),
-                    rect.y + 21.0,
+                    rect.y + 21.5,
                     18.0,
                     item.active,
                     xf,
                 );
-                self.draw_text_centered(&item.label, rect.cx(), rect.y + 45.0, 10.6, text_col, false);
+                self.draw_text_centered_fitted(
+                    &item.label,
+                    rect.cx(),
+                    rect.y + 47.5,
+                    12.0,
+                    rect.w - 8.0,
+                    text_col,
+                    false,
+                );
             }
         }
         let _ = GROUP_GAP;
@@ -451,11 +463,19 @@ impl QuickMenuBubble {
                 &mut self.pixmap,
                 icon,
                 rect.cx(),
-                rect.y + 21.0,
+                rect.y + 21.5,
                 tone != TileTone::Neutral,
                 xf,
             );
-            self.draw_text_centered(label, rect.cx(), rect.y + 45.0, 10.6, text_col, false);
+            self.draw_text_centered_fitted(
+                label,
+                rect.cx(),
+                rect.y + 47.5,
+                12.0,
+                rect.w - 8.0,
+                text_col,
+                false,
+            );
         }
     }
 
@@ -468,7 +488,7 @@ impl QuickMenuBubble {
         xf: Transform,
     ) {
         let lang = model.language;
-        let h = 34.0;
+        let h = 36.0;
         let rect = Rect::new(x, y, w, h);
 
         match model.pomodoro.phase {
@@ -502,11 +522,12 @@ impl QuickMenuBubble {
                     Color::from_rgba8(153, 193, 241, 255),
                     xf,
                 );
-                self.draw_text_left(
+                self.draw_text_left_fitted(
                     tr(lang, TextKey::QuickFocusIdle),
                     rect.x + 34.0,
-                    rect.y + 21.5,
-                    12.0,
+                    rect.y + 22.8,
+                    13.0,
+                    rect.w - 60.0,
                     Color::from_rgba8(236, 236, 242, 255),
                     false,
                 );
@@ -553,18 +574,19 @@ impl QuickMenuBubble {
 
                 let time_txt = model.pomodoro.formatted_remaining();
                 let combined = format!("{phase_label} · {time_txt}");
-                self.draw_text_left(
+                self.draw_text_left_fitted(
                     &combined,
                     rect.x + 25.0,
-                    rect.y + 21.5,
-                    11.8,
+                    rect.y + 22.8,
+                    13.0,
+                    rect.w - 92.0,
                     Color::from_rgba8(242, 244, 250, 255),
                     true,
                 );
 
                 let btn_w = 26.0;
                 let btn_h = 24.0;
-                let btn_y = rect.y + 5.0;
+                let btn_y = rect.y + 6.0;
                 let reset_rect = Rect::new(rect.x + rect.w - btn_w - 5.0, btn_y, btn_w, btn_h);
                 let toggle_rect = Rect::new(reset_rect.x - btn_w - 4.0, btn_y, btn_w, btn_h);
 
@@ -640,8 +662,8 @@ impl QuickMenuBubble {
         xf: Transform,
     ) {
         let lang = model.language;
-        let h = 32.0;
-        let icon_btn_w = 34.0;
+        let h = 36.0;
+        let icon_btn_w = 36.0;
         let gap = 6.0;
         let panel_w = w - icon_btn_w * 2.0 - gap * 2.0;
 
@@ -695,25 +717,27 @@ impl QuickMenuBubble {
         if show_sliders_icon {
             draw_sliders_icon(
                 &mut self.pixmap,
-                panel_rect.x + 18.0,
+                panel_rect.x + 19.0,
                 panel_rect.cy(),
                 Color::WHITE,
                 xf,
             );
-            self.draw_text_centered(
+            self.draw_text_centered_fitted(
                 footer_label,
                 panel_rect.cx() + 8.0,
-                panel_rect.y + 20.5,
-                12.0,
+                panel_rect.y + 23.0,
+                13.2,
+                panel_rect.w - 36.0,
                 Color::WHITE,
                 true,
             );
         } else {
-            self.draw_text_centered(
+            self.draw_text_centered_fitted(
                 footer_label,
                 panel_rect.cx(),
-                panel_rect.y + 20.5,
-                11.5,
+                panel_rect.y + 22.8,
+                12.5,
+                panel_rect.w - 14.0,
                 Color::from_rgba8(245, 247, 255, 245),
                 false,
             );

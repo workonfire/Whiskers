@@ -3,27 +3,27 @@ use whiskers_core::{
 };
 
 /// Logical card dimensions (Adwaita Dark compact bubble card).
-pub(super) const CARD_W: f32 = 276.0;
-pub(super) const DEFAULT_CARD_H: f32 = 338.0;
-pub(super) const MAX_CARD_H: f32 = 460.0;
+pub(super) const CARD_W: f32 = 300.0;
+pub(super) const DEFAULT_CARD_H: f32 = 352.0;
+pub(super) const MAX_CARD_H: f32 = 480.0;
 pub(super) const CARD_RADIUS: f32 = 16.0;
 pub(super) const TAIL_H: f32 = 11.0;
 pub(super) const TAIL_HALF_W: f32 = 11.5;
 pub(super) const SHADOW_PAD_X: f32 = 12.0;
 pub(super) const SHADOW_PAD_Y: f32 = 16.0;
 
-pub(super) const STRIP_GROUP_H: f32 = 56.0;
-pub(super) const TILE_HEADER_H: f32 = 16.0;
-pub(super) const TILE_ROW_H: f32 = 54.0;
+pub(super) const STRIP_GROUP_H: f32 = 59.0;
+pub(super) const TILE_HEADER_H: f32 = 19.0;
+pub(super) const TILE_ROW_H: f32 = 58.0;
 pub(super) const TILE_ROW_GAP: f32 = 7.0;
 pub(super) const GROUP_GAP: f32 = 7.0;
 /// Fixed chrome height outside declarative action groups:
-/// top pad (12) + mini-HUD (30) + divider (12) + toys row (54+8) + focus (42) + divider (9) + footer (32) + bottom pad (22)
-pub(super) const FIXED_CHROME_H: f32 = 221.0;
+/// top pad (12) + mini-HUD (32) + divider (12) + toys row (58+8) + focus (44) + divider (9) + footer (36) + bottom pad (17)
+pub(super) const FIXED_CHROME_H: f32 = 228.0;
 
-pub const POPUP_LOGICAL_W: u32 = (CARD_W + SHADOW_PAD_X * 2.0) as u32; // 300
+pub const POPUP_LOGICAL_W: u32 = (CARD_W + SHADOW_PAD_X * 2.0) as u32; // 324
 #[cfg(test)]
-pub(crate) const POPUP_LOGICAL_H: u32 = (DEFAULT_CARD_H + SHADOW_PAD_Y * 2.0) as u32; // 370
+pub(crate) const POPUP_LOGICAL_H: u32 = (DEFAULT_CARD_H + SHADOW_PAD_Y * 2.0) as u32; // 384
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum QuickMenuAction {

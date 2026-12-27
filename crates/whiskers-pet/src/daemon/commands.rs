@@ -389,7 +389,7 @@ impl DaemonApp {
                         self.sim.set_anchored_for_menu(true);
                     } else {
                         self.quick_menu.mark_closed();
-                        launch_ui(UiLaunchMode::QuickMenu, &mut self.ui_children);
+                        launch_ui(UiLaunchMode::Panel, &mut self.ui_children);
                     }
                 }
             }

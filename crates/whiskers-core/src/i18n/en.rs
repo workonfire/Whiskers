@@ -36,7 +36,6 @@ pub(super) fn tr(key: TextKey) -> &'static str {
         TextKey::StatePerchingOnWindow => "Perching on window",
         TextKey::TabFocus => "Focus",
         TextKey::TabSettings => "Settings",
-        TextKey::QuickMenuTitle => "Quick Actions",
         TextKey::StatusConnected => "Connected to whiskers-pet daemon",
         TextKey::StatusDisconnected => "whiskers-pet daemon is not running",
         TextKey::ActionStartDaemon => "Start whiskers-pet",

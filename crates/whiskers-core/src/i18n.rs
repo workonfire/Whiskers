@@ -48,7 +48,6 @@ pub enum TextKey {
     TabShop,
     TabFocus,
     TabSettings,
-    QuickMenuTitle,
     StatusConnected,
     StatusDisconnected,
     ActionStartDaemon,
