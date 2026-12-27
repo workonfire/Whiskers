@@ -35,7 +35,8 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
         _ => load_state().map(|s| s.settings).unwrap_or_default(),
     };
 
-    let lang = initial_settings.language;
+    let lang = initial_settings.resolved_language();
+    crate::locale::apply_gtk_language(lang);
     let settings_state = Rc::new(RefCell::new(initial_settings));
     let last_menu_state = Rc::new(Cell::new((lang, false)));
 
@@ -62,7 +63,9 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
 
     status_banner.connect_button_clicked(|_| {
         let bin = resolve_sibling_binary("whiskers-pet");
-        let _ = Command::new(bin).spawn();
+        let mut cmd = Command::new(bin);
+        crate::locale::restore_original_env(&mut cmd);
+        let _ = cmd.spawn();
     });
 
     let gnome_wayland_session = is_gnome_wayland_session();
@@ -175,14 +178,24 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
     let action_refresh = gio::SimpleAction::new("refresh", None);
     let action_shutdown_pet = gio::SimpleAction::new("shutdown-pet", None);
     let action_open_settings = gio::SimpleAction::new("open-settings", None);
+    let action_about = gio::SimpleAction::new("about", None);
     window.add_action(&action_toggle_hidden);
     window.add_action(&action_refresh);
     window.add_action(&action_shutdown_pet);
     window.add_action(&action_open_settings);
+    window.add_action(&action_about);
     {
         let stack = stack.clone();
         action_open_settings.connect_activate(move |_, _| {
             stack.set_visible_child_name("settings");
+        });
+    }
+    {
+        let window = window.clone();
+        let settings_state = Rc::clone(&settings_state);
+        action_about.connect_activate(move |_, _| {
+            let cur_lang = settings_state.borrow().resolved_language();
+            crate::about::present_about_dialog(&window, cur_lang);
         });
     }
 
@@ -220,7 +233,8 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
                 *settings_state.borrow_mut() = next_settings;
             }
             let cur_settings = settings_state.borrow().clone();
-            let l = cur_settings.language;
+            let l = cur_settings.resolved_language();
+            crate::locale::apply_gtk_language(l);
 
             let win_title = match cur_settings.custom_name(&cur_settings.character_id) {
                 Some(name) => format!("{name} — {}", tr(l, TextKey::AppTitle)),
@@ -401,6 +415,10 @@ fn build_primary_menu(lang: Language, hidden: bool) -> gio::Menu {
         Some("win.shutdown-pet"),
     );
     menu.append_section(None, &daemon_section);
+
+    let about_section = gio::Menu::new();
+    about_section.append(Some(tr(lang, TextKey::ActionAbout)), Some("win.about"));
+    menu.append_section(None, &about_section);
 
     menu
 }

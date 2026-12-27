@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="g-blue" x1="0%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#62a0ea"/>
+      <stop offset="100%" stop-color="#1c71d8"/>
+    </linearGradient>
+    <linearGradient id="g-red" x1="0%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#f66151"/>
+      <stop offset="100%" stop-color="#c01c28"/>
+    </linearGradient>
+    <linearGradient id="g-green" x1="0%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#57e389"/>
+      <stop offset="100%" stop-color="#26a269"/>
+    </linearGradient>
+    <linearGradient id="g-edge" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b8b7b4"/>
+      <stop offset="50%" stop-color="#deddda"/>
+      <stop offset="100%" stop-color="#aeadaa"/>
+    </linearGradient>
+    <linearGradient id="g-sheen" x1="0%" y1="0%" x2="0%" y2="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="g-glow" gradientUnits="userSpaceOnUse" cx="64" cy="62" r="34.56">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 1. Back card: GNOME Blue (tilted left) -->
+  <g transform="translate(-8, 4) rotate(-15.5 64 64)">
+    <rect x="31.5" y="20.5" width="65" height="92" rx="11.5" fill="url(#g-edge)" stroke="#000000" stroke-opacity="0.14" stroke-width="1"/>
+    <rect x="32" y="17" width="64" height="90" rx="11" fill="#ffffff" stroke="#000000" stroke-opacity="0.10" stroke-width="1"/>
+    <rect x="36" y="21" width="56" height="82" rx="8" fill="url(#g-blue)"/>
+    <rect x="36" y="21" width="56" height="44" rx="8" fill="url(#g-sheen)"/>
+    <polygon points="36,58.97 92,31.65 92,65.03 36,92.35" fill="#ffffff" fill-opacity="0.16"/>
+    <polygon points="36,58.97 92,31.65 92,33.32 36,60.64" fill="#ffffff" fill-opacity="0.34"/>
+    <polygon points="36,90.68 92,63.36 92,65.03 36,92.35" fill="#ffffff" fill-opacity="0.34"/>
+  </g>
+
+  <!-- Subtle contact shadow cast by Red onto Blue -->
+  <g transform="translate(0, -1)">
+    <rect x="31" y="19" width="66" height="94" rx="11.5" fill="#000000" fill-opacity="0.16"/>
+  </g>
+
+  <!-- 2. Middle card: GNOME Red (upright) -->
+  <g transform="translate(0, -3)">
+    <rect x="31.5" y="20.5" width="65" height="92" rx="11.5" fill="url(#g-edge)" stroke="#000000" stroke-opacity="0.14" stroke-width="1"/>
+    <rect x="32" y="17" width="64" height="90" rx="11" fill="#ffffff" stroke="#000000" stroke-opacity="0.10" stroke-width="1"/>
+    <rect x="36" y="21" width="56" height="82" rx="8" fill="url(#g-red)"/>
+    <rect x="36" y="21" width="56" height="44" rx="8" fill="url(#g-sheen)"/>
+    <polygon points="36,58.97 92,31.65 92,65.03 36,92.35" fill="#ffffff" fill-opacity="0.16"/>
+    <polygon points="36,58.97 92,31.65 92,33.32 36,60.64" fill="#ffffff" fill-opacity="0.34"/>
+    <polygon points="36,90.68 92,63.36 92,65.03 36,92.35" fill="#ffffff" fill-opacity="0.34"/>
+  </g>
+
+  <!-- Subtle contact shadow cast by Green onto Red -->
+  <g transform="translate(7, 5) rotate(15.5 64 64)">
+    <rect x="30.5" y="19" width="66" height="94" rx="11.5" fill="#000000" fill-opacity="0.20"/>
+  </g>
+
+  <!-- 3. Front card: GNOME Green (on top, tilted right) -->
+  <g transform="translate(8, 3) rotate(15.5 64 64)">
+    <rect x="31.5" y="20.5" width="65" height="92" rx="11.5" fill="url(#g-edge)" stroke="#000000" stroke-opacity="0.16" stroke-width="1"/>
+    <rect x="32" y="17" width="64" height="90" rx="11" fill="#ffffff" stroke="#000000" stroke-opacity="0.10" stroke-width="1"/>
+    <rect x="36" y="21" width="56" height="82" rx="8" fill="url(#g-green)"/>
+    <rect x="36" y="21" width="56" height="44" rx="8" fill="url(#g-sheen)"/>
+    <polygon points="36,57.85 92,30.54 92,66.15 36,93.46" fill="#ffffff" fill-opacity="0.18"/>
+    <polygon points="36,57.85 92,30.54 92,32.32 36,59.64" fill="#ffffff" fill-opacity="0.38"/>
+    <polygon points="36,91.68 92,64.36 92,66.15 36,93.46" fill="#ffffff" fill-opacity="0.38"/>
+    <rect x="36" y="21" width="56" height="82" rx="8" fill="url(#g-glow)"/>
+  </g>
+</svg>

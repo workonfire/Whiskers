@@ -5,7 +5,7 @@ use std::time::Duration;
 use gtk4::glib;
 use gtk4::prelude::*;
 use whiskers_core::{
-    CommandInputMode, CommandPromptSpec, CommandTypeParams, Language, LocalizedText,
+    CommandInputMode, CommandPromptSpec, CommandTypeParams, Language, LocalizedText, TextKey, tr,
 };
 
 use super::SimpleRng;
@@ -203,10 +203,7 @@ pub(super) fn build_command_type_view(
     preview_lbl.add_css_class("mg-cmd-preview");
 
     let entry = gtk4::Entry::builder()
-        .placeholder_text(match lang {
-            Language::Pl => "Wpisz komendę i naciśnij Enter…",
-            Language::En => "Type command and press Enter…",
-        })
+        .placeholder_text(tr(lang, TextKey::MinigameCommandPlaceholder))
         .build();
     entry.add_css_class("mg-cmd-entry");
 
@@ -298,10 +295,9 @@ pub(super) fn build_command_type_view(
                 return;
             }
 
-            let r_txt = match lang {
-                Language::Pl => format!("Runda {shown_round} / {total_rounds}"),
-                Language::En => format!("Round {shown_round} / {total_rounds}"),
-            };
+            let r_txt = tr(lang, TextKey::MinigameRoundProgress)
+                .replace("{round}", &shown_round.to_string())
+                .replace("{total}", &total_rounds.to_string());
             round_lbl.set_label(&r_txt);
             timer_lbl.set_label(&format!("⏱ {:.1}s", rem));
             time_bar.set_fraction((rem / max_t).clamp(0.0, 1.0) as f64);

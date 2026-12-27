@@ -44,10 +44,11 @@ install-files:
 		"$(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/$(APP_ID).svg"
 	install -Dm644 "assets/icons/hicolor/symbolic/apps/$(APP_ID)-symbolic.svg" \
 		"$(DESTDIR)$(DATADIR)/icons/hicolor/symbolic/apps/$(APP_ID)-symbolic.svg"
-	rm -rf "$(DESTDIR)$(DATADIR)/$(APP_NAME)/assets/characters" "$(DESTDIR)$(DATADIR)/$(APP_NAME)/assets/sounds"
+	rm -rf "$(DESTDIR)$(DATADIR)/$(APP_NAME)/assets/characters" "$(DESTDIR)$(DATADIR)/$(APP_NAME)/assets/sounds" "$(DESTDIR)$(DATADIR)/$(APP_NAME)/assets/icons"
 	install -dm755 "$(DESTDIR)$(DATADIR)/$(APP_NAME)/assets"
 	cp -r assets/characters "$(DESTDIR)$(DATADIR)/$(APP_NAME)/assets/"
 	cp -r assets/sounds "$(DESTDIR)$(DATADIR)/$(APP_NAME)/assets/"
+	cp -r assets/icons "$(DESTDIR)$(DATADIR)/$(APP_NAME)/assets/"
 	install -dm755 "$(DESTDIR)$(DATADIR)/$(APP_NAME)/gnome-extension"
 	install -m644 gnome-extension/metadata.json gnome-extension/*.js \
 		"$(DESTDIR)$(DATADIR)/$(APP_NAME)/gnome-extension/"

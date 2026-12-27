@@ -14,3 +14,6 @@ whiskers-assets.workspace = true
 whiskers-core.workspace = true
 whiskers-ipc.workspace = true
 whiskers-platform.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

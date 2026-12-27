@@ -11,7 +11,7 @@ use std::sync::Once;
 use gtk4::prelude::*;
 use libadwaita as adw;
 use libadwaita::prelude::*;
-use whiskers_core::{CareSchema, Language, MinigameConfig, MinigameSpec};
+use whiskers_core::{CareSchema, Language, MinigameConfig, MinigameSpec, TextKey, tr};
 use whiskers_ipc::{IpcRequest, IpcResponse};
 
 use crate::preview_loader::install_css_provider;
@@ -118,7 +118,8 @@ pub fn build_standalone_minigame_window(
         Ok(IpcResponse::Snapshot(s)) => s,
         _ => return,
     };
-    let lang = snap.settings.language;
+    let lang = snap.settings.resolved_language();
+    crate::locale::apply_gtk_language(lang);
     let schema = snap.care_schema;
     let Some(action) = schema.find_action(&action_id) else {
         return;
@@ -308,13 +309,10 @@ fn build_result_summary(
     window: &gtk4::Window,
 ) -> gtk4::Box {
     let pct = (score.clamp(0.0, 1.0) * 100.0).round() as u32;
-    let headline = match (pct, lang) {
-        (80..=100, Language::Pl) => "Świetny wynik!",
-        (80..=100, Language::En) => "Great job!",
-        (45..=79, Language::Pl) => "Dobra robota!",
-        (45..=79, Language::En) => "Nice work!",
-        (_, Language::Pl) => "Ukończono!",
-        (_, Language::En) => "Completed!",
+    let headline = match pct {
+        80..=100 => tr(lang, TextKey::MinigameResultGreat),
+        45..=79 => tr(lang, TextKey::MinigameResultGood),
+        _ => tr(lang, TextKey::MinigameResultCompleted),
     };
 
     let box_root = gtk4::Box::builder()
@@ -370,10 +368,7 @@ fn build_result_summary(
         box_root.append(&rewards_row);
     }
 
-    let close_btn = gtk4::Button::with_label(match lang {
-        Language::Pl => "Zamknij",
-        Language::En => "Close",
-    });
+    let close_btn = gtk4::Button::with_label(tr(lang, TextKey::ActionClose));
     close_btn.add_css_class("suggested-action");
     close_btn.add_css_class("pill");
     close_btn.set_halign(gtk4::Align::Center);

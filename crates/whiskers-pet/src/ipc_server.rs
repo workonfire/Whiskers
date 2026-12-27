@@ -6,7 +6,7 @@ use std::sync::{
 use std::time::Duration;
 
 use whiskers_assets::ResolvedCharacter;
-use whiskers_core::{Language, PetSettings, ShopCategory};
+use whiskers_core::{LanguagePreference, PetSettings, ShopCategory};
 use whiskers_ipc::{IpcRequest, IpcResponse, PetSnapshot};
 
 use crate::quick_menu::QuickMenuAction;
@@ -56,7 +56,7 @@ pub enum DaemonCommand {
     },
     SetHidden(bool),
     ToggleHidden,
-    SetLanguage(Language),
+    SetLanguage(LanguagePreference),
     SelectMonitor(Option<String>),
     UpdateSettings(PetSettings),
     MoveTo(i32, i32),

@@ -29,7 +29,8 @@ fn groups_and_orders_character_categories_in_pl_and_en() {
         mock_char("mystery", "Mystery", None),
     ];
 
-    let pl_cats = collect_character_categories(&chars, Language::Pl);
+    let pl = Language::from_code("pl").unwrap();
+    let pl_cats = collect_character_categories(&chars, pl);
     assert_eq!(
         pl_cats
             .iter()
@@ -42,7 +43,7 @@ fn groups_and_orders_character_categories_in_pl_and_en() {
         ]
     );
 
-    let en_cats = collect_character_categories(&chars, Language::En);
+    let en_cats = collect_character_categories(&chars, Language::EN);
     assert_eq!(
         en_cats
             .iter()

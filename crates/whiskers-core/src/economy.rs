@@ -69,9 +69,9 @@ pub struct ShopItemInfo {
 
 impl ShopItemInfo {
     pub fn display_name(&self, lang: Language) -> &str {
-        match lang {
-            Language::Pl => self.name_pl.as_deref().unwrap_or(&self.name),
-            Language::En => self.name_en.as_deref().unwrap_or(&self.name),
+        match lang.code() {
+            "pl" => self.name_pl.as_deref().unwrap_or(&self.name),
+            _ => self.name_en.as_deref().unwrap_or(&self.name),
         }
     }
 

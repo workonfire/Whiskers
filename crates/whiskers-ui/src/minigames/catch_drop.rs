@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use gtk4::glib;
 use gtk4::prelude::*;
-use whiskers_core::{CatchDropParams, Language, LocalizedText, MinigameItemSpec};
+use whiskers_core::{CatchDropParams, Language, LocalizedText, MinigameItemSpec, TextKey, tr};
 
 use super::SimpleRng;
 
@@ -268,10 +268,7 @@ pub(super) fn build_catch_drop_view(
         area.add_controller(motion);
     }
 
-    let hint_lbl = gtk4::Label::new(Some(match lang {
-        Language::Pl => "Sterowanie: mysz lub klawisze ← / → (A / D)",
-        Language::En => "Controls: mouse or ← / → (A / D) keys",
-    }));
+    let hint_lbl = gtk4::Label::new(Some(tr(lang, TextKey::MinigameCatchControls)));
     hint_lbl.add_css_class("caption");
     hint_lbl.add_css_class("dim-label");
 
@@ -342,10 +339,9 @@ pub(super) fn build_catch_drop_view(
             let done_score = {
                 let mut s = st.borrow_mut();
                 s.tick(0.016);
-                let txt = match lang {
-                    Language::Pl => format!("Złapane: {} / {}", s.caught, s.target_score),
-                    Language::En => format!("Caught: {} / {}", s.caught, s.target_score),
-                };
+                let txt = tr(lang, TextKey::MinigameCatchScore)
+                    .replace("{caught}", &s.caught.to_string())
+                    .replace("{target}", &s.target_score.to_string());
                 score_lbl.set_label(&txt);
                 timer_lbl.set_label(&format!("⏱ {:.1}s", s.remaining_secs));
                 time_bar.set_fraction((s.remaining_secs / s.duration_secs).clamp(0.0, 1.0) as f64);

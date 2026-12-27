@@ -43,7 +43,7 @@ impl TraySharedView {
         hidden: bool,
         monitors: Vec<MonitorInfo>,
     ) -> Self {
-        let lang = settings.language;
+        let lang = settings.resolved_language();
         let schema = sim.care_schema();
         let active_sustained = sim.active_sustained_action();
 

@@ -4,7 +4,9 @@ use std::time::Duration;
 
 use gtk4::glib;
 use gtk4::prelude::*;
-use whiskers_core::{Language, LocalizedText, MinigameItemSpec, WhackTargetsParams};
+use whiskers_core::{
+    Language, LocalizedText, MinigameItemSpec, TextKey, WhackTargetsParams, tr,
+};
 
 use super::SimpleRng;
 
@@ -198,10 +200,9 @@ pub(super) fn build_whack_targets_view(
         let timer_lbl = timer_lbl.clone();
         let time_bar = time_bar.clone();
         Rc::new(move |s: &WhackTargetsState| {
-            let score_txt = match lang {
-                Language::Pl => format!("Trafienia: {} / {}", s.hits, s.target_score),
-                Language::En => format!("Hits: {} / {}", s.hits, s.target_score),
-            };
+            let score_txt = tr(lang, TextKey::MinigameWhackScore)
+                .replace("{hits}", &s.hits.to_string())
+                .replace("{target}", &s.target_score.to_string());
             score_lbl.set_label(&score_txt);
             timer_lbl.set_label(&format!("⏱ {:.1}s", s.remaining_secs));
             time_bar.set_fraction((s.remaining_secs / s.duration_secs).clamp(0.0, 1.0) as f64);

@@ -406,7 +406,7 @@ impl ShopTab {
                         item_id: item_id.clone(),
                     });
                     if let Ok(IpcResponse::Error { .. }) = resp {
-                        let l = settings_state.borrow().language;
+                        let l = settings_state.borrow().resolved_language();
                         toast_overlay.add_toast(adw::Toast::new(tr(
                             l,
                             TextKey::ToastNotEnoughCoins,
@@ -528,11 +528,7 @@ impl ShopTab {
                     card.card_box.remove_css_class("shop-card-equipped");
                     card.price_label
                         .set_label(&format!("🐟 {}", card.item.price));
-                    card.button.set_label(&format!(
-                        "{} ({})",
-                        tr(lang, TextKey::ActionBuy),
-                        card.item.price
-                    ));
+                    card.button.set_label(tr(lang, TextKey::ActionBuy));
                     card.button
                         .set_sensitive(connected && eco.fish_coins >= card.item.price);
                     card.button.add_css_class("suggested-action");

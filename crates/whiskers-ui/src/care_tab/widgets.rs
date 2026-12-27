@@ -506,10 +506,7 @@ pub(super) fn format_action_subtitle(
         return sub.resolve(lang).to_string();
     }
     if action.mode == whiskers_core::ActionMode::Minigame {
-        return match lang {
-            Language::Pl => "Mini-gra".to_string(),
-            Language::En => "Mini-game".to_string(),
-        };
+        return tr(lang, TextKey::CareActionSubMinigame).to_string();
     }
     let hint = format_action_primary_hint(action, schema);
     if !hint.is_empty() {

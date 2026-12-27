@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::care_schema::{ActionSpec, CareSchema};
 use crate::economy::EconomyState;
-use crate::i18n::Language;
+use crate::i18n::{Language, LanguagePreference};
 
 pub const SAVE_VERSION: u32 = 1;
 pub const DEFAULT_CHARACTER_ID: &str = "catboy";
@@ -282,7 +282,7 @@ pub fn sanitize_character_name(raw: &str) -> Option<String> {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct PetSettings {
-    pub language: Language,
+    pub language: LanguagePreference,
     pub scale: f32,
     pub move_speed: f32,
     pub opacity: f32,
@@ -310,7 +310,7 @@ pub struct PetSettings {
 impl Default for PetSettings {
     fn default() -> Self {
         Self {
-            language: Language::default(),
+            language: LanguagePreference::default(),
             scale: DEFAULT_PET_SCALE,
             move_speed: 1.0,
             opacity: 1.0,
@@ -328,6 +328,12 @@ impl Default for PetSettings {
 }
 
 impl PetSettings {
+    /// Returns the effective UI/notification language, resolving
+    /// [`LanguagePreference::Auto`] against the detected system language.
+    pub fn resolved_language(&self) -> Language {
+        self.language.resolve()
+    }
+
     /// Returns the effective scale factor applied to a character's `base_size`
     /// when sizing the window and renderer pixmap.
     pub fn effective_render_scale(&self) -> f32 {

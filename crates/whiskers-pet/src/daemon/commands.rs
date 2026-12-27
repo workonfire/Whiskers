@@ -232,7 +232,7 @@ impl DaemonApp {
             }
             DaemonCommand::SetLanguage(lang) => {
                 self.settings.language = lang;
-                self.renderer.set_language(lang);
+                self.renderer.set_language(self.settings.resolved_language());
                 self.dirty_save = true;
             }
             DaemonCommand::SelectMonitor(monitor) => {
@@ -267,7 +267,7 @@ impl DaemonApp {
                     || sanitized.skin_id != self.settings.skin_id;
                 self.settings = sanitized;
                 self.sim.apply_settings(&self.settings);
-                self.renderer.set_language(self.settings.language);
+                self.renderer.set_language(self.settings.resolved_language());
                 self.audio
                     .set_volume(self.settings.volume, self.settings.muted);
 
@@ -347,7 +347,7 @@ impl DaemonApp {
                 } else {
                     let model = crate::quick_menu::QuickMenuModel::from_sim(
                         &self.sim,
-                        self.settings.language,
+                        self.settings.resolved_language(),
                         self.manual_hidden,
                     );
                     let cfg = self.quick_menu.begin_open(

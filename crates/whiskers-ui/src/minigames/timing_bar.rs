@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use gtk4::glib;
 use gtk4::prelude::*;
-use whiskers_core::{Language, TimingBarParams};
+use whiskers_core::{Language, TextKey, TimingBarParams, tr};
 
 use super::SimpleRng;
 
@@ -215,10 +215,7 @@ pub(super) fn build_timing_bar_view(
         });
     }
 
-    let action_btn = gtk4::Button::with_label(match lang {
-        Language::Pl => "Zatrzymaj! (Spacja)",
-        Language::En => "Stop! (Space)",
-    });
+    let action_btn = gtk4::Button::with_label(tr(lang, TextKey::MinigameTimingStop));
     action_btn.add_css_class("suggested-action");
     action_btn.add_css_class("pill");
     action_btn.set_halign(gtk4::Align::Center);
@@ -245,10 +242,9 @@ pub(super) fn build_timing_bar_view(
         let feedback_lbl = feedback_lbl.clone();
         Rc::new(move |s: &TimingBarState| {
             let shown_round = (s.current_round + 1).min(s.total_rounds);
-            let txt = match lang {
-                Language::Pl => format!("Runda {shown_round} / {}", s.total_rounds),
-                Language::En => format!("Round {shown_round} / {}", s.total_rounds),
-            };
+            let txt = tr(lang, TextKey::MinigameRoundProgress)
+                .replace("{round}", &shown_round.to_string())
+                .replace("{total}", &s.total_rounds.to_string());
             round_lbl.set_label(&txt);
             if let Some(lbl) = s.current_label() {
                 target_lbl.set_label(lbl);
@@ -257,22 +253,10 @@ pub(super) fn build_timing_bar_view(
                 target_lbl.set_visible(false);
             }
             let fb = match s.last_grade {
-                Some(TimingHitGrade::Perfect) => match lang {
-                    Language::Pl => "🎯 Idealnie!",
-                    Language::En => "🎯 Perfect!",
-                },
-                Some(TimingHitGrade::Good) => match lang {
-                    Language::Pl => "✓ Dobrze!",
-                    Language::En => "✓ Good!",
-                },
-                Some(TimingHitGrade::Close) => match lang {
-                    Language::Pl => "• Blisko!",
-                    Language::En => "• Close!",
-                },
-                Some(TimingHitGrade::Miss) => match lang {
-                    Language::Pl => "✗ Pudło!",
-                    Language::En => "✗ Miss!",
-                },
+                Some(TimingHitGrade::Perfect) => tr(lang, TextKey::MinigameTimingPerfect),
+                Some(TimingHitGrade::Good) => tr(lang, TextKey::MinigameTimingGood),
+                Some(TimingHitGrade::Close) => tr(lang, TextKey::MinigameTimingClose),
+                Some(TimingHitGrade::Miss) => tr(lang, TextKey::MinigameTimingMiss),
                 None => "",
             };
             feedback_lbl.set_label(fb);

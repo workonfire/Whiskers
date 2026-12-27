@@ -4,7 +4,7 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 use whiskers_core::{
     ActionGroupSpec, ActionSpec, CURRENT_CHARACTER_SCHEMA_VERSION, CareSchema, CharacterHooks,
-    Facing, MinigameSpec, NeedSpec, ShopCategory, ShopItemInfo, ShopTier,
+    Facing, Language, MinigameSpec, NeedSpec, ShopCategory, ShopItemInfo, ShopTier, TextKey, tr,
 };
 
 use crate::{AssetError, builtin};
@@ -176,14 +176,12 @@ pub fn resolve_category_display_name(
     if let Some(label) = explicit.map(str::trim).filter(|s| !s.is_empty()) {
         return label.to_string();
     }
-    match (category_id, lang_code) {
-        ("cats", "pl") => "Kocie".to_string(),
-        ("cats", _) => "Cats".to_string(),
-        ("linux_distros", "pl") => "Dystrybucje Linuksa".to_string(),
-        ("linux_distros", _) => "Linux Distros".to_string(),
-        ("other", "pl") => "Inne".to_string(),
-        ("other", _) => "Other".to_string(),
-        (custom, _) => custom.to_string(),
+    let resolved_lang = Language::from_code(lang_code).unwrap_or(Language::EN);
+    match category_id {
+        "cats" => tr(resolved_lang, TextKey::CategoryCats).to_string(),
+        "linux_distros" => tr(resolved_lang, TextKey::CategoryLinuxDistros).to_string(),
+        "other" => tr(resolved_lang, TextKey::CategoryOther).to_string(),
+        custom => custom.to_string(),
     }
 }
 

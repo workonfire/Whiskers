@@ -282,8 +282,9 @@ fn need_speech_bubbles_render_legibly_unclipped_and_localized_at_default_scale()
         },
     ];
 
+    let pl = Language::from_code("pl").unwrap();
     let mut rendered_pl: Vec<Vec<u8>> = Vec::new();
-    for lang in [Language::Pl, Language::En] {
+    for lang in [pl, Language::EN] {
         renderer.set_language(lang);
         for bubble in &need_bubbles {
             let mut frame = base_frame.clone();
@@ -326,7 +327,7 @@ fn need_speech_bubbles_render_legibly_unclipped_and_localized_at_default_scale()
                 "{bubble:?} ({lang:?}) bubble clipped at top edge: min_y={min_y}"
             );
 
-            if lang == Language::Pl {
+            if lang == pl {
                 rendered_pl.push(pixels.to_vec());
             }
         }
@@ -345,12 +346,12 @@ fn need_speech_bubbles_render_legibly_unclipped_and_localized_at_default_scale()
     // Switching language invalidates the render signature and changes rendered pixels.
     let mut frame = base_frame.clone();
     frame.bubble = Some(need_bubbles[0].clone());
-    renderer.set_language(Language::Pl);
+    renderer.set_language(pl);
     renderer.render(&frame);
     let pl_pixels = renderer.data().to_vec();
     assert!(!renderer.needs_render(&frame, false));
 
-    renderer.set_language(Language::En);
+    renderer.set_language(Language::EN);
     assert!(renderer.needs_render(&frame, false));
     renderer.render(&frame);
     assert_ne!(renderer.data(), pl_pixels.as_slice());
@@ -381,7 +382,7 @@ fn declarative_action_uses_animation_fallback_chain_and_renders_custom_bubbles()
         text: LocalizedText::en_pl("pacman -Syu!", "Aktualizuj!"),
         color_rgb: [0x17, 0x93, 0xD1],
     });
-    renderer.set_language(Language::Pl);
+    renderer.set_language(Language::from_code("pl").unwrap());
     renderer.render(&frame);
     assert!(!renderer.compute_input_rects().is_empty());
 

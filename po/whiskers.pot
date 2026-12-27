@@ -1,0 +1,777 @@
+# Whiskers translation template.
+# Copyright (C) 2026 workonfire
+# This file is distributed under the same license as the Whiskers package.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Whiskers 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/workonfire/Whiskers/issues\n"
+"POT-Creation-Date: 2026-12-28 00:00+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: \n"
+"X-Language-Name: \n"
+
+#. AppTitle
+msgid "Whiskers"
+msgstr ""
+
+#. TabCare, SectionCareActions
+msgid "Care"
+msgstr ""
+
+#. TabShop
+msgid "Wardrobe"
+msgstr ""
+
+#. SectionCharacter
+msgid "Character & Skin"
+msgstr ""
+
+#. LabelCategory
+msgid "Category"
+msgstr ""
+
+#. LabelCharacter
+msgid "Character"
+msgstr ""
+
+#. LabelCharacterName
+msgid "Custom name"
+msgstr ""
+
+#. ActionRenameCharacter
+msgid "Rename character"
+msgstr ""
+
+#. ActionResetName
+msgid "Reset to default"
+msgstr ""
+
+#. ActionSave
+msgid "Save"
+msgstr ""
+
+#. ToastNameSaved
+msgid "Character name updated"
+msgstr ""
+
+#. ToastNameReset
+msgid "Restored default character name"
+msgstr ""
+
+#. WardrobeUnsupportedHint
+msgid "Shop outfits, accessories, and color variants only apply to characters that support the wardrobe."
+msgstr ""
+
+#. LabelFishCoins
+msgid "Fish Coins"
+msgstr ""
+
+#. SectionShopOutfits
+msgid "Outfits"
+msgstr ""
+
+#. SectionShopAccessories
+msgid "Accessories"
+msgstr ""
+
+#. SectionShopColors
+msgid "Color Variants"
+msgstr ""
+
+#. ActionBuy
+msgid "Buy"
+msgstr ""
+
+#. ActionEquip
+msgid "Equip"
+msgstr ""
+
+#. BadgeEquipped
+msgid "Equipped ✓"
+msgstr ""
+
+#. ToastNotEnoughCoins
+msgid "Not enough Fish Coins! Care for your pet or finish a Pomodoro session."
+msgstr ""
+
+#. PreviewLabel
+msgid "Preview"
+msgstr ""
+
+#. PreviewHoverHint
+msgid "Hover a tile to preview"
+msgstr ""
+
+#. LabelSitOnWindows
+msgid "Perch on active windows"
+msgstr ""
+
+#. LabelSitOnWindowsSubtitle
+msgid "Lets your pet hop onto active window titlebars and perch there"
+msgstr ""
+
+#. StatePerchingOnWindow
+msgid "Perching on window"
+msgstr ""
+
+#. TabFocus, QuickFocusWork
+msgid "Focus"
+msgstr ""
+
+#. TabSettings, ActionOpenSettings
+msgid "Settings"
+msgstr ""
+
+#. StatusConnected
+msgid "Connected to whiskers-pet daemon"
+msgstr ""
+
+#. StatusDisconnected
+msgid "whiskers-pet daemon is not running"
+msgstr ""
+
+#. ActionStartDaemon
+msgid "Start whiskers-pet"
+msgstr ""
+
+#. ActionOpenPanel
+msgid "Open Whiskers Panel"
+msgstr ""
+
+#. ActionRefresh
+msgid "Refresh"
+msgstr ""
+
+#. ActionShutdownPet
+msgid "Quit whiskers-pet"
+msgstr ""
+
+#. ActionFeed
+msgid "Feed"
+msgstr ""
+
+#. ActionPet
+msgid "Pet"
+msgstr ""
+
+#. ActionSleep
+msgid "Sleep"
+msgstr ""
+
+#. ActionWake
+msgid "Wake up"
+msgstr ""
+
+#. ActionBrush, QuickTileBrush
+msgid "Brush"
+msgstr ""
+
+#. ActionBath, QuickTileBath
+msgid "Bath"
+msgstr ""
+
+#. ActionHide
+msgid "Hide pet"
+msgstr ""
+
+#. ActionShow
+msgid "Show pet"
+msgstr ""
+
+#. SectionToys
+msgid "Desktop Toys"
+msgstr ""
+
+#. ActionLaserOn
+msgid "Start laser"
+msgstr ""
+
+#. ActionLaserOff
+msgid "Stop laser"
+msgstr ""
+
+#. ActionThrowBall
+msgid "Toss yarn ball"
+msgstr ""
+
+#. ActionRemoveBall
+msgid "Hide yarn ball"
+msgstr ""
+
+#. ActionBoxOn
+msgid "Place box"
+msgstr ""
+
+#. ActionBoxOff
+msgid "Hide box"
+msgstr ""
+
+#. SectionPomodoro
+msgid "Focus Mode (Study Buddy)"
+msgstr ""
+
+#. SectionPomodoroConfig
+msgid "Session Configuration"
+msgstr ""
+
+#. LabelWorkMinutes
+msgid "Work duration (min)"
+msgstr ""
+
+#. LabelBreakMinutes
+msgid "Break duration (min)"
+msgstr ""
+
+#. LabelCompletedSessions
+msgid "Completed sessions"
+msgstr ""
+
+#. ActionFocusStart
+msgid "Start studying session"
+msgstr ""
+
+#. ActionFocusPause
+msgid "Pause"
+msgstr ""
+
+#. ActionFocusResume
+msgid "Resume"
+msgstr ""
+
+#. ActionFocusReset
+msgid "Reset studying session"
+msgstr ""
+
+#. PomodoroPhaseIdle
+msgid "Ready to study or work"
+msgstr ""
+
+#. PomodoroPhaseWorking
+msgid "Focus session — your companion is studying with you!"
+msgstr ""
+
+#. PomodoroPhaseBreak
+msgid "Break time! Stretch your legs and drink some water!"
+msgstr ""
+
+#. PomodoroPhasePaused
+msgid "Session paused"
+msgstr ""
+
+#. StatHunger
+msgid "Hunger"
+msgstr ""
+
+#. StatEnergy
+msgid "Energy / Sleep"
+msgstr ""
+
+#. StatMood
+msgid "Mood / Attention"
+msgstr ""
+
+#. StatHygiene
+msgid "Cleanliness / Grooming"
+msgstr ""
+
+#. StatEnergyShort
+msgid "Energy"
+msgstr ""
+
+#. StatMoodShort
+msgid "Mood"
+msgstr ""
+
+#. StatHygieneShort
+msgid "Hygiene"
+msgstr ""
+
+#. SectionFeeding
+msgid "Feeding"
+msgstr ""
+
+#. WellbeingGreat
+msgid "Feeling great"
+msgstr ""
+
+#. WellbeingGood
+msgid "Doing well"
+msgstr ""
+
+#. WellbeingOkay
+msgid "Could be better"
+msgstr ""
+
+#. WellbeingNeedsCare
+msgid "Needs care"
+msgstr ""
+
+#. NeedStatusFull
+msgid "Full"
+msgstr ""
+
+#. NeedStatusPeckish
+msgid "Peckish"
+msgstr ""
+
+#. NeedStatusHungry
+msgid "Hungry!"
+msgstr ""
+
+#. NeedStatusRested
+msgid "Rested"
+msgstr ""
+
+#. NeedStatusTired
+msgid "Tired"
+msgstr ""
+
+#. NeedStatusSleepy
+msgid "Sleepy!"
+msgstr ""
+
+#. NeedStatusRecharging
+msgid "Recharging…"
+msgstr ""
+
+#. NeedStatusHappy
+msgid "Happy"
+msgstr ""
+
+#. NeedStatusBored
+msgid "Bored"
+msgstr ""
+
+#. NeedStatusSulking
+msgid "Sad!"
+msgstr ""
+
+#. NeedStatusClean
+msgid "Sparkling clean"
+msgstr ""
+
+#. NeedStatusMessy
+msgid "Needs brushing"
+msgstr ""
+
+#. NeedStatusDirty
+msgid "Needs a bath!"
+msgstr ""
+
+#. ShortHunger
+msgid "hunger"
+msgstr ""
+
+#. ShortEnergy
+msgid "energy"
+msgstr ""
+
+#. ShortMood
+msgid "mood"
+msgstr ""
+
+#. ShortHygiene
+msgid "hygiene"
+msgstr ""
+
+#. ToyStatusActive
+msgid "Active"
+msgstr ""
+
+#. ToyStatusInactive
+msgid "Off"
+msgstr ""
+
+#. ToyStatusOnDesktop
+msgid "On desktop"
+msgstr ""
+
+#. MenuMainTooltip
+msgid "Main Menu"
+msgstr ""
+
+#. CareActionSubPet
+msgid "+mood"
+msgstr ""
+
+#. CareActionSubSleep
+msgid "+energy"
+msgstr ""
+
+#. CareActionSubSleeping
+msgid "Sleeping"
+msgstr ""
+
+#. CareActionSubBrush
+msgid "+hygiene · +mood"
+msgstr ""
+
+#. CareActionSubBath
+msgid "++hygiene"
+msgstr ""
+
+#. SectionStatus
+msgid "Current Status"
+msgstr ""
+
+#. SectionNeeds
+msgid "Needs"
+msgstr ""
+
+#. SectionQuickActions
+msgid "Care & Feeding"
+msgstr ""
+
+#. SectionAppearance
+msgid "Appearance & Language"
+msgstr ""
+
+#. SectionBehavior
+msgid "Behavior & Audio"
+msgstr ""
+
+#. SectionSystem
+msgid "System"
+msgstr ""
+
+#. SectionGnomeHelper
+msgid "GNOME Wayland Extension"
+msgstr ""
+
+#. LabelBackend
+msgid "Display backend"
+msgstr ""
+
+#. LabelState
+msgid "Pet state"
+msgstr ""
+
+#. LabelPosition
+msgid "Screen position"
+msgstr ""
+
+#. LabelLanguage
+msgid "Interface language"
+msgstr ""
+
+#. LabelLanguageSubtitle
+msgid "Uses system language automatically unless overridden"
+msgstr ""
+
+#. LanguageSystemAuto
+msgctxt "language_option"
+msgid "System"
+msgstr ""
+
+#. LabelSkin
+msgid "Skin"
+msgstr ""
+
+#. LabelScale
+msgid "Character scale"
+msgstr ""
+
+#. LabelMoveSpeed
+msgid "Movement speed"
+msgstr ""
+
+#. LabelOpacity
+msgid "Opacity"
+msgstr ""
+
+#. LabelVolume
+msgid "Sound volume"
+msgstr ""
+
+#. LabelMuted
+msgid "Mute sounds"
+msgstr ""
+
+#. LabelAutoHideFullscreen
+msgid "Auto-hide in fullscreen"
+msgstr ""
+
+#. LabelAutoHideFullscreenSubtitle
+msgid "Automatically hides your pet during fullscreen games and videos"
+msgstr ""
+
+#. LabelMonitor
+msgid "Monitor"
+msgstr ""
+
+#. LabelMonitorSubtitle
+msgid "Choose which display your pet launches and walks on"
+msgstr ""
+
+#. MonitorPrimaryAuto
+msgid "Primary monitor (automatic)"
+msgstr ""
+
+#. MonitorPrimaryTag
+msgid "primary"
+msgstr ""
+
+#. LabelGnomeStatus
+msgid "whiskers-helper@wzium.eu status"
+msgstr ""
+
+#. GnomeStatusActive
+msgid "Active (D-Bus connected)"
+msgstr ""
+
+#. GnomeStatusInstalledInactive
+msgid "Installed, not active yet (enable or re-login)"
+msgstr ""
+
+#. GnomeStatusNotInstalled
+msgid "Not installed"
+msgstr ""
+
+#. ActionInstallGnomeHelper
+msgid "Install / Enable"
+msgstr ""
+
+#. GnomeInstallNeedsRelogin
+msgid "Installed! Log out and back into GNOME Wayland, then enable it."
+msgstr ""
+
+#. GnomeInstallEnabledNow
+msgid "Extension has been enabled!"
+msgstr ""
+
+#. GnomeNotificationTitle
+msgid "Install GNOME Wayland Extension"
+msgstr ""
+
+#. GnomeNotificationBody
+msgid "The whiskers-helper@wzium.eu extension is not active. Go to Settings in the Whiskers panel to install or enable it."
+msgstr ""
+
+#. GnomeNotificationOpenSettings
+msgid "Open Settings"
+msgstr ""
+
+#. GnomeBannerMissing
+msgid "GNOME Wayland extension is not active — go to Settings to install it."
+msgstr ""
+
+#. StateIdle
+msgid "Idle"
+msgstr ""
+
+#. StateWalking
+msgid "Walking"
+msgstr ""
+
+#. StateSitting
+msgid "Sitting"
+msgstr ""
+
+#. StateStretching
+msgid "Stretching"
+msgstr ""
+
+#. StateDragged
+msgid "Picked up!"
+msgstr ""
+
+#. StateFalling
+msgid "Falling!"
+msgstr ""
+
+#. StateLanding
+msgid "Landing"
+msgstr ""
+
+#. StatePetted
+msgid "Happy (petted!)"
+msgstr ""
+
+#. StateEating
+msgid "Eating"
+msgstr ""
+
+#. StateSleeping
+msgid "Sleeping (Zzz)"
+msgstr ""
+
+#. StateGrooming
+msgid "Being brushed"
+msgstr ""
+
+#. StateBath
+msgid "Bath time! (>﹏<)"
+msgstr ""
+
+#. StateSulking
+msgid "Sulking / hungry :("
+msgstr ""
+
+#. StateChasingLaser
+msgid "Chasing laser!"
+msgstr ""
+
+#. StateChasingBall
+msgid "Playing with yarn!"
+msgstr ""
+
+#. StateInBox
+msgid "In cardboard box"
+msgstr ""
+
+#. StateFocusWorking
+msgid "Studying (headphones on)"
+msgstr ""
+
+#. StateFocusBreak
+msgid "Break time! Stretch!"
+msgstr ""
+
+#. StateMischief
+msgid "Playful! :3"
+msgstr ""
+
+#. GnomeExtensionHint
+msgid "Detected GNOME Wayland without active whiskers-helper@wzium.eu extension. Run ./gnome-extension/install.sh and enable the extension for native positioning and always-on-top."
+msgstr ""
+
+#. ActionAbout
+msgid "About Whiskers"
+msgstr ""
+
+#. SectionAbout
+msgid "About"
+msgstr ""
+
+#. AboutSubtitle
+msgid "Desktop pet with Tamagotchi care and Pomodoro focus mode"
+msgstr ""
+
+#. SectionOtherApps
+msgid "Other Apps by the Author"
+msgstr ""
+
+#. OtherAppStacksDescription
+msgid "Color-and-number-matching card game"
+msgstr ""
+
+#. QuickTilePet
+msgctxt "quick_tile"
+msgid "Pet"
+msgstr ""
+
+#. QuickTileSleep
+msgctxt "quick_tile"
+msgid "Sleep"
+msgstr ""
+
+#. QuickTileWake
+msgid "Wake"
+msgstr ""
+
+#. QuickTileLaser
+msgid "Laser"
+msgstr ""
+
+#. QuickTileYarn
+msgid "Yarn"
+msgstr ""
+
+#. QuickTileBox
+msgid "Box"
+msgstr ""
+
+#. QuickFocusIdle
+msgid "Focus · 25 min"
+msgstr ""
+
+#. QuickFocusBreak
+msgid "Break"
+msgstr ""
+
+#. QuickFocusPaused
+msgid "Paused"
+msgstr ""
+
+#. QuickOpenPanel
+msgid "Whiskers Panel"
+msgstr ""
+
+#. CategoryCats
+msgid "Cats"
+msgstr ""
+
+#. CategoryLinuxDistros
+msgid "Linux Distros"
+msgstr ""
+
+#. CategoryOther
+msgid "Other"
+msgstr ""
+
+#. CareActionSubMinigame
+msgid "Mini-game"
+msgstr ""
+
+#. ActionClose
+msgid "Close"
+msgstr ""
+
+#. MinigameResultGreat
+msgid "Great job!"
+msgstr ""
+
+#. MinigameResultGood
+msgid "Nice work!"
+msgstr ""
+
+#. MinigameResultCompleted
+msgid "Completed!"
+msgstr ""
+
+#. MinigameCatchControls
+msgid "Controls: mouse or ← / → (A / D) keys"
+msgstr ""
+
+#. MinigameCatchScore
+msgid "Caught: {caught} / {target}"
+msgstr ""
+
+#. MinigameTimingStop
+msgid "Stop! (Space)"
+msgstr ""
+
+#. MinigameRoundProgress
+msgid "Round {round} / {total}"
+msgstr ""
+
+#. MinigameTimingPerfect
+msgid "🎯 Perfect!"
+msgstr ""
+
+#. MinigameTimingGood
+msgid "✓ Good!"
+msgstr ""
+
+#. MinigameTimingClose
+msgid "• Close!"
+msgstr ""
+
+#. MinigameTimingMiss
+msgid "✗ Miss!"
+msgstr ""
+
+#. MinigameWhackScore
+msgid "Hits: {hits} / {target}"
+msgstr ""
+
+#. MinigameCommandPlaceholder
+msgid "Type command and press Enter…"
+msgstr ""

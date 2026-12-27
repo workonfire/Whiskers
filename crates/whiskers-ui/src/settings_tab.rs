@@ -7,12 +7,15 @@ use gtk4::prelude::*;
 use libadwaita as adw;
 use libadwaita::prelude::*;
 use whiskers_core::{
-    BASE_RENDER_SCALE, Language, MAX_PET_SCALE, MIN_PET_SCALE, PetSettings, TextKey, tr,
+    BASE_RENDER_SCALE, Language, LanguagePreference, MAX_PET_SCALE, MIN_PET_SCALE, PetSettings,
+    TextKey, system_language, tr,
 };
 use whiskers_ipc::{IpcRequest, PetSnapshot};
 #[cfg(any(target_os = "linux", test))]
 use whiskers_platform::BackendKind;
 use whiskers_platform::is_gnome_wayland_session;
+
+use crate::about::AboutSection;
 
 const DEFAULT_BASE_PX: f32 = 160.0 * BASE_RENDER_SCALE;
 const SCALE_MARKS: [f64; 6] = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0];
@@ -24,6 +27,7 @@ pub(crate) struct SettingsTab {
     behavior_group: adw::PreferencesGroup,
     system_group: adw::PreferencesGroup,
     gnome_group: adw::PreferencesGroup,
+    about_section: AboutSection,
     lang_row: adw::ComboRow,
     scale_row: adw::ActionRow,
     scale_adj: gtk4::Adjustment,
@@ -37,6 +41,7 @@ pub(crate) struct SettingsTab {
     gnome_status_row: adw::ActionRow,
     gnome_install_btn: gtk4::Button,
     base_px_size: Rc<Cell<(f32, f32)>>,
+    lang_labels: Rc<RefCell<Vec<String>>>,
     monitor_ids: Rc<RefCell<Vec<Option<String>>>>,
     monitor_labels: Rc<RefCell<Vec<String>>>,
     syncing: Rc<Cell<bool>>,
@@ -67,11 +72,15 @@ impl SettingsTab {
             )))
             .build();
 
-        let lang_model = gtk4::StringList::new(&["English", "Polski"]);
+        let initial_lang_labels = build_language_labels(initial_lang, system_language());
+        let lang_labels = Rc::new(RefCell::new(initial_lang_labels.clone()));
+        let lang_refs: Vec<&str> = initial_lang_labels.iter().map(String::as_str).collect();
+        let lang_model = gtk4::StringList::new(&lang_refs);
         let lang_row = adw::ComboRow::builder()
             .title(tr(initial_lang, TextKey::LabelLanguage))
+            .subtitle(tr(initial_lang, TextKey::LabelLanguageSubtitle))
             .model(&lang_model)
-            .selected(if initial_lang == Language::En { 0 } else { 1 })
+            .selected(language_pref_to_index(initial_settings.language))
             .build();
 
         let (scale_row, scale_adj) = build_pet_scale_row(
@@ -171,6 +180,8 @@ impl SettingsTab {
         gnome_status_row.add_suffix(&gnome_install_btn);
         gnome_group.add(&gnome_status_row);
 
+        let about_section = AboutSection::build(initial_lang, Rc::clone(&settings_state));
+
         let settings_box = gtk4::Box::builder()
             .orientation(gtk4::Orientation::Vertical)
             .spacing(18)
@@ -184,6 +195,7 @@ impl SettingsTab {
         settings_box.append(&system_group);
         #[cfg(target_os = "linux")]
         settings_box.append(&gnome_group);
+        settings_box.append(&about_section.group);
 
         let clamp = adw::Clamp::builder()
             .maximum_size(620)
@@ -213,11 +225,7 @@ impl SettingsTab {
                 if syncing.get() {
                     return;
                 }
-                let new_lang = if lang_row.selected() == 0 {
-                    Language::En
-                } else {
-                    Language::Pl
-                };
+                let new_lang = index_to_language_pref(lang_row.selected());
                 let (character_id, skin_id, character_skins, character_names, prev_monitor) = {
                     let prev = settings_state.borrow();
                     (
@@ -260,7 +268,11 @@ impl SettingsTab {
         {
             let push = Rc::clone(&push_settings);
             let on_changed = Rc::clone(&on_changed);
+            let syncing = Rc::clone(&syncing);
             lang_row.connect_selected_notify(move |_| {
+                if syncing.get() {
+                    return;
+                }
                 push();
                 on_changed();
             });
@@ -327,7 +339,7 @@ impl SettingsTab {
                 use whiskers_platform::gnome_dbus::{
                     GnomeInstallOutcome, install_or_enable_gnome_extension,
                 };
-                let l = settings_state.borrow().language;
+                let l = settings_state.borrow().resolved_language();
                 match install_or_enable_gnome_extension() {
                     Ok(GnomeInstallOutcome::EnabledNow) => {
                         toast_overlay.add_toast(adw::Toast::new(tr(
@@ -355,6 +367,7 @@ impl SettingsTab {
             behavior_group,
             system_group,
             gnome_group,
+            about_section,
             lang_row,
             scale_row,
             scale_adj,
@@ -368,6 +381,7 @@ impl SettingsTab {
             gnome_status_row,
             gnome_install_btn,
             base_px_size,
+            lang_labels,
             monitor_ids,
             monitor_labels,
             syncing,
@@ -410,6 +424,8 @@ impl SettingsTab {
         )));
 
         self.lang_row.set_title(tr(lang, TextKey::LabelLanguage));
+        self.lang_row
+            .set_subtitle(tr(lang, TextKey::LabelLanguageSubtitle));
         self.scale_row.set_title(tr(lang, TextKey::LabelScale));
         self.speed_row.set_title(tr(lang, TextKey::LabelMoveSpeed));
         self.opacity_row.set_title(tr(lang, TextKey::LabelOpacity));
@@ -430,6 +446,7 @@ impl SettingsTab {
             .set_title(tr(lang, TextKey::LabelGnomeStatus));
         self.gnome_install_btn
             .set_label(tr(lang, TextKey::ActionInstallGnomeHelper));
+        self.about_section.sync(lang);
 
         self.sync_monitors(lang, settings, snap);
 
@@ -464,12 +481,29 @@ impl SettingsTab {
             }
         }
 
-        if snap.is_some() {
+        self.sync_language_row(lang, settings.language, snap.is_some());
+    }
+
+    fn sync_language_row(
+        &self,
+        ui_lang: Language,
+        pref: LanguagePreference,
+        sync_selection: bool,
+    ) {
+        let next_labels = build_language_labels(ui_lang, system_language());
+        let desired_idx = language_pref_to_index(pref);
+        let model_changed = *self.lang_labels.borrow() != next_labels;
+        if model_changed {
             self.syncing.set(true);
-            let target_lang_idx = if lang == Language::En { 0 } else { 1 };
-            if self.lang_row.selected() != target_lang_idx {
-                self.lang_row.set_selected(target_lang_idx);
-            }
+            let refs: Vec<&str> = next_labels.iter().map(String::as_str).collect();
+            let new_model = gtk4::StringList::new(&refs);
+            self.lang_row.set_model(Some(&new_model));
+            *self.lang_labels.borrow_mut() = next_labels;
+            self.lang_row.set_selected(desired_idx);
+            self.syncing.set(false);
+        } else if sync_selection && self.lang_row.selected() != desired_idx {
+            self.syncing.set(true);
+            self.lang_row.set_selected(desired_idx);
             self.syncing.set(false);
         }
     }
@@ -525,6 +559,41 @@ impl SettingsTab {
             self.syncing.set(false);
         }
     }
+}
+
+fn language_pref_to_index(pref: LanguagePreference) -> u32 {
+    match pref {
+        LanguagePreference::Auto => 0,
+        LanguagePreference::Fixed(lang) => Language::all()
+            .iter()
+            .position(|&l| l == lang)
+            .map(|idx| (idx + 1) as u32)
+            .unwrap_or(0),
+    }
+}
+
+fn index_to_language_pref(index: u32) -> LanguagePreference {
+    if index == 0 {
+        return LanguagePreference::Auto;
+    }
+    Language::all()
+        .get((index - 1) as usize)
+        .copied()
+        .map(LanguagePreference::Fixed)
+        .unwrap_or(LanguagePreference::Auto)
+}
+
+fn build_language_labels(ui_lang: Language, detected_system_lang: Language) -> Vec<String> {
+    let mut labels = Vec::with_capacity(1 + Language::all().len());
+    labels.push(format!(
+        "{} ({})",
+        tr(ui_lang, TextKey::LanguageSystemAuto),
+        detected_system_lang.display_name()
+    ));
+    for &lang in Language::all() {
+        labels.push(lang.display_name().to_string());
+    }
+    labels
 }
 
 fn build_slider_row(

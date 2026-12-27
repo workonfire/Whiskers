@@ -22,7 +22,7 @@ fn whack_targets_tracks_good_and_bad_clicks_and_scales_score() {
             color: None,
         }],
     };
-    let mut st = WhackTargetsState::new(&params, Language::En, 7);
+    let mut st = WhackTargetsState::new(&params, Language::EN, 7);
     st.cells[0] = Some(ActiveWhackCell {
         is_good: true,
         label: "pkg.zst".into(),

@@ -1,5 +1,7 @@
+mod about;
 mod care_tab;
 mod focus_tab;
+mod locale;
 mod minigames;
 mod panel;
 mod preview_loader;
@@ -9,6 +11,8 @@ mod shop_tab;
 use gtk4::prelude::*;
 use gtk4::{gio, glib};
 use libadwaita as adw;
+use whiskers_core::{Language, load_state};
+use whiskers_ipc::{IpcRequest, IpcResponse};
 
 const APP_ID: &str = "eu.wzium.Whiskers";
 const MINIGAME_APP_ID: &str = "eu.wzium.Whiskers.Minigame";
@@ -23,13 +27,26 @@ fn configure_app_icon() {
     gtk4::Window::set_default_icon_name(APP_ID);
 }
 
+fn resolve_initial_language() -> Language {
+    let settings = match whiskers_ipc::send_request(&IpcRequest::GetSnapshot) {
+        Ok(IpcResponse::Snapshot(snap)) => snap.settings,
+        _ => load_state().map(|s| s.settings).unwrap_or_default(),
+    };
+    settings.resolved_language()
+}
+
 fn main() {
+    locale::init();
+
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
                 .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("info")),
         )
         .init();
+
+    let initial_lang = resolve_initial_language();
+    locale::apply_gtk_language(initial_lang);
 
     let args: Vec<String> = std::env::args().collect();
     let minigame_arg = args
@@ -45,7 +62,10 @@ fn main() {
         let app = adw::Application::builder()
             .application_id(MINIGAME_APP_ID)
             .build();
-        app.connect_startup(|_| configure_app_icon());
+        app.connect_startup(move |_| {
+            locale::reapply_after_gtk_init(initial_lang);
+            configure_app_icon();
+        });
         app.connect_activate(move |app| {
             minigames::build_standalone_minigame_window(app, action_id.clone(), session_token);
         });
@@ -55,7 +75,10 @@ fn main() {
             .application_id(APP_ID)
             .flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE)
             .build();
-        app.connect_startup(|_| configure_app_icon());
+        app.connect_startup(move |_| {
+            locale::reapply_after_gtk_init(initial_lang);
+            configure_app_icon();
+        });
         app.connect_activate(|app| panel::build_main_window(app, false));
         app.connect_command_line(|app, cmdline| {
             let open_settings = cmdline

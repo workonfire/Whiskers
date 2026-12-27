@@ -218,7 +218,8 @@ impl CareTab {
             let rename_reset_btn = rename_reset_btn.clone();
             rename_popover.connect_show(move |_| {
                 let st = settings_state.borrow().clone();
-                let meta = resolve_character_meta(&characters.borrow(), &st, st.language);
+                let meta =
+                    resolve_character_meta(&characters.borrow(), &st, st.resolved_language());
                 rename_entry.set_text(meta.custom_name.as_deref().unwrap_or(""));
                 rename_entry.set_placeholder_text(Some(&meta.default_name));
                 rename_reset_btn.set_visible(meta.custom_name.is_some());
@@ -236,8 +237,9 @@ impl CareTab {
             Rc::new(move |new_name: Option<String>| {
                 let (char_id, lang, had_custom) = {
                     let st = settings_state.borrow();
-                    let meta = resolve_character_meta(&characters.borrow(), &st, st.language);
-                    (meta.char_id, st.language, meta.custom_name.is_some())
+                    let resolved_lang = st.resolved_language();
+                    let meta = resolve_character_meta(&characters.borrow(), &st, resolved_lang);
+                    (meta.char_id, resolved_lang, meta.custom_name.is_some())
                 };
                 let clean = new_name.as_deref().and_then(sanitize_character_name);
                 settings_state

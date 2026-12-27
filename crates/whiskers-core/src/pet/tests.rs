@@ -973,6 +973,7 @@ fn expressive_character_sound_events_fire_for_actions_and_ambient_states() {
 #[test]
 fn need_bubbles_reflect_all_four_needs_cycle_when_multiple_low_and_respect_states() {
     use crate::i18n::Language;
+    let pl = Language::from_code("pl").unwrap();
 
     let bounds = ScreenBounds::new(0, 0, 1920, 1080);
     let mut sim = classic_sim(bounds, (80, 80));
@@ -995,8 +996,8 @@ fn need_bubbles_reflect_all_four_needs_cycle_when_multiple_low_and_respect_state
     sim.set_need_value("hunger", 24.0);
     let b = sim.animation_frame().bubble.expect("hunger bubble");
     assert!(b.is_need_bubble());
-    assert_eq!(b.need_message_text(Language::Pl), Some("Jeść!"));
-    assert_eq!(b.need_message_text(Language::En), Some("Food!"));
+    assert_eq!(b.need_message_text(pl), Some("Jeść!"));
+    assert_eq!(b.need_message_text(Language::EN), Some("Food!"));
 
     // Outside the 3.2s visible portion of the 8s cycle, periodic bubble hides.
     sim.total_time = 5.0;
@@ -1006,8 +1007,8 @@ fn need_bubbles_reflect_all_four_needs_cycle_when_multiple_low_and_respect_state
     // Energy -> "Spać!" / "Sleep!" before auto-sleep kicks in.
     set_all(&mut sim, 80.0, 30.0, 80.0, 80.0);
     let b = sim.animation_frame().bubble.expect("energy bubble");
-    assert_eq!(b.need_message_text(Language::Pl), Some("Spać!"));
-    assert_eq!(b.need_message_text(Language::En), Some("Sleep!"));
+    assert_eq!(b.need_message_text(pl), Some("Spać!"));
+    assert_eq!(b.need_message_text(Language::EN), Some("Sleep!"));
 
     // While actually sleeping, Zzz takes precedence over Sleepy.
     assert!(trigger_ok(&mut sim, "sleep"));
@@ -1017,23 +1018,23 @@ fn need_bubbles_reflect_all_four_needs_cycle_when_multiple_low_and_respect_state
     // Mood -> "Głaszcz!" / "Pet me!"
     set_all(&mut sim, 80.0, 80.0, 22.0, 80.0);
     let b = sim.animation_frame().bubble.expect("mood bubble");
-    assert_eq!(b.need_message_text(Language::Pl), Some("Głaszcz!"));
-    assert_eq!(b.need_message_text(Language::En), Some("Pet me!"));
+    assert_eq!(b.need_message_text(pl), Some("Głaszcz!"));
+    assert_eq!(b.need_message_text(Language::EN), Some("Pet me!"));
 
     // Sulking due to low mood (while well-fed) shows Lonely continuously, not Hungry.
     sim.set_need_value("mood", 14.0);
     sim.enter_state(PetState::Sulking, 5.0);
     sim.total_time = 6.0;
     let b = sim.animation_frame().bubble.expect("sulking mood bubble");
-    assert_eq!(b.need_message_text(Language::Pl), Some("Głaszcz!"));
+    assert_eq!(b.need_message_text(pl), Some("Głaszcz!"));
     sim.enter_state(PetState::Idle, 10.0);
     sim.total_time = 1.0;
 
     // Hygiene -> "Kąpiel!" / "Bath!"
     set_all(&mut sim, 80.0, 80.0, 80.0, 20.0);
     let b = sim.animation_frame().bubble.expect("hygiene bubble");
-    assert_eq!(b.need_message_text(Language::Pl), Some("Kąpiel!"));
-    assert_eq!(b.need_message_text(Language::En), Some("Bath!"));
+    assert_eq!(b.need_message_text(pl), Some("Kąpiel!"));
+    assert_eq!(b.need_message_text(Language::EN), Some("Bath!"));
 
     // Multiple low needs alternate across 8-second windows starting with the most urgent.
     set_all(&mut sim, 18.0, 30.0, 80.0, 80.0);
@@ -1042,7 +1043,7 @@ fn need_bubbles_reflect_all_four_needs_cycle_when_multiple_low_and_respect_state
         sim.animation_frame()
             .bubble
             .as_ref()
-            .and_then(|b| b.need_message_text(Language::Pl)),
+            .and_then(|b| b.need_message_text(pl)),
         Some("Jeść!")
     );
     sim.total_time = 9.0;
@@ -1050,7 +1051,7 @@ fn need_bubbles_reflect_all_four_needs_cycle_when_multiple_low_and_respect_state
         sim.animation_frame()
             .bubble
             .as_ref()
-            .and_then(|b| b.need_message_text(Language::Pl)),
+            .and_then(|b| b.need_message_text(pl)),
         Some("Spać!")
     );
 

@@ -451,14 +451,15 @@ impl CareSchema {
 
 #[test]
 fn localized_text_supports_plain_string_and_language_map() {
+    let pl = Language::from_code("pl").unwrap();
     let plain: LocalizedText = serde_json::from_str(r#""pacman -Syu""#).unwrap();
-    assert_eq!(plain.resolve(Language::En), "pacman -Syu");
-    assert_eq!(plain.resolve(Language::Pl), "pacman -Syu");
+    assert_eq!(plain.resolve(Language::EN), "pacman -Syu");
+    assert_eq!(plain.resolve(pl), "pacman -Syu");
 
     let mapped: LocalizedText =
         serde_json::from_str(r#"{"en":"Freshness","pl":"Aktualność","de":"Aktualität"}"#).unwrap();
-    assert_eq!(mapped.resolve(Language::En), "Freshness");
-    assert_eq!(mapped.resolve(Language::Pl), "Aktualność");
+    assert_eq!(mapped.resolve(Language::EN), "Freshness");
+    assert_eq!(mapped.resolve(pl), "Aktualność");
     assert_eq!(mapped.resolve_code("de"), "Aktualität");
     assert_eq!(mapped.resolve_code("fr"), "Freshness");
 }

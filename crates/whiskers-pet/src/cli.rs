@@ -1,13 +1,13 @@
 use std::process::{Child, Command};
 
-use whiskers_core::{Language, MAX_PET_SCALE, MIN_PET_SCALE};
+use whiskers_core::{LanguagePreference, MAX_PET_SCALE, MIN_PET_SCALE};
 use whiskers_platform::{BackendKind, resolve_sibling_binary};
 
 pub(crate) struct CliArgs {
     pub(crate) character: Option<String>,
     pub(crate) skin: Option<String>,
     pub(crate) scale: Option<f32>,
-    pub(crate) language: Option<Language>,
+    pub(crate) language: Option<LanguagePreference>,
     pub(crate) backend: Option<BackendKind>,
     pub(crate) monitor: Option<Option<String>>,
     pub(crate) max_frames: Option<u64>,
@@ -45,7 +45,7 @@ pub(crate) fn parse_args() -> CliArgs {
                 }
             }
             "--lang" => {
-                if let Some(val) = args.next().and_then(|v| Language::from_code(&v)) {
+                if let Some(val) = args.next().and_then(|v| LanguagePreference::from_code(&v)) {
                     language = Some(val);
                 }
             }
@@ -78,7 +78,7 @@ pub(crate) fn parse_args() -> CliArgs {
                        --character <id>       Character ID (default: saved or catboy)\n\
                        --skin <id>            Skin ID for the selected character\n\
                        --scale <0.5..4.0>     Character scale (default: saved or 1.0)\n\
-                       --lang <en|pl>         Language (default: saved or en)\n\
+                       --lang <auto|code>     Language code from po/*.po (default: saved or auto-detected)\n\
                        --backend <name>       wayland-layer | gnome-wayland | x11 | windows | headless\n\
                        --monitor <id|primary> Target monitor connector/ID (default: primary)\n\
                        --max-frames <N>       Exit after N frames (useful for automated tests)"

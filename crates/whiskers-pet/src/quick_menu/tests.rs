@@ -17,8 +17,9 @@ fn catboy_sim() -> PetSimulation {
 
 #[test]
 fn renders_speech_bubble_and_hit_tests_actions() {
+    let pl = Language::from_code("pl").unwrap();
     let sim = catboy_sim();
-    let model = QuickMenuModel::from_sim(&sim, Language::Pl, false);
+    let model = QuickMenuModel::from_sim(&sim, pl, false);
     let mut bubble = QuickMenuBubble::new();
 
     let cfg = bubble.begin_open(160, 160, 2.0, model.compute_card_height());
@@ -97,7 +98,8 @@ fn care_action_cooldowns_disable_hit_zones_while_wake_remains_clickable() {
     assert_eq!(sim.trigger_action("sleep"), ActionTriggerResult::Triggered);
     assert!(sim.stop_sustained_action());
 
-    let model = QuickMenuModel::from_sim(&sim, Language::Pl, false);
+    let pl = Language::from_code("pl").unwrap();
+    let model = QuickMenuModel::from_sim(&sim, pl, false);
     let mut bubble = QuickMenuBubble::new();
     let cfg = bubble.begin_open(160, 160, 1.0, model.compute_card_height());
     bubble.on_configured(-70, -350, cfg.width, cfg.height);
@@ -114,13 +116,13 @@ fn care_action_cooldowns_disable_hit_zones_while_wake_remains_clickable() {
 
     // When a second ticks down on a food or care cooldown, the bubble marks itself as needing a re-render.
     sim.action_cooldowns.set_action_secs("milk", 28.4);
-    let ticked_model = QuickMenuModel::from_sim(&sim, Language::Pl, false);
+    let ticked_model = QuickMenuModel::from_sim(&sim, pl, false);
     assert!(bubble.needs_render(&ticked_model, 1.0));
 
     // While sleeping (SustainedAction active), toggling sleep off (Wake) is clickable even if cooldown > 0.
     sim.action_cooldowns.set_action_secs("sleep", 0.0);
     assert_eq!(sim.trigger_action("sleep"), ActionTriggerResult::Triggered);
-    let sleeping_model = QuickMenuModel::from_sim(&sim, Language::Pl, false);
+    let sleeping_model = QuickMenuModel::from_sim(&sim, pl, false);
     bubble.render(&sleeping_model, 1.0);
     assert!(bubble.hit_zones.iter().any(|z| z.action == QuickMenuAction::TriggerAction("sleep".into())));
 }
@@ -332,7 +334,8 @@ fn renders_custom_distro_named_action_groups_and_custom_svg_icons() {
     let mut sim = PetSimulation::new(ScreenBounds::new(0, 0, 1920, 1080), (160, 160));
     sim.set_character_care_schema("arch_test", schema);
 
-    let model = QuickMenuModel::from_sim(&sim, Language::Pl, false);
+    let pl = Language::from_code("pl").unwrap();
+    let model = QuickMenuModel::from_sim(&sim, pl, false);
     assert_eq!(model.needs.len(), 2);
     // Only the 2 groups with show_in_quick_menu = true are included.
     assert_eq!(model.groups.len(), 2);

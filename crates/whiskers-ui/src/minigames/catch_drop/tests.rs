@@ -21,7 +21,7 @@ fn catch_drop_catches_good_and_penalizes_bad_items() {
             color: None,
         }],
     };
-    let mut st = CatchDropState::new(&params, Language::En, 99);
+    let mut st = CatchDropState::new(&params, Language::EN, 99);
     st.set_player_x(180.0);
     st.drops.push(FallingDrop {
         x: 180.0,

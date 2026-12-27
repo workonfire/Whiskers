@@ -113,12 +113,14 @@ impl DaemonApp {
         let win_w = ((base_w as f32) * render_scale).round().max(1.0) as u32;
         let win_h = ((base_h as f32) * render_scale).round().max(1.0) as u32;
 
+        let resolved_lang = settings.resolved_language();
         tracing::info!(
             character = %resolved.manifest.character.name,
             skin = %resolved.skin.manifest.skin.name,
             width = win_w,
             height = win_h,
-            lang = settings.language.code(),
+            lang_pref = settings.language.code(),
+            lang = resolved_lang.code(),
             "Starting whiskers-pet daemon"
         );
 
@@ -185,7 +187,7 @@ impl DaemonApp {
         let asset_roots = resolved.asset_roots();
         let char_icons = resolved.icons.clone();
         let mut renderer = PetRenderer::new(render_scale, resolved);
-        renderer.set_language(settings.language);
+        renderer.set_language(resolved_lang);
         let mut quick_menu = QuickMenuBubble::new();
         quick_menu.set_icons(char_icons);
         let audio = AudioEngine::new(
@@ -206,7 +208,7 @@ impl DaemonApp {
 
         #[cfg(target_os = "linux")]
         if backend_kind == BackendKind::GnomeWayland && !gnome_helper_active {
-            let lang = settings.language;
+            let lang = resolved_lang;
             let notify_tx = cmd_tx.clone();
             whiskers_platform::gnome_dbus::notify_desktop_with_action(
                 tr(lang, TextKey::GnomeNotificationTitle).to_string(),
@@ -435,8 +437,11 @@ impl DaemonApp {
         }
 
         if self.quick_menu.is_open() && self.window.popup_ready_to_present() {
-            let model =
-                QuickMenuModel::from_sim(&self.sim, self.settings.language, self.manual_hidden);
+            let model = QuickMenuModel::from_sim(
+                &self.sim,
+                self.settings.resolved_language(),
+                self.manual_hidden,
+            );
             let scale = self.window.popup_scale_factor();
             if self.quick_menu.needs_render(&model, scale) {
                 self.quick_menu.render(&model, scale);

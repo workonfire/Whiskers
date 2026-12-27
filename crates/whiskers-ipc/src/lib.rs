@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
+use std::sync::OnceLock;
 
 #[cfg(unix)]
 use interprocess::local_socket::{GenericFilePath, ToFsName};
@@ -10,8 +11,8 @@ use interprocess::local_socket::{Listener, ListenerOptions, Stream, prelude::*};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use whiskers_core::{
-    CareSchema, EconomyState, Facing, Language, MinigameSpec, MonitorInfo, PetSettings, PetState,
-    PomodoroSnapshot, ShopCategory, ShopItemInfo, ToySnapshot,
+    CareSchema, EconomyState, Facing, LanguagePreference, MinigameSpec, MonitorInfo, PetSettings,
+    PetState, PomodoroSnapshot, ShopCategory, ShopItemInfo, ToySnapshot,
 };
 
 #[derive(Debug, Error)]
@@ -67,7 +68,7 @@ pub enum IpcRequest {
     },
     SetHidden { hidden: bool },
     ToggleHidden,
-    SetLanguage { language: Language },
+    SetLanguage { language: LanguagePreference },
     SelectMonitor { monitor: Option<String> },
     UpdateSettings { settings: PetSettings },
     MoveTo { x: i32, y: i32 },
@@ -133,19 +134,24 @@ pub enum IpcResponse {
 
 /// Returns the platform-appropriate socket path (Linux) or pipe namespace name (Windows).
 pub fn default_socket_path() -> PathBuf {
-    #[cfg(unix)]
-    {
-        if let Ok(runtime_dir) = std::env::var("XDG_RUNTIME_DIR") {
-            let mut p = PathBuf::from(runtime_dir);
-            p.push("whiskers-pet.sock");
-            return p;
-        }
-        PathBuf::from("/tmp/whiskers-pet.sock")
-    }
-    #[cfg(windows)]
-    {
-        PathBuf::from("whiskers-pet.pipe")
-    }
+    static SOCKET_PATH: OnceLock<PathBuf> = OnceLock::new();
+    SOCKET_PATH
+        .get_or_init(|| {
+            #[cfg(unix)]
+            {
+                if let Ok(runtime_dir) = std::env::var("XDG_RUNTIME_DIR") {
+                    let mut p = PathBuf::from(runtime_dir);
+                    p.push("whiskers-pet.sock");
+                    return p;
+                }
+                PathBuf::from("/tmp/whiskers-pet.sock")
+            }
+            #[cfg(windows)]
+            {
+                PathBuf::from("whiskers-pet.pipe")
+            }
+        })
+        .clone()
 }
 
 pub struct IpcServer {

@@ -490,7 +490,8 @@ impl ShopTab {
                         return;
                     }
                     let st = tab_ref.settings_state.borrow();
-                    let labels = character_dropdown_labels(&filtered, &st, st.language);
+                    let labels =
+                        character_dropdown_labels(&filtered, &st, st.resolved_language());
                     let idx = filtered
                         .iter()
                         .position(|c| c.id == st.character_id)
@@ -540,11 +541,12 @@ impl ShopTab {
                         return;
                     };
                     let st = tab_ref.settings_state.borrow();
+                    let lang_code = st.resolved_language().code();
                     let chars = tab_ref.characters.borrow();
                     let default_char_name = chars
                         .iter()
                         .find(|c| c.id == st.character_id)
-                        .map(|c| c.display_name(st.language.code()).to_string())
+                        .map(|c| c.display_name(lang_code).to_string())
                         .unwrap_or_else(|| st.character_id.clone());
                     let display_name = st
                         .resolved_character_name(&st.character_id, &default_char_name)
@@ -554,7 +556,7 @@ impl ShopTab {
                         chosen.id.clone(),
                         default_char_name,
                         display_name,
-                        chosen.display_name(st.language.code()).to_string(),
+                        chosen.display_name(lang_code).to_string(),
                     )
                 };
 
@@ -583,7 +585,7 @@ impl ShopTab {
                     let st = tab_ref.settings_state.borrow();
                     (
                         st.character_id.clone(),
-                        st.language,
+                        st.resolved_language(),
                         st.custom_name(&st.character_id).is_some(),
                     )
                 };
@@ -621,7 +623,7 @@ impl ShopTab {
             name_reset_btn.connect_clicked(move |_| {
                 let (char_id, lang) = {
                     let st = tab_ref.settings_state.borrow();
-                    (st.character_id.clone(), st.language)
+                    (st.character_id.clone(), st.resolved_language())
                 };
                 tab_ref
                     .settings_state
@@ -777,7 +779,7 @@ impl ShopTab {
     fn apply_user_character_selection(&self, chosen: &CharacterSummary) {
         let (char_id, default_char_name, custom_name, target_skin, default_skin, new_skins, new_catalog, lang) = {
             let st = self.settings_state.borrow();
-            let lang = st.language;
+            let lang = st.resolved_language();
             let target_skin = st
                 .remembered_skin(&chosen.id)
                 .filter(|saved| chosen.skins.iter().any(|s| s.id == *saved))
@@ -876,13 +878,14 @@ impl ShopTab {
         }
 
         let st = self.settings_state.borrow().clone();
+        let lang = st.resolved_language();
         let selected_char = fresh
             .iter()
             .find(|c| c.id == st.character_id)
             .or_else(|| fresh.iter().find(|c| c.id == DEFAULT_CHARACTER_ID))
             .or_else(|| fresh.first())
             .cloned();
-        let next_cats = collect_character_categories(&fresh, st.language);
+        let next_cats = collect_character_categories(&fresh, lang);
         let cat_idx = selected_char
             .as_ref()
             .and_then(|ch| next_cats.iter().position(|g| g.id == ch.category_id()))
@@ -916,12 +919,12 @@ impl ShopTab {
         self.category_row.set_model(Some(&cat_model));
         self.category_row.set_selected(cat_idx as u32);
         self.category_row.set_sensitive(next_cats.len() > 1);
-        let next_labels = character_dropdown_labels(&cat_chars, &st, st.language);
+        let next_labels = character_dropdown_labels(&cat_chars, &st, lang);
         *self.last_char_labels.borrow_mut() = next_labels.clone();
         let char_model = build_character_model(&next_labels);
         self.character_row.set_model(Some(&char_model));
         self.character_row.set_selected(char_idx as u32);
-        let skin_model = build_skin_model(&skins, st.language);
+        let skin_model = build_skin_model(&skins, lang);
         self.skin_row.set_model(Some(&skin_model));
         self.skin_row.set_selected(skin_idx as u32);
         self.skin_row.set_sensitive(skins.len() > 1);

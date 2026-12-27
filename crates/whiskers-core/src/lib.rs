@@ -21,7 +21,7 @@ pub use care_schema::{
     ParticleKind, SoundId, SustainedHook, TimingBarParams, WhackTargetsParams, parse_hex_color_rgb,
 };
 pub use economy::{CharacterLoadout, EconomyState, ShopCategory, ShopItemInfo, ShopTier};
-pub use i18n::{Language, TextKey, tr};
+pub use i18n::{Language, LanguagePreference, TextKey, detect_language_from_env, system_language, tr};
 pub use pet::{
     ActionTriggerResult, BubbleKind, CoinPopup, Facing, MinigameOutcome, PetAnimationFrame,
     PetSimulation, PetState,

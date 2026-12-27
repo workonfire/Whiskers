@@ -44,3 +44,35 @@ fn gnome_extension_section_visibility() {
         false
     ));
 }
+
+#[test]
+fn language_combo_mapping_and_labels_include_auto_system_option() {
+    let pl = Language::from_code("pl").unwrap();
+    let en_idx = language_pref_to_index(LanguagePreference::Fixed(Language::EN));
+    let pl_idx = language_pref_to_index(LanguagePreference::Fixed(pl));
+
+    assert_eq!(language_pref_to_index(LanguagePreference::Auto), 0);
+    assert_eq!(en_idx, 1);
+    assert!(pl_idx >= 2);
+
+    assert_eq!(index_to_language_pref(0), LanguagePreference::Auto);
+    assert_eq!(
+        index_to_language_pref(en_idx),
+        LanguagePreference::Fixed(Language::EN)
+    );
+    assert_eq!(
+        index_to_language_pref(pl_idx),
+        LanguagePreference::Fixed(pl)
+    );
+    assert_eq!(index_to_language_pref(99), LanguagePreference::Auto);
+
+    let en_labels = build_language_labels(Language::EN, pl);
+    assert_eq!(en_labels[0], "System (Polski)");
+    assert!(en_labels.iter().any(|l| l == "English"));
+    assert!(en_labels.iter().any(|l| l == "Polski"));
+
+    let pl_labels = build_language_labels(pl, Language::EN);
+    assert_eq!(pl_labels[0], "Systemowy (English)");
+    assert!(pl_labels.iter().any(|l| l == "English"));
+    assert!(pl_labels.iter().any(|l| l == "Polski"));
+}
