@@ -8,6 +8,7 @@ members = [
     "crates/whiskers-pet",
     "crates/whiskers-ui",
 ]
+exclude = ["packaging/windows/GTKwinInstaller"]
 
 [workspace.package]
 version = "0.1.0"
