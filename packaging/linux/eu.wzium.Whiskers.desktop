@@ -2,7 +2,23 @@
 Type=Application
 Name=Whiskers
 GenericName=Desktop Pet
+GenericName[de]=Desktop-Haustier
+GenericName[es]=Mascota de escritorio
+GenericName[fr]=Compagnon de bureau
+GenericName[it]=Compagno da desktop
+GenericName[ja]=デスクトップペット
+GenericName[pl]=Wirtualny pupil na pulpit
+GenericName[ru]=Питомец для рабочего стола
+GenericName[zh_CN]=桌面宠物
 Comment=Desktop pet with Tamagotchi care and Pomodoro focus mode
+Comment[de]=Desktop-Haustier mit Tamagotchi-Pflege und Pomodoro-Fokusmodus
+Comment[es]=Mascota de escritorio con cuidados Tamagotchi y modo enfoque Pomodoro
+Comment[fr]=Compagnon de bureau avec soins Tamagotchi et mode concentration Pomodoro
+Comment[it]=Compagno da desktop con cure Tamagotchi e modalità focus Pomodoro
+Comment[ja]=たまごっち風のお世話とポモドーロ集中モード付きデスクトップペット
+Comment[pl]=Wirtualny pupil na pulpit z opieką Tamagotchi i trybem skupienia Pomodoro
+Comment[ru]=Питомец для рабочего стола с уходом Тамагочи и режимом фокуса Помодоро
+Comment[zh_CN]=支持电子宠物养成与番茄钟专注模式的桌面宠物
 Exec=whiskers-pet
 Icon=eu.wzium.Whiskers
 Terminal=false
@@ -14,5 +30,12 @@ Actions=open-panel;
 
 [Desktop Action open-panel]
 Name=Open Control Panel
+Name[de]=Steuerungspanel öffnen
+Name[es]=Abrir panel de control
+Name[fr]=Ouvrir le panneau de contrôle
+Name[it]=Apri pannello di controllo
+Name[ja]=コントロールパネルを開く
 Name[pl]=Otwórz panel sterowania
+Name[ru]=Открыть панель управления
+Name[zh_CN]=打开控制面板
 Exec=whiskers-ui

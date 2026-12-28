@@ -3,9 +3,10 @@ id = "kitten"
 name = "Kitten"
 name_pl = "Kotek"
 name_en = "Kitten"
+names = { de = "Kätzchen", es = "Gatito", fr = "Chaton", it = "Gattino", ja = "子猫", ru = "Котёнок", zh_CN = "小猫" }
 category = "cats"
 author = "Whiskers"
-version = "0.5.0"
+version = "0.1.0"
 schema_version = 1
 default_skin = "default"
 base_width = 160
@@ -192,6 +193,7 @@ id = "none"
 name = "Natural Fur (Default)"
 name_pl = "Futerko (Domyślne)"
 name_en = "Natural Fur (Default)"
+names = { de = "Naturfell (Standard)", es = "Pelaje Natural (Predeterminado)", fr = "Fourrure Naturelle (Par défaut)", it = "Pelo Naturale (Predefinito)", ja = "そのままの毛並み（デフォルト）", ru = "Натуральная шерсть (По умолчанию)", zh_CN = "天然毛发（默认）" }
 price = 0
 
 [[wardrobe.outfits]]
@@ -199,6 +201,7 @@ id = "sweater"
 name = "Knit Sweater"
 name_pl = "Ciepły Sweterek"
 name_en = "Knit Sweater"
+names = { de = "Strickpullover", es = "Suéter de Punto", fr = "Pull en Tricot", it = "Maglione a Maglia", ja = "ニットセーター", ru = "Вязаный свитер", zh_CN = "针织毛衣" }
 price = 300
 mode = "overlay"
 dir = "wardrobe/outfits/sweater"
@@ -208,6 +211,7 @@ id = "raincoat"
 name = "Yellow Raincoat"
 name_pl = "Żółty Płaszczyk"
 name_en = "Yellow Raincoat"
+names = { de = "Gelber Regenmantel", es = "Impermeable Amarillo", fr = "Imperméable Jaune", it = "Impermeabile Giallo", ja = "黄色いレインコート", ru = "Жёлтый дождевик", zh_CN = "黄色雨衣" }
 price = 480
 mode = "overlay"
 dir = "wardrobe/outfits/raincoat"
@@ -217,6 +221,7 @@ id = "pajamas"
 name = "Starry Pajamas"
 name_pl = "Piżamka w Gwiazdki"
 name_en = "Starry Pajamas"
+names = { de = "Sternenpyjama", es = "Pijama Estrellado", fr = "Pyjama Étoilé", it = "Pigiama Stellato", ja = "星空パジャマ", ru = "Звёздная пижама", zh_CN = "星空睡衣" }
 price = 650
 mode = "overlay"
 dir = "wardrobe/outfits/pajamas"
@@ -226,6 +231,7 @@ id = "rainbow_cape"
 name = "Rainbow Cape"
 name_pl = "Tęczowa Pelerynka"
 name_en = "Rainbow Cape"
+names = { de = "Regenbogen-Umhang", es = "Capa Arcoíris", fr = "Cape Arc-en-ciel", it = "Mantello Arcobaleno", ja = "レインボーマント", ru = "Радужный плащ", zh_CN = "彩虹斗篷" }
 price = 1150
 tier = "rainbow"
 mode = "overlay"
@@ -236,6 +242,7 @@ id = "cape"
 name = "Starlight Cape"
 name_pl = "Gwiezdna Pelerynka"
 name_en = "Starlight Cape"
+names = { de = "Sternenlicht-Umhang", es = "Capa Luz de Estrellas", fr = "Cape Étoilée", it = "Mantello Stellare", ja = "星明かりのマント", ru = "Звёздный плащ", zh_CN = "星光斗篷" }
 price = 1600
 tier = "shiny"
 mode = "overlay"
@@ -246,6 +253,7 @@ id = "royal_cape"
 name = "Royal Gold Cape"
 name_pl = "Królewska Peleryna"
 name_en = "Royal Gold Cape"
+names = { de = "Königlicher Goldumhang", es = "Capa Real Dorada", fr = "Cape Royale Dorée", it = "Mantello Reale Dorato", ja = "ロイヤルゴールドマント", ru = "Королевский золотой плащ", zh_CN = "皇家金丝斗篷" }
 price = 2200
 tier = "shiny"
 mode = "overlay"
@@ -256,6 +264,7 @@ id = "none"
 name = "No Accessory"
 name_pl = "Brak akcesorium"
 name_en = "No Accessory"
+names = { de = "Kein Accessoire", es = "Sin accesorio", fr = "Aucun accessoire", it = "Nessun accessorio", ja = "アクセサリーなし", ru = "Без аксессуара", zh_CN = "无配饰" }
 price = 0
 
 [[wardrobe.accessories]]
@@ -263,6 +272,7 @@ id = "bandana"
 name = "Red Bandana"
 name_pl = "Czerwona Chustka"
 name_en = "Red Bandana"
+names = { de = "Rotes Bandana", es = "Pañuelo Rojo", fr = "Bandana Rouge", it = "Bandana Rossa", ja = "赤いバンダナ", ru = "Красная бандана", zh_CN = "红色三角巾" }
 price = 220
 anchor = "neck"
 sprite = "wardrobe/accessories/bandana.svg"
@@ -272,6 +282,7 @@ id = "bowtie"
 name = "Dapper Bowtie"
 name_pl = "Elegancka Muszka"
 name_en = "Dapper Bowtie"
+names = { de = "Schicke Fliege", es = "Pajarita Elegante", fr = "Nœud Papillon Chic", it = "Papillon Elegante", ja = "おしゃれ蝶ネクタイ", ru = "Элегантная бабочка", zh_CN = "精致领结" }
 price = 320
 anchor = "neck"
 sprite = "wardrobe/accessories/bowtie.svg"
@@ -281,6 +292,7 @@ id = "leaf"
 name = "Sprout Leaf"
 name_pl = "Zielony Listek"
 name_en = "Sprout Leaf"
+names = { de = "Grünes Blättchen", es = "Hojita Verde", fr = "Jeune Feuille", it = "Fogliolina Verde", ja = "若葉", ru = "Зелёный листик", zh_CN = "小嫩叶" }
 price = 150
 anchor = "head"
 sprite = "wardrobe/accessories/leaf.svg"
@@ -290,6 +302,7 @@ id = "glasses"
 name = "Kitty Glasses"
 name_pl = "Kocie Okularki"
 name_en = "Kitty Glasses"
+names = { de = "Kätzchen-Brille", es = "Gafitas de Gatito", fr = "Lunettes Chaton", it = "Occhialini da Gattino", ja = "ねこメガネ", ru = "Кошачьи очки", zh_CN = "猫咪眼镜" }
 price = 400
 anchor = "head"
 sprite = "wardrobe/accessories/glasses.svg"
@@ -299,6 +312,7 @@ id = "rainbow_scarf"
 name = "Rainbow Scarf"
 name_pl = "Tęczowy Szalik"
 name_en = "Rainbow Scarf"
+names = { de = "Regenbogen-Schal", es = "Bufanda Arcoíris", fr = "Écharpe Arc-en-ciel", it = "Sciarpa Arcobaleno", ja = "レインボーマフラー", ru = "Радужный шарф", zh_CN = "彩虹围巾" }
 price = 950
 tier = "rainbow"
 anchor = "neck"
@@ -309,6 +323,7 @@ id = "crown"
 name = "Mini Crown"
 name_pl = "Mini Korona"
 name_en = "Mini Crown"
+names = { de = "Mini-Krone", es = "Mini Corona", fr = "Mini Couronne", it = "Mini Corona", ja = "ミニ王冠", ru = "Мини-корона", zh_CN = "迷你皇冠" }
 price = 1650
 tier = "shiny"
 anchor = "head"
@@ -319,6 +334,7 @@ id = "star_halo"
 name = "Starlight Halo"
 name_pl = "Gwiezdna Aureola"
 name_en = "Starlight Halo"
+names = { de = "Sternenlicht-Heiligenschein", es = "Aureola Estelar", fr = "Auréole Étoilée", it = "Aureola Stellare", ja = "星明かりのヘイロー", ru = "Звёздный нимб", zh_CN = "星光光环" }
 price = 2100
 tier = "shiny"
 anchor = "head"
@@ -329,6 +345,7 @@ id = "default"
 name = "Red Collar (Default)"
 name_pl = "Czerwona Obroża (Domyślna)"
 name_en = "Red Collar (Default)"
+names = { de = "Rotes Halsband (Standard)", es = "Collar Rojo (Predeterminado)", fr = "Collier Rouge (Par défaut)", it = "Collare Rosso (Predefinito)", ja = "赤い首輪（デフォルト）", ru = "Красный ошейник (По умолчанию)", zh_CN = "红色项圈（默认）" }
 price = 0
 
 [[wardrobe.colors]]
@@ -336,6 +353,7 @@ id = "lavender"
 name = "Lavender Collar"
 name_pl = "Lawendowa Obroża"
 name_en = "Lavender Collar"
+names = { de = "Lavendel-Halsband", es = "Collar Lavanda", fr = "Collier Lavande", it = "Collare Lavanda", ja = "ラベンダーの首輪", ru = "Лавандовый ошейник", zh_CN = "薰衣草项圈" }
 price = 150
 [wardrobe.colors.remap]
 "#CC4844" = "#9E84E4"
@@ -346,6 +364,7 @@ id = "mint"
 name = "Mint Collar"
 name_pl = "Miętowa Obroża"
 name_en = "Mint Collar"
+names = { de = "Minz-Halsband", es = "Collar Menta", fr = "Collier Menthe", it = "Collare Menta", ja = "ミントの首輪", ru = "Мятный ошейник", zh_CN = "薄荷绿项圈" }
 price = 200
 [wardrobe.colors.remap]
 "#CC4844" = "#5CC8A4"
@@ -356,6 +375,7 @@ id = "sakura"
 name = "Sakura Pink Collar"
 name_pl = "Różowa Obroża"
 name_en = "Sakura Pink Collar"
+names = { de = "Sakura-Rosa Halsband", es = "Collar Rosa Sakura", fr = "Collier Rose Sakura", it = "Collare Rosa Sakura", ja = "桜ピンクの首輪", ru = "Розовый ошейник Сакура", zh_CN = "樱花粉项圈" }
 price = 300
 [wardrobe.colors.remap]
 "#CC4844" = "#F486B0"
@@ -366,6 +386,7 @@ id = "gold"
 name = "Royal Gold Collar"
 name_pl = "Złota Obroża"
 name_en = "Royal Gold Collar"
+names = { de = "Königsgold-Halsband", es = "Collar Oro Real", fr = "Collier Or Royal", it = "Collare Oro Reale", ja = "ロイヤルゴールドの首輪", ru = "Королевский золотой ошейник", zh_CN = "皇家金项圈" }
 price = 550
 [wardrobe.colors.remap]
 "#CC4844" = "#EAA828"
@@ -376,6 +397,7 @@ id = "rainbow_collar"
 name = "Rainbow Collar"
 name_pl = "Tęczowa Obroża"
 name_en = "Rainbow Collar"
+names = { de = "Regenbogen-Halsband", es = "Collar Arcoíris", fr = "Collier Arc-en-ciel", it = "Collare Arcobaleno", ja = "レインボーの首輪", ru = "Радужный ошейник", zh_CN = "彩虹项圈" }
 price = 850
 tier = "rainbow"
 [wardrobe.colors.remap]
@@ -387,6 +409,7 @@ id = "diamond_collar"
 name = "Diamond Collar"
 name_pl = "Diamentowa Obroża"
 name_en = "Diamond Collar"
+names = { de = "Diamant-Halsband", es = "Collar de Diamante", fr = "Collier Diamant", it = "Collare di Diamante", ja = "ダイヤモンドの首輪", ru = "Бриллиантовый ошейник", zh_CN = "钻石项圈" }
 price = 1750
 tier = "shiny"
 [wardrobe.colors.remap]
@@ -397,7 +420,7 @@ tier = "shiny"
 
 [[needs]]
 id = "hunger"
-name = { pl = "Głód", en = "Hunger" }
+name = { pl = "Głód", en = "Hunger", de = "Hunger", es = "Hambre", fr = "Faim", it = "Fame", ja = "満腹度", ru = "Голод", zh_CN = "饱食度" }
 icon = "hunger"
 gtk_icon = "emoji-food-symbolic"
 emoji = "🍽"
@@ -410,14 +433,14 @@ offline_decay_per_sec = 0.010
 offline_min_floor = 15.0
 warn_below = 30.0
 sulk_below = 18.0
-bubble = { pl = "Jeść!", en = "Food!" }
-status_high = { pl = "Najedzony", en = "Full" }
-status_mid = { pl = "Lekko głodny", en = "Peckish" }
-status_low = { pl = "Głodny!", en = "Hungry!" }
+bubble = { pl = "Jeść!", en = "Food!", de = "Essen!", es = "¡Comida!", fr = "À manger !", it = "Pappa!", ja = "ごはん！", ru = "Кушать!", zh_CN = "想吃东西！" }
+status_high = { pl = "Najedzony", en = "Full", de = "Satt", es = "Lleno", fr = "Rassasié", it = "Sazio", ja = "おなかいっぱい", ru = "Сыт", zh_CN = "吃饱了" }
+status_mid = { pl = "Lekko głodny", en = "Peckish", de = "Leicht hungrig", es = "Con apetito", fr = "Un petit creux", it = "Languorino", ja = "少しおなかが空いた", ru = "Слегка голоден", zh_CN = "有点饿" }
+status_low = { pl = "Głodny!", en = "Hungry!", de = "Hungrig!", es = "¡Hambriento!", fr = "Affamé !", it = "Affamato!", ja = "おなかペコペコ！", ru = "Голоден!", zh_CN = "饿坏了！" }
 
 [[needs]]
 id = "energy"
-name = { pl = "Energia", en = "Energy" }
+name = { pl = "Energia", en = "Energy", de = "Energie", es = "Energía", fr = "Énergie", it = "Energia", ja = "元気", ru = "Энергия", zh_CN = "精力" }
 icon = "energy"
 gtk_icon = "battery-full-symbolic"
 emoji = "⚡"
@@ -429,14 +452,14 @@ focus_decay_scale = 0.5
 offline_decay_per_sec = -0.003
 offline_min_floor = 20.0
 warn_below = 35.0
-bubble = { pl = "Spać!", en = "Sleep!" }
-status_high = { pl = "Wypoczęty", en = "Rested" }
-status_mid = { pl = "Zmęczony", en = "Tired" }
-status_low = { pl = "Śpiący!", en = "Sleepy!" }
+bubble = { pl = "Spać!", en = "Sleep!", de = "Schlafen!", es = "¡Sueño!", fr = "Dodo !", it = "Nanna!", ja = "ねむい！", ru = "Спать!", zh_CN = "好困！" }
+status_high = { pl = "Wypoczęty", en = "Rested", de = "Ausgeruht", es = "Descansado", fr = "Reposé", it = "Riposato", ja = "元気いっぱい", ru = "Отдохнул", zh_CN = "精力充沛" }
+status_mid = { pl = "Zmęczony", en = "Tired", de = "Müde", es = "Cansado", fr = "Fatigué", it = "Stanco", ja = "お疲れ気味", ru = "Устал", zh_CN = "有点累" }
+status_low = { pl = "Śpiący!", en = "Sleepy!", de = "Schläfrig!", es = "¡Con sueño!", fr = "Somnolent !", it = "Assonnato!", ja = "ねむい！", ru = "Хочет спать!", zh_CN = "好困！" }
 
 [[needs]]
 id = "mood"
-name = { pl = "Nastrój", en = "Mood" }
+name = { pl = "Nastrój", en = "Mood", de = "Stimmung", es = "Ánimo", fr = "Humeur", it = "Umore", ja = "ごきげん", ru = "Настроение", zh_CN = "心情" }
 icon = "mood"
 gtk_icon = "emote-love-symbolic"
 emoji = "♥"
@@ -449,14 +472,14 @@ offline_decay_per_sec = 0.006
 offline_min_floor = 18.0
 warn_below = 30.0
 sulk_below = 18.0
-bubble = { pl = "Głaszcz!", en = "Pet me!" }
-status_high = { pl = "Zadowolony", en = "Happy" }
-status_mid = { pl = "Znudzony", en = "Bored" }
-status_low = { pl = "Smutny!", en = "Sad!" }
+bubble = { pl = "Głaszcz!", en = "Pet me!", de = "Streichle mich!", es = "¡Acaríciame!", fr = "Caresse-moi !", it = "Coccolami!", ja = "なでて！", ru = "Погладь!", zh_CN = "摸摸我！" }
+status_high = { pl = "Zadowolony", en = "Happy", de = "Glücklich", es = "Feliz", fr = "Heureux", it = "Felice", ja = "ごきげん", ru = "Счастлив", zh_CN = "开心" }
+status_mid = { pl = "Znudzony", en = "Bored", de = "Gelangweilt", es = "Aburrido", fr = "S'ennuie", it = "Annoiato", ja = "退屈", ru = "Скучает", zh_CN = "无聊" }
+status_low = { pl = "Smutny!", en = "Sad!", de = "Traurig!", es = "¡Triste!", fr = "Triste !", it = "Triste!", ja = "しょんぼり！", ru = "Грустит!", zh_CN = "难过！" }
 
 [[needs]]
 id = "hygiene"
-name = { pl = "Czystość", en = "Hygiene" }
+name = { pl = "Czystość", en = "Hygiene", de = "Hygiene", es = "Higiene", fr = "Hygiène", it = "Igiene", ja = "清潔", ru = "Чистота", zh_CN = "清洁" }
 icon = "hygiene"
 gtk_icon = "starred-symbolic"
 emoji = "✨"
@@ -468,21 +491,21 @@ focus_decay_scale = 0.5
 offline_decay_per_sec = 0.004
 offline_min_floor = 18.0
 warn_below = 30.0
-bubble = { pl = "Kąpiel!", en = "Bath!" }
-status_high = { pl = "Czyściutki", en = "Sparkling clean" }
-status_mid = { pl = "Przyda się czesanie", en = "Needs brushing" }
-status_low = { pl = "Pora na kąpiel!", en = "Needs a bath!" }
+bubble = { pl = "Kąpiel!", en = "Bath!", de = "Bad!", es = "¡Baño!", fr = "Bain !", it = "Bagnetto!", ja = "お風呂！", ru = "Купаться!", zh_CN = "洗澡！" }
+status_high = { pl = "Czyściutki", en = "Sparkling clean", de = "Blitzsauber", es = "Impecable", fr = "Tout propre", it = "Splendente", ja = "ぴかぴか", ru = "Сияет чистотой", zh_CN = "干干净净" }
+status_mid = { pl = "Przyda się czesanie", en = "Needs brushing", de = "Muss gebürstet werden", es = "Necesita cepillado", fr = "À brosser", it = "Da spazzolare", ja = "ブラッシングが必要", ru = "Пора расчесать", zh_CN = "需要梳毛" }
+status_low = { pl = "Pora na kąpiel!", en = "Needs a bath!", de = "Braucht ein Bad!", es = "¡Necesita un baño!", fr = "A besoin d'un bain !", it = "Serve un bagnetto!", ja = "お風呂に入りたい！", ru = "Пора купаться!", zh_CN = "该洗澡了！" }
 
 [[action_groups]]
 id = "feeding"
-title = { pl = "Karmienie", en = "Feeding" }
+title = { pl = "Karmienie", en = "Feeding", de = "Fütterung", es = "Alimentación", fr = "Nourriture", it = "Pappa", ja = "ごはん", ru = "Кормление", zh_CN = "喂食" }
 style = "strip"
 show_in_quick_menu = true
 quick_menu_max_items = 5
 
 [[action_groups]]
 id = "care"
-title = { pl = "Opieka", en = "Care" }
+title = { pl = "Opieka", en = "Care", de = "Pflege", es = "Cuidados", fr = "Soins", it = "Cura", ja = "お世話", ru = "Уход", zh_CN = "照料" }
 style = "tiles"
 show_in_quick_menu = true
 quick_menu_max_items = 4
@@ -491,7 +514,7 @@ quick_menu_max_items = 4
 id = "milk"
 group = "feeding"
 mode = "instant"
-name = { pl = "Mleczko", en = "Milk" }
+name = { pl = "Mleczko", en = "Milk", de = "Milch", es = "Leche", fr = "Lait", it = "Latte", ja = "ミルク", ru = "Молочко", zh_CN = "牛奶" }
 icon = "milk"
 emoji = "🥛"
 cooldown_secs = 30.0
@@ -499,7 +522,7 @@ duration_secs = 2.4
 squash_y = 0.90
 animation = "eat"
 fallback_animations = ["idle"]
-state_label = { pl = "Je smakołyk", en = "Eating" }
+state_label = { pl = "Je smakołyk", en = "Eating", de = "Frisst", es = "Comiendo", fr = "Mange", it = "Mangia", ja = "もぐもぐ中", ru = "Кушает", zh_CN = "进食中" }
 sound = "slurp"
 particle = "badge"
 particle_color = "#DCF2FF"
@@ -514,7 +537,7 @@ if_any_below = { hunger = 85.0 }
 id = "fish"
 group = "feeding"
 mode = "instant"
-name = { pl = "Rybka", en = "Fish" }
+name = { pl = "Rybka", en = "Fish", de = "Fisch", es = "Pescado", fr = "Poisson", it = "Pesce", ja = "おさかな", ru = "Рыбка", zh_CN = "小鱼" }
 icon = "fish"
 emoji = "🐟"
 cooldown_secs = 30.0
@@ -522,7 +545,7 @@ duration_secs = 2.4
 squash_y = 0.90
 animation = "eat"
 fallback_animations = ["idle"]
-state_label = { pl = "Je smakołyk", en = "Eating" }
+state_label = { pl = "Je smakołyk", en = "Eating", de = "Frisst", es = "Comiendo", fr = "Mange", it = "Mangia", ja = "もぐもぐ中", ru = "Кушает", zh_CN = "进食中" }
 sound = "munch"
 particle = "badge"
 particle_color = "#78BEF5"
@@ -537,7 +560,7 @@ if_any_below = { hunger = 85.0 }
 id = "ramen"
 group = "feeding"
 mode = "instant"
-name = { pl = "Ramen", en = "Ramen" }
+name = { pl = "Ramen", en = "Ramen", de = "Ramen", es = "Ramen", fr = "Ramen", it = "Ramen", ja = "ラーメン", ru = "Рамен", zh_CN = "拉面" }
 icon = "ramen"
 emoji = "🍜"
 cooldown_secs = 30.0
@@ -545,7 +568,7 @@ duration_secs = 2.4
 squash_y = 0.90
 animation = "eat"
 fallback_animations = ["idle"]
-state_label = { pl = "Je smakołyk", en = "Eating" }
+state_label = { pl = "Je smakołyk", en = "Eating", de = "Frisst", es = "Comiendo", fr = "Mange", it = "Mangia", ja = "もぐもぐ中", ru = "Кушает", zh_CN = "进食中" }
 sound = "munch"
 particle = "badge"
 particle_color = "#FFC65C"
@@ -560,7 +583,7 @@ if_any_below = { hunger = 85.0 }
 id = "tuna"
 group = "feeding"
 mode = "instant"
-name = { pl = "Tuńczyk", en = "Tuna" }
+name = { pl = "Tuńczyk", en = "Tuna", de = "Thunfisch", es = "Atún", fr = "Thon", it = "Tonno", ja = "ツナ缶", ru = "Тунец", zh_CN = "金枪鱼" }
 icon = "tuna"
 emoji = "🥫"
 cooldown_secs = 30.0
@@ -568,7 +591,7 @@ duration_secs = 2.4
 squash_y = 0.90
 animation = "eat"
 fallback_animations = ["idle"]
-state_label = { pl = "Je smakołyk", en = "Eating" }
+state_label = { pl = "Je smakołyk", en = "Eating", de = "Frisst", es = "Comiendo", fr = "Mange", it = "Mangia", ja = "もぐもぐ中", ru = "Кушает", zh_CN = "进食中" }
 sound = "munch"
 particle = "badge"
 particle_color = "#F58484"
@@ -583,7 +606,7 @@ if_any_below = { hunger = 85.0 }
 id = "treat"
 group = "feeding"
 mode = "instant"
-name = { pl = "Smaczek", en = "Treat" }
+name = { pl = "Smaczek", en = "Treat", de = "Leckerli", es = "Premio", fr = "Friandise", it = "Snack", ja = "おやつ", ru = "Вкусняшка", zh_CN = "小零食" }
 icon = "treat"
 emoji = "🍬"
 cooldown_secs = 30.0
@@ -591,7 +614,7 @@ duration_secs = 2.4
 squash_y = 0.90
 animation = "eat"
 fallback_animations = ["idle"]
-state_label = { pl = "Je smakołyk", en = "Eating" }
+state_label = { pl = "Je smakołyk", en = "Eating", de = "Frisst", es = "Comiendo", fr = "Mange", it = "Mangia", ja = "もぐもぐ中", ru = "Кушает", zh_CN = "进食中" }
 sound = "munch"
 particle = "badge"
 particle_color = "#FFAED4"
@@ -606,9 +629,9 @@ if_any_below = { hunger = 85.0 }
 id = "pet"
 group = "care"
 mode = "instant"
-name = { pl = "Pogłaszcz", en = "Pet" }
-short_name = { pl = "Głaszcz", en = "Pet" }
-subtitle = { pl = "+nastrój", en = "+mood" }
+name = { pl = "Pogłaszcz", en = "Pet", de = "Streicheln", es = "Acariciar", fr = "Caresser", it = "Accarezza", ja = "なでる", ru = "Погладить", zh_CN = "抚摸" }
+short_name = { pl = "Głaszcz", en = "Pet", de = "Streicheln", es = "Mimos", fr = "Caresser", it = "Coccola", ja = "なでる", ru = "Гладить", zh_CN = "摸摸" }
+subtitle = { pl = "+nastrój", en = "+mood", de = "+Stimmung", es = "+ánimo", fr = "+humeur", it = "+umore", ja = "+ごきげん", ru = "+настроение", zh_CN = "+心情" }
 icon = "heart"
 gtk_icon = "emote-love-symbolic"
 emoji = "♥"
@@ -617,7 +640,7 @@ duration_secs = 1.8
 squash_y = 0.92
 animation = "petted"
 fallback_animations = ["idle"]
-state_label = { pl = "Zadowolony (głaskanie!)", en = "Happy (petted!)" }
+state_label = { pl = "Zadowolony (głaskanie!)", en = "Happy (petted!)", de = "Glücklich (gestreichelt!)", es = "Feliz (¡acariciado!)", fr = "Heureux (caressé !)", it = "Felice (accarezzato!)", ja = "うれしい（なでなで！）", ru = "Доволен (гладят!)", zh_CN = "开心（被摸摸！）" }
 sound = "happy"
 particle = "hearts"
 effects = { mood = 4.0 }
@@ -629,12 +652,12 @@ cooldown_secs = 15.0
 id = "sleep"
 group = "care"
 mode = "toggle_state"
-name = { pl = "Połóż spać", en = "Sleep" }
-short_name = { pl = "Śpij", en = "Sleep" }
-active_name = { pl = "Obudź", en = "Wake up" }
-active_short_name = { pl = "Obudź", en = "Wake" }
-subtitle = { pl = "+energia", en = "+energy" }
-active_subtitle = { pl = "Śpi teraz", en = "Sleeping" }
+name = { pl = "Połóż spać", en = "Sleep", de = "Schlafen legen", es = "Dormir", fr = "Dormir", it = "Dormi", ja = "寝かせる", ru = "Уложить спать", zh_CN = "睡觉" }
+short_name = { pl = "Śpij", en = "Sleep", de = "Schlaf", es = "Dormir", fr = "Dodo", it = "Nanna", ja = "おやすみ", ru = "Спать", zh_CN = "睡觉" }
+active_name = { pl = "Obudź", en = "Wake up", de = "Aufwecken", es = "Despertar", fr = "Réveiller", it = "Sveglia", ja = "起こす", ru = "Разбудить", zh_CN = "唤醒" }
+active_short_name = { pl = "Obudź", en = "Wake", de = "Wecken", es = "Despertar", fr = "Réveil", it = "Sveglia", ja = "起こす", ru = "Разбудить", zh_CN = "唤醒" }
+subtitle = { pl = "+energia", en = "+energy", de = "+Energie", es = "+energía", fr = "+énergie", it = "+energia", ja = "+元気", ru = "+энергия", zh_CN = "+精力" }
+active_subtitle = { pl = "Śpi teraz", en = "Sleeping", de = "Schläft", es = "Durmiendo", fr = "Dort", it = "Dorme", ja = "おやすみ中", ru = "Спит", zh_CN = "睡觉中" }
 icon = "moon"
 active_icon = "sun"
 gtk_icon = "weather-clear-night-symbolic"
@@ -645,7 +668,7 @@ animation = "sleep"
 fallback_animations = ["sit", "idle"]
 exit_animation = "stretch"
 exit_duration_secs = 1.6
-state_label = { pl = "Śpi (Zzz)", en = "Sleeping (Zzz)" }
+state_label = { pl = "Śpi (Zzz)", en = "Sleeping (Zzz)", de = "Schläft (Zzz)", es = "Durmiendo (Zzz)", fr = "Dort (Zzz)", it = "Dorme (Zzz)", ja = "すやすや (Zzz)", ru = "Спит (Zzz)", zh_CN = "睡觉中 (Zzz)" }
 sound = "yawn"
 exit_sound = "vocal"
 ambient_sound = "sleep_ambient"
@@ -660,9 +683,9 @@ auto_enter_when = { need = "energy", lt = 25.0 }
 id = "brush"
 group = "care"
 mode = "instant"
-name = { pl = "Uczesz", en = "Brush" }
-short_name = { pl = "Uczesz", en = "Brush" }
-subtitle = { pl = "+czystość · +nastrój", en = "+hygiene · +mood" }
+name = { pl = "Uczesz", en = "Brush", de = "Bürsten", es = "Cepillar", fr = "Brosser", it = "Spazzola", ja = "ブラッシング", ru = "Расчесать", zh_CN = "梳毛" }
+short_name = { pl = "Uczesz", en = "Brush", de = "Bürsten", es = "Cepillar", fr = "Brosser", it = "Spazzola", ja = "ブラッシング", ru = "Расчесать", zh_CN = "梳毛" }
+subtitle = { pl = "+czystość · +nastrój", en = "+hygiene · +mood", de = "+Hygiene · +Stimmung", es = "+higiene · +ánimo", fr = "+hygiène · +humeur", it = "+igiene · +umore", ja = "+清潔 · +ごきげん", ru = "+чистота · +настроение", zh_CN = "+清洁 · +心情" }
 icon = "brush"
 gtk_icon = "starred-symbolic"
 emoji = "✨"
@@ -671,7 +694,7 @@ duration_secs = 2.2
 squash_y = 0.94
 animation = "groom"
 fallback_animations = ["idle"]
-state_label = { pl = "Czesany", en = "Being brushed" }
+state_label = { pl = "Czesany", en = "Being brushed", de = "Wird gebürstet", es = "Siendo cepillado", fr = "Se fait brosser", it = "Viene spazzolato", ja = "ブラッシング中", ru = "Причёсывается", zh_CN = "梳毛中" }
 sound = "happy"
 particle = "sparkle"
 effects = { hygiene = 9.0, mood = 3.0 }
@@ -685,9 +708,9 @@ if_any_below = { hygiene = 85.0 }
 id = "bath"
 group = "care"
 mode = "instant"
-name = { pl = "Kąpiel", en = "Bath" }
-short_name = { pl = "Kąpiel", en = "Bath" }
-subtitle = { pl = "++czystość", en = "++hygiene" }
+name = { pl = "Kąpiel", en = "Bath", de = "Bad", es = "Baño", fr = "Bain", it = "Bagnetto", ja = "お風呂", ru = "Купание", zh_CN = "洗澡" }
+short_name = { pl = "Kąpiel", en = "Bath", de = "Bad", es = "Baño", fr = "Bain", it = "Bagnetto", ja = "お風呂", ru = "Купание", zh_CN = "洗澡" }
+subtitle = { pl = "++czystość", en = "++hygiene", de = "++Hygiene", es = "++higiene", fr = "++hygiène", it = "++igiene", ja = "++清潔", ru = "++чистота", zh_CN = "++清洁" }
 icon = "bath"
 gtk_icon = "weather-showers-symbolic"
 emoji = "🛁"
@@ -696,7 +719,7 @@ duration_secs = 2.2
 squash_y = 0.85
 animation = "groom"
 fallback_animations = ["idle"]
-state_label = { pl = "Kąpiel! (>﹏<)", en = "Bath time! (>﹏<)" }
+state_label = { pl = "Kąpiel! (>﹏<)", en = "Bath time! (>﹏<)", de = "Badezeit! (>﹏<)", es = "¡Hora del baño! (>﹏<)", fr = "L'heure du bain ! (>﹏<)", it = "Bagnetto! (>﹏<)", ja = "お風呂タイム！ (>﹏<)", ru = "Купание! (>﹏<)", zh_CN = "洗澡时间！ (>﹏<)" }
 sound = "splash"
 particle = "splash"
 effects = { hygiene = 18.0, mood = -3.0 }

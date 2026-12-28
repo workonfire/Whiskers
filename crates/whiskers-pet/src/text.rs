@@ -3,14 +3,21 @@ use std::path::Path as FsPath;
 use std::process::Command;
 use std::sync::OnceLock;
 
-use ab_glyph::{Font, FontArc, PxScale, ScaleFont};
+use ab_glyph::{Font, FontArc, FontVec, GlyphId, PxScale, ScaleFont};
 use tiny_skia::{Color, Pixmap};
 
 static SYSTEM_UI_FONTS: OnceLock<(Option<FontArc>, Option<FontArc>)> = OnceLock::new();
+static FALLBACK_UI_FONTS: OnceLock<(Vec<FontArc>, Vec<FontArc>)> = OnceLock::new();
 
 /// Lazily loads and caches the system's regular and semibold/bold sans-serif TTF/OTF fonts.
 pub(crate) fn system_ui_fonts() -> &'static (Option<FontArc>, Option<FontArc>) {
     SYSTEM_UI_FONTS.get_or_init(load_system_ui_fonts)
+}
+
+/// Lazily loads script fallback fonts (e.g. CJK for Japanese/Chinese) only when a glyph is
+/// missing from the primary UI font.
+fn fallback_ui_fonts() -> &'static (Vec<FontArc>, Vec<FontArc>) {
+    FALLBACK_UI_FONTS.get_or_init(load_fallback_ui_fonts)
 }
 
 /// Selects the preferred regular or semibold/bold font from the cached system UI fonts.
@@ -36,19 +43,68 @@ pub(crate) fn css_px_to_ab_scale(font: &FontArc, css_px: f32) -> f32 {
     }
 }
 
+fn font_height_ratio(font: &FontArc) -> f32 {
+    match font.units_per_em() {
+        Some(upm) if upm > 0.0 => (font.height_unscaled() / upm).max(0.1),
+        _ => 1.0,
+    }
+}
+
+/// Resolves the best font and optically matched `PxScale` for rendering `ch`.
+/// Uses `primary` whenever it contains a glyph for `ch`; otherwise searches lazy
+/// fallback fonts (such as Noto Sans CJK / Yu Gothic / Microsoft YaHei).
+fn resolve_glyph_font<'a>(
+    primary: &'a FontArc,
+    ch: char,
+    primary_px_size: f32,
+) -> (&'a FontArc, GlyphId, PxScale) {
+    let base_px = primary_px_size.max(1.0);
+    let primary_gid = primary.glyph_id(ch);
+    if primary_gid != GlyphId(0) || ch.is_control() {
+        return (primary, primary_gid, PxScale::from(base_px));
+    }
+
+    let prefer_bold = SYSTEM_UI_FONTS
+        .get()
+        .and_then(|(_, bold)| bold.as_ref())
+        .is_some_and(|bold| std::ptr::eq(bold as *const FontArc, primary as *const FontArc));
+
+    let (regular_fb, bold_fb) = fallback_ui_fonts();
+    let ordered_lists: [&[FontArc]; 2] = if prefer_bold {
+        [bold_fb.as_slice(), regular_fb.as_slice()]
+    } else {
+        [regular_fb.as_slice(), bold_fb.as_slice()]
+    };
+
+    for list in ordered_lists {
+        for fb in list {
+            let gid = fb.glyph_id(ch);
+            if gid != GlyphId(0) {
+                let css_px = base_px / font_height_ratio(primary);
+                let matched = (css_px * font_height_ratio(fb)).max(1.0);
+                return (fb, gid, PxScale::from(matched));
+            }
+        }
+    }
+
+    (primary, primary_gid, PxScale::from(base_px))
+}
+
 /// Measures the horizontal advance width of `text` in pixels at `px_size`.
 pub(crate) fn measure_text_px(font: &FontArc, text: &str, px_size: f32) -> f32 {
-    let scale = PxScale::from(px_size.max(1.0));
-    let scaled = font.as_scaled(scale);
     let mut width = 0.0f32;
-    let mut prev = None;
+    let mut prev: Option<(*const FontArc, GlyphId)> = None;
     for ch in text.chars() {
-        let gid = scaled.glyph_id(ch);
-        if let Some(p) = prev {
-            width += scaled.kern(p, gid);
+        let (active_font, gid, scale) = resolve_glyph_font(font, ch, px_size);
+        let scaled = active_font.as_scaled(scale);
+        let font_ptr = active_font as *const FontArc;
+        if let Some((prev_font, prev_gid)) = prev
+            && prev_font == font_ptr
+        {
+            width += scaled.kern(prev_gid, gid);
         }
         width += scaled.h_advance(gid);
-        prev = Some(gid);
+        prev = Some((font_ptr, gid));
     }
     width
 }
@@ -60,22 +116,24 @@ pub(crate) fn measure_text_ink_bounds_px(
     text: &str,
     px_size: f32,
 ) -> Option<(f32, f32, f32, f32)> {
-    let scale = PxScale::from(px_size.max(1.0));
-    let scaled = font.as_scaled(scale);
     let mut pen_x = 0.0f32;
-    let mut prev = None;
+    let mut prev: Option<(*const FontArc, GlyphId)> = None;
     let mut min_x = f32::INFINITY;
     let mut min_y = f32::INFINITY;
     let mut max_x = f32::NEG_INFINITY;
     let mut max_y = f32::NEG_INFINITY;
 
     for ch in text.chars() {
-        let gid = scaled.glyph_id(ch);
-        if let Some(p) = prev {
-            pen_x += scaled.kern(p, gid);
+        let (active_font, gid, scale) = resolve_glyph_font(font, ch, px_size);
+        let scaled = active_font.as_scaled(scale);
+        let font_ptr = active_font as *const FontArc;
+        if let Some((prev_font, prev_gid)) = prev
+            && prev_font == font_ptr
+        {
+            pen_x += scaled.kern(prev_gid, gid);
         }
         let glyph = gid.with_scale_and_position(scale, ab_glyph::point(pen_x, 0.0));
-        if let Some(outlined) = font.outline_glyph(glyph) {
+        if let Some(outlined) = active_font.outline_glyph(glyph) {
             let b = outlined.px_bounds();
             min_x = min_x.min(b.min.x);
             min_y = min_y.min(b.min.y);
@@ -83,7 +141,7 @@ pub(crate) fn measure_text_ink_bounds_px(
             max_y = max_y.max(b.max.y);
         }
         pen_x += scaled.h_advance(gid);
-        prev = Some(gid);
+        prev = Some((font_ptr, gid));
     }
 
     if min_x.is_finite() && max_x.is_finite() && min_y.is_finite() && max_y.is_finite() {
@@ -163,9 +221,6 @@ fn rasterize_text_impl(
     faux_bold_offset: f32,
     coverage_gamma: f32,
 ) {
-    let px_scale = PxScale::from(px_size.max(1.0));
-    let scaled = font.as_scaled(px_scale);
-
     let cr = (color.red() * 255.0).round() as u8;
     let cg = (color.green() * 255.0).round() as u8;
     let cb = (color.blue() * 255.0).round() as u8;
@@ -183,15 +238,19 @@ fn rasterize_text_impl(
 
     for &(x_off, alpha_mult) in active_passes {
         let mut pen_x = origin_x + x_off;
-        let mut prev = None;
+        let mut prev: Option<(*const FontArc, GlyphId)> = None;
 
         for ch in text.chars() {
-            let gid = scaled.glyph_id(ch);
-            if let Some(p) = prev {
-                pen_x += scaled.kern(p, gid);
+            let (active_font, gid, px_scale) = resolve_glyph_font(font, ch, px_size);
+            let scaled = active_font.as_scaled(px_scale);
+            let font_ptr = active_font as *const FontArc;
+            if let Some((prev_font, prev_gid)) = prev
+                && prev_font == font_ptr
+            {
+                pen_x += scaled.kern(prev_gid, gid);
             }
             let glyph = gid.with_scale_and_position(px_scale, ab_glyph::point(pen_x, baseline_y));
-            if let Some(outlined) = font.outline_glyph(glyph) {
+            if let Some(outlined) = active_font.outline_glyph(glyph) {
                 let bounds = outlined.px_bounds();
                 let min_x = bounds.min.x.floor() as i32;
                 let min_y = bounds.min.y.floor() as i32;
@@ -229,9 +288,19 @@ fn rasterize_text_impl(
                 });
             }
             pen_x += scaled.h_advance(gid);
-            prev = Some(gid);
+            prev = Some((font_ptr, gid));
         }
     }
+}
+
+fn load_font_file(path: &str, index: u32) -> Option<FontArc> {
+    if !FsPath::new(path).exists() {
+        return None;
+    }
+    let bytes = std::fs::read(path).ok()?;
+    FontVec::try_from_vec_and_index(bytes, index)
+        .ok()
+        .map(FontArc::from)
 }
 
 fn load_system_ui_fonts() -> (Option<FontArc>, Option<FontArc>) {
@@ -275,12 +344,104 @@ fn load_system_ui_fonts() -> (Option<FontArc>, Option<FontArc>) {
     (regular, bold)
 }
 
+fn load_fallback_ui_fonts() -> (Vec<FontArc>, Vec<FontArc>) {
+    let regular = load_fallback_font_list(
+        &[
+            "sans-serif:lang=ja:regular",
+            "sans-serif:lang=zh-cn:regular",
+            "sans-serif:lang=ru:regular",
+        ],
+        &[
+            ("/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc", 0),
+            ("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", 0),
+            ("/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc", 0),
+            ("/usr/share/fonts/noto/NotoSansJP-Regular.otf", 0),
+            ("/usr/share/fonts/noto/NotoSansSC-Regular.otf", 0),
+            ("/usr/share/fonts/TTF/DejaVuSans.ttf", 0),
+            ("C:\\Windows\\Fonts\\YuGothM.ttc", 0),
+            ("C:\\Windows\\Fonts\\msyh.ttc", 0),
+            ("C:\\Windows\\Fonts\\meiryo.ttc", 0),
+            ("C:\\Windows\\Fonts\\simhei.ttf", 0),
+        ],
+    );
+    let bold = load_fallback_font_list(
+        &[
+            "sans-serif:lang=ja:bold",
+            "sans-serif:lang=zh-cn:bold",
+            "sans-serif:lang=ru:bold",
+        ],
+        &[
+            ("/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc", 0),
+            ("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", 0),
+            ("/usr/share/fonts/google-noto-cjk/NotoSansCJK-Bold.ttc", 0),
+            ("/usr/share/fonts/noto/NotoSansJP-Bold.otf", 0),
+            ("/usr/share/fonts/noto/NotoSansSC-Bold.otf", 0),
+            ("/usr/share/fonts/TTF/DejaVuSans-Bold.ttf", 0),
+            ("C:\\Windows\\Fonts\\YuGothB.ttc", 0),
+            ("C:\\Windows\\Fonts\\msyhbd.ttc", 0),
+            ("C:\\Windows\\Fonts\\meiryob.ttc", 0),
+        ],
+    );
+    (regular, bold)
+}
+
+fn load_fallback_font_list(fc_patterns: &[&str], static_candidates: &[(&str, u32)]) -> Vec<FontArc> {
+    let mut loaded = Vec::new();
+    let mut seen: Vec<(String, u32)> = Vec::new();
+
+    #[cfg(target_os = "linux")]
+    for pattern in fc_patterns {
+        if let Some((path, index)) = fc_match_font(pattern)
+            && !seen.iter().any(|(p, i)| p == &path && *i == index)
+            && let Some(font) = load_font_file(&path, index)
+        {
+            seen.push((path, index));
+            loaded.push(font);
+        }
+    }
+    let _ = fc_patterns;
+
+    for &(path, index) in static_candidates {
+        if !seen.iter().any(|(p, i)| p == path && *i == index)
+            && let Some(font) = load_font_file(path, index)
+        {
+            seen.push((path.to_string(), index));
+            loaded.push(font);
+        }
+    }
+
+    loaded
+}
+
+#[cfg(target_os = "linux")]
+fn fc_match_font(pattern: &str) -> Option<(String, u32)> {
+    let out = Command::new("fc-match")
+        .args(["-f", "%{file}\t%{index}", pattern])
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let raw = String::from_utf8_lossy(&out.stdout);
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let mut parts = trimmed.split('\t');
+    let path = parts.next()?.trim().to_string();
+    if path.is_empty() {
+        return None;
+    }
+    let index = parts
+        .next()
+        .and_then(|s| s.trim().parse::<u32>().ok())
+        .unwrap_or(0);
+    Some((path, index))
+}
+
 fn load_first_font(candidates: &[&str], fc_patterns: &[&str]) -> Option<FontArc> {
     for path in candidates {
-        if FsPath::new(path).exists()
-            && let Ok(bytes) = std::fs::read(path)
-            && let Ok(font) = FontArc::try_from_vec(bytes)
-        {
+        if let Some(font) = load_font_file(path, 0) {
             return Some(font);
         }
     }
@@ -288,18 +449,10 @@ fn load_first_font(candidates: &[&str], fc_patterns: &[&str]) -> Option<FontArc>
     #[cfg(target_os = "linux")]
     {
         for pattern in fc_patterns {
-            if let Ok(out) = Command::new("fc-match")
-                .args(["-f", "%{file}", pattern])
-                .output()
-                && out.status.success()
+            if let Some((path, index)) = fc_match_font(pattern)
+                && let Some(font) = load_font_file(&path, index)
             {
-                let path = String::from_utf8_lossy(&out.stdout).trim().to_string();
-                if !path.is_empty()
-                    && let Ok(bytes) = std::fs::read(path)
-                    && let Ok(font) = FontArc::try_from_vec(bytes)
-                {
-                    return Some(font);
-                }
+                return Some(font);
             }
         }
     }

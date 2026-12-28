@@ -3,8 +3,9 @@ id = "sakura"
 name = "Sakura Mochi"
 name_pl = "Sakura Mochi"
 name_en = "Sakura Mochi"
+names = { de = "Sakura-Mochi", es = "Sakura Mochi", fr = "Sakura Mochi", it = "Sakura Mochi", ja = "桜もち", ru = "Сакура Моти", zh_CN = "樱饼" }
 author = "Whiskers"
-version = "0.5.0"
+version = "0.1.0"
 
 [palette]
 outline = [123, 68, 92, 255]

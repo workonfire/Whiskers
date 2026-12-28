@@ -4,7 +4,8 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 use whiskers_core::{
     ActionGroupSpec, ActionSpec, CURRENT_CHARACTER_SCHEMA_VERSION, CareSchema, CharacterHooks,
-    Facing, Language, MinigameSpec, NeedSpec, ShopCategory, ShopItemInfo, ShopTier, TextKey, tr,
+    Facing, Language, MinigameSpec, NeedSpec, ShopCategory, ShopItemInfo, ShopTier, TextKey,
+    resolve_localized_name, tr,
 };
 
 use crate::{AssetError, builtin};
@@ -129,6 +130,8 @@ pub struct CharacterMeta {
     pub name_pl: Option<String>,
     #[serde(default)]
     pub name_en: Option<String>,
+    #[serde(default)]
+    pub names: BTreeMap<String, String>,
     /// Logical category slug used to group characters in selectors (e.g. `"cats"`, `"linux_distros"`).
     #[serde(default)]
     pub category: Option<String>,
@@ -197,11 +200,13 @@ pub fn category_sort_key(category_id: &str) -> (u8, &str) {
 
 impl CharacterMeta {
     pub fn display_name(&self, lang_code: &str) -> &str {
-        match lang_code {
-            "pl" => self.name_pl.as_deref().unwrap_or(&self.name),
-            "en" => self.name_en.as_deref().unwrap_or(&self.name),
-            _ => &self.name,
-        }
+        resolve_localized_name(
+            lang_code,
+            &self.name,
+            self.name_en.as_deref(),
+            self.name_pl.as_deref(),
+            &self.names,
+        )
     }
 
     pub fn category_id(&self) -> &str {
@@ -267,6 +272,8 @@ pub struct WardrobeOutfitSpec {
     #[serde(default)]
     pub name_en: Option<String>,
     #[serde(default)]
+    pub names: BTreeMap<String, String>,
+    #[serde(default)]
     pub price: u32,
     #[serde(default)]
     pub tier: Option<ShopTier>,
@@ -284,6 +291,8 @@ pub struct WardrobeAccessorySpec {
     pub name_pl: Option<String>,
     #[serde(default)]
     pub name_en: Option<String>,
+    #[serde(default)]
+    pub names: BTreeMap<String, String>,
     #[serde(default)]
     pub price: u32,
     #[serde(default)]
@@ -307,6 +316,8 @@ pub struct WardrobeColorSpec {
     pub name_pl: Option<String>,
     #[serde(default)]
     pub name_en: Option<String>,
+    #[serde(default)]
+    pub names: BTreeMap<String, String>,
     #[serde(default)]
     pub price: u32,
     #[serde(default)]
@@ -343,6 +354,7 @@ impl WardrobeManifest {
                 name: o.name.clone(),
                 name_pl: o.name_pl.clone(),
                 name_en: o.name_en.clone(),
+                names: o.names.clone(),
                 price: o.price,
                 tier: o.tier,
             });
@@ -354,6 +366,7 @@ impl WardrobeManifest {
                 name: a.name.clone(),
                 name_pl: a.name_pl.clone(),
                 name_en: a.name_en.clone(),
+                names: a.names.clone(),
                 price: a.price,
                 tier: a.tier,
             });
@@ -365,6 +378,7 @@ impl WardrobeManifest {
                 name: c.name.clone(),
                 name_pl: c.name_pl.clone(),
                 name_en: c.name_en.clone(),
+                names: c.names.clone(),
                 price: c.price,
                 tier: c.tier,
             });
@@ -580,18 +594,40 @@ pub struct SkinMeta {
     #[serde(default)]
     pub name_en: Option<String>,
     #[serde(default)]
+    pub names: BTreeMap<String, String>,
+    #[serde(default)]
     pub author: String,
     #[serde(default)]
     pub version: String,
 }
 
+/// Localized display names for synthesized default skins (characters without explicit skin manifests).
+pub fn default_skin_localized_names() -> BTreeMap<String, String> {
+    [
+        ("en", "Default"),
+        ("pl", "Domyślna"),
+        ("de", "Standard"),
+        ("es", "Predeterminado"),
+        ("fr", "Par défaut"),
+        ("it", "Predefinita"),
+        ("ja", "デフォルト"),
+        ("ru", "По умолчанию"),
+        ("zh_CN", "默认"),
+    ]
+    .into_iter()
+    .map(|(k, v)| (k.to_string(), v.to_string()))
+    .collect()
+}
+
 impl SkinMeta {
     pub fn display_name(&self, lang_code: &str) -> &str {
-        match lang_code {
-            "pl" => self.name_pl.as_deref().unwrap_or(&self.name),
-            "en" => self.name_en.as_deref().unwrap_or(&self.name),
-            _ => &self.name,
-        }
+        resolve_localized_name(
+            lang_code,
+            &self.name,
+            self.name_en.as_deref(),
+            self.name_pl.as_deref(),
+            &self.names,
+        )
     }
 }
 

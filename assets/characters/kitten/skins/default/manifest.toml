@@ -3,8 +3,9 @@ id = "default"
 name = "Ginger & Cream Tabby"
 name_pl = "Rudy Pręgowany (Domyślny)"
 name_en = "Ginger & Cream Tabby (Default)"
+names = { de = "Rot-Creme getigert (Standard)", es = "Atigrado Naranja y Crema (Predeterminado)", fr = "Tigré Roux et Crème (Par défaut)", it = "Tigrato Rosso e Crema (Predefinito)", ja = "茶トラ＆クリーム（デフォルト）", ru = "Рыже-кремовый полосатый (По умолчанию)", zh_CN = "橘白虎斑（默认）" }
 author = "Whiskers"
-version = "0.4.0"
+version = "0.1.0"
 
 [palette]
 outline = [74, 48, 42, 255]

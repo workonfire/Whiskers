@@ -76,6 +76,7 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
                 name: m.skin.name,
                 name_pl: m.skin.name_pl,
                 name_en: m.skin.name_en,
+                names: m.skin.names,
                 author: m.skin.author,
                 has_sprites: true,
             })
@@ -90,6 +91,7 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
                 name: manifest.character.name,
                 name_pl: manifest.character.name_pl,
                 name_en: manifest.character.name_en,
+                names: manifest.character.names,
                 category: manifest.character.category,
                 category_pl: manifest.character.category_pl,
                 category_en: manifest.character.category_en,
@@ -127,6 +129,7 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
                                     name: sm.skin.name,
                                     name_pl: sm.skin.name_pl,
                                     name_en: sm.skin.name_en,
+                                    names: sm.skin.names,
                                     author: sm.skin.author,
                                     has_sprites: true,
                                 });
@@ -145,6 +148,7 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
                         name: "Default".into(),
                         name_pl: Some("Domyślna".into()),
                         name_en: Some("Default".into()),
+                        names: crate::manifest::default_skin_localized_names(),
                         author: manifest.character.author.clone(),
                         has_sprites: true,
                     });
@@ -158,6 +162,7 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
                     name: manifest.character.name.clone(),
                     name_pl: manifest.character.name_pl.clone(),
                     name_en: manifest.character.name_en.clone(),
+                    names: manifest.character.names.clone(),
                     category: manifest.character.category.clone(),
                     category_pl: manifest.character.category_pl.clone(),
                     category_en: manifest.character.category_en.clone(),
@@ -168,6 +173,10 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
                     care_schema: care_schema.clone(),
                     root_dir: Some(char_dir.clone()),
                 });
+                entry_ref.name = manifest.character.name.clone();
+                entry_ref.name_pl = manifest.character.name_pl.clone();
+                entry_ref.name_en = manifest.character.name_en.clone();
+                entry_ref.names = manifest.character.names.clone();
                 entry_ref.category = manifest.character.category.clone();
                 entry_ref.category_pl = manifest.character.category_pl.clone();
                 entry_ref.category_en = manifest.character.category_en.clone();
@@ -198,6 +207,7 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
                                         name: sm.skin.name,
                                         name_pl: sm.skin.name_pl,
                                         name_en: sm.skin.name_en,
+                                        names: sm.skin.names,
                                         author: sm.skin.author,
                                         has_sprites: true,
                                     };

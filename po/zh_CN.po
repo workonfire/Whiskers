@@ -1,0 +1,927 @@
+# Simplified Chinese translations for Whiskers.
+# Copyright (C) 2026 workonfire
+# This file is distributed under the same license as the Whiskers package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Whiskers 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/workonfire/Whiskers/issues\n"
+"POT-Creation-Date: 2026-12-28 00:00+0100\n"
+"PO-Revision-Date: 2026-12-28 23:30+0100\n"
+"Last-Translator: Whiskers Contributors\n"
+"Language-Team: Chinese (Simplified)\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh_CN\n"
+"X-Language-Name: 简体中文\n"
+"X-Language-Aliases: zh, chinese, zh-hans, zh_hans, simplified chinese, 中文, chinski\n"
+"X-Gtk-Language: zh_CN:zh:C\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. AppTitle
+msgid "Whiskers"
+msgstr "Whiskers"
+
+#. TabCare, SectionCareActions
+msgid "Care"
+msgstr "照料"
+
+#. TabShop
+msgid "Wardrobe"
+msgstr "衣橱"
+
+#. SectionCharacter
+msgid "Character & Skin"
+msgstr "角色与皮肤"
+
+#. LabelCategory
+msgid "Category"
+msgstr "分类"
+
+#. LabelCharacter
+msgid "Character"
+msgstr "角色"
+
+#. LabelCharacterName
+msgid "Custom name"
+msgstr "自定义名称"
+
+#. ActionRenameCharacter
+msgid "Rename character"
+msgstr "重命名角色"
+
+#. ActionResetName
+msgid "Reset to default"
+msgstr "恢复默认"
+
+#. ActionSave
+msgid "Save"
+msgstr "保存"
+
+#. ToastNameSaved
+msgid "Character name updated"
+msgstr "角色名称已更新"
+
+#. ToastNameReset
+msgid "Restored default character name"
+msgstr "已恢复默认角色名称"
+
+#. WardrobeUnsupportedHint
+msgid "Shop outfits, accessories, and color variants only apply to characters that support the wardrobe."
+msgstr "商店服装、配饰和配色仅适用于支持衣橱系统的角色。"
+
+#. LabelFishCoins
+msgid "Fish Coins"
+msgstr "小鱼币"
+
+#. SectionShopOutfits
+msgid "Outfits"
+msgstr "服装"
+
+#. SectionShopAccessories
+msgid "Accessories"
+msgstr "配饰"
+
+#. SectionShopColors
+msgid "Color Variants"
+msgstr "配色方案"
+
+#. ActionBuy
+msgid "Buy"
+msgstr "购买"
+
+#. ActionEquip
+msgid "Equip"
+msgstr "穿戴"
+
+#. BadgeEquipped
+msgid "Equipped ✓"
+msgstr "已穿戴 ✓"
+
+#. ToastNotEnoughCoins
+msgid "Not enough Fish Coins! Care for your pet or finish a Pomodoro session."
+msgstr "小鱼币不足！照料宠物或完成一次番茄钟专注即可获得。"
+
+#. PreviewLabel
+msgid "Preview"
+msgstr "预览"
+
+#. PreviewHoverHint
+msgid "Hover a tile to preview"
+msgstr "悬停在卡片上即可预览"
+
+#. LabelSitOnWindows
+msgid "Perch on active windows"
+msgstr "停靠在活动窗口上"
+
+#. LabelSitOnWindowsSubtitle
+msgid "Lets your pet hop onto active window titlebars and perch there"
+msgstr "允许宠物跳到活动窗口的标题栏上并停靠休息"
+
+#. StatePerchingOnWindow
+msgid "Perching on window"
+msgstr "停靠在窗口上"
+
+#. TabFocus, QuickFocusWork
+msgid "Focus"
+msgstr "专注"
+
+#. TabSettings, ActionOpenSettings
+msgid "Settings"
+msgstr "设置"
+
+#. StatusConnected
+msgid "Connected to whiskers-pet daemon"
+msgstr "已连接到 whiskers-pet 守护进程"
+
+#. StatusDisconnected
+msgid "whiskers-pet daemon is not running"
+msgstr "whiskers-pet 守护进程未运行"
+
+#. ActionStartDaemon
+msgid "Start whiskers-pet"
+msgstr "启动 whiskers-pet"
+
+#. ActionOpenPanel
+msgid "Open Whiskers Panel"
+msgstr "打开 Whiskers 面板"
+
+#. ActionRefresh
+msgid "Refresh"
+msgstr "刷新"
+
+#. ActionShutdownPet
+msgid "Quit whiskers-pet"
+msgstr "退出 whiskers-pet"
+
+#. ActionFeed
+msgid "Feed"
+msgstr "喂食"
+
+#. ActionPet
+msgid "Pet"
+msgstr "抚摸"
+
+#. ActionSleep
+msgid "Sleep"
+msgstr "睡觉"
+
+#. ActionWake
+msgid "Wake up"
+msgstr "唤醒"
+
+#. ActionBrush, QuickTileBrush
+msgid "Brush"
+msgstr "梳毛"
+
+#. ActionBath, QuickTileBath
+msgid "Bath"
+msgstr "洗澡"
+
+#. ActionHide
+msgid "Hide pet"
+msgstr "隐藏宠物"
+
+#. ActionShow
+msgid "Show pet"
+msgstr "显示宠物"
+
+#. SectionToys
+msgid "Desktop Toys"
+msgstr "桌面玩具"
+
+#. ActionLaserOn
+msgid "Start laser"
+msgstr "开启激光笔"
+
+#. ActionLaserOff
+msgid "Stop laser"
+msgstr "关闭激光笔"
+
+#. ActionThrowBall
+msgid "Toss yarn ball"
+msgstr "抛出毛线球"
+
+#. ActionRemoveBall
+msgid "Hide yarn ball"
+msgstr "收起毛线球"
+
+#. ActionBoxOn
+msgid "Place box"
+msgstr "放置纸箱"
+
+#. ActionBoxOff
+msgid "Hide box"
+msgstr "收起纸箱"
+
+#. SectionPomodoro
+msgid "Focus Mode (Study Buddy)"
+msgstr "专注模式（学习伙伴）"
+
+#. SectionPomodoroConfig
+msgid "Session Configuration"
+msgstr "计时设置"
+
+#. LabelWorkMinutes
+msgid "Work duration (min)"
+msgstr "专注时长（分钟）"
+
+#. LabelBreakMinutes
+msgid "Break duration (min)"
+msgstr "休息时长（分钟）"
+
+#. LabelCompletedSessions
+msgid "Completed sessions"
+msgstr "已完成次数"
+
+#. ActionFocusStart
+msgid "Start studying session"
+msgstr "开始专注"
+
+#. ActionFocusPause
+msgid "Pause"
+msgstr "暂停"
+
+#. ActionFocusResume
+msgid "Resume"
+msgstr "继续"
+
+#. ActionFocusReset
+msgid "Reset studying session"
+msgstr "重置计时"
+
+#. PomodoroPhaseIdle
+msgid "Ready to study or work"
+msgstr "准备好开始学习或工作"
+
+#. PomodoroPhaseWorking
+msgid "Focus session — your companion is studying with you!"
+msgstr "专注时段 — 你的伙伴正在陪你一起学习！"
+
+#. PomodoroPhaseBreak
+msgid "Break time! Stretch your legs and drink some water!"
+msgstr "休息时间！起身伸展一下，喝口水吧！"
+
+#. PomodoroPhasePaused
+msgid "Session paused"
+msgstr "已暂停"
+
+#. StatHunger
+msgid "Hunger"
+msgstr "饱食度"
+
+#. StatEnergy
+msgid "Energy / Sleep"
+msgstr "精力 / 睡眠"
+
+#. StatMood
+msgid "Mood / Attention"
+msgstr "心情 / 陪伴"
+
+#. StatHygiene
+msgid "Cleanliness / Grooming"
+msgstr "清洁 / 护理"
+
+#. StatEnergyShort
+msgid "Energy"
+msgstr "精力"
+
+#. StatMoodShort
+msgid "Mood"
+msgstr "心情"
+
+#. StatHygieneShort
+msgid "Hygiene"
+msgstr "清洁"
+
+#. SectionFeeding
+msgid "Feeding"
+msgstr "喂食"
+
+#. WellbeingGreat
+msgid "Feeling great"
+msgstr "状态极佳"
+
+#. WellbeingGood
+msgid "Doing well"
+msgstr "状态不错"
+
+#. WellbeingOkay
+msgid "Could be better"
+msgstr "状态一般"
+
+#. WellbeingNeedsCare
+msgid "Needs care"
+msgstr "需要照料"
+
+#. NeedStatusFull
+msgid "Full"
+msgstr "吃饱了"
+
+#. NeedStatusPeckish
+msgid "Peckish"
+msgstr "有点饿"
+
+#. NeedStatusHungry
+msgid "Hungry!"
+msgstr "饿坏了！"
+
+#. NeedStatusRested
+msgid "Rested"
+msgstr "精力充沛"
+
+#. NeedStatusTired
+msgid "Tired"
+msgstr "有点累"
+
+#. NeedStatusSleepy
+msgid "Sleepy!"
+msgstr "好困！"
+
+#. NeedStatusRecharging
+msgid "Recharging…"
+msgstr "恢复精力中…"
+
+#. NeedStatusHappy
+msgid "Happy"
+msgstr "开心"
+
+#. NeedStatusBored
+msgid "Bored"
+msgstr "无聊"
+
+#. NeedStatusSulking
+msgid "Sad!"
+msgstr "难过！"
+
+#. NeedStatusClean
+msgid "Sparkling clean"
+msgstr "干干净净"
+
+#. NeedStatusMessy
+msgid "Needs brushing"
+msgstr "需要梳毛"
+
+#. NeedStatusDirty
+msgid "Needs a bath!"
+msgstr "该洗澡了！"
+
+#. ShortHunger
+msgid "hunger"
+msgstr "饱食度"
+
+#. ShortEnergy
+msgid "energy"
+msgstr "精力"
+
+#. ShortMood
+msgid "mood"
+msgstr "心情"
+
+#. ShortHygiene
+msgid "hygiene"
+msgstr "清洁"
+
+#. ToyStatusActive
+msgid "Active"
+msgstr "已开启"
+
+#. ToyStatusInactive
+msgid "Off"
+msgstr "已关闭"
+
+#. ToyStatusOnDesktop
+msgid "On desktop"
+msgstr "在桌面上"
+
+#. MenuMainTooltip
+msgid "Main Menu"
+msgstr "主菜单"
+
+#. CareActionSubPet
+msgid "+mood"
+msgstr "+心情"
+
+#. CareActionSubSleep
+msgid "+energy"
+msgstr "+精力"
+
+#. CareActionSubSleeping
+msgid "Sleeping"
+msgstr "睡觉中"
+
+#. CareActionSubBrush
+msgid "+hygiene · +mood"
+msgstr "+清洁 · +心情"
+
+#. CareActionSubBath
+msgid "++hygiene"
+msgstr "++清洁"
+
+#. SectionStatus
+msgid "Current Status"
+msgstr "当前状态"
+
+#. SectionNeeds
+msgid "Needs"
+msgstr "状态需求"
+
+#. SectionQuickActions
+msgid "Care & Feeding"
+msgstr "照料与喂食"
+
+#. SectionAppearance
+msgid "Appearance & Language"
+msgstr "外观与语言"
+
+#. SectionBehavior
+msgid "Behavior & Audio"
+msgstr "行为与音频"
+
+#. SectionSystem
+msgid "System"
+msgstr "系统"
+
+#. SectionGnomeHelper
+msgid "GNOME Wayland Extension"
+msgstr "GNOME Wayland 扩展"
+
+#. LabelBackend
+msgid "Display backend"
+msgstr "显示后端"
+
+#. LabelState
+msgid "Pet state"
+msgstr "宠物状态"
+
+#. LabelPosition
+msgid "Screen position"
+msgstr "屏幕位置"
+
+#. LabelLanguage
+msgid "Interface language"
+msgstr "界面语言"
+
+#. LabelLanguageSubtitle
+msgid "Uses system language automatically unless overridden"
+msgstr "未手动指定时自动跟随系统语言"
+
+#. LanguageSystemAuto
+msgctxt "language_option"
+msgid "System"
+msgstr "跟随系统"
+
+#. LabelSkin
+msgid "Skin"
+msgstr "皮肤"
+
+#. LabelScale
+msgid "Character scale"
+msgstr "角色缩放"
+
+#. LabelMoveSpeed
+msgid "Movement speed"
+msgstr "移动速度"
+
+#. LabelOpacity
+msgid "Opacity"
+msgstr "不透明度"
+
+#. LabelVolume
+msgid "Sound volume"
+msgstr "音量"
+
+#. LabelMuted
+msgid "Mute sounds"
+msgstr "静音"
+
+#. LabelAutoHideFullscreen
+msgid "Auto-hide in fullscreen"
+msgstr "全屏时自动隐藏"
+
+#. LabelAutoHideFullscreenSubtitle
+msgid "Automatically hides your pet during fullscreen games and videos"
+msgstr "在全屏游戏和视频播放时自动隐藏宠物"
+
+#. LabelMonitor
+msgid "Monitor"
+msgstr "显示器"
+
+#. LabelMonitorSubtitle
+msgid "Choose which display your pet launches and walks on"
+msgstr "选择宠物启动和活动的显示器"
+
+#. MonitorPrimaryAuto
+msgid "Primary monitor (automatic)"
+msgstr "主显示器（自动）"
+
+#. MonitorPrimaryTag
+msgid "primary"
+msgstr "主屏"
+
+#. LabelGnomeStatus
+msgid "whiskers-helper@wzium.eu status"
+msgstr "whiskers-helper@wzium.eu 状态"
+
+#. GnomeStatusActive
+msgid "Active (D-Bus connected)"
+msgstr "已启用（D-Bus 已连接）"
+
+#. GnomeStatusInstalledInactive
+msgid "Installed, not active yet (enable or re-login)"
+msgstr "已安装但尚未启用（请启用或重新登录）"
+
+#. GnomeStatusNotInstalled
+msgid "Not installed"
+msgstr "未安装"
+
+#. ActionInstallGnomeHelper
+msgid "Install / Enable"
+msgstr "安装 / 启用"
+
+#. GnomeInstallNeedsRelogin
+msgid "Installed! Log out and back into GNOME Wayland, then enable it."
+msgstr "安装完成！请注销并重新登录 GNOME Wayland，然后启用该扩展。"
+
+#. GnomeInstallEnabledNow
+msgid "Extension has been enabled!"
+msgstr "扩展已启用！"
+
+#. GnomeNotificationTitle
+msgid "Install GNOME Wayland Extension"
+msgstr "安装 GNOME Wayland 扩展"
+
+#. GnomeNotificationBody
+msgid "The whiskers-helper@wzium.eu extension is not active. Go to Settings in the Whiskers panel to install or enable it."
+msgstr "whiskers-helper@wzium.eu 扩展尚未启用。请前往 Whiskers 面板的设置页面进行安装或启用。"
+
+#. GnomeNotificationOpenSettings
+msgid "Open Settings"
+msgstr "打开设置"
+
+#. GnomeBannerMissing
+msgid "GNOME Wayland extension is not active — go to Settings to install it."
+msgstr "GNOME Wayland 扩展尚未启用 — 请前往设置页面安装。"
+
+#. StateIdle
+msgid "Idle"
+msgstr "悠闲发呆"
+
+#. StateWalking
+msgid "Walking"
+msgstr "散步中"
+
+#. StateSitting
+msgid "Sitting"
+msgstr "乖巧坐着"
+
+#. StateStretching
+msgid "Stretching"
+msgstr "伸懒腰"
+
+#. StateDragged
+msgid "Picked up!"
+msgstr "被拎起来啦！"
+
+#. StateFalling
+msgid "Falling!"
+msgstr "下落中！"
+
+#. StateLanding
+msgid "Landing"
+msgstr "着陆"
+
+#. StatePetted
+msgid "Happy (petted!)"
+msgstr "开心（被摸摸！）"
+
+#. StateEating
+msgid "Eating"
+msgstr "进食中"
+
+#. StateSleeping
+msgid "Sleeping (Zzz)"
+msgstr "睡觉中 (Zzz)"
+
+#. StateGrooming
+msgid "Being brushed"
+msgstr "梳毛中"
+
+#. StateBath
+msgid "Bath time! (>﹏<)"
+msgstr "洗澡时间！ (>﹏<)"
+
+#. StateSulking
+msgid "Sulking / hungry :("
+msgstr "闹脾气 / 饿了 :("
+
+#. StateChasingLaser
+msgid "Chasing laser!"
+msgstr "追激光点！"
+
+#. StateChasingBall
+msgid "Playing with yarn!"
+msgstr "玩毛线球！"
+
+#. StateInBox
+msgid "In cardboard box"
+msgstr "躲在纸箱里"
+
+#. StateFocusWorking
+msgid "Studying (headphones on)"
+msgstr "专注学习中（戴耳机）"
+
+#. StateFocusBreak
+msgid "Break time! Stretch!"
+msgstr "休息时间！伸伸懒腰！"
+
+#. StateMischief
+msgid "Playful! :3"
+msgstr "调皮中！ :3"
+
+#. GnomeExtensionHint
+msgid "Detected GNOME Wayland without active whiskers-helper@wzium.eu extension. Run ./gnome-extension/install.sh and enable the extension for native positioning and always-on-top."
+msgstr "检测到 GNOME Wayland 且 whiskers-helper@wzium.eu 扩展未启用。请运行 ./gnome-extension/install.sh 并启用该扩展，以支持原生定位和窗口置顶。"
+
+#. ActionAbout
+msgid "About Whiskers"
+msgstr "关于 Whiskers"
+
+#. SectionAbout
+msgid "About"
+msgstr "关于"
+
+#. AboutSubtitle
+msgid "Desktop pet with Tamagotchi care and Pomodoro focus mode"
+msgstr "支持电子宠物养成与番茄钟专注模式的桌面宠物"
+
+#. SectionOtherApps
+msgid "Other Apps by the Author"
+msgstr "作者的其他应用"
+
+#. OtherAppStacksDescription
+msgid "Color-and-number-matching card game"
+msgstr "颜色与数字配对卡牌游戏"
+
+#. QuickTilePet
+msgctxt "quick_tile"
+msgid "Pet"
+msgstr "摸摸"
+
+#. QuickTileSleep
+msgctxt "quick_tile"
+msgid "Sleep"
+msgstr "睡觉"
+
+#. QuickTileWake
+msgid "Wake"
+msgstr "唤醒"
+
+#. QuickTileLaser
+msgid "Laser"
+msgstr "激光"
+
+#. QuickTileYarn
+msgid "Yarn"
+msgstr "毛线球"
+
+#. QuickTileBox
+msgid "Box"
+msgstr "纸箱"
+
+#. QuickFocusIdle
+msgid "Focus · 25 min"
+msgstr "专注 · 25分钟"
+
+#. QuickFocusBreak
+msgid "Break"
+msgstr "休息"
+
+#. QuickFocusPaused
+msgid "Paused"
+msgstr "已暂停"
+
+#. QuickOpenPanel
+msgid "Whiskers Panel"
+msgstr "Whiskers 面板"
+
+#. CategoryCats
+msgid "Cats"
+msgstr "猫咪"
+
+#. CategoryLinuxDistros
+msgid "Linux Distros"
+msgstr "Linux 发行版"
+
+#. CategoryOther
+msgid "Other"
+msgstr "其他"
+
+#. CareActionSubMinigame
+msgid "Mini-game"
+msgstr "小游戏"
+
+#. CareNeedAlreadyFull
+msgid "{need} is already at 100%"
+msgstr "{need}已经达到 100%"
+
+#. ActionClose
+msgid "Close"
+msgstr "关闭"
+
+#. MinigameResultGreat
+msgid "Great job!"
+msgstr "太棒了！"
+
+#. MinigameResultGood
+msgid "Nice work!"
+msgstr "干得好！"
+
+#. MinigameResultCompleted
+msgid "Completed!"
+msgstr "已完成！"
+
+#. MinigameCatchControls
+msgid "Controls: mouse or ← / → (A / D) keys"
+msgstr "操作：鼠标或 ← / →（A / D）方向键"
+
+#. MinigameCatchScore
+msgid "Caught: {caught} / {target}"
+msgstr "已接住：{caught} / {target}"
+
+#. MinigameTimingStop
+msgid "Stop! (Space)"
+msgstr "停！（空格键）"
+
+#. MinigameRoundProgress
+msgid "Round {round} / {total}"
+msgstr "第 {round} / {total} 轮"
+
+#. MinigameTimingPerfect
+msgid "🎯 Perfect!"
+msgstr "🎯 完美！"
+
+#. MinigameTimingGood
+msgid "✓ Good!"
+msgstr "✓ 不错！"
+
+#. MinigameTimingClose
+msgid "• Close!"
+msgstr "• 差一点！"
+
+#. MinigameTimingMiss
+msgid "✗ Miss!"
+msgstr "✗ 没中！"
+
+#. MinigameWhackScore
+msgid "Hits: {hits} / {target}"
+msgstr "命中：{hits} / {target}"
+
+#. MinigameCommandPlaceholder
+msgid "Type command and press Enter…"
+msgstr "输入命令并按 Enter…"
+
+#. SectionUpdates
+msgid "Updates"
+msgstr "更新"
+
+#. ActionCheckForUpdates
+msgid "Check for Updates"
+msgstr "检查更新"
+
+#. ActionUpdate
+msgid "Update"
+msgstr "更新"
+
+#. LabelAutoCheckUpdates
+msgid "Automatic Update Checks"
+msgstr "自动检查更新"
+
+#. LabelAutoCheckUpdatesSubtitle
+msgid "Automatically check for new versions on startup"
+msgstr "启动时自动检查新版本"
+
+#. UpdateDialogTitle
+msgid "Software Update"
+msgstr "软件更新"
+
+#. UpdateAvailableHeading
+msgid "Update Available"
+msgstr "发现新版本"
+
+#. UpdateBannerTitle
+msgid "Whiskers {version} is available"
+msgstr "Whiskers {version} 已发布"
+
+#. UpdateAvailableSubtitle
+msgid "Whiskers {new_version} is available (you have {current_version})."
+msgstr "Whiskers {new_version} 已可用（当前版本：{current_version}）。"
+
+#. UpdateWhatsNew
+msgid "What's New"
+msgstr "更新日志"
+
+#. UpdateManualInstallHint
+msgid "Automatic installation is only available for installed Windows builds. Open the release page to download the update manually."
+msgstr "自动安装仅适用于已安装的 Windows 版本。请打开发布页面手动下载更新。"
+
+#. ActionSkipVersion
+msgid "Skip This Version"
+msgstr "跳过此版本"
+
+#. ActionLater
+msgid "Later"
+msgstr "稍后"
+
+#. ActionCancel
+msgid "Cancel"
+msgstr "取消"
+
+#. ActionOk
+msgid "OK"
+msgstr "确定"
+
+#. ActionDownloadAndInstall
+msgid "Download and Install"
+msgstr "下载并安装"
+
+#. ActionOpenReleasePage
+msgid "Open Release Page"
+msgstr "打开发布页面"
+
+#. UpdateDownloading
+msgid "Downloading update..."
+msgstr "正在下载更新..."
+
+#. UpdateDownloadingProgress
+msgid "Downloading update... {downloaded} / {total}"
+msgstr "正在下载更新... {downloaded} / {total}"
+
+#. UpdateCancelling
+msgid "Cancelling download..."
+msgstr "正在取消下载..."
+
+#. UpdateDownloadCancelled
+msgid "Download cancelled."
+msgstr "下载已取消。"
+
+#. UpdateStartingInstaller
+msgid "Starting installer..."
+msgstr "正在启动安装程序..."
+
+#. UpdateNoneHeading
+msgid "No Updates Available"
+msgstr "暂无可用更新"
+
+#. UpdateNoneBody
+msgid "You are already running the latest version of Whiskers ({version})."
+msgstr "你当前运行的已是最新版本的 Whiskers（{version}）。"
+
+#. UpdateCheckFailedHeading
+msgid "Update Check Failed"
+msgstr "检查更新失败"
+
+#. UpdateCheckFailedFallback
+msgid "Could not check for updates."
+msgstr "无法检查更新。"
+
+#. UpdateCheckFailedDetail
+msgid "Could not check for updates: {error}"
+msgstr "无法检查更新：{error}"
+
+#. UpdateErrorRateLimit
+msgid "GitHub API rate limit exceeded. Please try again later."
+msgstr "超出 GitHub API 请求速率限制，请稍后再试。"
+
+#. UpdateErrorHttpStatus
+msgid "Update server returned HTTP {code}."
+msgstr "更新服务器返回了 HTTP {code}。"
+
+#. UpdateErrorInvalidData
+msgid "Update server returned invalid data."
+msgstr "更新服务器返回了无效数据。"
+
+#. UpdateErrorNoInstaller
+msgid "No Windows installer was found for this release."
+msgstr "未找到此版本的 Windows 安装程序。"
+
+#. UpdateErrorUntrustedUrl
+msgid "Refusing to download update from an untrusted address."
+msgstr "拒绝从不受信任的地址下载更新。"
+
+#. UpdateErrorUntrustedRedirect
+msgid "Update download redirected to an untrusted address."
+msgstr "更新下载被重定向到了不受信任的地址。"
+
+#. UpdateErrorChecksumMismatch
+msgid "Downloaded file checksum does not match. The update was aborted."
+msgstr "下载文件的校验和不匹配，更新已中止。"
+
+#. UpdateErrorInstallerMissing
+msgid "Downloaded installer file could not be found."
+msgstr "找不到已下载的安装程序文件。"
+
+#. UpdateErrorLaunchFailed
+msgid "Failed to launch the installer: {error}"
+msgstr "无法启动安装程序：{error}"

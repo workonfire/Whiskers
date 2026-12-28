@@ -705,3 +705,60 @@ fn loads_gentoo_character_pack_with_valid_schema_sprites_icons_and_sounds() {
         }
     }
 }
+
+#[test]
+fn all_bundled_characters_and_wardrobes_have_translations_for_all_languages() {
+    let repo_chars = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../assets/characters");
+    let langs = ["de", "es", "fr", "it", "ja", "pl", "ru", "zh_CN"];
+
+    for char_id in ["catboy", "kitten", "arch", "gentoo"] {
+        let loaded = LoadedCharacter::load_from_dir(&repo_chars.join(char_id))
+            .unwrap_or_else(|e| panic!("failed to load {char_id}: {e}"));
+
+        // Wardrobe items should resolve cleanly for every bundled language.
+        for item in loaded.manifest.wardrobe.shop_catalog() {
+            for code in langs {
+                let lang = whiskers_core::Language::from_code(code).unwrap();
+                let label = item.display_name(lang);
+                assert!(
+                    !label.is_empty(),
+                    "{char_id} item '{}' empty for {code}",
+                    item.id
+                );
+                if code != "pl" {
+                    assert!(
+                        item.names.contains_key(code),
+                        "{char_id} item '{}' missing translation for {code}",
+                        item.id
+                    );
+                }
+            }
+        }
+
+        // Skins should resolve non-empty localized names for every bundled language.
+        for skin in &loaded.skins {
+            for code in langs {
+                assert!(
+                    !skin.manifest.skin.display_name(code).is_empty(),
+                    "{char_id} skin '{}' empty for {code}",
+                    skin.manifest.skin.id
+                );
+                if code != "pl" {
+                    assert!(
+                        skin.manifest.skin.names.contains_key(code),
+                        "{char_id} skin '{}' missing translation for {code}",
+                        skin.manifest.skin.id
+                    );
+                }
+            }
+        }
+    }
+
+    // Spot-check localized character name for Kitten across languages.
+    let kitten = LoadedCharacter::load_from_dir(&repo_chars.join("kitten")).unwrap();
+    assert_eq!(kitten.manifest.character.display_name("de"), "Kätzchen");
+    assert_eq!(kitten.manifest.character.display_name("ja"), "子猫");
+    assert_eq!(kitten.manifest.character.display_name("ru"), "Котёнок");
+    assert_eq!(kitten.manifest.character.display_name("zh_CN"), "小猫");
+}

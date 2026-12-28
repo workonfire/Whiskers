@@ -279,6 +279,7 @@ id = "none"
 name = "Default (No Outfit)"
 name_pl = "Domyślny (Bez ubranka)"
 name_en = "Default (No Outfit)"
+names = { de = "Standard (Kein Outfit)", es = "Predeterminado (Sin atuendo)", fr = "Par défaut (Sans tenue)", it = "Predefinito (Nessun abito)", ja = "デフォルト（衣装なし）", ru = "По умолчанию (Без наряда)", zh_CN = "默认（无服装）" }
 price = 0
 
 [[wardrobe.outfits]]
@@ -286,6 +287,7 @@ id = "sweater"
 name = "Cozy Sweater"
 name_pl = "Ciepły Sweterek"
 name_en = "Cozy Sweater"
+names = { de = "Kuscheliger Pullover", es = "Suéter Acogedor", fr = "Pull Douillet", it = "Maglione Accogliente", ja = "あったかセーター", ru = "Уютный свитер", zh_CN = "温暖毛衣" }
 price = 300
 mode = "overlay"
 dir = "wardrobe/outfits/sweater"
@@ -295,6 +297,7 @@ id = "raincoat"
 name = "Yellow Raincoat"
 name_pl = "Żółty Płaszczyk"
 name_en = "Yellow Raincoat"
+names = { de = "Gelber Regenmantel", es = "Impermeable Amarillo", fr = "Imperméable Jaune", it = "Impermeabile Giallo", ja = "黄色いレインコート", ru = "Жёлтый дождевик", zh_CN = "黄色雨衣" }
 price = 480
 mode = "overlay"
 dir = "wardrobe/outfits/raincoat"
@@ -304,6 +307,7 @@ id = "pajamas"
 name = "Starry Pajamas"
 name_pl = "Piżamka w Gwiazdki"
 name_en = "Starry Pajamas"
+names = { de = "Sternenpyjama", es = "Pijama Estrellado", fr = "Pyjama Étoilé", it = "Pigiama Stellato", ja = "星空パジャマ", ru = "Звёздная пижама", zh_CN = "星空睡衣" }
 price = 650
 mode = "overlay"
 dir = "wardrobe/outfits/pajamas"
@@ -313,6 +317,7 @@ id = "rainbow_cape"
 name = "Rainbow Cape"
 name_pl = "Tęczowa Pelerynka"
 name_en = "Rainbow Cape"
+names = { de = "Regenbogen-Umhang", es = "Capa Arcoíris", fr = "Cape Arc-en-ciel", it = "Mantello Arcobaleno", ja = "レインボーマント", ru = "Радужный плащ", zh_CN = "彩虹斗篷" }
 price = 1150
 tier = "rainbow"
 mode = "overlay"
@@ -323,6 +328,7 @@ id = "cape"
 name = "Starlight Cape"
 name_pl = "Gwiezdna Pelerynka"
 name_en = "Starlight Cape"
+names = { de = "Sternenlicht-Umhang", es = "Capa Luz de Estrellas", fr = "Cape Étoilée", it = "Mantello Stellare", ja = "星明かりのマント", ru = "Звёздный плащ", zh_CN = "星光斗篷" }
 price = 1600
 tier = "shiny"
 mode = "overlay"
@@ -333,6 +339,7 @@ id = "royal_cape"
 name = "Royal Gold Cape"
 name_pl = "Królewska Peleryna"
 name_en = "Royal Gold Cape"
+names = { de = "Königlicher Goldumhang", es = "Capa Real Dorada", fr = "Cape Royale Dorée", it = "Mantello Reale Dorato", ja = "ロイヤルゴールドマント", ru = "Королевский золотой плащ", zh_CN = "皇家金丝斗篷" }
 price = 2200
 tier = "shiny"
 mode = "overlay"
@@ -343,6 +350,7 @@ id = "none"
 name = "No Accessory"
 name_pl = "Brak akcesorium"
 name_en = "No Accessory"
+names = { de = "Kein Accessoire", es = "Sin accesorio", fr = "Aucun accessoire", it = "Nessun accessorio", ja = "アクセサリーなし", ru = "Без аксессуара", zh_CN = "无配饰" }
 price = 0
 
 [[wardrobe.accessories]]
@@ -350,6 +358,7 @@ id = "leaf"
 name = "Sprout Leaf"
 name_pl = "Zielony Listek"
 name_en = "Sprout Leaf"
+names = { de = "Grünes Blättchen", es = "Hojita Verde", fr = "Jeune Feuille", it = "Fogliolina Verde", ja = "若葉", ru = "Зелёный листик", zh_CN = "小嫩叶" }
 price = 150
 anchor = "peak"
 sprite = "wardrobe/accessories/leaf.svg"
@@ -359,6 +368,7 @@ id = "bell"
 name = "Collar Bell"
 name_pl = "Dzwoneczek na szyję"
 name_en = "Collar Bell"
+names = { de = "Halsband-Glöckchen", es = "Cascabel de Collar", fr = "Grelot de Collier", it = "Campanellino da Collare", ja = "首輪の鈴", ru = "Колокольчик на ошейник", zh_CN = "项圈铃铛" }
 price = 220
 anchor = "neck"
 sprite = "wardrobe/accessories/bell.svg"
@@ -368,6 +378,7 @@ id = "bowtie"
 name = "Dapper Bowtie"
 name_pl = "Elegancka Muszka"
 name_en = "Dapper Bowtie"
+names = { de = "Schicke Fliege", es = "Pajarita Elegante", fr = "Nœud Papillon Chic", it = "Papillon Elegante", ja = "おしゃれ蝶ネクタイ", ru = "Элегантная бабочка", zh_CN = "精致领结" }
 price = 320
 anchor = "neck"
 sprite = "wardrobe/accessories/bowtie.svg"
@@ -377,6 +388,7 @@ id = "ribbon"
 name = "Ear Ribbon"
 name_pl = "Kokardka przy uszku"
 name_en = "Ear Ribbon"
+names = { de = "Ohr-Schleife", es = "Lazo en la Oreja", fr = "Ruban d'Oreille", it = "Fiocco sull'Orecchio", ja = "耳リボン", ru = "Бантик на ушко", zh_CN = "耳边蝴蝶结" }
 price = 380
 anchor = "ear"
 sprite = "wardrobe/accessories/ribbon.svg"
@@ -386,6 +398,7 @@ id = "glasses"
 name = "Round Glasses"
 name_pl = "Okrągłe Okulary"
 name_en = "Round Glasses"
+names = { de = "Runde Brille", es = "Gafas Redondas", fr = "Lunettes Rondes", it = "Occhiali Rotondi", ja = "丸メガネ", ru = "Круглые очки", zh_CN = "圆框眼镜" }
 price = 420
 anchor = "head"
 hidden_animations = ["focus", "reading_wiki"]
@@ -396,6 +409,7 @@ id = "rainbow_scarf"
 name = "Rainbow Scarf"
 name_pl = "Tęczowy Szalik"
 name_en = "Rainbow Scarf"
+names = { de = "Regenbogen-Schal", es = "Bufanda Arcoíris", fr = "Écharpe Arc-en-ciel", it = "Sciarpa Arcobaleno", ja = "レインボーマフラー", ru = "Радужный шарф", zh_CN = "彩虹围巾" }
 price = 950
 tier = "rainbow"
 anchor = "neck"
@@ -406,6 +420,7 @@ id = "crown"
 name = "Mini Crown"
 name_pl = "Mini Korona"
 name_en = "Mini Crown"
+names = { de = "Mini-Krone", es = "Mini Corona", fr = "Mini Couronne", it = "Mini Corona", ja = "ミニ王冠", ru = "Мини-корона", zh_CN = "迷你皇冠" }
 price = 1650
 tier = "shiny"
 anchor = "peak"
@@ -416,6 +431,7 @@ id = "star_halo"
 name = "Starlight Halo"
 name_pl = "Gwiezdna Aureola"
 name_en = "Starlight Halo"
+names = { de = "Sternenlicht-Heiligenschein", es = "Aureola Estelar", fr = "Auréole Étoilée", it = "Aureola Stellare", ja = "星明かりのヘイロー", ru = "Звёздный нимб", zh_CN = "星光光环" }
 price = 2100
 tier = "shiny"
 anchor = "peak"
@@ -426,6 +442,7 @@ id = "default"
 name = "Arch Blue (Default)"
 name_pl = "Arch Blue (Domyślny)"
 name_en = "Arch Blue (Default)"
+names = { de = "Arch-Blau (Standard)", es = "Azul Arch (Predeterminado)", fr = "Bleu Arch (Par défaut)", it = "Blu Arch (Predefinito)", ja = "Arch ブルー（デフォルト）", ru = "Синий Arch (По умолчанию)", zh_CN = "Arch 蓝（默认）" }
 price = 0
 
 [[wardrobe.colors]]
@@ -433,6 +450,7 @@ id = "midnight"
 name = "Midnight Navy"
 name_pl = "Nocny Granat"
 name_en = "Midnight Navy"
+names = { de = "Mitternachtsblau", es = "Azul Medianoche", fr = "Bleu Nuit", it = "Blu Notte", ja = "ミッドナイトネイビー", ru = "Полуночный синий", zh_CN = "午夜藏蓝" }
 price = 200
 [wardrobe.colors.remap]
 "#13384F" = "#121738"
@@ -450,6 +468,7 @@ id = "mint"
 name = "Terminal Mint"
 name_pl = "Miętowy Terminal"
 name_en = "Terminal Mint"
+names = { de = "Terminal-Minze", es = "Menta Terminal", fr = "Menthe Terminal", it = "Menta Terminale", ja = "ターミナルミント", ru = "Мятный терминал", zh_CN = "终端薄荷绿" }
 price = 250
 [wardrobe.colors.remap]
 "#13384F" = "#123D30"
@@ -467,6 +486,7 @@ id = "sakura"
 name = "Sakura Pink"
 name_pl = "Sakura Róż"
 name_en = "Sakura Pink"
+names = { de = "Sakura-Rosa", es = "Rosa Sakura", fr = "Rose Sakura", it = "Rosa Sakura", ja = "桜ピンク", ru = "Розовый Сакура", zh_CN = "樱花粉" }
 price = 350
 [wardrobe.colors.remap]
 "#13384F" = "#4A1B34"
@@ -484,6 +504,7 @@ id = "lavender"
 name = "Lavender"
 name_pl = "Lawendowy"
 name_en = "Lavender"
+names = { de = "Lavendel", es = "Lavanda", fr = "Lavande", it = "Lavanda", ja = "ラベンダー", ru = "Лавандовый", zh_CN = "薰衣草紫" }
 price = 550
 [wardrobe.colors.remap]
 "#13384F" = "#2D1D54"
@@ -501,6 +522,7 @@ id = "prism_rainbow"
 name = "Rainbow Prism"
 name_pl = "Tęczowy Pryzmat"
 name_en = "Rainbow Prism"
+names = { de = "Regenbogenprisma", es = "Prisma Arcoíris", fr = "Prisme Arc-en-ciel", it = "Prisma Arcobaleno", ja = "レインボープリズム", ru = "Радужная призма", zh_CN = "彩虹棱镜" }
 price = 950
 tier = "rainbow"
 [wardrobe.colors.remap]
@@ -519,6 +541,7 @@ id = "starlight_gold"
 name = "Starlight Gold"
 name_pl = "Błyszczące Złoto"
 name_en = "Starlight Gold"
+names = { de = "Sternenlicht-Gold", es = "Oro Estelar", fr = "Or Étoilé", it = "Oro Stellare", ja = "スターライトゴールド", ru = "Звёздное золото", zh_CN = "星光金" }
 price = 1850
 tier = "shiny"
 [wardrobe.colors.remap]
@@ -547,8 +570,8 @@ minigame_fail = "sounds/minigame_fail.wav"
 
 [[needs]]
 id = "freshness"
-name = { pl = "Aktualność", en = "Freshness" }
-short_name = { pl = "Pakiety", en = "Packages" }
+name = { pl = "Aktualność", en = "Freshness", de = "Aktualität", es = "Actualización", fr = "Fraîcheur", it = "Aggiornamento", ja = "最新度", ru = "Актуальность", zh_CN = "软件新鲜度" }
+short_name = { pl = "Pakiety", en = "Packages", de = "Pakete", es = "Paquetes", fr = "Paquets", it = "Pacchetti", ja = "パッケージ", ru = "Пакеты", zh_CN = "软件包" }
 icon = "icons/pacman.svg"
 gtk_icon = "software-update-available-symbolic"
 emoji = "📦"
@@ -562,14 +585,14 @@ offline_min_floor = 16.0
 warn_below = 30.0
 sulk_below = 16.0
 bubble = "pacman -Syu!"
-status_high = { pl = "Bleeding-edge, btw!", en = "Bleeding-edge, btw!" }
-status_mid = { pl = "Czas na mały sync", en = "Ready for a sync" }
-status_low = { pl = "Pakiety z wczoraj! (-Syu!)", en = "Stale packages! (-Syu!)" }
+status_high = { pl = "Bleeding-edge, btw!", en = "Bleeding-edge, btw!", de = "Bleeding-Edge, btw!", es = "Bleeding-edge, btw!", fr = "Bleeding-edge, btw !", it = "Bleeding-edge, btw!", ja = "最先端、ちなみに！", ru = "Bleeding-edge, btw!", zh_CN = "始终保持最新，btw！" }
+status_mid = { pl = "Czas na mały sync", en = "Ready for a sync", de = "Bereit für einen Sync", es = "Listo para sincronizar", fr = "Prêt pour une synchro", it = "Pronto per una sincronizzazione", ja = "そろそろ同期どき", ru = "Пора синхронизировать", zh_CN = "可以同步更新了" }
+status_low = { pl = "Pakiety z wczoraj! (-Syu!)", en = "Stale packages! (-Syu!)", de = "Veraltete Pakete! (-Syu!)", es = "¡Paquetes antiguos! (-Syu!)", fr = "Paquets obsolètes ! (-Syu !)", it = "Pacchetti obsoleti! (-Syu!)", ja = "パッケージが古い！ (-Syu!)", ru = "Устаревшие пакеты! (-Syu!)", zh_CN = "软件包过时了！(-Syu!)" }
 
 [[needs]]
 id = "mirrors"
-name = { pl = "Mirrory", en = "Mirrors" }
-short_name = { pl = "Mirrory", en = "Mirrors" }
+name = { pl = "Mirrory", en = "Mirrors", de = "Mirror-Server", es = "Espejos", fr = "Miroirs", it = "Mirror", ja = "ミラー", ru = "Зеркала", zh_CN = "镜像源" }
+short_name = { pl = "Mirrory", en = "Mirrors", de = "Mirrors", es = "Espejos", fr = "Miroirs", it = "Mirror", ja = "ミラー", ru = "Зеркала", zh_CN = "镜像源" }
 icon = "icons/reflector.svg"
 gtk_icon = "network-transmit-receive-symbolic"
 emoji = "🌐"
@@ -581,15 +604,15 @@ focus_decay_scale = 0.5
 offline_decay_per_sec = 0.005
 offline_min_floor = 16.0
 warn_below = 30.0
-bubble = { pl = "Wolne mirrory!", en = "Slow mirrors!" }
-status_high = { pl = "Błyskawiczny ping!", en = "Blazing-fast ping!" }
-status_mid = { pl = "Warto puścić Reflector", en = "Could use Reflector" }
-status_low = { pl = "Mirrorlist laguje!", en = "Mirrorlist lagging!" }
+bubble = { pl = "Wolne mirrory!", en = "Slow mirrors!", de = "Langsame Mirrors!", es = "¡Espejos lentos!", fr = "Miroirs lents !", it = "Mirror lenti!", ja = "ミラーが遅い！", ru = "Медленные зеркала!", zh_CN = "镜像太慢啦！" }
+status_high = { pl = "Błyskawiczny ping!", en = "Blazing-fast ping!", de = "Blitzschneller Ping!", es = "¡Ping ultrarrápido!", fr = "Ping ultra-rapide !", it = "Ping fulmineo!", ja = "爆速Ping！", ru = "Молниеносный пинг!", zh_CN = "延迟极低！" }
+status_mid = { pl = "Warto puścić Reflector", en = "Could use Reflector", de = "Reflector wäre gut", es = "Vendría bien Reflector", fr = "Un coup de Reflector s'impose", it = "Servirebbe Reflector", ja = "Reflector を回したい", ru = "Стоит запустить Reflector", zh_CN = "该跑一下 Reflector 了" }
+status_low = { pl = "Mirrorlist laguje!", en = "Mirrorlist lagging!", de = "Mirrorlist hängt!", es = "¡La mirrorlist va lenta!", fr = "Mirrorlist à la traîne !", it = "Mirrorlist lenta!", ja = "ミラーリストが遅延中！", ru = "Mirrorlist тормозит!", zh_CN = "镜像列表卡顿了！" }
 
 [[needs]]
 id = "cache"
-name = { pl = "Czysty cache", en = "Pacman Cache" }
-short_name = { pl = "Cache", en = "Cache" }
+name = { pl = "Czysty cache", en = "Pacman Cache", de = "Pacman-Cache", es = "Caché de Pacman", fr = "Cache Pacman", it = "Cache di Pacman", ja = "Pacman キャッシュ", ru = "Кэш Pacman", zh_CN = "Pacman 缓存" }
+short_name = { pl = "Cache", en = "Cache", de = "Cache", es = "Caché", fr = "Cache", it = "Cache", ja = "キャッシュ", ru = "Кэш", zh_CN = "缓存" }
 icon = "icons/paccache.svg"
 gtk_icon = "user-trash-symbolic"
 emoji = "🧹"
@@ -602,14 +625,14 @@ offline_decay_per_sec = 0.004
 offline_min_floor = 18.0
 warn_below = 30.0
 bubble = { pl = "paccache -rk2!", en = "paccache -rk2!" }
-status_high = { pl = "Lśniący /var/cache", en = "Sparkling /var/cache" }
-status_mid = { pl = "Zbierają się stare .zst", en = "Old .zst piling up" }
-status_low = { pl = "Pełny cache pacmana!", en = "Pacman cache full!" }
+status_high = { pl = "Lśniący /var/cache", en = "Sparkling /var/cache", de = "Blitzsauberes /var/cache", es = "/var/cache impecable", fr = "/var/cache impeccable", it = "/var/cache splendente", ja = "ぴかぴかの /var/cache", ru = "Чистейший /var/cache", zh_CN = "整洁的 /var/cache" }
+status_mid = { pl = "Zbierają się stare .zst", en = "Old .zst piling up", de = "Alte .zst sammeln sich", es = "Se acumulan .zst antiguos", fr = "De vieux .zst s'accumulent", it = "Vecchi .zst in accumulo", ja = "古い .zst が溜まってきた", ru = "Копятся старые .zst", zh_CN = "旧 .zst 文件堆积中" }
+status_low = { pl = "Pełny cache pacmana!", en = "Pacman cache full!", de = "Pacman-Cache voll!", es = "¡Caché de pacman llena!", fr = "Cache pacman plein !", it = "Cache di pacman piena!", ja = "Pacman キャッシュがいっぱい！", ru = "Кэш pacman переполнен!", zh_CN = "Pacman 缓存满了！" }
 
 [[needs]]
 id = "stability"
-name = { pl = "Zen i Uptime", en = "Uptime & Zen" }
-short_name = { pl = "Zen", en = "Zen" }
+name = { pl = "Zen i Uptime", en = "Uptime & Zen", de = "Uptime & Zen", es = "Uptime y Zen", fr = "Uptime et Zen", it = "Uptime e Zen", ja = "Uptime と禅", ru = "Аптайм и дзен", zh_CN = "稳定与禅意" }
+short_name = { pl = "Zen", en = "Zen", de = "Zen", es = "Zen", fr = "Zen", it = "Zen", ja = "禅", ru = "Дзен", zh_CN = "禅意" }
 icon = "icons/uptime.svg"
 gtk_icon = "emote-love-symbolic"
 emoji = "💙"
@@ -622,30 +645,30 @@ offline_decay_per_sec = 0.005
 offline_min_floor = 16.0
 warn_below = 30.0
 sulk_below = 18.0
-bubble = { pl = "Poczytaj Arch Wiki!", en = "Read the Arch Wiki!" }
+bubble = { pl = "Poczytaj Arch Wiki!", en = "Read the Arch Wiki!", de = "Lies das Arch Wiki!", es = "¡Lee la Arch Wiki!", fr = "Lis le Wiki Arch !", it = "Leggi la Arch Wiki!", ja = "Arch Wiki を読もう！", ru = "Почитай Arch Wiki!", zh_CN = "去读 Arch Wiki！" }
 status_high = { pl = "I use Arch, btw >ω<", en = "I use Arch, btw >ω<" }
-status_mid = { pl = "Chętnie zerknie na Wiki", en = "Could browse the Wiki" }
-status_low = { pl = "Tęskni za uwagą i Wiki!", en = "Needs care & Wiki!" }
+status_mid = { pl = "Chętnie zerknie na Wiki", en = "Could browse the Wiki", de = "Schaut gern ins Wiki", es = "Le apetece leer la Wiki", fr = "Irait bien voir le Wiki", it = "Sfoglierebbe la Wiki", ja = "Wiki を見たい気分", ru = "Не прочь заглянуть в Wiki", zh_CN = "想逛逛 Wiki 了" }
+status_low = { pl = "Tęskni za uwagą i Wiki!", en = "Needs care & Wiki!", de = "Braucht Pflege & Wiki!", es = "¡Necesita mimos y Wiki!", fr = "A besoin de soins et du Wiki !", it = "Vuole cure e Wiki!", ja = "お世話と Wiki が必要！", ru = "Скучает по уходу и Wiki!", zh_CN = "需要关爱和 Wiki！" }
 
 # --- Named Action Groups ---
 
 [[action_groups]]
 id = "quick_cmds"
-title = { pl = "Szybkie komendy", en = "Quick Commands" }
+title = { pl = "Szybkie komendy", en = "Quick Commands", de = "Schnellbefehle", es = "Comandos rápidos", fr = "Commandes rapides", it = "Comandi rapidi", ja = "クイックコマンド", ru = "Быстрые команды", zh_CN = "快捷命令" }
 style = "strip"
 show_in_quick_menu = true
 quick_menu_max_items = 4
 
 [[action_groups]]
 id = "care"
-title = { pl = "Opieka i Wiki", en = "Care & Wiki" }
+title = { pl = "Opieka i Wiki", en = "Care & Wiki", de = "Pflege & Wiki", es = "Cuidados y Wiki", fr = "Soins et Wiki", it = "Cura e Wiki", ja = "お世話と Wiki", ru = "Уход и Wiki", zh_CN = "照料与 Wiki" }
 style = "tiles"
 show_in_quick_menu = true
 quick_menu_max_items = 2
 
 [[action_groups]]
 id = "minigames"
-title = { pl = "Mini-gierki", en = "Mini-games" }
+title = { pl = "Mini-gierki", en = "Mini-games", de = "Minispiele", es = "Minijuegos", fr = "Mini-jeux", it = "Minigiochi", ja = "ミニゲーム", ru = "Мини-игры", zh_CN = "小游戏" }
 style = "tiles"
 show_in_quick_menu = true
 quick_menu_max_items = 4
@@ -658,8 +681,8 @@ group = "quick_cmds"
 mode = "instant"
 name = "pacman -Syu"
 short_name = "-Syu"
-subtitle = { pl = "++aktualność · -cache", en = "++freshness · -cache" }
-tooltip = { pl = "Wirtualna aktualizacja wszystkich pakietów", en = "Virtual full system upgrade" }
+subtitle = { pl = "++aktualność · -cache", en = "++freshness · -cache", de = "++Aktualität · -Cache", es = "++actualización · -caché", fr = "++fraîcheur · -cache", it = "++aggiornamento · -cache", ja = "++最新度 · -キャッシュ", ru = "++актуальность · -кэш", zh_CN = "++新鲜度 · -缓存" }
+tooltip = { pl = "Wirtualna aktualizacja wszystkich pakietów", en = "Virtual full system upgrade", de = "Virtuelles vollständiges System-Upgrade", es = "Actualización virtual completa del sistema", fr = "Mise à niveau virtuelle complète du système", it = "Aggiornamento virtuale completo del sistema", ja = "仮想システム全体のアップグレード", ru = "Виртуальное полное обновление системы", zh_CN = "虚拟全系统升级" }
 icon = "icons/pacman.svg"
 gtk_icon = "software-update-available-symbolic"
 emoji = "📦"
@@ -668,7 +691,7 @@ duration_secs = 2.6
 squash_y = 0.92
 animation = "updating"
 fallback_animations = ["eat", "idle"]
-state_label = { pl = "Aktualizuje system (-Syu)", en = "Upgrading system (-Syu)" }
+state_label = { pl = "Aktualizuje system (-Syu)", en = "Upgrading system (-Syu)", de = "Aktualisiert System (-Syu)", es = "Actualizando sistema (-Syu)", fr = "Mise à jour du système (-Syu)", it = "Aggiornamento sistema (-Syu)", ja = "システム更新中 (-Syu)", ru = "Обновляет систему (-Syu)", zh_CN = "正在升级系统 (-Syu)" }
 sound = "pacman_sync"
 particle = "code"
 particle_color = "#1793D1"
@@ -685,8 +708,8 @@ group = "quick_cmds"
 mode = "instant"
 name = "yay -Sua"
 short_name = "AUR"
-subtitle = { pl = "+aktualność · +zen", en = "+freshness · +zen" }
-tooltip = { pl = "Wirtualna kompilacja ulubionych paczek z AUR", en = "Virtual AUR package helper run" }
+subtitle = { pl = "+aktualność · +zen", en = "+freshness · +zen", de = "+Aktualität · +Zen", es = "+actualización · +zen", fr = "+fraîcheur · +zen", it = "+aggiornamento · +zen", ja = "+最新度 · +禅", ru = "+актуальность · +дзен", zh_CN = "+新鲜度 · +禅意" }
+tooltip = { pl = "Wirtualna kompilacja ulubionych paczek z AUR", en = "Virtual AUR package helper run", de = "Virtueller AUR-Paket-Helper-Lauf", es = "Compilación virtual de paquetes de AUR", fr = "Compilation virtuelle de paquets AUR", it = "Compilazione virtuale pacchetti AUR", ja = "仮想 AUR パッケージ更新", ru = "Виртуальная сборка пакетов из AUR", zh_CN = "虚拟 AUR 软件包更新" }
 icon = "icons/aur.svg"
 gtk_icon = "package-x-generic-symbolic"
 emoji = "💎"
@@ -695,7 +718,7 @@ duration_secs = 2.5
 squash_y = 0.90
 animation = "eat"
 fallback_animations = ["updating", "idle"]
-state_label = { pl = "Kompiluje z AUR (yay)", en = "Building AUR packages" }
+state_label = { pl = "Kompiluje z AUR (yay)", en = "Building AUR packages", de = "Baut AUR-Pakete", es = "Compilando paquetes AUR", fr = "Compilation de paquets AUR", it = "Compilazione pacchetti AUR", ja = "AUR パッケージをビルド中", ru = "Собирает пакеты из AUR", zh_CN = "正在构建 AUR 软件包" }
 sound = "aur_build"
 particle = "sparkle"
 particle_color = "#9E84E4"
@@ -712,8 +735,8 @@ group = "quick_cmds"
 mode = "instant"
 name = "paccache -rk2"
 short_name = "Cache"
-subtitle = { pl = "++czysty cache", en = "++clean cache" }
-tooltip = { pl = "Wirtualne sprzątanie starych archiwów .pkg.tar.zst", en = "Virtual cleanup of old .pkg.tar.zst archives" }
+subtitle = { pl = "++czysty cache", en = "++clean cache", de = "++sauberer Cache", es = "++caché limpia", fr = "++cache propre", it = "++cache pulita", ja = "++キャッシュ清掃", ru = "++чистый кэш", zh_CN = "++清理缓存" }
+tooltip = { pl = "Wirtualne sprzątanie starych archiwów .pkg.tar.zst", en = "Virtual cleanup of old .pkg.tar.zst archives", de = "Virtuelle Bereinigung alter .pkg.tar.zst-Archive", es = "Limpieza virtual de archivos .pkg.tar.zst antiguos", fr = "Nettoyage virtuel des anciennes archives .pkg.tar.zst", it = "Pulizia virtuale dei vecchi archivi .pkg.tar.zst", ja = "古い .pkg.tar.zst アーカイブの仮想クリーンアップ", ru = "Виртуальная очистка старых архивов .pkg.tar.zst", zh_CN = "虚拟清理旧的 .pkg.tar.zst 压缩包" }
 icon = "icons/paccache.svg"
 gtk_icon = "user-trash-symbolic"
 emoji = "🧹"
@@ -722,7 +745,7 @@ duration_secs = 2.3
 squash_y = 0.93
 animation = "groom"
 fallback_animations = ["idle"]
-state_label = { pl = "Czyści /var/cache/pacman", en = "Cleaning pacman cache" }
+state_label = { pl = "Czyści /var/cache/pacman", en = "Cleaning pacman cache", de = "Bereinigt Pacman-Cache", es = "Limpiando caché de pacman", fr = "Nettoyage du cache pacman", it = "Pulizia cache di pacman", ja = "Pacman キャッシュを清掃中", ru = "Чистит кэш pacman", zh_CN = "正在清理 pacman 缓存" }
 sound = "cache_clean"
 particle = "sparkle"
 particle_color = "#F5C211"
@@ -737,10 +760,10 @@ if_any_below = { cache = 85.0 }
 id = "ping_mirrors"
 group = "quick_cmds"
 mode = "instant"
-name = { pl = "Odśwież mirrory", en = "Refresh Mirrors" }
-short_name = { pl = "Mirrory", en = "Mirrors" }
-subtitle = { pl = "+mirrory · +zen", en = "+mirrors · +zen" }
-tooltip = { pl = "Wirtualny szybki test listy mirrorów", en = "Virtual quick mirrorlist check" }
+name = { pl = "Odśwież mirrory", en = "Refresh Mirrors", de = "Mirrors aktualisieren", es = "Actualizar espejos", fr = "Actualiser les miroirs", it = "Aggiorna mirror", ja = "ミラーを更新", ru = "Обновить зеркала", zh_CN = "刷新镜像源" }
+short_name = { pl = "Mirrory", en = "Mirrors", de = "Mirrors", es = "Espejos", fr = "Miroirs", it = "Mirror", ja = "ミラー", ru = "Зеркала", zh_CN = "镜像源" }
+subtitle = { pl = "+mirrory · +zen", en = "+mirrors · +zen", de = "+Mirrors · +Zen", es = "+espejos · +zen", fr = "+miroirs · +zen", it = "+mirror · +zen", ja = "+ミラー · +禅", ru = "+зеркала · +дзен", zh_CN = "+镜像源 · +禅意" }
+tooltip = { pl = "Wirtualny szybki test listy mirrorów", en = "Virtual quick mirrorlist check", de = "Virtueller schneller Mirrorlist-Test", es = "Comprobación rápida virtual de la mirrorlist", fr = "Test rapide virtuel de la liste de miroirs", it = "Controllo rapido virtuale della mirrorlist", ja = "仮想ミラーリストの高速チェック", ru = "Виртуальная быстрая проверка зеркал", zh_CN = "虚拟快速检测镜像列表" }
 icon = "icons/reflector.svg"
 gtk_icon = "network-transmit-receive-symbolic"
 emoji = "🌐"
@@ -749,7 +772,7 @@ duration_secs = 2.2
 squash_y = 0.94
 animation = "focus"
 fallback_animations = ["idle"]
-state_label = { pl = "Sprawdza mirrory", en = "Checking mirrors" }
+state_label = { pl = "Sprawdza mirrory", en = "Checking mirrors", de = "Prüft Mirrors", es = "Comprobando espejos", fr = "Vérification des miroirs", it = "Controllo mirror", ja = "ミラーを確認中", ru = "Проверяет зеркала", zh_CN = "正在检测镜像源" }
 sound = "pacman_sync"
 particle = "badge"
 particle_color = "#5CC8A4"
@@ -766,9 +789,9 @@ if_any_below = { mirrors = 85.0 }
 id = "pet_arch"
 group = "care"
 mode = "instant"
-name = { pl = "Pogłaszcz (btw)", en = "Pet (btw)" }
-short_name = { pl = "Głaszcz", en = "Pet" }
-subtitle = { pl = "+zen i uptime", en = "+uptime & zen" }
+name = { pl = "Pogłaszcz (btw)", en = "Pet (btw)", de = "Streicheln (btw)", es = "Acariciar (btw)", fr = "Caresser (btw)", it = "Accarezza (btw)", ja = "なでる (btw)", ru = "Погладить (btw)", zh_CN = "抚摸 (btw)" }
+short_name = { pl = "Głaszcz", en = "Pet", de = "Streicheln", es = "Mimos", fr = "Caresser", it = "Coccola", ja = "なでる", ru = "Гладить", zh_CN = "摸摸" }
+subtitle = { pl = "+zen i uptime", en = "+uptime & zen", de = "+Uptime & Zen", es = "+uptime y zen", fr = "+uptime et zen", it = "+uptime e zen", ja = "+Uptime と禅", ru = "+аптайм и дзен", zh_CN = "+稳定与禅意" }
 icon = "heart"
 gtk_icon = "emote-love-symbolic"
 emoji = "💙"
@@ -777,7 +800,7 @@ duration_secs = 1.9
 squash_y = 0.91
 animation = "petted"
 fallback_animations = ["idle"]
-state_label = { pl = "Zadowolony Arch (>ω<)", en = "Happy Arch (>ω<)" }
+state_label = { pl = "Zadowolony Arch (>ω<)", en = "Happy Arch (>ω<)", de = "Glücklicher Arch (>ω<)", es = "Arch feliz (>ω<)", fr = "Arch heureux (>ω<)", it = "Arch felice (>ω<)", ja = "ごきげん Arch (>ω<)", ru = "Довольный Arch (>ω<)", zh_CN = "开心的 Arch (>ω<)" }
 sound = "happy"
 particle = "hearts"
 effects = { stability = 8.0 }
@@ -789,12 +812,12 @@ cooldown_secs = 15.0
 id = "read_wiki"
 group = "care"
 mode = "toggle_state"
-name = { pl = "Czytaj Arch Wiki", en = "Read Arch Wiki" }
+name = { pl = "Czytaj Arch Wiki", en = "Read Arch Wiki", de = "Arch Wiki lesen", es = "Leer Arch Wiki", fr = "Lire le Wiki Arch", it = "Leggi Arch Wiki", ja = "Arch Wiki を読む", ru = "Читать Arch Wiki", zh_CN = "阅读 Arch Wiki" }
 short_name = { pl = "Arch Wiki", en = "Arch Wiki" }
-active_name = { pl = "Zamknij Wiki", en = "Close Wiki" }
-active_short_name = { pl = "Zamknij", en = "Close" }
-subtitle = { pl = "+zen · regeneracja", en = "+zen · recharge" }
-active_subtitle = { pl = "Czyta dokumentację", en = "Reading docs" }
+active_name = { pl = "Zamknij Wiki", en = "Close Wiki", de = "Wiki schließen", es = "Cerrar Wiki", fr = "Fermer le Wiki", it = "Chiudi Wiki", ja = "Wiki を閉じる", ru = "Закрыть Wiki", zh_CN = "关闭 Wiki" }
+active_short_name = { pl = "Zamknij", en = "Close", de = "Schließen", es = "Cerrar", fr = "Fermer", it = "Chiudi", ja = "閉じる", ru = "Закрыть", zh_CN = "关闭" }
+subtitle = { pl = "+zen · regeneracja", en = "+zen · recharge", de = "+Zen · Aufladen", es = "+zen · recarga", fr = "+zen · recharge", it = "+zen · ricarica", ja = "+禅 · 充電", ru = "+дзен · отдых", zh_CN = "+禅意 · 充能" }
+active_subtitle = { pl = "Czyta dokumentację", en = "Reading docs", de = "Liest Doku", es = "Leyendo docs", fr = "Lit la doc", it = "Legge la doc", ja = "ドキュメント読書中", ru = "Читает документацию", zh_CN = "正在阅读文档" }
 icon = "icons/arch_wiki.svg"
 active_icon = "sun"
 gtk_icon = "help-contents-symbolic"
@@ -805,7 +828,7 @@ animation = "reading_wiki"
 fallback_animations = ["focus", "sit", "idle"]
 exit_animation = "stretch"
 exit_duration_secs = 1.5
-state_label = { pl = "Czyta Arch Wiki", en = "Reading Arch Wiki" }
+state_label = { pl = "Czyta Arch Wiki", en = "Reading Arch Wiki", de = "Liest Arch Wiki", es = "Leyendo Arch Wiki", fr = "Lit le Wiki Arch", it = "Legge Arch Wiki", ja = "Arch Wiki を読書中", ru = "Читает Arch Wiki", zh_CN = "正在阅读 Arch Wiki" }
 sound = "typing_soft"
 exit_sound = "happy"
 ambient_sound = "typing_soft"
@@ -826,7 +849,7 @@ mode = "minigame"
 minigame = "mirror_ping"
 name = "Reflector"
 short_name = "Reflector"
-subtitle = { pl = "++mirrory · refleks", en = "++mirrors · timing" }
+subtitle = { pl = "++mirrory · refleks", en = "++mirrors · timing", de = "++Mirrors · Timing", es = "++espejos · reflejos", fr = "++miroirs · timing", it = "++mirror · tempismo", ja = "++ミラー · タイミング", ru = "++зеркала · реакция", zh_CN = "++镜像源 · 时机" }
 icon = "icons/reflector.svg"
 gtk_icon = "network-transmit-receive-symbolic"
 emoji = "📡"
@@ -837,9 +860,9 @@ id = "mg_paccache"
 group = "minigames"
 mode = "minigame"
 minigame = "cache_sweep"
-name = { pl = "Czyszczenie Cache", en = "Cache Sweep" }
-short_name = { pl = "Cache", en = "Sweep" }
-subtitle = { pl = "++cache · klikaj .zst", en = "++cache · whack .zst" }
+name = { pl = "Czyszczenie Cache", en = "Cache Sweep", de = "Cache aufräumen", es = "Limpieza de Caché", fr = "Nettoyage du Cache", it = "Pulizia Cache", ja = "キャッシュ清掃", ru = "Чистка кэша", zh_CN = "缓存大扫除" }
+short_name = { pl = "Cache", en = "Sweep", de = "Cache", es = "Caché", fr = "Cache", it = "Cache", ja = "清掃", ru = "Кэш", zh_CN = "清缓存" }
+subtitle = { pl = "++cache · klikaj .zst", en = "++cache · whack .zst", de = "++Cache · .zst treffen", es = "++caché · golpea .zst", fr = "++cache · clique .zst", it = "++cache · colpisci .zst", ja = "++キャッシュ · .zst を叩け", ru = "++кэш · жми .zst", zh_CN = "++缓存 · 清理 .zst" }
 icon = "icons/paccache.svg"
 gtk_icon = "user-trash-symbolic"
 emoji = "🧹"
@@ -850,9 +873,9 @@ id = "mg_pacman_catch"
 group = "minigames"
 mode = "minigame"
 minigame = "pkg_catch"
-name = { pl = "Łap Pakiety", en = "Catch Packages" }
-short_name = { pl = "Pakiety", en = "Catch" }
-subtitle = { pl = "++aktualność · zręczność", en = "++freshness · arcade" }
+name = { pl = "Łap Pakiety", en = "Catch Packages", de = "Pakete fangen", es = "Atrapa Paquetes", fr = "Attrape-Paquets", it = "Prendi i Pacchetti", ja = "パッケージキャッチ", ru = "Лови пакеты", zh_CN = "接软件包" }
+short_name = { pl = "Pakiety", en = "Catch", de = "Fangen", es = "Paquetes", fr = "Paquets", it = "Prendi", ja = "キャッチ", ru = "Пакеты", zh_CN = "接包" }
+subtitle = { pl = "++aktualność · zręczność", en = "++freshness · arcade", de = "++Aktualität · Arcade", es = "++actualización · arcade", fr = "++fraîcheur · arcade", it = "++aggiornamento · arcade", ja = "++最新度 · アーケード", ru = "++актуальность · аркада", zh_CN = "++新鲜度 · 街机" }
 icon = "icons/pacman.svg"
 gtk_icon = "package-x-generic-symbolic"
 emoji = "📦"
@@ -863,9 +886,9 @@ id = "mg_terminal_quiz"
 group = "minigames"
 mode = "minigame"
 minigame = "arch_quiz"
-name = { pl = "Sprint Terminala", en = "Terminal Sprint" }
+name = { pl = "Sprint Terminala", en = "Terminal Sprint", de = "Terminal-Sprint", es = "Sprint de Terminal", fr = "Sprint Terminal", it = "Sprint Terminale", ja = "ターミナルスプリント", ru = "Спринт терминала", zh_CN = "终端冲刺" }
 short_name = "Terminal"
-subtitle = { pl = "++zen · komendy Arch", en = "++zen · Arch cmds" }
+subtitle = { pl = "++zen · komendy Arch", en = "++zen · Arch cmds", de = "++Zen · Arch-Befehle", es = "++zen · comandos Arch", fr = "++zen · commandes Arch", it = "++zen · comandi Arch", ja = "++禅 · Arch コマンド", ru = "++дзен · команды Arch", zh_CN = "++禅意 · Arch 命令" }
 icon = "terminal"
 gtk_icon = "utilities-terminal-symbolic"
 emoji = "⌨️"
@@ -876,8 +899,8 @@ cooldown_secs = 45.0
 [[minigames]]
 id = "mirror_ping"
 template = "timing_bar"
-title = { pl = "Reflector — Wybierz najszybszy mirror!", en = "Reflector — Lock the Fastest Mirror!" }
-instruction = { pl = "Zatrzymaj wskaźnik w zielonej strefie, aby zsynchronizować mirrory.", en = "Stop the marker inside the target zone to lock low-latency mirrors." }
+title = { pl = "Reflector — Wybierz najszybszy mirror!", en = "Reflector — Lock the Fastest Mirror!", de = "Reflector — Wähle den schnellsten Mirror!", es = "Reflector — ¡Elige el espejo más rápido!", fr = "Reflector — Verrouillez le miroir le plus rapide !", it = "Reflector — Blocca il mirror più veloce!", ja = "Reflector — 最速ミラーをロックしよう！", ru = "Reflector — Выбери самое быстрое зеркало!", zh_CN = "Reflector — 锁定最快镜像源！" }
+instruction = { pl = "Zatrzymaj wskaźnik w zielonej strefie, aby zsynchronizować mirrory.", en = "Stop the marker inside the target zone to lock low-latency mirrors.", de = "Stoppe den Marker in der Zielzone, um schnelle Mirrors zu wählen.", es = "Detén el marcador en la zona objetivo para fijar espejos de baja latencia.", fr = "Arrêtez le curseur dans la zone cible pour sélectionner des miroirs rapides.", it = "Ferma l'indicatore nella zona obiettivo per selezionare mirror a bassa latenza.", ja = "マーカーをターゲットゾーン内で止めて低遅延ミラーを確定しよう。", ru = "Останови маркер в целевой зоне, чтобы выбрать быстрые зеркала.", zh_CN = "将指针停在目标区域内以锁定低延迟镜像源。" }
 accent_color = "#1793D1"
 min_effects = { mirrors = 8.0, stability = 2.0 }
 max_effects = { mirrors = 36.0, stability = 10.0 }
@@ -895,8 +918,8 @@ labels = ["pl.mirror.archlinux.org", "de.mirror.archlinux.org", "nl.mirror.archl
 [[minigames]]
 id = "cache_sweep"
 template = "whack_targets"
-title = { pl = "paccache -r — Sprzątanie Cache", en = "paccache -r — Cache Sweep" }
-instruction = { pl = "Usuwaj stare archiwa .pkg.tar.zst i sieroty, ale nie ruszaj kernela!", en = "Clear old .pkg.tar.zst archives & orphans, but don't touch the kernel!" }
+title = { pl = "paccache -r — Sprzątanie Cache", en = "paccache -r — Cache Sweep", de = "paccache -r — Cache aufräumen", es = "paccache -r — Limpieza de Caché", fr = "paccache -r — Nettoyage du Cache", it = "paccache -r — Pulizia Cache", ja = "paccache -r — キャッシュ清掃", ru = "paccache -r — Очистка кэша", zh_CN = "paccache -r — 缓存清理" }
+instruction = { pl = "Usuwaj stare archiwa .pkg.tar.zst i sieroty, ale nie ruszaj kernela!", en = "Clear old .pkg.tar.zst archives & orphans, but don't touch the kernel!", de = "Entferne alte .pkg.tar.zst-Archive und Waisenpakete, aber fass den Kernel nicht an!", es = "Elimina archivos .pkg.tar.zst antiguos y huérfanos, ¡pero no toques el kernel!", fr = "Supprimez les vieilles archives .pkg.tar.zst et les orphelins, mais ne touchez pas au noyau !", it = "Elimina vecchi archivi .pkg.tar.zst e orfani, ma non toccare il kernel!", ja = "古い .pkg.tar.zst と孤立パッケージを消して、カーネルには触らないで！", ru = "Удаляй старые архивы .pkg.tar.zst и сироты, но не трогай ядро!", zh_CN = "清除旧的 .pkg.tar.zst 压缩包和孤立软件包，但千万别碰内核！" }
 accent_color = "#F5C211"
 min_effects = { cache = 8.0 }
 max_effects = { cache = 36.0, stability = 8.0 }
@@ -913,7 +936,7 @@ target_ttl_ms = 1400
 target_score = 10
 good_items = [
     { label = "old.pkg.zst", icon = "trash", emoji = "🗑️", color = "#F5C211" },
-    { label = { pl = "sierota", en = "orphan" }, icon = "package", emoji = "📦", color = "#6AC5F3" },
+    { label = { pl = "sierota", en = "orphan", de = "Waise", es = "huérfano", fr = "orphelin", it = "orfano", ja = "孤立パッケージ", ru = "сирота", zh_CN = "孤立包" }, icon = "package", emoji = "📦", color = "#6AC5F3" },
     { label = "cache.tmp", icon = "wrench", emoji = "🧹", color = "#5CC8A4" },
 ]
 bad_items = [
@@ -924,8 +947,8 @@ bad_items = [
 [[minigames]]
 id = "pkg_catch"
 template = "catch_drop"
-title = { pl = "pacman -Syu — Łap Pakiety!", en = "pacman -Syu — Catch Packages!" }
-instruction = { pl = "Łap świeże pakiety Archa i unikaj db.lck, błędów zależności oraz partial upgrade!", en = "Catch fresh Arch packages and dodge db.lck, broken deps, and partial upgrades!" }
+title = { pl = "pacman -Syu — Łap Pakiety!", en = "pacman -Syu — Catch Packages!", de = "pacman -Syu — Pakete fangen!", es = "pacman -Syu — ¡Atrapa Paquetes!", fr = "pacman -Syu — Attrapez les Paquets !", it = "pacman -Syu — Prendi i Pacchetti!", ja = "pacman -Syu — パッケージをキャッチ！", ru = "pacman -Syu — Лови пакеты!", zh_CN = "pacman -Syu — 接住软件包！" }
+instruction = { pl = "Łap świeże pakiety Archa i unikaj db.lck, błędów zależności oraz partial upgrade!", en = "Catch fresh Arch packages and dodge db.lck, broken deps, and partial upgrades!", de = "Fange frische Arch-Pakete und weiche db.lck, kaputten Abhängigkeiten und Partial Upgrades aus!", es = "¡Atrapa paquetes frescos de Arch y esquiva db.lck, dependencias rotas y actualizaciones parciales!", fr = "Attrapez des paquets Arch tout frais et évitez db.lck, les dépendances cassées et les mises à jour partielles !", it = "Prendi pacchetti Arch freschi ed evita db.lck, dipendenze rotte e aggiornamenti parziali!", ja = "新鮮な Arch パッケージをキャッチして、db.lck や依存エラー、部分更新を避けよう！", ru = "Лови свежие пакеты Arch и избегай db.lck, сломанных зависимостей и частичных обновлений!", zh_CN = "接住最新的 Arch 软件包，避开 db.lck、依赖错误和部分升级！" }
 accent_color = "#1793D1"
 min_effects = { freshness = 8.0 }
 max_effects = { freshness = 34.0, stability = 8.0 }
@@ -978,8 +1001,8 @@ bad_items = [
 [[minigames]]
 id = "arch_quiz"
 template = "command_type"
-title = { pl = "Sprint Terminala Arch", en = "Arch Terminal Sprint" }
-instruction = { pl = "Wpisz lub wybierz właściwą komendę Arch Linux (czysto wirtualny quiz!).", en = "Type or pick the right Arch Linux command (purely virtual quiz!)." }
+title = { pl = "Sprint Terminala Arch", en = "Arch Terminal Sprint", de = "Arch Terminal-Sprint", es = "Sprint de Terminal Arch", fr = "Sprint Terminal Arch", it = "Sprint Terminale Arch", ja = "Arch ターミナルスプリント", ru = "Спринт терминала Arch", zh_CN = "Arch 终端冲刺" }
+instruction = { pl = "Wpisz lub wybierz właściwą komendę Arch Linux (czysto wirtualny quiz!).", en = "Type or pick the right Arch Linux command (purely virtual quiz!).", de = "Tippe oder wähle den richtigen Arch-Linux-Befehl (rein virtuelles Quiz!).", es = "Escribe o elige el comando correcto de Arch Linux (¡quiz puramente virtual!).", fr = "Tapez ou choisissez la bonne commande Arch Linux (quiz purement virtuel !).", it = "Digita o scegli il comando Arch Linux corretto (quiz puramente virtuale!).", ja = "正しい Arch Linux コマンドを入力または選択しよう（仮想クイズ！）。", ru = "Введи или выбери правильную команду Arch Linux (чисто виртуальная викторина!).", zh_CN = "输入或选择正确的 Arch Linux 命令（纯虚拟问答！）。" }
 accent_color = "#9E84E4"
 min_effects = { stability = 8.0, freshness = 4.0 }
 max_effects = { stability = 30.0, freshness = 14.0 }
@@ -992,26 +1015,26 @@ mode = "type_or_choice"
 rounds = 5
 time_per_round_secs = 14.0
 prompts = [
-    { prompt = { pl = "Pełna aktualizacja systemu", en = "Full system upgrade" }, answer = "pacman -Syu", distractors = ["pacman -Rns", "pacman -Qs"] },
-    { prompt = { pl = "Usuń pakiet wraz z nieużywanymi zależnościami", en = "Remove package and unused dependencies" }, answer = "pacman -Rns", distractors = ["pacman -Syu", "pacman -Si"] },
-    { prompt = { pl = "Wyszukaj pakiet w repozytoriach zdalnych", en = "Search remote repositories for a package" }, answer = "pacman -Ss", distractors = ["pacman -Qi", "pacman -U"] },
-    { prompt = { pl = "Wylistuj osierocone pakiety (orphans)", en = "List orphaned packages" }, answer = "pacman -Qdtq", distractors = ["pacman -Syy", "pacman -Sc"] },
-    { prompt = { pl = "Sprawdź, który pakiet jest właścicielem pliku", en = "Find which package owns a file" }, answer = "pacman -Qo", distractors = ["pacman -Qe", "pacman -Ss"] },
-    { prompt = { pl = "Wylistuj pakiety zainstalowane jawnie", en = "List explicitly installed packages" }, answer = "pacman -Qe", distractors = ["pacman -Qd", "pacman -Qm"] },
-    { prompt = { pl = "Wyczyść cache pacmana (zostaw 2 wersje)", en = "Clean pacman cache (keep 2 versions)" }, answer = "paccache -rk2", distractors = ["pacman -Syu", "reflector --list"] },
-    { prompt = { pl = "Zaktualizuj wyłącznie pakiety z AUR (yay)", en = "Upgrade AUR packages only (yay)" }, answer = "yay -Sua", distractors = ["yay -Yc", "pacman -Sy"] },
-    { prompt = { pl = "Zaktualizuj system i AUR używając paru", en = "Upgrade system and AUR using paru" }, answer = "paru -Syu", distractors = ["paru -Rns", "paru -Qs"] },
-    { prompt = { pl = "Zbuduj i zainstaluj paczkę lokalnie z PKGBUILD", en = "Build and install a package from PKGBUILD" }, answer = "makepkg -si", distractors = ["make install", "pacman -S"] },
-    { prompt = { pl = "Przebuduj wszystkie obrazy initramfs", en = "Regenerate all initramfs presets" }, answer = "mkinitcpio -P", distractors = ["grub-install", "uname -r"] },
-    { prompt = { pl = "Wejdź w chroot zamontowanego systemu Arch", en = "Chroot into a mounted Arch system" }, answer = "arch-chroot /mnt", distractors = ["mount /mnt", "su - root"] },
-    { prompt = { pl = "Zainstaluj bazę przy instalacji Archa", en = "Bootstrap base packages during install" }, answer = "pacstrap /mnt base", distractors = ["pacman -S base", "genfstab /mnt"] },
-    { prompt = { pl = "Wygeneruj plik fstab z UUID dla /mnt", en = "Generate fstab using UUIDs for /mnt" }, answer = "genfstab -U /mnt", distractors = ["blkid /mnt", "lsblk -f"] },
-    { prompt = { pl = "Pobierz 10 najnowszych mirrorów (reflector)", en = "Fetch 10 latest mirrors (reflector)" }, answer = "reflector --latest 10", distractors = ["pacman -Syy", "ping archlinux.org"] },
-    { prompt = { pl = "Włącz i od razu uruchom usługę systemd", en = "Enable and start a systemd service now" }, answer = "systemctl enable --now", distractors = ["systemctl status", "systemctl mask"] },
-    { prompt = { pl = "Pokaż błędy z bieżącego rozruchu (journald)", en = "Show errors from the current boot (journald)" }, answer = "journalctl -p err -b", distractors = ["dmesg -c", "systemctl --failed"] },
-    { prompt = { pl = "Załaduj oficjalne klucze PGP Arch Linux", en = "Populate official Arch Linux PGP keys" }, answer = "pacman-key --populate", distractors = ["gpg --import", "pacman -Sy"] },
-    { prompt = { pl = "Bezpiecznie sprawdź dostępne aktualizacje", en = "Safely check for pending updates" }, answer = "checkupdates", distractors = ["pacman -Sy", "uname -a"] },
-    { prompt = { pl = "Pokaż info o systemie (\"I use Arch, btw\")", en = "Display system info (\"I use Arch, btw\")" }, answer = "fastfetch", distractors = ["lsmod", "hostnamectl"] },
+    { prompt = { pl = "Pełna aktualizacja systemu", en = "Full system upgrade", de = "Vollständiges System-Upgrade", es = "Actualización completa del sistema", fr = "Mise à niveau complète du système", it = "Aggiornamento completo del sistema", ja = "システム全体のアップグレード", ru = "Полное обновление системы", zh_CN = "完整升级系统" }, answer = "pacman -Syu", distractors = ["pacman -Rns", "pacman -Qs"] },
+    { prompt = { pl = "Usuń pakiet wraz z nieużywanymi zależnościami", en = "Remove package and unused dependencies", de = "Paket samt ungenutzten Abhängigkeiten entfernen", es = "Eliminar un paquete y sus dependencias sin usar", fr = "Supprimer un paquet et ses dépendances inutilisées", it = "Rimuovi pacchetto e dipendenze inutilizzate", ja = "パッケージと不要な依存関係を削除", ru = "Удалить пакет и неиспользуемые зависимости", zh_CN = "删除软件包及其未使用的依赖" }, answer = "pacman -Rns", distractors = ["pacman -Syu", "pacman -Si"] },
+    { prompt = { pl = "Wyszukaj pakiet w repozytoriach zdalnych", en = "Search remote repositories for a package", de = "Paket in entfernten Repositories suchen", es = "Buscar un paquete en repositorios remotos", fr = "Rechercher un paquet dans les dépôts distants", it = "Cerca un pacchetto nei repository remoti", ja = "リモートリポジトリからパッケージを検索", ru = "Найти пакет в удалённых репозиториях", zh_CN = "在远程仓库中搜索软件包" }, answer = "pacman -Ss", distractors = ["pacman -Qi", "pacman -U"] },
+    { prompt = { pl = "Wylistuj osierocone pakiety (orphans)", en = "List orphaned packages", de = "Verwaiste Pakete auflisten (Orphans)", es = "Listar paquetes huérfanos", fr = "Lister les paquets orphelins", it = "Elenca i pacchetti orfani", ja = "孤立パッケージを一覧表示", ru = "Показать осиротевшие пакеты (orphans)", zh_CN = "列出孤立软件包" }, answer = "pacman -Qdtq", distractors = ["pacman -Syy", "pacman -Sc"] },
+    { prompt = { pl = "Sprawdź, który pakiet jest właścicielem pliku", en = "Find which package owns a file", de = "Herausfinden, zu welchem Paket eine Datei gehört", es = "Ver qué paquete es propietario de un archivo", fr = "Trouver quel paquet possède un fichier", it = "Scopri a quale pacchetto appartiene un file", ja = "ファイルを所有するパッケージを調べる", ru = "Узнать, какому пакету принадлежит файл", zh_CN = "查找文件所属的软件包" }, answer = "pacman -Qo", distractors = ["pacman -Qe", "pacman -Ss"] },
+    { prompt = { pl = "Wylistuj pakiety zainstalowane jawnie", en = "List explicitly installed packages", de = "Explizit installierte Pakete auflisten", es = "Listar paquetes instalados explícitamente", fr = "Lister les paquets installés explicitement", it = "Elenca i pacchetti installati esplicitamente", ja = "明示的にインストールされたパッケージを一覧表示", ru = "Показать явно установленные пакеты", zh_CN = "列出显式安装的软件包" }, answer = "pacman -Qe", distractors = ["pacman -Qd", "pacman -Qm"] },
+    { prompt = { pl = "Wyczyść cache pacmana (zostaw 2 wersje)", en = "Clean pacman cache (keep 2 versions)", de = "Pacman-Cache leeren (2 Versionen behalten)", es = "Limpiar caché de pacman (conservar 2 versiones)", fr = "Nettoyer le cache pacman (garder 2 versions)", it = "Pulisci cache di pacman (tieni 2 versioni)", ja = "Pacman キャッシュを清掃（2バージョン残す）", ru = "Очистить кэш pacman (оставить 2 версии)", zh_CN = "清理 pacman 缓存（保留 2 个版本）" }, answer = "paccache -rk2", distractors = ["pacman -Syu", "reflector --list"] },
+    { prompt = { pl = "Zaktualizuj wyłącznie pakiety z AUR (yay)", en = "Upgrade AUR packages only (yay)", de = "Nur AUR-Pakete aktualisieren (yay)", es = "Actualizar solo paquetes de AUR (yay)", fr = "Mettre à jour uniquement les paquets AUR (yay)", it = "Aggiorna solo i pacchetti AUR (yay)", ja = "AUR パッケージのみ更新 (yay)", ru = "Обновить только пакеты из AUR (yay)", zh_CN = "仅更新 AUR 软件包 (yay)" }, answer = "yay -Sua", distractors = ["yay -Yc", "pacman -Sy"] },
+    { prompt = { pl = "Zaktualizuj system i AUR używając paru", en = "Upgrade system and AUR using paru", de = "System und AUR mit paru aktualisieren", es = "Actualizar sistema y AUR usando paru", fr = "Mettre à jour le système et l'AUR avec paru", it = "Aggiorna sistema e AUR con paru", ja = "paru でシステムと AUR を更新", ru = "Обновить систему и AUR с помощью paru", zh_CN = "使用 paru 更新系统和 AUR" }, answer = "paru -Syu", distractors = ["paru -Rns", "paru -Qs"] },
+    { prompt = { pl = "Zbuduj i zainstaluj paczkę lokalnie z PKGBUILD", en = "Build and install a package from PKGBUILD", de = "Paket lokal aus PKGBUILD bauen und installieren", es = "Compilar e instalar un paquete desde PKGBUILD", fr = "Compiler et installer un paquet depuis PKGBUILD", it = "Compila e installa un pacchetto da PKGBUILD", ja = "PKGBUILD からパッケージをビルド＆インストール", ru = "Собрать и установить пакет из PKGBUILD", zh_CN = "从 PKGBUILD 构建并安装软件包" }, answer = "makepkg -si", distractors = ["make install", "pacman -S"] },
+    { prompt = { pl = "Przebuduj wszystkie obrazy initramfs", en = "Regenerate all initramfs presets", de = "Alle initramfs-Images neu erzeugen", es = "Regenerar todas las imágenes initramfs", fr = "Régénérer toutes les images initramfs", it = "Rigenera tutte le immagini initramfs", ja = "すべての initramfs イメージを再生成", ru = "Пересобрать все образы initramfs", zh_CN = "重新生成所有 initramfs 镜像" }, answer = "mkinitcpio -P", distractors = ["grub-install", "uname -r"] },
+    { prompt = { pl = "Wejdź w chroot zamontowanego systemu Arch", en = "Chroot into a mounted Arch system", de = "In ein gemountetes Arch-System chrooten", es = "Entrar en chroot de un sistema Arch montado", fr = "Entrer en chroot dans un système Arch monté", it = "Entra in chroot in un sistema Arch montato", ja = "マウント済み Arch システムに chroot する", ru = "Войти в chroot смонтированной системы Arch", zh_CN = "Chroot 进入已挂载的 Arch 系统" }, answer = "arch-chroot /mnt", distractors = ["mount /mnt", "su - root"] },
+    { prompt = { pl = "Zainstaluj bazę przy instalacji Archa", en = "Bootstrap base packages during install", de = "Basispakete bei der Arch-Installation installieren", es = "Instalar paquetes base durante la instalación", fr = "Installer les paquets de base lors de l'installation", it = "Installa i pacchetti base durante l'installazione", ja = "インストール時にベースパッケージを導入", ru = "Установить базовые пакеты при установке Arch", zh_CN = "安装 Arch 时引导基础软件包" }, answer = "pacstrap /mnt base", distractors = ["pacman -S base", "genfstab /mnt"] },
+    { prompt = { pl = "Wygeneruj plik fstab z UUID dla /mnt", en = "Generate fstab using UUIDs for /mnt", de = "fstab mit UUIDs für /mnt erzeugen", es = "Generar fstab usando UUIDs para /mnt", fr = "Générer fstab avec les UUID pour /mnt", it = "Genera fstab usando gli UUID per /mnt", ja = "/mnt 向けに UUID 付き fstab を生成", ru = "Сгенерировать fstab с UUID для /mnt", zh_CN = "使用 UUID 为 /mnt 生成 fstab" }, answer = "genfstab -U /mnt", distractors = ["blkid /mnt", "lsblk -f"] },
+    { prompt = { pl = "Pobierz 10 najnowszych mirrorów (reflector)", en = "Fetch 10 latest mirrors (reflector)", de = "Die 10 aktuellsten Mirrors abrufen (reflector)", es = "Obtener los 10 espejos más recientes (reflector)", fr = "Récupérer les 10 miroirs les plus récents (reflector)", it = "Ottieni i 10 mirror più recenti (reflector)", ja = "最新ミラー10件を取得 (reflector)", ru = "Получить 10 свежих зеркал (reflector)", zh_CN = "获取最新的 10 个镜像源 (reflector)" }, answer = "reflector --latest 10", distractors = ["pacman -Syy", "ping archlinux.org"] },
+    { prompt = { pl = "Włącz i od razu uruchom usługę systemd", en = "Enable and start a systemd service now", de = "systemd-Dienst aktivieren und sofort starten", es = "Habilitar e iniciar un servicio systemd ahora", fr = "Activer et démarrer un service systemd immédiatement", it = "Abilita e avvia subito un servizio systemd", ja = "systemd サービスを有効化して今すぐ起動", ru = "Включить и сразу запустить службу systemd", zh_CN = "启用并立即启动 systemd 服务" }, answer = "systemctl enable --now", distractors = ["systemctl status", "systemctl mask"] },
+    { prompt = { pl = "Pokaż błędy z bieżącego rozruchu (journald)", en = "Show errors from the current boot (journald)", de = "Fehler des aktuellen Systemstarts anzeigen (journald)", es = "Mostrar errores del arranque actual (journald)", fr = "Afficher les erreurs du démarrage actuel (journald)", it = "Mostra gli errori dell'avvio corrente (journald)", ja = "今回の起動時のエラーを表示 (journald)", ru = "Показать ошибки текущей загрузки (journald)", zh_CN = "显示本次启动的错误日志 (journald)" }, answer = "journalctl -p err -b", distractors = ["dmesg -c", "systemctl --failed"] },
+    { prompt = { pl = "Załaduj oficjalne klucze PGP Arch Linux", en = "Populate official Arch Linux PGP keys", de = "Offizielle Arch-Linux-PGP-Schlüssel laden", es = "Cargar las claves PGP oficiales de Arch Linux", fr = "Charger les clés PGP officielles d'Arch Linux", it = "Popola le chiavi PGP ufficiali di Arch Linux", ja = "公式 Arch Linux PGP キーを初期化", ru = "Загрузить официальные PGP-ключи Arch Linux", zh_CN = "初始化官方 Arch Linux PGP 密钥" }, answer = "pacman-key --populate", distractors = ["gpg --import", "pacman -Sy"] },
+    { prompt = { pl = "Bezpiecznie sprawdź dostępne aktualizacje", en = "Safely check for pending updates", de = "Sicher nach ausstehenden Updates suchen", es = "Comprobar actualizaciones pendientes de forma segura", fr = "Vérifier en toute sécurité les mises à jour disponibles", it = "Controlla in sicurezza gli aggiornamenti disponibili", ja = "利用可能なアップデートを安全に確認", ru = "Безопасно проверить доступные обновления", zh_CN = "安全检查待安装的更新" }, answer = "checkupdates", distractors = ["pacman -Sy", "uname -a"] },
+    { prompt = { pl = "Pokaż info o systemie (\"I use Arch, btw\")", en = "Display system info (\"I use Arch, btw\")", de = "Systeminfos anzeigen (\"I use Arch, btw\")", es = "Mostrar info del sistema (\"I use Arch, btw\")", fr = "Afficher les infos système (\"I use Arch, btw\")", it = "Mostra info di sistema (\"I use Arch, btw\")", ja = "システム情報を表示 (\"I use Arch, btw\")", ru = "Показать инфо о системе (\"I use Arch, btw\")", zh_CN = "显示系统信息 (\"I use Arch, btw\")" }, answer = "fastfetch", distractors = ["lsmod", "hostnamectl"] },
 ]
 
 # --- Gameplay Hooks (Toys, Head Rub, Pomodoro) ---

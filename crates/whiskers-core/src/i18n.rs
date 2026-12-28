@@ -41,7 +41,7 @@ impl Language {
             .split('.')
             .next()
             .unwrap_or(without_modifier);
-        let normalized = without_codeset.trim().to_ascii_lowercase();
+        let normalized = without_codeset.trim().to_lowercase();
         if normalized.is_empty() || normalized == "c" || normalized == "posix" {
             return None;
         }

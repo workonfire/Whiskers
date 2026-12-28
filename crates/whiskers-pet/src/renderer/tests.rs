@@ -118,6 +118,7 @@ fn switching_to_non_square_sprite_character_resizes_and_uses_fallbacks() {
                 name: "Pixel Buddy".into(),
                 name_pl: None,
                 name_en: None,
+                names: Default::default(),
                 category: None,
                 category_pl: None,
                 category_en: None,
@@ -151,6 +152,7 @@ fn switching_to_non_square_sprite_character_resizes_and_uses_fallbacks() {
                     name: "Default".into(),
                     name_pl: None,
                     name_en: None,
+                    names: Default::default(),
                     author: "test".into(),
                     version: "0.1.0".into(),
                 },
@@ -651,5 +653,27 @@ fn renders_gentoo_wardrobe_outfits_accessories_and_colors() {
         f.color_variant = "starlight_gold".into();
         renderer.render(&f);
         assert!(!renderer.compute_input_rects().is_empty());
+    }
+}
+
+#[test]
+fn cjk_and_cyrillic_need_bubbles_render_cleanly() {
+    use whiskers_core::LocalizedText;
+
+    let mut renderer = PetRenderer::new(1.0, ResolvedCharacter::builtin_default());
+    for (code, label) in [("ja", "ごはん！"), ("zh_CN", "想吃东西！"), ("ru", "Кушать!")] {
+        let lang = Language::from_code(code).unwrap();
+        renderer.set_language(lang);
+        let mut frame = sample_frame(PetState::Idle);
+        frame.bubble = Some(BubbleKind::NeedAlert {
+            need_id: "hunger".into(),
+            text: LocalizedText::plain(label),
+            color_rgb: [0xFF, 0xA3, 0x48],
+        });
+        renderer.render(&frame);
+        assert!(
+            !renderer.compute_input_rects().is_empty(),
+            "bubble for {code} ({label}) should render visible pixels"
+        );
     }
 }

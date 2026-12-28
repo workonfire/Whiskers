@@ -279,6 +279,7 @@ id = "none"
 name = "Default (No Outfit)"
 name_pl = "Domyślny (Bez ubranka)"
 name_en = "Default (No Outfit)"
+names = { de = "Standard (Kein Outfit)", es = "Predeterminado (Sin atuendo)", fr = "Par défaut (Sans tenue)", it = "Predefinito (Nessun abito)", ja = "デフォルト（衣装なし）", ru = "По умолчанию (Без наряда)", zh_CN = "默认（无服装）" }
 price = 0
 
 [[wardrobe.outfits]]
@@ -286,6 +287,7 @@ id = "sweater"
 name = "Cozy Sweater"
 name_pl = "Ciepły Sweterek"
 name_en = "Cozy Sweater"
+names = { de = "Kuscheliger Pullover", es = "Suéter Acogedor", fr = "Pull Douillet", it = "Maglione Accogliente", ja = "あったかセーター", ru = "Уютный свитер", zh_CN = "温暖毛衣" }
 price = 300
 mode = "overlay"
 dir = "wardrobe/outfits/sweater"
@@ -295,6 +297,7 @@ id = "raincoat"
 name = "Yellow Raincoat"
 name_pl = "Żółty Płaszczyk"
 name_en = "Yellow Raincoat"
+names = { de = "Gelber Regenmantel", es = "Impermeable Amarillo", fr = "Imperméable Jaune", it = "Impermeabile Giallo", ja = "黄色いレインコート", ru = "Жёлтый дождевик", zh_CN = "黄色雨衣" }
 price = 480
 mode = "overlay"
 dir = "wardrobe/outfits/raincoat"
@@ -304,6 +307,7 @@ id = "pajamas"
 name = "Starry Pajamas"
 name_pl = "Piżamka w Gwiazdki"
 name_en = "Starry Pajamas"
+names = { de = "Sternenpyjama", es = "Pijama Estrellado", fr = "Pyjama Étoilé", it = "Pigiama Stellato", ja = "星空パジャマ", ru = "Звёздная пижама", zh_CN = "星空睡衣" }
 price = 650
 mode = "overlay"
 dir = "wardrobe/outfits/pajamas"
@@ -313,6 +317,7 @@ id = "rainbow_cape"
 name = "Rainbow Cape"
 name_pl = "Tęczowa Pelerynka"
 name_en = "Rainbow Cape"
+names = { de = "Regenbogen-Umhang", es = "Capa Arcoíris", fr = "Cape Arc-en-ciel", it = "Mantello Arcobaleno", ja = "レインボーマント", ru = "Радужный плащ", zh_CN = "彩虹斗篷" }
 price = 1150
 tier = "rainbow"
 mode = "overlay"
@@ -323,6 +328,7 @@ id = "cape"
 name = "Starlight Cape"
 name_pl = "Gwiezdna Pelerynka"
 name_en = "Starlight Cape"
+names = { de = "Sternenlicht-Umhang", es = "Capa Luz de Estrellas", fr = "Cape Étoilée", it = "Mantello Stellare", ja = "星明かりのマント", ru = "Звёздный плащ", zh_CN = "星光斗篷" }
 price = 1600
 tier = "shiny"
 mode = "overlay"
@@ -333,6 +339,7 @@ id = "royal_cape"
 name = "Royal Gold Cape"
 name_pl = "Królewska Peleryna"
 name_en = "Royal Gold Cape"
+names = { de = "Königlicher Goldumhang", es = "Capa Real Dorada", fr = "Cape Royale Dorée", it = "Mantello Reale Dorato", ja = "ロイヤルゴールドマント", ru = "Королевский золотой плащ", zh_CN = "皇家金丝斗篷" }
 price = 2200
 tier = "shiny"
 mode = "overlay"
@@ -343,6 +350,7 @@ id = "none"
 name = "No Accessory"
 name_pl = "Brak akcesorium"
 name_en = "No Accessory"
+names = { de = "Kein Accessoire", es = "Sin accesorio", fr = "Aucun accessoire", it = "Nessun accessorio", ja = "アクセサリーなし", ru = "Без аксессуара", zh_CN = "无配饰" }
 price = 0
 
 [[wardrobe.accessories]]
@@ -350,6 +358,7 @@ id = "leaf"
 name = "Sprout Leaf"
 name_pl = "Zielony Listek"
 name_en = "Sprout Leaf"
+names = { de = "Grünes Blättchen", es = "Hojita Verde", fr = "Jeune Feuille", it = "Fogliolina Verde", ja = "若葉", ru = "Зелёный листик", zh_CN = "小嫩叶" }
 price = 150
 anchor = "crown"
 sprite = "wardrobe/accessories/leaf.svg"
@@ -359,6 +368,7 @@ id = "bell"
 name = "Collar Bell"
 name_pl = "Dzwoneczek na szyję"
 name_en = "Collar Bell"
+names = { de = "Halsband-Glöckchen", es = "Cascabel de Collar", fr = "Grelot de Collier", it = "Campanellino da Collare", ja = "首輪の鈴", ru = "Колокольчик на ошейник", zh_CN = "项圈铃铛" }
 price = 220
 anchor = "neck"
 sprite = "wardrobe/accessories/bell.svg"
@@ -368,6 +378,7 @@ id = "bowtie"
 name = "Dapper Bowtie"
 name_pl = "Elegancka Muszka"
 name_en = "Dapper Bowtie"
+names = { de = "Schicke Fliege", es = "Pajarita Elegante", fr = "Nœud Papillon Chic", it = "Papillon Elegante", ja = "おしゃれ蝶ネクタイ", ru = "Элегантная бабочка", zh_CN = "精致领结" }
 price = 320
 anchor = "neck"
 sprite = "wardrobe/accessories/bowtie.svg"
@@ -377,6 +388,7 @@ id = "ribbon"
 name = "Ear Ribbon"
 name_pl = "Kokardka przy uszku"
 name_en = "Ear Ribbon"
+names = { de = "Ohr-Schleife", es = "Lazo en la Oreja", fr = "Ruban d'Oreille", it = "Fiocco sull'Orecchio", ja = "耳リボン", ru = "Бантик на ушко", zh_CN = "耳边蝴蝶结" }
 price = 380
 anchor = "ear"
 sprite = "wardrobe/accessories/ribbon.svg"
@@ -386,6 +398,7 @@ id = "glasses"
 name = "Round Glasses"
 name_pl = "Okrągłe Okulary"
 name_en = "Round Glasses"
+names = { de = "Runde Brille", es = "Gafas Redondas", fr = "Lunettes Rondes", it = "Occhiali Rotondi", ja = "丸メガネ", ru = "Круглые очки", zh_CN = "圆框眼镜" }
 price = 420
 anchor = "head"
 hidden_animations = ["focus", "compiling"]
@@ -396,6 +409,7 @@ id = "rainbow_scarf"
 name = "Rainbow Scarf"
 name_pl = "Tęczowy Szalik"
 name_en = "Rainbow Scarf"
+names = { de = "Regenbogen-Schal", es = "Bufanda Arcoíris", fr = "Écharpe Arc-en-ciel", it = "Sciarpa Arcobaleno", ja = "レインボーマフラー", ru = "Радужный шарф", zh_CN = "彩虹围巾" }
 price = 950
 tier = "rainbow"
 anchor = "neck"
@@ -406,6 +420,7 @@ id = "crown"
 name = "Mini Crown"
 name_pl = "Mini Korona"
 name_en = "Mini Crown"
+names = { de = "Mini-Krone", es = "Mini Corona", fr = "Mini Couronne", it = "Mini Corona", ja = "ミニ王冠", ru = "Мини-корона", zh_CN = "迷你皇冠" }
 price = 1650
 tier = "shiny"
 anchor = "crown"
@@ -416,6 +431,7 @@ id = "star_halo"
 name = "Starlight Halo"
 name_pl = "Gwiezdna Aureola"
 name_en = "Starlight Halo"
+names = { de = "Sternenlicht-Heiligenschein", es = "Aureola Estelar", fr = "Auréole Étoilée", it = "Aureola Stellare", ja = "星明かりのヘイロー", ru = "Звёздный нимб", zh_CN = "星光光环" }
 price = 2100
 tier = "shiny"
 anchor = "crown"
@@ -426,6 +442,7 @@ id = "default"
 name = "Gentoo Purple (Default)"
 name_pl = "Gentoo Purple (Domyślny)"
 name_en = "Gentoo Purple (Default)"
+names = { de = "Gentoo-Violett (Standard)", es = "Púrpura Gentoo (Predeterminado)", fr = "Violet Gentoo (Par défaut)", it = "Viola Gentoo (Predefinito)", ja = "Gentoo パープル（デフォルト）", ru = "Фиолетовый Gentoo (По умолчанию)", zh_CN = "Gentoo 紫（默认）" }
 price = 0
 
 [[wardrobe.colors]]
@@ -433,6 +450,7 @@ id = "midnight"
 name = "Midnight Navy"
 name_pl = "Nocny Granat"
 name_en = "Midnight Navy"
+names = { de = "Mitternachtsblau", es = "Azul Medianoche", fr = "Bleu Nuit", it = "Blu Notte", ja = "ミッドナイトネイビー", ru = "Полуночный синий", zh_CN = "午夜藏蓝" }
 price = 200
 [wardrobe.colors.remap]
 "#2E254B" = "#121A3B"
@@ -451,6 +469,7 @@ id = "arch_cyan"
 name = "Frost Cyan"
 name_pl = "Mroźny Błękit"
 name_en = "Frost Cyan"
+names = { de = "Eis-Cyan", es = "Cian Helado", fr = "Cyan Givré", it = "Ciano Glaciale", ja = "フロストシアン", ru = "Морозный циан", zh_CN = "冰霜青" }
 price = 250
 [wardrobe.colors.remap]
 "#2E254B" = "#12384F"
@@ -469,6 +488,7 @@ id = "mint"
 name = "Portage Mint"
 name_pl = "Miętowy Portage"
 name_en = "Portage Mint"
+names = { de = "Portage-Minze", es = "Menta Portage", fr = "Menthe Portage", it = "Menta Portage", ja = "Portage ミント", ru = "Мятный Portage", zh_CN = "Portage 薄荷绿" }
 price = 350
 [wardrobe.colors.remap]
 "#2E254B" = "#123D30"
@@ -487,6 +507,7 @@ id = "sakura"
 name = "Sakura Pink"
 name_pl = "Sakura Róż"
 name_en = "Sakura Pink"
+names = { de = "Sakura-Rosa", es = "Rosa Sakura", fr = "Rose Sakura", it = "Rosa Sakura", ja = "桜ピンク", ru = "Розовый Сакура", zh_CN = "樱花粉" }
 price = 550
 [wardrobe.colors.remap]
 "#2E254B" = "#4A1B34"
@@ -505,6 +526,7 @@ id = "prism_rainbow"
 name = "Rainbow Prism"
 name_pl = "Tęczowy Pryzmat"
 name_en = "Rainbow Prism"
+names = { de = "Regenbogenprisma", es = "Prisma Arcoíris", fr = "Prisme Arc-en-ciel", it = "Prisma Arcobaleno", ja = "レインボープリズム", ru = "Радужная призма", zh_CN = "彩虹棱镜" }
 price = 950
 tier = "rainbow"
 [wardrobe.colors.remap]
@@ -524,6 +546,7 @@ id = "starlight_gold"
 name = "Starlight Gold"
 name_pl = "Błyszczące Złoto"
 name_en = "Starlight Gold"
+names = { de = "Sternenlicht-Gold", es = "Oro Estelar", fr = "Or Étoilé", it = "Oro Stellare", ja = "スターライトゴールド", ru = "Звёздное золото", zh_CN = "星光金" }
 price = 1850
 tier = "shiny"
 [wardrobe.colors.remap]
@@ -553,7 +576,7 @@ minigame_fail = "sounds/minigame_fail.wav"
 
 [[needs]]
 id = "world"
-name = { pl = "Świat (@world)", en = "@world Freshness" }
+name = { pl = "Świat (@world)", en = "@world Freshness", de = "@world-Aktualität", es = "Actualización @world", fr = "Fraîcheur @world", it = "Aggiornamento @world", ja = "@world 最新度", ru = "Актуальность @world", zh_CN = "@world 新鲜度" }
 short_name = "@world"
 icon = "icons/portage.svg"
 gtk_icon = "software-update-available-symbolic"
@@ -568,13 +591,13 @@ offline_min_floor = 16.0
 warn_below = 30.0
 sulk_below = 16.0
 bubble = "emerge @world!"
-status_high = { pl = "Świeżo skompilowany!", en = "Freshly compiled!" }
-status_mid = { pl = "Czekają nowe ebuildy", en = "New ebuilds waiting" }
-status_low = { pl = "Pora na emerge -auDN @world!", en = "Time for emerge -auDN @world!" }
+status_high = { pl = "Świeżo skompilowany!", en = "Freshly compiled!", de = "Frisch kompiliert!", es = "¡Recién compilado!", fr = "Fraîchement compilé !", it = "Appena compilato!", ja = "コンパイルしたて！", ru = "Свежесобранный!", zh_CN = "刚刚编译完成！" }
+status_mid = { pl = "Czekają nowe ebuildy", en = "New ebuilds waiting", de = "Neue Ebuilds warten", es = "Nuevos ebuilds esperando", fr = "De nouveaux ebuilds attendent", it = "Nuovi ebuild in attesa", ja = "新しい ebuild が待機中", ru = "Ждут новые ebuild'ы", zh_CN = "有新的 ebuild 待编译" }
+status_low = { pl = "Pora na emerge -auDN @world!", en = "Time for emerge -auDN @world!", de = "Zeit für emerge -auDN @world!", es = "¡Hora de emerge -auDN @world!", fr = "Il est temps de lancer emerge -auDN @world !", it = "È ora di emerge -auDN @world!", ja = "emerge -auDN @world の時間！", ru = "Пора на emerge -auDN @world!", zh_CN = "该跑 emerge -auDN @world 了！" }
 
 [[needs]]
 id = "thermals"
-name = { pl = "Chłodzenie CPU", en = "CPU Thermals" }
+name = { pl = "Chłodzenie CPU", en = "CPU Thermals", de = "CPU-Kühlung", es = "Temperatura CPU", fr = "Refroidissement CPU", it = "Temperature CPU", ja = "CPU 冷却", ru = "Охлаждение CPU", zh_CN = "CPU 散热" }
 short_name = { pl = "CPU °C", en = "CPU °C" }
 icon = "icons/thermals.svg"
 gtk_icon = "weather-snow-symbolic"
@@ -588,14 +611,14 @@ offline_decay_per_sec = 0.004
 offline_min_floor = 18.0
 warn_below = 30.0
 sulk_below = 15.0
-bubble = { pl = "Gorący CPU! 95°C!", en = "CPU toasty! 95°C!" }
-status_high = { pl = "Chłodne 38°C", en = "Chill 38°C" }
-status_mid = { pl = "Wentylatory szumią", en = "Fans spinning up" }
-status_low = { pl = "Throttling! Schłodź CPU!", en = "Throttling! Cool the CPU!" }
+bubble = { pl = "Gorący CPU! 95°C!", en = "CPU toasty! 95°C!", de = "CPU heiß! 95°C!", es = "¡CPU ardiendo! 95°C!", fr = "CPU brûlant ! 95°C !", it = "CPU bollente! 95°C!", ja = "CPU が熱い！95°C！", ru = "CPU кипит! 95°C!", zh_CN = "CPU 烫手！95°C！" }
+status_high = { pl = "Chłodne 38°C", en = "Chill 38°C", de = "Kühle 38°C", es = "Fresquito a 38°C", fr = "Frais à 38°C", it = "Fresco a 38°C", ja = "ひんやり 38°C", ru = "Прохладные 38°C", zh_CN = "清凉 38°C" }
+status_mid = { pl = "Wentylatory szumią", en = "Fans spinning up", de = "Lüfter drehen auf", es = "Ventiladores acelerando", fr = "Les ventilateurs accélèrent", it = "Le ventole accelerano", ja = "ファンが回り始めた", ru = "Вентиляторы шумят", zh_CN = "风扇开始提速" }
+status_low = { pl = "Throttling! Schłodź CPU!", en = "Throttling! Cool the CPU!", de = "Throttling! CPU kühlen!", es = "¡Throttling! ¡Enfría la CPU!", fr = "Throttling ! Refroidissez le CPU !", it = "Throttling! Raffredda la CPU!", ja = "サーマルスロットリング！CPU を冷やして！", ru = "Троттлинг! Охлади CPU!", zh_CN = "过热降频了！快给 CPU 降温！" }
 
 [[needs]]
 id = "use_flags"
-name = { pl = "Flagi USE", en = "USE Flags" }
+name = { pl = "Flagi USE", en = "USE Flags", de = "USE-Flags", es = "Flags USE", fr = "Flags USE", it = "Flag USE", ja = "USE フラグ", ru = "Флаги USE", zh_CN = "USE 标记" }
 short_name = "USE"
 icon = "icons/use_flags.svg"
 gtk_icon = "preferences-system-symbolic"
@@ -608,14 +631,14 @@ focus_decay_scale = 0.5
 offline_decay_per_sec = 0.005
 offline_min_floor = 16.0
 warn_below = 30.0
-bubble = { pl = "Uporządkuj USE!", en = "Tidy USE flags!" }
-status_high = { pl = "Idealny make.conf!", en = "Pristine make.conf!" }
-status_mid = { pl = "Czas przejrzeć flagi USE", en = "Review USE flags soon" }
-status_low = { pl = "Bałagan w package.use!", en = "Messy package.use!" }
+bubble = { pl = "Uporządkuj USE!", en = "Tidy USE flags!", de = "USE-Flags aufräumen!", es = "¡Ordena las USE!", fr = "Rangez les flags USE !", it = "Sistema i flag USE!", ja = "USE フラグを整理して！", ru = "Приведи USE в порядок!", zh_CN = "整理 USE 标记！" }
+status_high = { pl = "Idealny make.conf!", en = "Pristine make.conf!", de = "Makellose make.conf!", es = "¡make.conf impecable!", fr = "make.conf impeccable !", it = "make.conf impeccabile!", ja = "完璧な make.conf！", ru = "Идеальный make.conf!", zh_CN = "完美的 make.conf！" }
+status_mid = { pl = "Czas przejrzeć flagi USE", en = "Review USE flags soon", de = "Bald USE-Flags prüfen", es = "Conviene revisar las flags USE", fr = "Pensez à revoir les flags USE", it = "Rivedi presto i flag USE", ja = "そろそろ USE フラグを見直そう", ru = "Пора пересмотреть флаги USE", zh_CN = "该检查一下 USE 标记了" }
+status_low = { pl = "Bałagan w package.use!", en = "Messy package.use!", de = "Chaos in package.use!", es = "¡Caos en package.use!", fr = "Bazar dans package.use !", it = "Caos in package.use!", ja = "package.use がごちゃごちゃ！", ru = "Бардак в package.use!", zh_CN = "package.use 一团乱！" }
 
 [[needs]]
 id = "zen"
-name = { pl = "Radość Kompilacji", en = "Compile Zen" }
+name = { pl = "Radość Kompilacji", en = "Compile Zen", de = "Kompilier-Zen", es = "Zen de Compilación", fr = "Zen de Compilation", it = "Zen di Compilazione", ja = "コンパイル禅", ru = "Дзен компиляции", zh_CN = "编译禅意" }
 short_name = "Zen"
 icon = "icons/handbook.svg"
 gtk_icon = "emote-love-symbolic"
@@ -631,28 +654,28 @@ warn_below = 30.0
 sulk_below = 18.0
 bubble = { pl = "Gentoo Handbook!", en = "Gentoo Handbook!" }
 status_high = { pl = "-O2 -march=native >ω<", en = "-O2 -march=native >ω<" }
-status_mid = { pl = "Chce trochę uwagi", en = "Could use some love" }
-status_low = { pl = "Zmęczony kompilacją!", en = "Compiler fatigue!" }
+status_mid = { pl = "Chce trochę uwagi", en = "Could use some love", de = "Braucht etwas Zuneigung", es = "Quiere un poco de cariño", fr = "Aimerait un peu d'attention", it = "Vuole un po' di affetto", ja = "少しかまってほしい", ru = "Хочет немного внимания", zh_CN = "想要一点关爱" }
+status_low = { pl = "Zmęczony kompilacją!", en = "Compiler fatigue!", de = "Kompilier-Müdigkeit!", es = "¡Fatiga de compilación!", fr = "Fatigue de compilation !", it = "Stanchezza da compilazione!", ja = "コンパイル疲れ！", ru = "Усталость от компиляции!", zh_CN = "编译疲劳啦！" }
 
 # --- Named Action Groups ---
 
 [[action_groups]]
 id = "portage_cmds"
-title = { pl = "Portage i kompilacja", en = "Portage & Compile" }
+title = { pl = "Portage i kompilacja", en = "Portage & Compile", de = "Portage & Kompilieren", es = "Portage y compilación", fr = "Portage et compilation", it = "Portage e compilazione", ja = "Portage とコンパイル", ru = "Portage и компиляция", zh_CN = "Portage 与编译" }
 style = "strip"
 show_in_quick_menu = true
 quick_menu_max_items = 4
 
 [[action_groups]]
 id = "care"
-title = { pl = "Opieka i chłodzenie", en = "Care & Cooling" }
+title = { pl = "Opieka i chłodzenie", en = "Care & Cooling", de = "Pflege & Kühlung", es = "Cuidados y refrigeración", fr = "Soins et refroidissement", it = "Cura e raffreddamento", ja = "お世話と冷却", ru = "Уход и охлаждение", zh_CN = "照料与散热" }
 style = "tiles"
 show_in_quick_menu = true
 quick_menu_max_items = 2
 
 [[action_groups]]
 id = "minigames"
-title = { pl = "Mini-gierki", en = "Mini-games" }
+title = { pl = "Mini-gierki", en = "Mini-games", de = "Minispiele", es = "Minijuegos", fr = "Mini-jeux", it = "Minigiochi", ja = "ミニゲーム", ru = "Мини-игры", zh_CN = "小游戏" }
 style = "tiles"
 show_in_quick_menu = true
 quick_menu_max_items = 4
@@ -666,7 +689,7 @@ mode = "instant"
 name = "emerge @world"
 short_name = "@world"
 subtitle = { pl = "++@world · -CPU °C", en = "++@world · -CPU °C" }
-tooltip = { pl = "Wirtualna kompilacja aktualizacji ze źródeł (-auDN @world)", en = "Virtual source build upgrade (-auDN @world)" }
+tooltip = { pl = "Wirtualna kompilacja aktualizacji ze źródeł (-auDN @world)", en = "Virtual source build upgrade (-auDN @world)", de = "Virtuelles Quellcode-Upgrade (-auDN @world)", es = "Actualización virtual desde fuentes (-auDN @world)", fr = "Mise à niveau virtuelle depuis les sources (-auDN @world)", it = "Aggiornamento virtuale da sorgenti (-auDN @world)", ja = "仮想ソースビルド更新 (-auDN @world)", ru = "Виртуальная сборка обновлений из исходников (-auDN @world)", zh_CN = "虚拟源码编译升级 (-auDN @world)" }
 icon = "icons/portage.svg"
 gtk_icon = "software-update-available-symbolic"
 emoji = "⚙️"
@@ -675,7 +698,7 @@ duration_secs = 2.8
 squash_y = 0.92
 animation = "compiling"
 fallback_animations = ["focus", "idle"]
-state_label = { pl = "Kompiluje @world...", en = "Compiling @world..." }
+state_label = { pl = "Kompiluje @world...", en = "Compiling @world...", de = "Kompiliert @world...", es = "Compilando @world...", fr = "Compilation de @world...", it = "Compilazione @world...", ja = "@world をコンパイル中...", ru = "Компилирует @world...", zh_CN = "正在编译 @world..." }
 sound = "emerge_compile"
 particle = "code"
 particle_color = "#B794F4"
@@ -693,7 +716,7 @@ mode = "instant"
 name = "emerge --sync"
 short_name = "--sync"
 subtitle = { pl = "+@world · +USE", en = "+@world · +USE" }
-tooltip = { pl = "Wirtualna synchronizacja drzewa Portage", en = "Virtual Portage tree sync" }
+tooltip = { pl = "Wirtualna synchronizacja drzewa Portage", en = "Virtual Portage tree sync", de = "Virtuelle Synchronisierung des Portage-Baums", es = "Sincronización virtual del árbol de Portage", fr = "Synchronisation virtuelle de l'arbre Portage", it = "Sincronizzazione virtuale dell'albero Portage", ja = "仮想 Portage ツリーの同期", ru = "Виртуальная синхронизация дерева Portage", zh_CN = "虚拟同步 Portage 仓库树" }
 icon = "icons/cflags.svg"
 gtk_icon = "emblem-synchronizing-symbolic"
 emoji = "🔄"
@@ -702,7 +725,7 @@ duration_secs = 2.4
 squash_y = 0.94
 animation = "focus"
 fallback_animations = ["idle"]
-state_label = { pl = "Synchronizuje Portage", en = "Syncing Portage tree" }
+state_label = { pl = "Synchronizuje Portage", en = "Syncing Portage tree", de = "Synchronisiert Portage", es = "Sincronizando Portage", fr = "Synchronisation de Portage", it = "Sincronizzazione Portage", ja = "Portage ツリーを同期中", ru = "Синхронизирует Portage", zh_CN = "正在同步 Portage 树" }
 sound = "use_toggle"
 particle = "badge"
 particle_color = "#6E56CF"
@@ -717,10 +740,10 @@ if_any_below = { world = 85.0, use_flags = 85.0 }
 id = "tune_use"
 group = "portage_cmds"
 mode = "instant"
-name = { pl = "Strojenie USE", en = "Tune USE Flags" }
+name = { pl = "Strojenie USE", en = "Tune USE Flags", de = "USE-Flags abstimmen", es = "Ajustar flags USE", fr = "Ajuster les flags USE", it = "Regola flag USE", ja = "USE フラグ調整", ru = "Настроить USE", zh_CN = "调整 USE 标记" }
 short_name = "USE"
-subtitle = { pl = "++flagi USE · +zen", en = "++USE flags · +zen" }
-tooltip = { pl = "Wirtualne dopasowanie flag USE w make.conf", en = "Virtual USE flag tuning in make.conf" }
+subtitle = { pl = "++flagi USE · +zen", en = "++USE flags · +zen", de = "++USE-Flags · +Zen", es = "++flags USE · +zen", fr = "++flags USE · +zen", it = "++flag USE · +zen", ja = "++USE フラグ · +禅", ru = "++флаги USE · +дзен", zh_CN = "++USE 标记 · +禅意" }
+tooltip = { pl = "Wirtualne dopasowanie flag USE w make.conf", en = "Virtual USE flag tuning in make.conf", de = "Virtuelle Abstimmung der USE-Flags in make.conf", es = "Ajuste virtual de flags USE en make.conf", fr = "Réglage virtuel des flags USE dans make.conf", it = "Ottimizzazione virtuale dei flag USE in make.conf", ja = "make.conf の仮想 USE フラグ最適化", ru = "Виртуальная настройка флагов USE в make.conf", zh_CN = "在 make.conf 中虚拟微调 USE 标记" }
 icon = "icons/use_flags.svg"
 gtk_icon = "preferences-system-symbolic"
 emoji = "🎛️"
@@ -729,7 +752,7 @@ duration_secs = 2.4
 squash_y = 0.91
 animation = "eat"
 fallback_animations = ["idle"]
-state_label = { pl = "Stroi flagi USE", en = "Tuning USE flags" }
+state_label = { pl = "Stroi flagi USE", en = "Tuning USE flags", de = "Stimmt USE-Flags ab", es = "Ajustando flags USE", fr = "Réglage des flags USE", it = "Regolazione flag USE", ja = "USE フラグを調整中", ru = "Настраивает флаги USE", zh_CN = "正在微调 USE 标记" }
 sound = "use_toggle"
 particle = "sparkle"
 particle_color = "#B794F4"
@@ -747,7 +770,7 @@ mode = "instant"
 name = "emerge --depclean"
 short_name = "Clean"
 subtitle = { pl = "+USE · +CPU °C", en = "+USE · +CPU °C" }
-tooltip = { pl = "Wirtualne czyszczenie zbędnych zależności", en = "Virtual cleanup of unused dependencies" }
+tooltip = { pl = "Wirtualne czyszczenie zbędnych zależności", en = "Virtual cleanup of unused dependencies", de = "Virtuelle Bereinigung ungenutzter Abhängigkeiten", es = "Limpieza virtual de dependencias sin usar", fr = "Nettoyage virtuel des dépendances inutilisées", it = "Pulizia virtuale delle dipendenze inutilizzate", ja = "不要な依存関係の仮想クリーンアップ", ru = "Виртуальная очистка ненужных зависимостей", zh_CN = "虚拟清理未使用的依赖项" }
 icon = "icons/depclean.svg"
 gtk_icon = "user-trash-symbolic"
 emoji = "🧹"
@@ -756,7 +779,7 @@ duration_secs = 2.3
 squash_y = 0.93
 animation = "groom"
 fallback_animations = ["idle"]
-state_label = { pl = "Sprząta (--depclean)", en = "Cleaning (--depclean)" }
+state_label = { pl = "Sprząta (--depclean)", en = "Cleaning (--depclean)", de = "Räumt auf (--depclean)", es = "Limpiando (--depclean)", fr = "Nettoyage (--depclean)", it = "Pulizia (--depclean)", ja = "クリーンアップ中 (--depclean)", ru = "Чистит (--depclean)", zh_CN = "正在清理 (--depclean)" }
 sound = "depclean"
 particle = "sparkle"
 particle_color = "#FFD44A"
@@ -773,9 +796,9 @@ if_any_below = { use_flags = 85.0, thermals = 85.0 }
 id = "pet_gentoo"
 group = "care"
 mode = "instant"
-name = { pl = "Pogłaszcz Gentoo", en = "Pet Gentoo" }
-short_name = { pl = "Głaszcz", en = "Pet" }
-subtitle = { pl = "+radość kompilacji", en = "+compile zen" }
+name = { pl = "Pogłaszcz Gentoo", en = "Pet Gentoo", de = "Gentoo streicheln", es = "Acariciar a Gentoo", fr = "Caresser Gentoo", it = "Accarezza Gentoo", ja = "Gentoo をなでる", ru = "Погладить Gentoo", zh_CN = "抚摸 Gentoo" }
+short_name = { pl = "Głaszcz", en = "Pet", de = "Streicheln", es = "Mimos", fr = "Caresser", it = "Coccola", ja = "なでる", ru = "Гладить", zh_CN = "摸摸" }
+subtitle = { pl = "+radość kompilacji", en = "+compile zen", de = "+Kompilier-Zen", es = "+zen de compilación", fr = "+zen de compilation", it = "+zen di compilazione", ja = "+コンパイル禅", ru = "+дзен компиляции", zh_CN = "+编译禅意" }
 icon = "heart"
 gtk_icon = "emote-love-symbolic"
 emoji = "💜"
@@ -784,7 +807,7 @@ duration_secs = 1.9
 squash_y = 0.91
 animation = "petted"
 fallback_animations = ["idle"]
-state_label = { pl = "Mruczy jak GCC (>ω<)", en = "Purring like GCC (>ω<)" }
+state_label = { pl = "Mruczy jak GCC (>ω<)", en = "Purring like GCC (>ω<)", de = "Schnurrt wie GCC (>ω<)", es = "Ronroneando como GCC (>ω<)", fr = "Ronronne comme GCC (>ω<)", it = "Fa le fusa come GCC (>ω<)", ja = "GCC みたいにゴロゴロ (>ω<)", ru = "Мурлычет как GCC (>ω<)", zh_CN = "像 GCC 一样呼噜呼噜 (>ω<)" }
 sound = "happy"
 particle = "hearts"
 effects = { zen = 8.0 }
@@ -796,12 +819,12 @@ cooldown_secs = 15.0
 id = "cool_cpu"
 group = "care"
 mode = "toggle_state"
-name = { pl = "Chłodzenie CPU", en = "Cool CPU" }
-short_name = { pl = "Chłódź", en = "Cool" }
-active_name = { pl = "Wyłącz wiatrak", en = "Stop Fan" }
-active_short_name = { pl = "Stop", en = "Stop" }
-subtitle = { pl = "++CPU °C · relaks", en = "++CPU °C · chill" }
-active_subtitle = { pl = "Chłodzi procesor", en = "Cooling CPU" }
+name = { pl = "Chłodzenie CPU", en = "Cool CPU", de = "CPU kühlen", es = "Enfriar CPU", fr = "Refroidir le CPU", it = "Raffredda CPU", ja = "CPU を冷やす", ru = "Охладить CPU", zh_CN = "冷却 CPU" }
+short_name = { pl = "Chłódź", en = "Cool", de = "Kühlen", es = "Enfriar", fr = "Refroidir", it = "Raffredda", ja = "冷却", ru = "Охладить", zh_CN = "降温" }
+active_name = { pl = "Wyłącz wiatrak", en = "Stop Fan", de = "Lüfter aus", es = "Parar ventilador", fr = "Arrêter le ventilateur", it = "Ferma ventola", ja = "ファンを止める", ru = "Выключить кулер", zh_CN = "关闭风扇" }
+active_short_name = { pl = "Stop", en = "Stop", de = "Stopp", es = "Parar", fr = "Stop", it = "Stop", ja = "停止", ru = "Стоп", zh_CN = "停止" }
+subtitle = { pl = "++CPU °C · relaks", en = "++CPU °C · chill", de = "++CPU °C · Entspannung", es = "++CPU °C · relax", fr = "++CPU °C · détente", it = "++CPU °C · relax", ja = "++CPU °C · リラックス", ru = "++CPU °C · отдых", zh_CN = "++CPU °C · 放松" }
+active_subtitle = { pl = "Chłodzi procesor", en = "Cooling CPU", de = "Kühlt CPU", es = "Enfriando CPU", fr = "Refroidit le CPU", it = "Raffredda la CPU", ja = "CPU 冷却中", ru = "Охлаждает CPU", zh_CN = "正在冷却 CPU" }
 icon = "icons/thermals.svg"
 active_icon = "sun"
 gtk_icon = "weather-snow-symbolic"
@@ -812,7 +835,7 @@ animation = "cooling"
 fallback_animations = ["sleep", "sit", "idle"]
 exit_animation = "stretch"
 exit_duration_secs = 1.5
-state_label = { pl = "Chłodzi CPU (38°C)", en = "Cooling CPU (38°C)" }
+state_label = { pl = "Chłodzi CPU (38°C)", en = "Cooling CPU (38°C)", de = "Kühlt CPU (38°C)", es = "Enfriando CPU (38°C)", fr = "Refroidit le CPU (38°C)", it = "Raffredda CPU (38°C)", ja = "CPU 冷却中 (38°C)", ru = "Охлаждает CPU (38°C)", zh_CN = "正在冷却 CPU (38°C)" }
 sound = "cool_breeze"
 exit_sound = "happy"
 ambient_sound = "cool_breeze"
@@ -831,9 +854,9 @@ id = "mg_cflags"
 group = "minigames"
 mode = "minigame"
 minigame = "cflags_tune"
-name = { pl = "Strojenie CFLAGS", en = "CFLAGS Tuning" }
+name = { pl = "Strojenie CFLAGS", en = "CFLAGS Tuning", de = "CFLAGS-Tuning", es = "Ajuste de CFLAGS", fr = "Réglage CFLAGS", it = "Ottimizzazione CFLAGS", ja = "CFLAGS チューニング", ru = "Настройка CFLAGS", zh_CN = "CFLAGS 调优" }
 short_name = "CFLAGS"
-subtitle = { pl = "++USE · refleks", en = "++USE · timing" }
+subtitle = { pl = "++USE · refleks", en = "++USE · timing", de = "++USE · Timing", es = "++USE · reflejos", fr = "++USE · timing", it = "++USE · tempismo", ja = "++USE · タイミング", ru = "++USE · реакция", zh_CN = "++USE · 时机" }
 icon = "icons/cflags.svg"
 gtk_icon = "preferences-system-symbolic"
 emoji = "⚡"
@@ -844,7 +867,7 @@ id = "mg_depclean"
 group = "minigames"
 mode = "minigame"
 minigame = "masked_sweep"
-name = { pl = "Depclean Sweep", en = "Depclean Sweep" }
+name = { pl = "Depclean Sweep", en = "Depclean Sweep", de = "Depclean-Aufräumen", es = "Limpieza Depclean", fr = "Nettoyage Depclean", it = "Pulizia Depclean", ja = "Depclean 清掃", ru = "Чистка Depclean", zh_CN = "Depclean 大扫除" }
 short_name = "Depclean"
 subtitle = { pl = "++USE · ++CPU °C", en = "++USE · ++CPU °C" }
 icon = "icons/depclean.svg"
@@ -857,9 +880,9 @@ id = "mg_emerge_catch"
 group = "minigames"
 mode = "minigame"
 minigame = "ebuild_catch"
-name = { pl = "Łap Ebuildy", en = "Catch Ebuilds" }
-short_name = { pl = "Ebuildy", en = "Ebuilds" }
-subtitle = { pl = "++@world · zręczność", en = "++@world · arcade" }
+name = { pl = "Łap Ebuildy", en = "Catch Ebuilds", de = "Ebuilds fangen", es = "Atrapa Ebuilds", fr = "Attrape-Ebuilds", it = "Prendi gli Ebuild", ja = "Ebuild キャッチ", ru = "Лови Ebuild'ы", zh_CN = "接 Ebuild" }
+short_name = { pl = "Ebuildy", en = "Ebuilds", de = "Ebuilds", es = "Ebuilds", fr = "Ebuilds", it = "Ebuild", ja = "Ebuild", ru = "Ebuild", zh_CN = "Ebuild" }
+subtitle = { pl = "++@world · zręczność", en = "++@world · arcade", de = "++@world · Arcade", es = "++@world · arcade", fr = "++@world · arcade", it = "++@world · arcade", ja = "++@world · アーケード", ru = "++@world · аркада", zh_CN = "++@world · 街机" }
 icon = "icons/portage.svg"
 gtk_icon = "package-x-generic-symbolic"
 emoji = "⚙️"
@@ -870,9 +893,9 @@ id = "mg_gentoo_quiz"
 group = "minigames"
 mode = "minigame"
 minigame = "portage_quiz"
-name = { pl = "Sprint Portage", en = "Portage Sprint" }
+name = { pl = "Sprint Portage", en = "Portage Sprint", de = "Portage-Sprint", es = "Sprint de Portage", fr = "Sprint Portage", it = "Sprint Portage", ja = "Portage スプリント", ru = "Спринт Portage", zh_CN = "Portage 冲刺" }
 short_name = "Portage"
-subtitle = { pl = "++zen · komendy Gentoo", en = "++zen · Gentoo cmds" }
+subtitle = { pl = "++zen · komendy Gentoo", en = "++zen · Gentoo cmds", de = "++Zen · Gentoo-Befehle", es = "++zen · comandos Gentoo", fr = "++zen · commandes Gentoo", it = "++zen · comandi Gentoo", ja = "++禅 · Gentoo コマンド", ru = "++дзен · команды Gentoo", zh_CN = "++禅意 · Gentoo 命令" }
 icon = "terminal"
 gtk_icon = "utilities-terminal-symbolic"
 emoji = "⌨️"
@@ -883,8 +906,8 @@ cooldown_secs = 45.0
 [[minigames]]
 id = "cflags_tune"
 template = "timing_bar"
-title = { pl = "CFLAGS — Dostrój flagi kompilatora!", en = "CFLAGS — Tune Your Compiler Flags!" }
-instruction = { pl = "Zatrzymaj wskaźnik w strefie optymalnej, aby wykręcić idealny make.conf.", en = "Stop the marker inside the target zone to dial in the perfect make.conf." }
+title = { pl = "CFLAGS — Dostrój flagi kompilatora!", en = "CFLAGS — Tune Your Compiler Flags!", de = "CFLAGS — Optimiere deine Compiler-Flags!", es = "CFLAGS — ¡Ajusta tus flags de compilador!", fr = "CFLAGS — Réglez vos flags de compilation !", it = "CFLAGS — Ottimizza i flag del compilatore!", ja = "CFLAGS — コンパイラフラグを調整しよう！", ru = "CFLAGS — Настрой флаги компилятора!", zh_CN = "CFLAGS — 调优你的编译器参数！" }
+instruction = { pl = "Zatrzymaj wskaźnik w strefie optymalnej, aby wykręcić idealny make.conf.", en = "Stop the marker inside the target zone to dial in the perfect make.conf.", de = "Stoppe den Marker in der Zielzone für die perfekte make.conf.", es = "Detén el marcador en la zona objetivo para lograr el make.conf perfecto.", fr = "Arrêtez le curseur dans la zone cible pour obtenir un make.conf parfait.", it = "Ferma l'indicatore nella zona obiettivo per ottenere il make.conf perfetto.", ja = "マーカーをターゲットゾーンで止めて完璧な make.conf を仕上げよう。", ru = "Останови маркер в целевой зоне, чтобы получить идеальный make.conf.", zh_CN = "将指针停在目标区域内以调出完美的 make.conf。" }
 accent_color = "#6E56CF"
 min_effects = { use_flags = 8.0, zen = 2.0 }
 max_effects = { use_flags = 36.0, zen = 12.0 }
@@ -902,8 +925,8 @@ labels = ["-O2 -pipe", "-march=native", "-flto=auto", "MAKEOPTS=-j16"]
 [[minigames]]
 id = "masked_sweep"
 template = "whack_targets"
-title = { pl = "emerge --depclean — Czyść konflikty!", en = "emerge --depclean — Clear Conflicts!" }
-instruction = { pl = "Klikaj zamaskowane ebuildy i konflikty slotów, ale nie usuwaj stage3 ani make.conf!", en = "Clear masked ebuilds & slot conflicts, but protect stage3 and make.conf!" }
+title = { pl = "emerge --depclean — Czyść konflikty!", en = "emerge --depclean — Clear Conflicts!", de = "emerge --depclean — Konflikte bereinigen!", es = "emerge --depclean — ¡Limpia conflictos!", fr = "emerge --depclean — Nettoyez les conflits !", it = "emerge --depclean — Risolvi i conflitti!", ja = "emerge --depclean — 競合を解消しよう！", ru = "emerge --depclean — Очисти конфликты!", zh_CN = "emerge --depclean — 清除冲突！" }
+instruction = { pl = "Klikaj zamaskowane ebuildy i konflikty slotów, ale nie usuwaj stage3 ani make.conf!", en = "Clear masked ebuilds & slot conflicts, but protect stage3 and make.conf!", de = "Entferne maskierte Ebuilds und Slot-Konflikte, aber schütze stage3 und make.conf!", es = "Elimina ebuilds enmascarados y conflictos de slot, ¡pero protege stage3 y make.conf!", fr = "Éliminez les ebuilds masqués et les conflits de slots, mais protégez stage3 et make.conf !", it = "Elimina ebuild mascherati e conflitti di slot, ma proteggi stage3 e make.conf!", ja = "マスクされた ebuild やスロット競合を消して、stage3 と make.conf を守ろう！", ru = "Убирай замаскированные ebuild'ы и конфликты слотов, но береги stage3 и make.conf!", zh_CN = "清除被屏蔽的 ebuild 和插槽冲突，但要保护好 stage3 和 make.conf！" }
 accent_color = "#B794F4"
 min_effects = { use_flags = 8.0, thermals = 4.0 }
 max_effects = { use_flags = 30.0, thermals = 18.0, zen = 6.0 }
@@ -931,8 +954,8 @@ bad_items = [
 [[minigames]]
 id = "ebuild_catch"
 template = "catch_drop"
-title = { pl = "emerge @world — Łap Ebuildy!", en = "emerge @world — Catch Ebuilds!" }
-instruction = { pl = "Łap czyste pakiety i ebuildy Gentoo, a unikaj przegrzania CPU, OOM i konfliktów slotów!", en = "Catch fresh Gentoo packages & ebuilds and dodge CPU overheating, OOM, and slot conflicts!" }
+title = { pl = "emerge @world — Łap Ebuildy!", en = "emerge @world — Catch Ebuilds!", de = "emerge @world — Ebuilds fangen!", es = "emerge @world — ¡Atrapa Ebuilds!", fr = "emerge @world — Attrapez les Ebuilds !", it = "emerge @world — Prendi gli Ebuild!", ja = "emerge @world — Ebuild をキャッチ！", ru = "emerge @world — Лови Ebuild'ы!", zh_CN = "emerge @world — 接住 Ebuild！" }
+instruction = { pl = "Łap czyste pakiety i ebuildy Gentoo, a unikaj przegrzania CPU, OOM i konfliktów slotów!", en = "Catch fresh Gentoo packages & ebuilds and dodge CPU overheating, OOM, and slot conflicts!", de = "Fange frische Gentoo-Pakete & Ebuilds und weiche CPU-Überhitzung, OOM und Slot-Konflikten aus!", es = "¡Atrapa paquetes y ebuilds de Gentoo y esquiva el sobrecalentamiento, OOM y conflictos de slot!", fr = "Attrapez des paquets et ebuilds Gentoo tout frais et évitez la surchauffe CPU, les OOM et les conflits de slots !", it = "Prendi pacchetti ed ebuild Gentoo freschi ed evita surriscaldamento CPU, OOM e conflitti di slot!", ja = "新鮮な Gentoo パッケージと ebuild をキャッチして、CPU 過熱・OOM・スロット競合を避けよう！", ru = "Лови свежие пакеты и ebuild'ы Gentoo и избегай перегрева CPU, OOM и конфликтов слотов!", zh_CN = "接住最新的 Gentoo 软件包和 ebuild，避开 CPU 过热、OOM 和插槽冲突！" }
 accent_color = "#6E56CF"
 min_effects = { world = 8.0 }
 max_effects = { world = 34.0, zen = 8.0 }
@@ -985,8 +1008,8 @@ bad_items = [
 [[minigames]]
 id = "portage_quiz"
 template = "command_type"
-title = { pl = "Sprint Terminala Gentoo", en = "Gentoo Terminal Sprint" }
-instruction = { pl = "Wpisz lub wybierz właściwą komendę Gentoo / Portage (czysto wirtualny quiz!).", en = "Type or pick the right Gentoo / Portage command (purely virtual quiz!)." }
+title = { pl = "Sprint Terminala Gentoo", en = "Gentoo Terminal Sprint", de = "Gentoo Terminal-Sprint", es = "Sprint de Terminal Gentoo", fr = "Sprint Terminal Gentoo", it = "Sprint Terminale Gentoo", ja = "Gentoo ターミナルスプリント", ru = "Спринт терминала Gentoo", zh_CN = "Gentoo 终端冲刺" }
+instruction = { pl = "Wpisz lub wybierz właściwą komendę Gentoo / Portage (czysto wirtualny quiz!).", en = "Type or pick the right Gentoo / Portage command (purely virtual quiz!).", de = "Tippe oder wähle den richtigen Gentoo-/Portage-Befehl (rein virtuelles Quiz!).", es = "Escribe o elige el comando correcto de Gentoo / Portage (¡quiz puramente virtual!).", fr = "Tapez ou choisissez la bonne commande Gentoo / Portage (quiz purement virtuel !).", it = "Digita o scegli il comando Gentoo / Portage corretto (quiz puramente virtuale!).", ja = "正しい Gentoo / Portage コマンドを入力または選択しよう（仮想クイズ！）。", ru = "Введи или выбери правильную команду Gentoo / Portage (чисто виртуальная викторина!).", zh_CN = "输入或选择正确的 Gentoo / Portage 命令（纯虚拟问答！）。" }
 accent_color = "#6E56CF"
 min_effects = { zen = 8.0, world = 4.0 }
 max_effects = { zen = 30.0, world = 14.0 }
@@ -999,26 +1022,26 @@ mode = "type_or_choice"
 rounds = 5
 time_per_round_secs = 14.0
 prompts = [
-    { prompt = { pl = "Zsynchronizuj drzewo repozytorium Portage", en = "Sync the Portage repository tree" }, answer = "emerge --sync", distractors = ["emerge --info", "emerge --depclean"] },
-    { prompt = { pl = "Pełna aktualizacja @world (ask, update, deep, newuse)", en = "Full @world upgrade (ask, update, deep, newuse)" }, answer = "emerge -auDN @world", distractors = ["emerge --unmerge @world", "emerge --search @world"] },
-    { prompt = { pl = "Usuń zbędne zależności (depclean)", en = "Remove unused dependencies (depclean)" }, answer = "emerge --depclean", distractors = ["emerge --sync", "emerge --fetchonly"] },
-    { prompt = { pl = "Wyszukaj pakiet w drzewie Portage", en = "Search for a package in Portage" }, answer = "emerge --search", distractors = ["emerge --prune", "emerge --config"] },
-    { prompt = { pl = "Wyświetl dostępne profile Gentoo", en = "List available Gentoo profiles" }, answer = "eselect profile list", distractors = ["eselect news purge", "emerge --info"] },
-    { prompt = { pl = "Przeczytaj ogłoszenia (news) Gentoo", en = "Read Gentoo Portage news items" }, answer = "eselect news read", distractors = ["eselect kernel list", "dispatch-conf"] },
-    { prompt = { pl = "Wylistuj zainstalowane źródła kernela", en = "List installed kernel sources" }, answer = "eselect kernel list", distractors = ["uname -a", "genkernel --clean"] },
-    { prompt = { pl = "Zaktualizuj pliki konfiguracyjne (/etc)", en = "Interactively merge updated /etc config files" }, answer = "dispatch-conf", distractors = ["etc-clean", "emerge --sync"] },
-    { prompt = { pl = "Alternatywne narzędzie do łączenia zmian w /etc", en = "Classic tool for updating /etc config files" }, answer = "etc-update", distractors = ["env-update", "revdep-rebuild"] },
-    { prompt = { pl = "Odśwież zmienne środowiskowe po instalacji", en = "Regenerate environment variables after emerge" }, answer = "env-update", distractors = ["etc-update", "emerge --sync"] },
-    { prompt = { pl = "Przebuduj pakiety z uszkodzonymi bibliotekami", en = "Rebuild packages with broken shared libraries" }, answer = "revdep-rebuild", distractors = ["eclean-dist", "quickpkg"] },
-    { prompt = { pl = "Sprawdź flagi USE konkretnego pakietu (gentoolkit)", en = "Inspect USE flags of a package (gentoolkit)" }, answer = "equery uses", distractors = ["equery size", "emerge --info"] },
-    { prompt = { pl = "Sprawdź, do jakiego pakietu należy plik", en = "Find which package owns a file (gentoolkit)" }, answer = "equery belongs", distractors = ["equery files", "equery depends"] },
-    { prompt = { pl = "Wyczyść stare źródła distfiles", en = "Clean obsolete distfiles archives" }, answer = "eclean-dist -d", distractors = ["emerge --sync", "rm -rf /var/db"] },
-    { prompt = { pl = "Dodaj usługę do startu w OpenRC", en = "Add a service to an OpenRC runlevel" }, answer = "rc-update add", distractors = ["rc-status -a", "systemctl mask"] },
-    { prompt = { pl = "Sprawdź stan usług i runleveli OpenRC", en = "Show OpenRC services and runlevel status" }, answer = "rc-status", distractors = ["rc-update del", "openrc-shutdown"] },
-    { prompt = { pl = "Skompiluj i zainstaluj kernel przez genkernel", en = "Build kernel and initramfs with genkernel" }, answer = "genkernel all", distractors = ["make clean", "eselect kernel list"] },
-    { prompt = { pl = "Spakuj zainstalowany pakiet do binpkg", en = "Create a binary package from an installed one" }, answer = "quickpkg", distractors = ["emerge --depclean", "eix-sync"] },
-    { prompt = { pl = "Zaktualizuj indeks szybkiej wyszukiwarki eix", en = "Update the fast eix package search index" }, answer = "eix-update", distractors = ["eix-test-obsolete", "equery list"] },
-    { prompt = { pl = "Pokaż szczegóły środowiska i CFLAGS Portage", en = "Show Portage environment and CFLAGS info" }, answer = "emerge --info", distractors = ["emerge --version", "eselect profile list"] },
+    { prompt = { pl = "Zsynchronizuj drzewo repozytorium Portage", en = "Sync the Portage repository tree", de = "Portage-Repository-Baum synchronisieren", es = "Sincronizar el árbol del repositorio Portage", fr = "Synchroniser l'arbre du dépôt Portage", it = "Sincronizza l'albero del repository Portage", ja = "Portage リポジトリツリーを同期", ru = "Синхронизировать дерево репозитория Portage", zh_CN = "同步 Portage 仓库树" }, answer = "emerge --sync", distractors = ["emerge --info", "emerge --depclean"] },
+    { prompt = { pl = "Pełna aktualizacja @world (ask, update, deep, newuse)", en = "Full @world upgrade (ask, update, deep, newuse)", de = "Vollständiges @world-Upgrade (ask, update, deep, newuse)", es = "Actualización completa de @world (ask, update, deep, newuse)", fr = "Mise à niveau complète de @world (ask, update, deep, newuse)", it = "Aggiornamento completo di @world (ask, update, deep, newuse)", ja = "@world の完全アップグレード (ask, update, deep, newuse)", ru = "Полное обновление @world (ask, update, deep, newuse)", zh_CN = "完整升级 @world（ask, update, deep, newuse）" }, answer = "emerge -auDN @world", distractors = ["emerge --unmerge @world", "emerge --search @world"] },
+    { prompt = { pl = "Usuń zbędne zależności (depclean)", en = "Remove unused dependencies (depclean)", de = "Ungenutzte Abhängigkeiten entfernen (depclean)", es = "Eliminar dependencias no utilizadas (depclean)", fr = "Supprimer les dépendances inutilisées (depclean)", it = "Rimuovi le dipendenze inutilizzate (depclean)", ja = "不要な依存関係を削除 (depclean)", ru = "Удалить неиспользуемые зависимости (depclean)", zh_CN = "移除未使用的依赖项 (depclean)" }, answer = "emerge --depclean", distractors = ["emerge --sync", "emerge --fetchonly"] },
+    { prompt = { pl = "Wyszukaj pakiet w drzewie Portage", en = "Search for a package in Portage", de = "Nach einem Paket in Portage suchen", es = "Buscar un paquete en Portage", fr = "Rechercher un paquet dans Portage", it = "Cerca un pacchetto in Portage", ja = "Portage からパッケージを検索", ru = "Найти пакет в дереве Portage", zh_CN = "在 Portage 中搜索软件包" }, answer = "emerge --search", distractors = ["emerge --prune", "emerge --config"] },
+    { prompt = { pl = "Wyświetl dostępne profile Gentoo", en = "List available Gentoo profiles", de = "Verfügbare Gentoo-Profile auflisten", es = "Listar perfiles de Gentoo disponibles", fr = "Lister les profils Gentoo disponibles", it = "Elenca i profili Gentoo disponibili", ja = "利用可能な Gentoo プロファイルを一覧表示", ru = "Показать доступные профили Gentoo", zh_CN = "列出可用的 Gentoo 配置文件" }, answer = "eselect profile list", distractors = ["eselect news purge", "emerge --info"] },
+    { prompt = { pl = "Przeczytaj ogłoszenia (news) Gentoo", en = "Read Gentoo Portage news items", de = "Gentoo-Portage-Neuigkeiten lesen", es = "Leer las noticias de Gentoo Portage", fr = "Lire les actualités Gentoo Portage", it = "Leggi le notizie di Gentoo Portage", ja = "Gentoo Portage ニュースを読む", ru = "Прочитать новости Gentoo Portage", zh_CN = "阅读 Gentoo Portage 新闻" }, answer = "eselect news read", distractors = ["eselect kernel list", "dispatch-conf"] },
+    { prompt = { pl = "Wylistuj zainstalowane źródła kernela", en = "List installed kernel sources", de = "Installierte Kernel-Quellen auflisten", es = "Listar las fuentes del kernel instaladas", fr = "Lister les sources du noyau installées", it = "Elenca i sorgenti del kernel installati", ja = "インストール済みのカーネルソースを一覧表示", ru = "Показать установленные исходники ядра", zh_CN = "列出已安装的内核源码" }, answer = "eselect kernel list", distractors = ["uname -a", "genkernel --clean"] },
+    { prompt = { pl = "Zaktualizuj pliki konfiguracyjne (/etc)", en = "Interactively merge updated /etc config files", de = "Aktualisierte /etc-Konfigurationsdateien interaktiv zusammenführen", es = "Fusionar interactivamente archivos de configuración en /etc", fr = "Fusionner interactivement les fichiers de configuration /etc", it = "Unisci interattivamente i file di configurazione in /etc", ja = "更新された /etc 設定ファイルを対話的にマージ", ru = "Интерактивно объединить обновлённые конфиги в /etc", zh_CN = "交互式合并更新的 /etc 配置文件" }, answer = "dispatch-conf", distractors = ["etc-clean", "emerge --sync"] },
+    { prompt = { pl = "Alternatywne narzędzie do łączenia zmian w /etc", en = "Classic tool for updating /etc config files", de = "Klassisches Werkzeug zum Aktualisieren von /etc-Konfigs", es = "Herramienta clásica para actualizar configuraciones en /etc", fr = "Outil classique pour mettre à jour les fichiers /etc", it = "Strumento classico per aggiornare i file in /etc", ja = "/etc 設定ファイルを更新する定番ツール", ru = "Классическая утилита обновления конфигов /etc", zh_CN = "用于更新 /etc 配置文件的经典工具" }, answer = "etc-update", distractors = ["env-update", "revdep-rebuild"] },
+    { prompt = { pl = "Odśwież zmienne środowiskowe po instalacji", en = "Regenerate environment variables after emerge", de = "Umgebungsvariablen nach emerge neu generieren", es = "Regenerar variables de entorno después de emerge", fr = "Régénérer les variables d'environnement après emerge", it = "Rigenera le variabili d'ambiente dopo emerge", ja = "emerge 後に環境変数を再生成", ru = "Обновить переменные окружения после emerge", zh_CN = "在 emerge 后重新生成环境变量" }, answer = "env-update", distractors = ["etc-update", "emerge --sync"] },
+    { prompt = { pl = "Przebuduj pakiety z uszkodzonymi bibliotekami", en = "Rebuild packages with broken shared libraries", de = "Pakete mit defekten Bibliotheken neu bauen", es = "Recompilar paquetes con bibliotecas compartidas rotas", fr = "Recompiler les paquets aux bibliothèques partagées cassées", it = "Ricompila pacchetti con librerie condivise danneggiate", ja = "破損した共有ライブラリを持つパッケージを再ビルド", ru = "Пересобрать пакеты со сломанными библиотеками", zh_CN = "重新构建共享库损坏的软件包" }, answer = "revdep-rebuild", distractors = ["eclean-dist", "quickpkg"] },
+    { prompt = { pl = "Sprawdź flagi USE konkretnego pakietu (gentoolkit)", en = "Inspect USE flags of a package (gentoolkit)", de = "USE-Flags eines Pakets prüfen (gentoolkit)", es = "Inspeccionar flags USE de un paquete (gentoolkit)", fr = "Inspecter les flags USE d'un paquet (gentoolkit)", it = "Ispeziona i flag USE di un pacchetto (gentoolkit)", ja = "パッケージの USE フラグを確認 (gentoolkit)", ru = "Проверить флаги USE пакета (gentoolkit)", zh_CN = "查看软件包的 USE 标记 (gentoolkit)" }, answer = "equery uses", distractors = ["equery size", "emerge --info"] },
+    { prompt = { pl = "Sprawdź, do jakiego pakietu należy plik", en = "Find which package owns a file (gentoolkit)", de = "Herausfinden, welches Paket eine Datei besitzt (gentoolkit)", es = "Ver a qué paquete pertenece un archivo (gentoolkit)", fr = "Trouver quel paquet possède un fichier (gentoolkit)", it = "Scopri a quale pacchetto appartiene un file (gentoolkit)", ja = "ファイルが属するパッケージを調べる (gentoolkit)", ru = "Найти, какому пакету принадлежит файл (gentoolkit)", zh_CN = "查找文件所属软件包 (gentoolkit)" }, answer = "equery belongs", distractors = ["equery files", "equery depends"] },
+    { prompt = { pl = "Wyczyść stare źródła distfiles", en = "Clean obsolete distfiles archives", de = "Veraltete distfiles-Archive bereinigen", es = "Limpiar archivos distfiles obsoletos", fr = "Nettoyer les archives distfiles obsolètes", it = "Pulisci gli archivi distfiles obsoleti", ja = "古い distfiles アーカイブを清掃", ru = "Очистить устаревшие архивы distfiles", zh_CN = "清理过时的 distfiles 源码包" }, answer = "eclean-dist -d", distractors = ["emerge --sync", "rm -rf /var/db"] },
+    { prompt = { pl = "Dodaj usługę do startu w OpenRC", en = "Add a service to an OpenRC runlevel", de = "Einen Dienst zu einem OpenRC-Runlevel hinzufügen", es = "Añadir un servicio a un nivel de ejecución de OpenRC", fr = "Ajouter un service à un niveau d'exécution OpenRC", it = "Aggiungi un servizio a un runlevel OpenRC", ja = "OpenRC のランレベルにサービスを追加", ru = "Добавить службу в автозагрузку OpenRC", zh_CN = "将服务添加到 OpenRC 运行级别" }, answer = "rc-update add", distractors = ["rc-status -a", "systemctl mask"] },
+    { prompt = { pl = "Sprawdź stan usług i runleveli OpenRC", en = "Show OpenRC services and runlevel status", de = "Status der OpenRC-Dienste und Runlevels anzeigen", es = "Mostrar estado de servicios y runlevels de OpenRC", fr = "Afficher l'état des services et runlevels OpenRC", it = "Mostra stato dei servizi e runlevel OpenRC", ja = "OpenRC のサービスとランレベルの状態を表示", ru = "Показать состояние служб и уровней OpenRC", zh_CN = "查看 OpenRC 服务和运行级别状态" }, answer = "rc-status", distractors = ["rc-update del", "openrc-shutdown"] },
+    { prompt = { pl = "Skompiluj i zainstaluj kernel przez genkernel", en = "Build kernel and initramfs with genkernel", de = "Kernel und initramfs mit genkernel bauen", es = "Compilar kernel e initramfs con genkernel", fr = "Compiler le noyau et l'initramfs avec genkernel", it = "Compila kernel e initramfs con genkernel", ja = "genkernel でカーネルと initramfs をビルド", ru = "Собрать ядро и initramfs через genkernel", zh_CN = "使用 genkernel 编译内核和 initramfs" }, answer = "genkernel all", distractors = ["make clean", "eselect kernel list"] },
+    { prompt = { pl = "Spakuj zainstalowany pakiet do binpkg", en = "Create a binary package from an installed one", de = "Binärpaket aus einem installierten Paket erstellen", es = "Crear un paquete binario desde uno instalado", fr = "Créer un paquet binaire à partir d'un paquet installé", it = "Crea un pacchetto binario da uno installato", ja = "インストール済みパッケージからバイナリパッケージを作成", ru = "Создать бинарный пакет из установленного", zh_CN = "将已安装的软件包打包为二进制包" }, answer = "quickpkg", distractors = ["emerge --depclean", "eix-sync"] },
+    { prompt = { pl = "Zaktualizuj indeks szybkiej wyszukiwarki eix", en = "Update the fast eix package search index", de = "Suchindex von eix aktualisieren", es = "Actualizar el índice de búsqueda rápida de eix", fr = "Mettre à jour l'index de recherche rapide eix", it = "Aggiorna l'indice di ricerca rapida eix", ja = "高速検索ツール eix のインデックスを更新", ru = "Обновить индекс быстрого поиска eix", zh_CN = "更新 eix 快速搜索索引" }, answer = "eix-update", distractors = ["eix-test-obsolete", "equery list"] },
+    { prompt = { pl = "Pokaż szczegóły środowiska i CFLAGS Portage", en = "Show Portage environment and CFLAGS info", de = "Portage-Umgebung und CFLAGS anzeigen", es = "Mostrar entorno de Portage e info de CFLAGS", fr = "Afficher l'environnement Portage et les CFLAGS", it = "Mostra ambiente Portage e info sui CFLAGS", ja = "Portage 環境と CFLAGS 情報を表示", ru = "Показать окружение Portage и флаги CFLAGS", zh_CN = "显示 Portage 环境与 CFLAGS 信息" }, answer = "emerge --info", distractors = ["emerge --version", "eselect profile list"] },
 ]
 
 # --- Gameplay Hooks (Toys, Head Rub, Pomodoro) ---

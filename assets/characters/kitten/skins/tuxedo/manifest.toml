@@ -3,8 +3,9 @@ id = "tuxedo"
 name = "Tuxedo"
 name_pl = "Czarno-biały (Tuxedo)"
 name_en = "Tuxedo (Midnight)"
+names = { de = "Smoking (Mitternacht)", es = "Esmoquin (Medianoche)", fr = "Smoking (Minuit)", it = "Tuxedo (Mezzanotte)", ja = "タキシード（ミッドナイト）", ru = "Чёрно-белый (Смокинг)", zh_CN = "奶牛猫（午夜）" }
 author = "Whiskers"
-version = "0.4.0"
+version = "0.1.0"
 
 [palette]
 outline = [34, 32, 48, 255]

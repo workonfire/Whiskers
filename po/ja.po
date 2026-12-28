@@ -1,0 +1,927 @@
+# Japanese translations for Whiskers.
+# Copyright (C) 2026 workonfire
+# This file is distributed under the same license as the Whiskers package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Whiskers 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/workonfire/Whiskers/issues\n"
+"POT-Creation-Date: 2026-12-28 00:00+0100\n"
+"PO-Revision-Date: 2026-12-28 23:30+0100\n"
+"Last-Translator: Whiskers Contributors\n"
+"Language-Team: Japanese\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ja\n"
+"X-Language-Name: 日本語\n"
+"X-Language-Aliases: japanese, nihongo, japonski\n"
+"X-Gtk-Language: ja_JP:ja:C\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. AppTitle
+msgid "Whiskers"
+msgstr "Whiskers"
+
+#. TabCare, SectionCareActions
+msgid "Care"
+msgstr "お世話"
+
+#. TabShop
+msgid "Wardrobe"
+msgstr "きせかえ"
+
+#. SectionCharacter
+msgid "Character & Skin"
+msgstr "キャラクターとスキン"
+
+#. LabelCategory
+msgid "Category"
+msgstr "カテゴリ"
+
+#. LabelCharacter
+msgid "Character"
+msgstr "キャラクター"
+
+#. LabelCharacterName
+msgid "Custom name"
+msgstr "カスタム名"
+
+#. ActionRenameCharacter
+msgid "Rename character"
+msgstr "名前を変更"
+
+#. ActionResetName
+msgid "Reset to default"
+msgstr "デフォルトに戻す"
+
+#. ActionSave
+msgid "Save"
+msgstr "保存"
+
+#. ToastNameSaved
+msgid "Character name updated"
+msgstr "キャラクター名を更新しました"
+
+#. ToastNameReset
+msgid "Restored default character name"
+msgstr "デフォルトのキャラクター名に戻しました"
+
+#. WardrobeUnsupportedHint
+msgid "Shop outfits, accessories, and color variants only apply to characters that support the wardrobe."
+msgstr "ショップの衣装・アクセサリー・カラーバリエーションは、きせかえ対応キャラクターにのみ適用されます。"
+
+#. LabelFishCoins
+msgid "Fish Coins"
+msgstr "おさかなコイン"
+
+#. SectionShopOutfits
+msgid "Outfits"
+msgstr "衣装"
+
+#. SectionShopAccessories
+msgid "Accessories"
+msgstr "アクセサリー"
+
+#. SectionShopColors
+msgid "Color Variants"
+msgstr "カラーバリエーション"
+
+#. ActionBuy
+msgid "Buy"
+msgstr "購入"
+
+#. ActionEquip
+msgid "Equip"
+msgstr "装備"
+
+#. BadgeEquipped
+msgid "Equipped ✓"
+msgstr "装備中 ✓"
+
+#. ToastNotEnoughCoins
+msgid "Not enough Fish Coins! Care for your pet or finish a Pomodoro session."
+msgstr "おさかなコインが足りません！ペットのお世話をするか、ポモドーロセッションを完了してください。"
+
+#. PreviewLabel
+msgid "Preview"
+msgstr "プレビュー"
+
+#. PreviewHoverHint
+msgid "Hover a tile to preview"
+msgstr "タイルにカーソルを合わせてプレビュー"
+
+#. LabelSitOnWindows
+msgid "Perch on active windows"
+msgstr "アクティブウィンドウに乗る"
+
+#. LabelSitOnWindowsSubtitle
+msgid "Lets your pet hop onto active window titlebars and perch there"
+msgstr "ペットがアクティブウィンドウのタイトルバーに飛び乗って座れるようにします"
+
+#. StatePerchingOnWindow
+msgid "Perching on window"
+msgstr "ウィンドウに乗っています"
+
+#. TabFocus, QuickFocusWork
+msgid "Focus"
+msgstr "集中"
+
+#. TabSettings, ActionOpenSettings
+msgid "Settings"
+msgstr "設定"
+
+#. StatusConnected
+msgid "Connected to whiskers-pet daemon"
+msgstr "whiskers-pet デーモンに接続済み"
+
+#. StatusDisconnected
+msgid "whiskers-pet daemon is not running"
+msgstr "whiskers-pet デーモンが起動していません"
+
+#. ActionStartDaemon
+msgid "Start whiskers-pet"
+msgstr "whiskers-pet を起動"
+
+#. ActionOpenPanel
+msgid "Open Whiskers Panel"
+msgstr "Whiskers パネルを開く"
+
+#. ActionRefresh
+msgid "Refresh"
+msgstr "更新"
+
+#. ActionShutdownPet
+msgid "Quit whiskers-pet"
+msgstr "whiskers-pet を終了"
+
+#. ActionFeed
+msgid "Feed"
+msgstr "ごはんをあげる"
+
+#. ActionPet
+msgid "Pet"
+msgstr "なでる"
+
+#. ActionSleep
+msgid "Sleep"
+msgstr "寝かせる"
+
+#. ActionWake
+msgid "Wake up"
+msgstr "起こす"
+
+#. ActionBrush, QuickTileBrush
+msgid "Brush"
+msgstr "ブラッシング"
+
+#. ActionBath, QuickTileBath
+msgid "Bath"
+msgstr "お風呂"
+
+#. ActionHide
+msgid "Hide pet"
+msgstr "ペットを隠す"
+
+#. ActionShow
+msgid "Show pet"
+msgstr "ペットを表示"
+
+#. SectionToys
+msgid "Desktop Toys"
+msgstr "デスクトップおもちゃ"
+
+#. ActionLaserOn
+msgid "Start laser"
+msgstr "レーザーをつける"
+
+#. ActionLaserOff
+msgid "Stop laser"
+msgstr "レーザーを消す"
+
+#. ActionThrowBall
+msgid "Toss yarn ball"
+msgstr "毛糸玉を投げる"
+
+#. ActionRemoveBall
+msgid "Hide yarn ball"
+msgstr "毛糸玉をしまう"
+
+#. ActionBoxOn
+msgid "Place box"
+msgstr "段ボール箱を置く"
+
+#. ActionBoxOff
+msgid "Hide box"
+msgstr "段ボール箱をしまう"
+
+#. SectionPomodoro
+msgid "Focus Mode (Study Buddy)"
+msgstr "集中モード（スタディバディ）"
+
+#. SectionPomodoroConfig
+msgid "Session Configuration"
+msgstr "セッション設定"
+
+#. LabelWorkMinutes
+msgid "Work duration (min)"
+msgstr "作業時間（分）"
+
+#. LabelBreakMinutes
+msgid "Break duration (min)"
+msgstr "休憩時間（分）"
+
+#. LabelCompletedSessions
+msgid "Completed sessions"
+msgstr "完了したセッション"
+
+#. ActionFocusStart
+msgid "Start studying session"
+msgstr "集中セッションを開始"
+
+#. ActionFocusPause
+msgid "Pause"
+msgstr "一時停止"
+
+#. ActionFocusResume
+msgid "Resume"
+msgstr "再開"
+
+#. ActionFocusReset
+msgid "Reset studying session"
+msgstr "セッションをリセット"
+
+#. PomodoroPhaseIdle
+msgid "Ready to study or work"
+msgstr "勉強や作業の準備完了"
+
+#. PomodoroPhaseWorking
+msgid "Focus session — your companion is studying with you!"
+msgstr "集中セッション中 — 相棒も一緒に勉強しています！"
+
+#. PomodoroPhaseBreak
+msgid "Break time! Stretch your legs and drink some water!"
+msgstr "休憩時間！背伸びをして水を飲みましょう！"
+
+#. PomodoroPhasePaused
+msgid "Session paused"
+msgstr "セッション一時停止中"
+
+#. StatHunger
+msgid "Hunger"
+msgstr "満腹度"
+
+#. StatEnergy
+msgid "Energy / Sleep"
+msgstr "元気 / 睡眠"
+
+#. StatMood
+msgid "Mood / Attention"
+msgstr "ごきげん / 愛情"
+
+#. StatHygiene
+msgid "Cleanliness / Grooming"
+msgstr "清潔さ / グルーミング"
+
+#. StatEnergyShort
+msgid "Energy"
+msgstr "元気"
+
+#. StatMoodShort
+msgid "Mood"
+msgstr "ごきげん"
+
+#. StatHygieneShort
+msgid "Hygiene"
+msgstr "清潔"
+
+#. SectionFeeding
+msgid "Feeding"
+msgstr "ごはん"
+
+#. WellbeingGreat
+msgid "Feeling great"
+msgstr "絶好調"
+
+#. WellbeingGood
+msgid "Doing well"
+msgstr "元気"
+
+#. WellbeingOkay
+msgid "Could be better"
+msgstr "まずまず"
+
+#. WellbeingNeedsCare
+msgid "Needs care"
+msgstr "お世話が必要"
+
+#. NeedStatusFull
+msgid "Full"
+msgstr "おなかいっぱい"
+
+#. NeedStatusPeckish
+msgid "Peckish"
+msgstr "少しおなかが空いた"
+
+#. NeedStatusHungry
+msgid "Hungry!"
+msgstr "おなかペコペコ！"
+
+#. NeedStatusRested
+msgid "Rested"
+msgstr "元気いっぱい"
+
+#. NeedStatusTired
+msgid "Tired"
+msgstr "お疲れ気味"
+
+#. NeedStatusSleepy
+msgid "Sleepy!"
+msgstr "ねむい！"
+
+#. NeedStatusRecharging
+msgid "Recharging…"
+msgstr "充電中…"
+
+#. NeedStatusHappy
+msgid "Happy"
+msgstr "ごきげん"
+
+#. NeedStatusBored
+msgid "Bored"
+msgstr "退屈"
+
+#. NeedStatusSulking
+msgid "Sad!"
+msgstr "しょんぼり！"
+
+#. NeedStatusClean
+msgid "Sparkling clean"
+msgstr "ぴかぴか"
+
+#. NeedStatusMessy
+msgid "Needs brushing"
+msgstr "ブラッシングが必要"
+
+#. NeedStatusDirty
+msgid "Needs a bath!"
+msgstr "お風呂に入りたい！"
+
+#. ShortHunger
+msgid "hunger"
+msgstr "満腹度"
+
+#. ShortEnergy
+msgid "energy"
+msgstr "元気"
+
+#. ShortMood
+msgid "mood"
+msgstr "ごきげん"
+
+#. ShortHygiene
+msgid "hygiene"
+msgstr "清潔"
+
+#. ToyStatusActive
+msgid "Active"
+msgstr "使用中"
+
+#. ToyStatusInactive
+msgid "Off"
+msgstr "オフ"
+
+#. ToyStatusOnDesktop
+msgid "On desktop"
+msgstr "デスクトップ上"
+
+#. MenuMainTooltip
+msgid "Main Menu"
+msgstr "メインメニュー"
+
+#. CareActionSubPet
+msgid "+mood"
+msgstr "+ごきげん"
+
+#. CareActionSubSleep
+msgid "+energy"
+msgstr "+元気"
+
+#. CareActionSubSleeping
+msgid "Sleeping"
+msgstr "おやすみ中"
+
+#. CareActionSubBrush
+msgid "+hygiene · +mood"
+msgstr "+清潔 · +ごきげん"
+
+#. CareActionSubBath
+msgid "++hygiene"
+msgstr "++清潔"
+
+#. SectionStatus
+msgid "Current Status"
+msgstr "現在のステータス"
+
+#. SectionNeeds
+msgid "Needs"
+msgstr "パラメーター"
+
+#. SectionQuickActions
+msgid "Care & Feeding"
+msgstr "お世話とごはん"
+
+#. SectionAppearance
+msgid "Appearance & Language"
+msgstr "外観と言語"
+
+#. SectionBehavior
+msgid "Behavior & Audio"
+msgstr "動作とオーディオ"
+
+#. SectionSystem
+msgid "System"
+msgstr "システム"
+
+#. SectionGnomeHelper
+msgid "GNOME Wayland Extension"
+msgstr "GNOME Wayland 拡張機能"
+
+#. LabelBackend
+msgid "Display backend"
+msgstr "表示バックエンド"
+
+#. LabelState
+msgid "Pet state"
+msgstr "ペットの状態"
+
+#. LabelPosition
+msgid "Screen position"
+msgstr "画面上の位置"
+
+#. LabelLanguage
+msgid "Interface language"
+msgstr "インターフェース言語"
+
+#. LabelLanguageSubtitle
+msgid "Uses system language automatically unless overridden"
+msgstr "個別に指定しない限りシステム言語を自動使用します"
+
+#. LanguageSystemAuto
+msgctxt "language_option"
+msgid "System"
+msgstr "システム"
+
+#. LabelSkin
+msgid "Skin"
+msgstr "スキン"
+
+#. LabelScale
+msgid "Character scale"
+msgstr "キャラクター倍率"
+
+#. LabelMoveSpeed
+msgid "Movement speed"
+msgstr "移動速度"
+
+#. LabelOpacity
+msgid "Opacity"
+msgstr "不透明度"
+
+#. LabelVolume
+msgid "Sound volume"
+msgstr "音量"
+
+#. LabelMuted
+msgid "Mute sounds"
+msgstr "ミュート"
+
+#. LabelAutoHideFullscreen
+msgid "Auto-hide in fullscreen"
+msgstr "全画面時に自動非表示"
+
+#. LabelAutoHideFullscreenSubtitle
+msgid "Automatically hides your pet during fullscreen games and videos"
+msgstr "全画面のゲームや動画再生中は自動でペットを隠します"
+
+#. LabelMonitor
+msgid "Monitor"
+msgstr "モニター"
+
+#. LabelMonitorSubtitle
+msgid "Choose which display your pet launches and walks on"
+msgstr "ペットを起動・移動させるディスプレイを選択します"
+
+#. MonitorPrimaryAuto
+msgid "Primary monitor (automatic)"
+msgstr "プライマリモニター（自動）"
+
+#. MonitorPrimaryTag
+msgid "primary"
+msgstr "メイン"
+
+#. LabelGnomeStatus
+msgid "whiskers-helper@wzium.eu status"
+msgstr "whiskers-helper@wzium.eu の状態"
+
+#. GnomeStatusActive
+msgid "Active (D-Bus connected)"
+msgstr "有効（D-Bus 接続済み）"
+
+#. GnomeStatusInstalledInactive
+msgid "Installed, not active yet (enable or re-login)"
+msgstr "インストール済み・未有効（有効化または再ログインしてください）"
+
+#. GnomeStatusNotInstalled
+msgid "Not installed"
+msgstr "未インストール"
+
+#. ActionInstallGnomeHelper
+msgid "Install / Enable"
+msgstr "インストール / 有効化"
+
+#. GnomeInstallNeedsRelogin
+msgid "Installed! Log out and back into GNOME Wayland, then enable it."
+msgstr "インストール完了！GNOME Wayland から再ログインして有効化してください。"
+
+#. GnomeInstallEnabledNow
+msgid "Extension has been enabled!"
+msgstr "拡張機能を有効化しました！"
+
+#. GnomeNotificationTitle
+msgid "Install GNOME Wayland Extension"
+msgstr "GNOME Wayland 拡張機能をインストール"
+
+#. GnomeNotificationBody
+msgid "The whiskers-helper@wzium.eu extension is not active. Go to Settings in the Whiskers panel to install or enable it."
+msgstr "whiskers-helper@wzium.eu 拡張機能が有効になっていません。Whiskers パネルの設定からインストールまたは有効化してください。"
+
+#. GnomeNotificationOpenSettings
+msgid "Open Settings"
+msgstr "設定を開く"
+
+#. GnomeBannerMissing
+msgid "GNOME Wayland extension is not active — go to Settings to install it."
+msgstr "GNOME Wayland 拡張機能が無効です — 設定からインストールしてください。"
+
+#. StateIdle
+msgid "Idle"
+msgstr "のんびり"
+
+#. StateWalking
+msgid "Walking"
+msgstr "おさんぽ中"
+
+#. StateSitting
+msgid "Sitting"
+msgstr "おすわり"
+
+#. StateStretching
+msgid "Stretching"
+msgstr "のび〜"
+
+#. StateDragged
+msgid "Picked up!"
+msgstr "持ち上げられた！"
+
+#. StateFalling
+msgid "Falling!"
+msgstr "落下中！"
+
+#. StateLanding
+msgid "Landing"
+msgstr "着地"
+
+#. StatePetted
+msgid "Happy (petted!)"
+msgstr "うれしい（なでなで！）"
+
+#. StateEating
+msgid "Eating"
+msgstr "もぐもぐ中"
+
+#. StateSleeping
+msgid "Sleeping (Zzz)"
+msgstr "すやすや (Zzz)"
+
+#. StateGrooming
+msgid "Being brushed"
+msgstr "ブラッシング中"
+
+#. StateBath
+msgid "Bath time! (>﹏<)"
+msgstr "お風呂タイム！ (>﹏<)"
+
+#. StateSulking
+msgid "Sulking / hungry :("
+msgstr "いじけ中 / おなか空いた :("
+
+#. StateChasingLaser
+msgid "Chasing laser!"
+msgstr "レーザーを追いかけ中！"
+
+#. StateChasingBall
+msgid "Playing with yarn!"
+msgstr "毛糸玉で遊び中！"
+
+#. StateInBox
+msgid "In cardboard box"
+msgstr "段ボール箱の中"
+
+#. StateFocusWorking
+msgid "Studying (headphones on)"
+msgstr "勉強中（ヘッドホン装着）"
+
+#. StateFocusBreak
+msgid "Break time! Stretch!"
+msgstr "休憩タイム！ストレッチ！"
+
+#. StateMischief
+msgid "Playful! :3"
+msgstr "ごきげん！ :3"
+
+#. GnomeExtensionHint
+msgid "Detected GNOME Wayland without active whiskers-helper@wzium.eu extension. Run ./gnome-extension/install.sh and enable the extension for native positioning and always-on-top."
+msgstr "whiskers-helper@wzium.eu 拡張機能が無効な GNOME Wayland を検出しました。ネイティブ配置と最前面表示のために ./gnome-extension/install.sh を実行して有効化してください。"
+
+#. ActionAbout
+msgid "About Whiskers"
+msgstr "Whiskers について"
+
+#. SectionAbout
+msgid "About"
+msgstr "情報"
+
+#. AboutSubtitle
+msgid "Desktop pet with Tamagotchi care and Pomodoro focus mode"
+msgstr "たまごっち風のお世話とポモドーロ集中モード付きデスクトップペット"
+
+#. SectionOtherApps
+msgid "Other Apps by the Author"
+msgstr "作者の他のアプリ"
+
+#. OtherAppStacksDescription
+msgid "Color-and-number-matching card game"
+msgstr "色と数字を合わせるカードゲーム"
+
+#. QuickTilePet
+msgctxt "quick_tile"
+msgid "Pet"
+msgstr "なでる"
+
+#. QuickTileSleep
+msgctxt "quick_tile"
+msgid "Sleep"
+msgstr "おやすみ"
+
+#. QuickTileWake
+msgid "Wake"
+msgstr "起こす"
+
+#. QuickTileLaser
+msgid "Laser"
+msgstr "レーザー"
+
+#. QuickTileYarn
+msgid "Yarn"
+msgstr "毛糸玉"
+
+#. QuickTileBox
+msgid "Box"
+msgstr "箱"
+
+#. QuickFocusIdle
+msgid "Focus · 25 min"
+msgstr "集中 · 25分"
+
+#. QuickFocusBreak
+msgid "Break"
+msgstr "休憩"
+
+#. QuickFocusPaused
+msgid "Paused"
+msgstr "一時停止"
+
+#. QuickOpenPanel
+msgid "Whiskers Panel"
+msgstr "Whiskers パネル"
+
+#. CategoryCats
+msgid "Cats"
+msgstr "ネコ"
+
+#. CategoryLinuxDistros
+msgid "Linux Distros"
+msgstr "Linux ディストロ"
+
+#. CategoryOther
+msgid "Other"
+msgstr "その他"
+
+#. CareActionSubMinigame
+msgid "Mini-game"
+msgstr "ミニゲーム"
+
+#. CareNeedAlreadyFull
+msgid "{need} is already at 100%"
+msgstr "{need}はすでに100%です"
+
+#. ActionClose
+msgid "Close"
+msgstr "閉じる"
+
+#. MinigameResultGreat
+msgid "Great job!"
+msgstr "すばらしい！"
+
+#. MinigameResultGood
+msgid "Nice work!"
+msgstr "いい調子！"
+
+#. MinigameResultCompleted
+msgid "Completed!"
+msgstr "クリア！"
+
+#. MinigameCatchControls
+msgid "Controls: mouse or ← / → (A / D) keys"
+msgstr "操作：マウスまたは ← / →（A / D）キー"
+
+#. MinigameCatchScore
+msgid "Caught: {caught} / {target}"
+msgstr "キャッチ：{caught} / {target}"
+
+#. MinigameTimingStop
+msgid "Stop! (Space)"
+msgstr "ストップ！（Space）"
+
+#. MinigameRoundProgress
+msgid "Round {round} / {total}"
+msgstr "ラウンド {round} / {total}"
+
+#. MinigameTimingPerfect
+msgid "🎯 Perfect!"
+msgstr "🎯 パーフェクト！"
+
+#. MinigameTimingGood
+msgid "✓ Good!"
+msgstr "✓ グッド！"
+
+#. MinigameTimingClose
+msgid "• Close!"
+msgstr "• おしい！"
+
+#. MinigameTimingMiss
+msgid "✗ Miss!"
+msgstr "✗ ミス！"
+
+#. MinigameWhackScore
+msgid "Hits: {hits} / {target}"
+msgstr "ヒット：{hits} / {target}"
+
+#. MinigameCommandPlaceholder
+msgid "Type command and press Enter…"
+msgstr "コマンドを入力して Enter を押す…"
+
+#. SectionUpdates
+msgid "Updates"
+msgstr "アップデート"
+
+#. ActionCheckForUpdates
+msgid "Check for Updates"
+msgstr "アップデートを確認"
+
+#. ActionUpdate
+msgid "Update"
+msgstr "更新"
+
+#. LabelAutoCheckUpdates
+msgid "Automatic Update Checks"
+msgstr "アップデートの自動確認"
+
+#. LabelAutoCheckUpdatesSubtitle
+msgid "Automatically check for new versions on startup"
+msgstr "起動時に新しいバージョンを自動で確認します"
+
+#. UpdateDialogTitle
+msgid "Software Update"
+msgstr "ソフトウェアアップデート"
+
+#. UpdateAvailableHeading
+msgid "Update Available"
+msgstr "アップデートがあります"
+
+#. UpdateBannerTitle
+msgid "Whiskers {version} is available"
+msgstr "Whiskers {version} が利用可能です"
+
+#. UpdateAvailableSubtitle
+msgid "Whiskers {new_version} is available (you have {current_version})."
+msgstr "Whiskers {new_version} が利用可能です（現在：{current_version}）。"
+
+#. UpdateWhatsNew
+msgid "What's New"
+msgstr "更新内容"
+
+#. UpdateManualInstallHint
+msgid "Automatic installation is only available for installed Windows builds. Open the release page to download the update manually."
+msgstr "自動インストールはインストール済み Windows 版のみ対応しています。リリースページを開いて手動でダウンロードしてください。"
+
+#. ActionSkipVersion
+msgid "Skip This Version"
+msgstr "このバージョンをスキップ"
+
+#. ActionLater
+msgid "Later"
+msgstr "あとで"
+
+#. ActionCancel
+msgid "Cancel"
+msgstr "キャンセル"
+
+#. ActionOk
+msgid "OK"
+msgstr "OK"
+
+#. ActionDownloadAndInstall
+msgid "Download and Install"
+msgstr "ダウンロードしてインストール"
+
+#. ActionOpenReleasePage
+msgid "Open Release Page"
+msgstr "リリースページを開く"
+
+#. UpdateDownloading
+msgid "Downloading update..."
+msgstr "アップデートをダウンロード中..."
+
+#. UpdateDownloadingProgress
+msgid "Downloading update... {downloaded} / {total}"
+msgstr "アップデートをダウンロード中... {downloaded} / {total}"
+
+#. UpdateCancelling
+msgid "Cancelling download..."
+msgstr "ダウンロードをキャンセル中..."
+
+#. UpdateDownloadCancelled
+msgid "Download cancelled."
+msgstr "ダウンロードがキャンセルされました。"
+
+#. UpdateStartingInstaller
+msgid "Starting installer..."
+msgstr "インストーラーを起動中..."
+
+#. UpdateNoneHeading
+msgid "No Updates Available"
+msgstr "アップデートはありません"
+
+#. UpdateNoneBody
+msgid "You are already running the latest version of Whiskers ({version})."
+msgstr "すでに最新バージョンの Whiskers（{version}）を使用しています。"
+
+#. UpdateCheckFailedHeading
+msgid "Update Check Failed"
+msgstr "アップデートの確認に失敗しました"
+
+#. UpdateCheckFailedFallback
+msgid "Could not check for updates."
+msgstr "アップデートを確認できませんでした。"
+
+#. UpdateCheckFailedDetail
+msgid "Could not check for updates: {error}"
+msgstr "アップデートを確認できませんでした：{error}"
+
+#. UpdateErrorRateLimit
+msgid "GitHub API rate limit exceeded. Please try again later."
+msgstr "GitHub API のレート制限を超過しました。しばらくしてから再試行してください。"
+
+#. UpdateErrorHttpStatus
+msgid "Update server returned HTTP {code}."
+msgstr "アップデートサーバーが HTTP {code} を返しました。"
+
+#. UpdateErrorInvalidData
+msgid "Update server returned invalid data."
+msgstr "アップデートサーバーが無効なデータを返しました。"
+
+#. UpdateErrorNoInstaller
+msgid "No Windows installer was found for this release."
+msgstr "このリリースの Windows インストーラーが見つかりませんでした。"
+
+#. UpdateErrorUntrustedUrl
+msgid "Refusing to download update from an untrusted address."
+msgstr "信頼されていないアドレスからのダウンロードを拒否しました。"
+
+#. UpdateErrorUntrustedRedirect
+msgid "Update download redirected to an untrusted address."
+msgstr "アップデートのダウンロードが信頼されていないアドレスにリダイレクトされました。"
+
+#. UpdateErrorChecksumMismatch
+msgid "Downloaded file checksum does not match. The update was aborted."
+msgstr "ダウンロードしたファイルのチェックサムが一致しません。アップデートを中止しました。"
+
+#. UpdateErrorInstallerMissing
+msgid "Downloaded installer file could not be found."
+msgstr "ダウンロードしたインストーラーファイルが見つかりませんでした。"
+
+#. UpdateErrorLaunchFailed
+msgid "Failed to launch the installer: {error}"
+msgstr "インストーラーの起動に失敗しました：{error}"

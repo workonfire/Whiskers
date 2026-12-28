@@ -1,0 +1,927 @@
+# Russian translations for Whiskers.
+# Copyright (C) 2026 workonfire
+# This file is distributed under the same license as the Whiskers package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Whiskers 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/workonfire/Whiskers/issues\n"
+"POT-Creation-Date: 2026-12-28 00:00+0100\n"
+"PO-Revision-Date: 2026-12-28 23:30+0100\n"
+"Last-Translator: Whiskers Contributors\n"
+"Language-Team: Russian\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ru\n"
+"X-Language-Name: Русский\n"
+"X-Language-Aliases: russian, rosyjski\n"
+"X-Gtk-Language: ru_RU:ru:C\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+#. AppTitle
+msgid "Whiskers"
+msgstr "Whiskers"
+
+#. TabCare, SectionCareActions
+msgid "Care"
+msgstr "Уход"
+
+#. TabShop
+msgid "Wardrobe"
+msgstr "Гардероб"
+
+#. SectionCharacter
+msgid "Character & Skin"
+msgstr "Персонаж и скин"
+
+#. LabelCategory
+msgid "Category"
+msgstr "Категория"
+
+#. LabelCharacter
+msgid "Character"
+msgstr "Персонаж"
+
+#. LabelCharacterName
+msgid "Custom name"
+msgstr "Своё имя"
+
+#. ActionRenameCharacter
+msgid "Rename character"
+msgstr "Переименовать персонажа"
+
+#. ActionResetName
+msgid "Reset to default"
+msgstr "Сбросить по умолчанию"
+
+#. ActionSave
+msgid "Save"
+msgstr "Сохранить"
+
+#. ToastNameSaved
+msgid "Character name updated"
+msgstr "Имя персонажа обновлено"
+
+#. ToastNameReset
+msgid "Restored default character name"
+msgstr "Восстановлено стандартное имя персонажа"
+
+#. WardrobeUnsupportedHint
+msgid "Shop outfits, accessories, and color variants only apply to characters that support the wardrobe."
+msgstr "Наряды, аксессуары и расцветки из магазина доступны только для персонажей с поддержкой гардероба."
+
+#. LabelFishCoins
+msgid "Fish Coins"
+msgstr "Рыбомонеты"
+
+#. SectionShopOutfits
+msgid "Outfits"
+msgstr "Наряды"
+
+#. SectionShopAccessories
+msgid "Accessories"
+msgstr "Аксессуары"
+
+#. SectionShopColors
+msgid "Color Variants"
+msgstr "Расцветки"
+
+#. ActionBuy
+msgid "Buy"
+msgstr "Купить"
+
+#. ActionEquip
+msgid "Equip"
+msgstr "Надеть"
+
+#. BadgeEquipped
+msgid "Equipped ✓"
+msgstr "Надето ✓"
+
+#. ToastNotEnoughCoins
+msgid "Not enough Fish Coins! Care for your pet or finish a Pomodoro session."
+msgstr "Недостаточно рыбомонет! Ухаживайте за питомцем или завершите сессию Помодоро."
+
+#. PreviewLabel
+msgid "Preview"
+msgstr "Предпросмотр"
+
+#. PreviewHoverHint
+msgid "Hover a tile to preview"
+msgstr "Наведите на карточку для примерки"
+
+#. LabelSitOnWindows
+msgid "Perch on active windows"
+msgstr "Сидеть на активных окнах"
+
+#. LabelSitOnWindowsSubtitle
+msgid "Lets your pet hop onto active window titlebars and perch there"
+msgstr "Позволяет питомцу запрыгивать на заголовки активных окон и сидеть на них"
+
+#. StatePerchingOnWindow
+msgid "Perching on window"
+msgstr "Сидит на окне"
+
+#. TabFocus, QuickFocusWork
+msgid "Focus"
+msgstr "Фокус"
+
+#. TabSettings, ActionOpenSettings
+msgid "Settings"
+msgstr "Настройки"
+
+#. StatusConnected
+msgid "Connected to whiskers-pet daemon"
+msgstr "Подключено к демону whiskers-pet"
+
+#. StatusDisconnected
+msgid "whiskers-pet daemon is not running"
+msgstr "Демон whiskers-pet не запущен"
+
+#. ActionStartDaemon
+msgid "Start whiskers-pet"
+msgstr "Запустить whiskers-pet"
+
+#. ActionOpenPanel
+msgid "Open Whiskers Panel"
+msgstr "Открыть панель Whiskers"
+
+#. ActionRefresh
+msgid "Refresh"
+msgstr "Обновить"
+
+#. ActionShutdownPet
+msgid "Quit whiskers-pet"
+msgstr "Закрыть whiskers-pet"
+
+#. ActionFeed
+msgid "Feed"
+msgstr "Покормить"
+
+#. ActionPet
+msgid "Pet"
+msgstr "Погладить"
+
+#. ActionSleep
+msgid "Sleep"
+msgstr "Уложить спать"
+
+#. ActionWake
+msgid "Wake up"
+msgstr "Разбудить"
+
+#. ActionBrush, QuickTileBrush
+msgid "Brush"
+msgstr "Расчесать"
+
+#. ActionBath, QuickTileBath
+msgid "Bath"
+msgstr "Купание"
+
+#. ActionHide
+msgid "Hide pet"
+msgstr "Скрыть питомца"
+
+#. ActionShow
+msgid "Show pet"
+msgstr "Показать питомца"
+
+#. SectionToys
+msgid "Desktop Toys"
+msgstr "Игрушки на рабочем столе"
+
+#. ActionLaserOn
+msgid "Start laser"
+msgstr "Включить лазер"
+
+#. ActionLaserOff
+msgid "Stop laser"
+msgstr "Выключить лазер"
+
+#. ActionThrowBall
+msgid "Toss yarn ball"
+msgstr "Бросить клубок"
+
+#. ActionRemoveBall
+msgid "Hide yarn ball"
+msgstr "Убрать клубок"
+
+#. ActionBoxOn
+msgid "Place box"
+msgstr "Поставить коробку"
+
+#. ActionBoxOff
+msgid "Hide box"
+msgstr "Убрать коробку"
+
+#. SectionPomodoro
+msgid "Focus Mode (Study Buddy)"
+msgstr "Режим фокуса (Напарник для учёбы)"
+
+#. SectionPomodoroConfig
+msgid "Session Configuration"
+msgstr "Настройки сессии"
+
+#. LabelWorkMinutes
+msgid "Work duration (min)"
+msgstr "Время работы (мин)"
+
+#. LabelBreakMinutes
+msgid "Break duration (min)"
+msgstr "Время перерыва (мин)"
+
+#. LabelCompletedSessions
+msgid "Completed sessions"
+msgstr "Завершённые сессии"
+
+#. ActionFocusStart
+msgid "Start studying session"
+msgstr "Начать сессию учёбы"
+
+#. ActionFocusPause
+msgid "Pause"
+msgstr "Пауза"
+
+#. ActionFocusResume
+msgid "Resume"
+msgstr "Продолжить"
+
+#. ActionFocusReset
+msgid "Reset studying session"
+msgstr "Сбросить сессию"
+
+#. PomodoroPhaseIdle
+msgid "Ready to study or work"
+msgstr "Готов к учёбе или работе"
+
+#. PomodoroPhaseWorking
+msgid "Focus session — your companion is studying with you!"
+msgstr "Сессия фокуса — ваш компаньон учится вместе с вами!"
+
+#. PomodoroPhaseBreak
+msgid "Break time! Stretch your legs and drink some water!"
+msgstr "Перерыв! Разомнитесь и выпейте воды!"
+
+#. PomodoroPhasePaused
+msgid "Session paused"
+msgstr "Сессия на паузе"
+
+#. StatHunger
+msgid "Hunger"
+msgstr "Голод"
+
+#. StatEnergy
+msgid "Energy / Sleep"
+msgstr "Энергия / Сон"
+
+#. StatMood
+msgid "Mood / Attention"
+msgstr "Настроение / Внимание"
+
+#. StatHygiene
+msgid "Cleanliness / Grooming"
+msgstr "Чистота / Уход"
+
+#. StatEnergyShort
+msgid "Energy"
+msgstr "Энергия"
+
+#. StatMoodShort
+msgid "Mood"
+msgstr "Настроение"
+
+#. StatHygieneShort
+msgid "Hygiene"
+msgstr "Чистота"
+
+#. SectionFeeding
+msgid "Feeding"
+msgstr "Кормление"
+
+#. WellbeingGreat
+msgid "Feeling great"
+msgstr "Отличное состояние"
+
+#. WellbeingGood
+msgid "Doing well"
+msgstr "Всё хорошо"
+
+#. WellbeingOkay
+msgid "Could be better"
+msgstr "Могло быть лучше"
+
+#. WellbeingNeedsCare
+msgid "Needs care"
+msgstr "Нуждается в уходе"
+
+#. NeedStatusFull
+msgid "Full"
+msgstr "Сыт"
+
+#. NeedStatusPeckish
+msgid "Peckish"
+msgstr "Слегка голоден"
+
+#. NeedStatusHungry
+msgid "Hungry!"
+msgstr "Голоден!"
+
+#. NeedStatusRested
+msgid "Rested"
+msgstr "Отдохнул"
+
+#. NeedStatusTired
+msgid "Tired"
+msgstr "Устал"
+
+#. NeedStatusSleepy
+msgid "Sleepy!"
+msgstr "Хочет спать!"
+
+#. NeedStatusRecharging
+msgid "Recharging…"
+msgstr "Восстанавливает силы…"
+
+#. NeedStatusHappy
+msgid "Happy"
+msgstr "Счастлив"
+
+#. NeedStatusBored
+msgid "Bored"
+msgstr "Скучает"
+
+#. NeedStatusSulking
+msgid "Sad!"
+msgstr "Грустит!"
+
+#. NeedStatusClean
+msgid "Sparkling clean"
+msgstr "Сияет чистотой"
+
+#. NeedStatusMessy
+msgid "Needs brushing"
+msgstr "Пора расчесать"
+
+#. NeedStatusDirty
+msgid "Needs a bath!"
+msgstr "Пора купаться!"
+
+#. ShortHunger
+msgid "hunger"
+msgstr "голод"
+
+#. ShortEnergy
+msgid "energy"
+msgstr "энергия"
+
+#. ShortMood
+msgid "mood"
+msgstr "настроение"
+
+#. ShortHygiene
+msgid "hygiene"
+msgstr "чистота"
+
+#. ToyStatusActive
+msgid "Active"
+msgstr "Активно"
+
+#. ToyStatusInactive
+msgid "Off"
+msgstr "Выкл."
+
+#. ToyStatusOnDesktop
+msgid "On desktop"
+msgstr "На столе"
+
+#. MenuMainTooltip
+msgid "Main Menu"
+msgstr "Главное меню"
+
+#. CareActionSubPet
+msgid "+mood"
+msgstr "+настроение"
+
+#. CareActionSubSleep
+msgid "+energy"
+msgstr "+энергия"
+
+#. CareActionSubSleeping
+msgid "Sleeping"
+msgstr "Спит"
+
+#. CareActionSubBrush
+msgid "+hygiene · +mood"
+msgstr "+чистота · +настроение"
+
+#. CareActionSubBath
+msgid "++hygiene"
+msgstr "++чистота"
+
+#. SectionStatus
+msgid "Current Status"
+msgstr "Текущее состояние"
+
+#. SectionNeeds
+msgid "Needs"
+msgstr "Потребности"
+
+#. SectionQuickActions
+msgid "Care & Feeding"
+msgstr "Уход и кормление"
+
+#. SectionAppearance
+msgid "Appearance & Language"
+msgstr "Внешний вид и язык"
+
+#. SectionBehavior
+msgid "Behavior & Audio"
+msgstr "Поведение и звук"
+
+#. SectionSystem
+msgid "System"
+msgstr "Система"
+
+#. SectionGnomeHelper
+msgid "GNOME Wayland Extension"
+msgstr "Расширение GNOME Wayland"
+
+#. LabelBackend
+msgid "Display backend"
+msgstr "Графический бэкенд"
+
+#. LabelState
+msgid "Pet state"
+msgstr "Состояние питомца"
+
+#. LabelPosition
+msgid "Screen position"
+msgstr "Позиция на экране"
+
+#. LabelLanguage
+msgid "Interface language"
+msgstr "Язык интерфейса"
+
+#. LabelLanguageSubtitle
+msgid "Uses system language automatically unless overridden"
+msgstr "Автоматически использует системный язык, если не выбран другой"
+
+#. LanguageSystemAuto
+msgctxt "language_option"
+msgid "System"
+msgstr "Системный"
+
+#. LabelSkin
+msgid "Skin"
+msgstr "Скин"
+
+#. LabelScale
+msgid "Character scale"
+msgstr "Масштаб персонажа"
+
+#. LabelMoveSpeed
+msgid "Movement speed"
+msgstr "Скорость движения"
+
+#. LabelOpacity
+msgid "Opacity"
+msgstr "Непрозрачность"
+
+#. LabelVolume
+msgid "Sound volume"
+msgstr "Громкость звука"
+
+#. LabelMuted
+msgid "Mute sounds"
+msgstr "Отключить звук"
+
+#. LabelAutoHideFullscreen
+msgid "Auto-hide in fullscreen"
+msgstr "Скрывать в полноэкранном режиме"
+
+#. LabelAutoHideFullscreenSubtitle
+msgid "Automatically hides your pet during fullscreen games and videos"
+msgstr "Автоматически скрывает питомца во время полноэкранных игр и видео"
+
+#. LabelMonitor
+msgid "Monitor"
+msgstr "Монитор"
+
+#. LabelMonitorSubtitle
+msgid "Choose which display your pet launches and walks on"
+msgstr "Выберите экран, на котором запускается и гуляет питомец"
+
+#. MonitorPrimaryAuto
+msgid "Primary monitor (automatic)"
+msgstr "Основной монитор (автоматически)"
+
+#. MonitorPrimaryTag
+msgid "primary"
+msgstr "основной"
+
+#. LabelGnomeStatus
+msgid "whiskers-helper@wzium.eu status"
+msgstr "Статус whiskers-helper@wzium.eu"
+
+#. GnomeStatusActive
+msgid "Active (D-Bus connected)"
+msgstr "Активно (D-Bus подключён)"
+
+#. GnomeStatusInstalledInactive
+msgid "Installed, not active yet (enable or re-login)"
+msgstr "Установлено, но не активно (включите или перезайдите в сессию)"
+
+#. GnomeStatusNotInstalled
+msgid "Not installed"
+msgstr "Не установлено"
+
+#. ActionInstallGnomeHelper
+msgid "Install / Enable"
+msgstr "Установить / Включить"
+
+#. GnomeInstallNeedsRelogin
+msgid "Installed! Log out and back into GNOME Wayland, then enable it."
+msgstr "Установлено! Выйдите и снова войдите в сессию GNOME Wayland, затем включите расширение."
+
+#. GnomeInstallEnabledNow
+msgid "Extension has been enabled!"
+msgstr "Расширение включено!"
+
+#. GnomeNotificationTitle
+msgid "Install GNOME Wayland Extension"
+msgstr "Установите расширение GNOME Wayland"
+
+#. GnomeNotificationBody
+msgid "The whiskers-helper@wzium.eu extension is not active. Go to Settings in the Whiskers panel to install or enable it."
+msgstr "Расширение whiskers-helper@wzium.eu не активно. Откройте Настройки в панели Whiskers, чтобы установить или включить его."
+
+#. GnomeNotificationOpenSettings
+msgid "Open Settings"
+msgstr "Открыть настройки"
+
+#. GnomeBannerMissing
+msgid "GNOME Wayland extension is not active — go to Settings to install it."
+msgstr "Расширение GNOME Wayland не активно — откройте Настройки для установки."
+
+#. StateIdle
+msgid "Idle"
+msgstr "Отдыхает"
+
+#. StateWalking
+msgid "Walking"
+msgstr "Гуляет"
+
+#. StateSitting
+msgid "Sitting"
+msgstr "Сидит"
+
+#. StateStretching
+msgid "Stretching"
+msgstr "Потягивается"
+
+#. StateDragged
+msgid "Picked up!"
+msgstr "На руках!"
+
+#. StateFalling
+msgid "Falling!"
+msgstr "Падает!"
+
+#. StateLanding
+msgid "Landing"
+msgstr "Приземляется"
+
+#. StatePetted
+msgid "Happy (petted!)"
+msgstr "Доволен (гладят!)"
+
+#. StateEating
+msgid "Eating"
+msgstr "Кушает"
+
+#. StateSleeping
+msgid "Sleeping (Zzz)"
+msgstr "Спит (Zzz)"
+
+#. StateGrooming
+msgid "Being brushed"
+msgstr "Причёсывается"
+
+#. StateBath
+msgid "Bath time! (>﹏<)"
+msgstr "Купание! (>﹏<)"
+
+#. StateSulking
+msgid "Sulking / hungry :("
+msgstr "Обиделся / голоден :("
+
+#. StateChasingLaser
+msgid "Chasing laser!"
+msgstr "Гонится за лазером!"
+
+#. StateChasingBall
+msgid "Playing with yarn!"
+msgstr "Играет с клубком!"
+
+#. StateInBox
+msgid "In cardboard box"
+msgstr "В картонной коробке"
+
+#. StateFocusWorking
+msgid "Studying (headphones on)"
+msgstr "Учится (в наушниках)"
+
+#. StateFocusBreak
+msgid "Break time! Stretch!"
+msgstr "Перерыв! Потягушки!"
+
+#. StateMischief
+msgid "Playful! :3"
+msgstr "Игривый! :3"
+
+#. GnomeExtensionHint
+msgid "Detected GNOME Wayland without active whiskers-helper@wzium.eu extension. Run ./gnome-extension/install.sh and enable the extension for native positioning and always-on-top."
+msgstr "Обнаружен GNOME Wayland без активного расширения whiskers-helper@wzium.eu. Запустите ./gnome-extension/install.sh и включите расширение для нативного позиционирования и режима поверх всех окон."
+
+#. ActionAbout
+msgid "About Whiskers"
+msgstr "О программе Whiskers"
+
+#. SectionAbout
+msgid "About"
+msgstr "О программе"
+
+#. AboutSubtitle
+msgid "Desktop pet with Tamagotchi care and Pomodoro focus mode"
+msgstr "Питомец для рабочего стола с уходом Тамагочи и режимом фокуса Помодоро"
+
+#. SectionOtherApps
+msgid "Other Apps by the Author"
+msgstr "Другие приложения автора"
+
+#. OtherAppStacksDescription
+msgid "Color-and-number-matching card game"
+msgstr "Карточная игра на сопоставление цветов и чисел"
+
+#. QuickTilePet
+msgctxt "quick_tile"
+msgid "Pet"
+msgstr "Гладить"
+
+#. QuickTileSleep
+msgctxt "quick_tile"
+msgid "Sleep"
+msgstr "Спать"
+
+#. QuickTileWake
+msgid "Wake"
+msgstr "Разбудить"
+
+#. QuickTileLaser
+msgid "Laser"
+msgstr "Лазер"
+
+#. QuickTileYarn
+msgid "Yarn"
+msgstr "Клубок"
+
+#. QuickTileBox
+msgid "Box"
+msgstr "Коробка"
+
+#. QuickFocusIdle
+msgid "Focus · 25 min"
+msgstr "Фокус · 25 мин"
+
+#. QuickFocusBreak
+msgid "Break"
+msgstr "Перерыв"
+
+#. QuickFocusPaused
+msgid "Paused"
+msgstr "Пауза"
+
+#. QuickOpenPanel
+msgid "Whiskers Panel"
+msgstr "Панель Whiskers"
+
+#. CategoryCats
+msgid "Cats"
+msgstr "Котики"
+
+#. CategoryLinuxDistros
+msgid "Linux Distros"
+msgstr "Дистрибутивы Linux"
+
+#. CategoryOther
+msgid "Other"
+msgstr "Другое"
+
+#. CareActionSubMinigame
+msgid "Mini-game"
+msgstr "Мини-игра"
+
+#. CareNeedAlreadyFull
+msgid "{need} is already at 100%"
+msgstr "{need} уже на 100%"
+
+#. ActionClose
+msgid "Close"
+msgstr "Закрыть"
+
+#. MinigameResultGreat
+msgid "Great job!"
+msgstr "Отличная работа!"
+
+#. MinigameResultGood
+msgid "Nice work!"
+msgstr "Хороший результат!"
+
+#. MinigameResultCompleted
+msgid "Completed!"
+msgstr "Завершено!"
+
+#. MinigameCatchControls
+msgid "Controls: mouse or ← / → (A / D) keys"
+msgstr "Управление: мышь или клавиши ← / → (A / D)"
+
+#. MinigameCatchScore
+msgid "Caught: {caught} / {target}"
+msgstr "Поймано: {caught} / {target}"
+
+#. MinigameTimingStop
+msgid "Stop! (Space)"
+msgstr "Стоп! (Пробел)"
+
+#. MinigameRoundProgress
+msgid "Round {round} / {total}"
+msgstr "Раунд {round} / {total}"
+
+#. MinigameTimingPerfect
+msgid "🎯 Perfect!"
+msgstr "🎯 Идеально!"
+
+#. MinigameTimingGood
+msgid "✓ Good!"
+msgstr "✓ Хорошо!"
+
+#. MinigameTimingClose
+msgid "• Close!"
+msgstr "• Близко!"
+
+#. MinigameTimingMiss
+msgid "✗ Miss!"
+msgstr "✗ Промах!"
+
+#. MinigameWhackScore
+msgid "Hits: {hits} / {target}"
+msgstr "Попадания: {hits} / {target}"
+
+#. MinigameCommandPlaceholder
+msgid "Type command and press Enter…"
+msgstr "Введите команду и нажмите Enter…"
+
+#. SectionUpdates
+msgid "Updates"
+msgstr "Обновления"
+
+#. ActionCheckForUpdates
+msgid "Check for Updates"
+msgstr "Проверить обновления"
+
+#. ActionUpdate
+msgid "Update"
+msgstr "Обновить"
+
+#. LabelAutoCheckUpdates
+msgid "Automatic Update Checks"
+msgstr "Автопроверка обновлений"
+
+#. LabelAutoCheckUpdatesSubtitle
+msgid "Automatically check for new versions on startup"
+msgstr "Автоматически проверять наличие новых версий при запуске"
+
+#. UpdateDialogTitle
+msgid "Software Update"
+msgstr "Обновление программы"
+
+#. UpdateAvailableHeading
+msgid "Update Available"
+msgstr "Доступно обновление"
+
+#. UpdateBannerTitle
+msgid "Whiskers {version} is available"
+msgstr "Доступна версия Whiskers {version}"
+
+#. UpdateAvailableSubtitle
+msgid "Whiskers {new_version} is available (you have {current_version})."
+msgstr "Доступна версия Whiskers {new_version} (у вас установлена {current_version})."
+
+#. UpdateWhatsNew
+msgid "What's New"
+msgstr "Что нового"
+
+#. UpdateManualInstallHint
+msgid "Automatic installation is only available for installed Windows builds. Open the release page to download the update manually."
+msgstr "Автоматическая установка доступна только для установленных сборок Windows. Откройте страницу релиза, чтобы скачать обновление вручную."
+
+#. ActionSkipVersion
+msgid "Skip This Version"
+msgstr "Пропустить эту версию"
+
+#. ActionLater
+msgid "Later"
+msgstr "Позже"
+
+#. ActionCancel
+msgid "Cancel"
+msgstr "Отмена"
+
+#. ActionOk
+msgid "OK"
+msgstr "ОК"
+
+#. ActionDownloadAndInstall
+msgid "Download and Install"
+msgstr "Скачать и установить"
+
+#. ActionOpenReleasePage
+msgid "Open Release Page"
+msgstr "Открыть страницу релиза"
+
+#. UpdateDownloading
+msgid "Downloading update..."
+msgstr "Загрузка обновления..."
+
+#. UpdateDownloadingProgress
+msgid "Downloading update... {downloaded} / {total}"
+msgstr "Загрузка обновления... {downloaded} / {total}"
+
+#. UpdateCancelling
+msgid "Cancelling download..."
+msgstr "Отмена загрузки..."
+
+#. UpdateDownloadCancelled
+msgid "Download cancelled."
+msgstr "Загрузка отменена."
+
+#. UpdateStartingInstaller
+msgid "Starting installer..."
+msgstr "Запуск установщика..."
+
+#. UpdateNoneHeading
+msgid "No Updates Available"
+msgstr "Обновлений нет"
+
+#. UpdateNoneBody
+msgid "You are already running the latest version of Whiskers ({version})."
+msgstr "У вас уже установлена последняя версия Whiskers ({version})."
+
+#. UpdateCheckFailedHeading
+msgid "Update Check Failed"
+msgstr "Ошибка проверки обновлений"
+
+#. UpdateCheckFailedFallback
+msgid "Could not check for updates."
+msgstr "Не удалось проверить обновления."
+
+#. UpdateCheckFailedDetail
+msgid "Could not check for updates: {error}"
+msgstr "Не удалось проверить обновления: {error}"
+
+#. UpdateErrorRateLimit
+msgid "GitHub API rate limit exceeded. Please try again later."
+msgstr "Превышен лимит запросов GitHub API. Попробуйте позже."
+
+#. UpdateErrorHttpStatus
+msgid "Update server returned HTTP {code}."
+msgstr "Сервер обновлений вернул код HTTP {code}."
+
+#. UpdateErrorInvalidData
+msgid "Update server returned invalid data."
+msgstr "Сервер обновлений вернул некорректные данные."
+
+#. UpdateErrorNoInstaller
+msgid "No Windows installer was found for this release."
+msgstr "Установщик Windows для этого релиза не найден."
+
+#. UpdateErrorUntrustedUrl
+msgid "Refusing to download update from an untrusted address."
+msgstr "Отказано в загрузке обновления с ненадёжного адреса."
+
+#. UpdateErrorUntrustedRedirect
+msgid "Update download redirected to an untrusted address."
+msgstr "Загрузка обновления была перенаправлена на ненадёжный адрес."
+
+#. UpdateErrorChecksumMismatch
+msgid "Downloaded file checksum does not match. The update was aborted."
+msgstr "Контрольная сумма загруженного файла не совпадает. Обновление прервано."
+
+#. UpdateErrorInstallerMissing
+msgid "Downloaded installer file could not be found."
+msgstr "Загруженный файл установщика не найден."
+
+#. UpdateErrorLaunchFailed
+msgid "Failed to launch the installer: {error}"
+msgstr "Не удалось запустить установщик: {error}"

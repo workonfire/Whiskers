@@ -183,3 +183,51 @@ fn pet_settings_language_serde_supports_auto_explicit_unknown_and_missing() {
     let serialized = serde_json::to_string(&default_settings).unwrap();
     assert!(serialized.contains(r#""language":"auto""#));
 }
+
+#[test]
+fn loads_all_bundled_languages_with_complete_catalogs_and_locale_aliases() {
+    let expected = [
+        ("en", "English", "en_US:en:C", "en-US"),
+        ("de", "Deutsch", "de_DE:de:C", "de_DE.UTF-8"),
+        ("es", "Español", "es_ES:es:C", "es-ES"),
+        ("fr", "Français", "fr_FR:fr:C", "fr_FR.UTF-8"),
+        ("it", "Italiano", "it_IT:it:C", "it_IT.UTF-8"),
+        ("ja", "日本語", "ja_JP:ja:C", "ja_JP.UTF-8"),
+        ("pl", "Polski", "pl_PL:pl:C", "pl_PL.UTF-8"),
+        ("ru", "Русский", "ru_RU:ru:C", "ru_RU.UTF-8"),
+        ("zh_CN", "简体中文", "zh_CN:zh:C", "zh_CN.UTF-8"),
+    ];
+
+    for (code, display_name, gettext_lang, sample_locale) in expected {
+        let lang = Language::from_code(code)
+            .unwrap_or_else(|| panic!("expected bundled language '{code}'"));
+        assert!(Language::all().contains(&lang));
+        assert_eq!(lang.code(), code);
+        assert_eq!(lang.display_name(), display_name);
+        assert_eq!(lang.gettext_language(), gettext_lang);
+        assert_eq!(Language::from_code(sample_locale), Some(lang));
+        assert_eq!(Language::from_code(display_name), Some(lang));
+        assert!(!tr(lang, TextKey::TabCare).is_empty());
+        assert!(!tr(lang, TextKey::TabSettings).is_empty());
+        assert!(!tr(lang, TextKey::LanguageSystemAuto).is_empty());
+        assert!(!tr(lang, TextKey::QuickTilePet).is_empty());
+        assert!(!tr(lang, TextKey::QuickTileSleep).is_empty());
+        assert!(!tr(lang, TextKey::UpdateErrorLaunchFailed).is_empty());
+    }
+
+    // Simplified Chinese aliases resolve cleanly.
+    let zh = Language::from_code("zh_CN").unwrap();
+    assert_eq!(Language::from_code("zh"), Some(zh));
+    assert_eq!(Language::from_code("zh-CN"), Some(zh));
+    assert_eq!(Language::from_code("zh-Hans"), Some(zh));
+    assert_eq!(Language::from_code("chinese"), Some(zh));
+
+    // Distinct non-English translations for core tabs across all new languages.
+    assert_eq!(tr(Language::from_code("de").unwrap(), TextKey::TabSettings), "Einstellungen");
+    assert_eq!(tr(Language::from_code("es").unwrap(), TextKey::TabSettings), "Ajustes");
+    assert_eq!(tr(Language::from_code("fr").unwrap(), TextKey::TabSettings), "Paramètres");
+    assert_eq!(tr(Language::from_code("it").unwrap(), TextKey::TabSettings), "Impostazioni");
+    assert_eq!(tr(Language::from_code("ja").unwrap(), TextKey::TabSettings), "設定");
+    assert_eq!(tr(Language::from_code("ru").unwrap(), TextKey::TabSettings), "Настройки");
+    assert_eq!(tr(zh, TextKey::TabSettings), "设置");
+}

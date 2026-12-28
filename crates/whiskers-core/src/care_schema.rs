@@ -42,11 +42,9 @@ impl LocalizedText {
     pub fn resolve_code(&self, lang_code: &str) -> &str {
         match self {
             Self::Plain(s) => s.as_str(),
-            Self::Map(map) => map
-                .get(lang_code)
-                .or_else(|| map.get("en"))
-                .or_else(|| map.values().next())
-                .map(String::as_str)
+            Self::Map(map) => lookup_lang_map(map, lang_code)
+                .or_else(|| map.get("en").map(String::as_str))
+                .or_else(|| map.values().next().map(String::as_str))
                 .unwrap_or(""),
         }
     }
@@ -57,6 +55,59 @@ impl LocalizedText {
             Self::Map(map) => map.values().all(|v| v.trim().is_empty()),
         }
     }
+}
+
+fn lookup_lang_map<'a>(map: &'a BTreeMap<String, String>, lang_code: &str) -> Option<&'a str> {
+    if let Some(v) = map.get(lang_code)
+        && !v.is_empty()
+    {
+        return Some(v.as_str());
+    }
+    let normalized = lang_code.trim().replace('-', "_");
+    if let Some((_, v)) = map
+        .iter()
+        .find(|(k, v)| !v.is_empty() && k.replace('-', "_").eq_ignore_ascii_case(&normalized))
+    {
+        return Some(v.as_str());
+    }
+    let primary = normalized.split('_').next().unwrap_or("");
+    if !primary.is_empty() && !primary.eq_ignore_ascii_case(&normalized) {
+        if let Some((_, v)) = map
+            .iter()
+            .find(|(k, v)| !v.is_empty() && k.eq_ignore_ascii_case(primary))
+        {
+            return Some(v.as_str());
+        }
+    }
+    None
+}
+
+/// Resolves a localized display name from an optional language map (`names`),
+/// falling back to legacy `name_pl`/`name_en` fields and finally `default_name`.
+pub fn resolve_localized_name<'a>(
+    lang_code: &str,
+    default_name: &'a str,
+    name_en: Option<&'a str>,
+    name_pl: Option<&'a str>,
+    names: &'a BTreeMap<String, String>,
+) -> &'a str {
+    if let Some(v) = lookup_lang_map(names, lang_code) {
+        return v;
+    }
+    let normalized = lang_code.trim().replace('-', "_");
+    let primary = normalized.split('_').next().unwrap_or(&normalized);
+    if primary.eq_ignore_ascii_case("pl") {
+        if let Some(pl) = name_pl.filter(|s| !s.is_empty()) {
+            return pl;
+        }
+    } else if primary.eq_ignore_ascii_case("en") {
+        if let Some(en) = name_en.filter(|s| !s.is_empty()) {
+            return en;
+        }
+    }
+    name_en
+        .filter(|s| !s.is_empty())
+        .unwrap_or(default_name)
 }
 
 /// Lightweight sound identifier covering both built-in lifecycle/system sounds

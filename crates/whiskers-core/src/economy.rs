@@ -1,7 +1,8 @@
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use serde::{Deserialize, Serialize};
 
+use crate::care_schema::resolve_localized_name;
 use crate::i18n::Language;
 
 pub const STARTER_COINS: u32 = 50;
@@ -62,6 +63,8 @@ pub struct ShopItemInfo {
     pub name_pl: Option<String>,
     #[serde(default)]
     pub name_en: Option<String>,
+    #[serde(default)]
+    pub names: BTreeMap<String, String>,
     pub price: u32,
     #[serde(default)]
     pub tier: Option<ShopTier>,
@@ -69,10 +72,13 @@ pub struct ShopItemInfo {
 
 impl ShopItemInfo {
     pub fn display_name(&self, lang: Language) -> &str {
-        match lang.code() {
-            "pl" => self.name_pl.as_deref().unwrap_or(&self.name),
-            _ => self.name_en.as_deref().unwrap_or(&self.name),
-        }
+        resolve_localized_name(
+            lang.code(),
+            &self.name,
+            self.name_en.as_deref(),
+            self.name_pl.as_deref(),
+            &self.names,
+        )
     }
 
     pub fn effective_tier(&self) -> ShopTier {

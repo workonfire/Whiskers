@@ -56,6 +56,7 @@ impl LoadedSkin {
                 name: "Default".to_string(),
                 name_pl: Some("Domyślna".to_string()),
                 name_en: Some("Default".to_string()),
+                names: crate::manifest::default_skin_localized_names(),
                 author: char_manifest.character.author.clone(),
                 version: char_manifest.character.version.clone(),
             },
@@ -82,6 +83,7 @@ impl LoadedSkin {
             name: self.manifest.skin.name.clone(),
             name_pl: self.manifest.skin.name_pl.clone(),
             name_en: self.manifest.skin.name_en.clone(),
+            names: self.manifest.skin.names.clone(),
             author: self.manifest.skin.author.clone(),
             has_sprites: !self.sheets.is_empty(),
         }
@@ -318,6 +320,7 @@ impl LoadedCharacter {
             name: self.manifest.character.name.clone(),
             name_pl: self.manifest.character.name_pl.clone(),
             name_en: self.manifest.character.name_en.clone(),
+            names: self.manifest.character.names.clone(),
             category: self.manifest.character.category.clone(),
             category_pl: self.manifest.character.category_pl.clone(),
             category_en: self.manifest.character.category_en.clone(),
@@ -396,17 +399,21 @@ pub struct SkinSummary {
     pub name_pl: Option<String>,
     #[serde(default)]
     pub name_en: Option<String>,
+    #[serde(default)]
+    pub names: std::collections::BTreeMap<String, String>,
     pub author: String,
     pub has_sprites: bool,
 }
 
 impl SkinSummary {
     pub fn display_name(&self, lang_code: &str) -> &str {
-        match lang_code {
-            "pl" => self.name_pl.as_deref().unwrap_or(&self.name),
-            "en" => self.name_en.as_deref().unwrap_or(&self.name),
-            _ => &self.name,
-        }
+        whiskers_core::resolve_localized_name(
+            lang_code,
+            &self.name,
+            self.name_en.as_deref(),
+            self.name_pl.as_deref(),
+            &self.names,
+        )
     }
 }
 
@@ -419,6 +426,8 @@ pub struct CharacterSummary {
     pub name_pl: Option<String>,
     #[serde(default)]
     pub name_en: Option<String>,
+    #[serde(default)]
+    pub names: std::collections::BTreeMap<String, String>,
     #[serde(default)]
     pub category: Option<String>,
     #[serde(default)]
@@ -438,11 +447,13 @@ pub struct CharacterSummary {
 
 impl CharacterSummary {
     pub fn display_name(&self, lang_code: &str) -> &str {
-        match lang_code {
-            "pl" => self.name_pl.as_deref().unwrap_or(&self.name),
-            "en" => self.name_en.as_deref().unwrap_or(&self.name),
-            _ => &self.name,
-        }
+        whiskers_core::resolve_localized_name(
+            lang_code,
+            &self.name,
+            self.name_en.as_deref(),
+            self.name_pl.as_deref(),
+            &self.names,
+        )
     }
 
     pub fn category_id(&self) -> &str {

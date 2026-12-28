@@ -3,8 +3,9 @@ id = "default"
 name = "Lavender Hoodie (Default)"
 name_pl = "Lawendowa Bluza (Domyślna)"
 name_en = "Lavender Hoodie (Default)"
+names = { de = "Lavendel-Hoodie (Standard)", es = "Sudadera Lavanda (Predeterminado)", fr = "Sweat Lavande (Par défaut)", it = "Felpa Lavanda (Predefinita)", ja = "ラベンダーパーカー（デフォルト）", ru = "Лавандовое худи (По умолчанию)", zh_CN = "薰衣草卫衣（默认）" }
 author = "Whiskers"
-version = "0.5.0"
+version = "0.1.0"
 
 [palette]
 outline = [85, 68, 114, 255]

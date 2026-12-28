@@ -457,11 +457,34 @@ fn localized_text_supports_plain_string_and_language_map() {
     assert_eq!(plain.resolve(pl), "pacman -Syu");
 
     let mapped: LocalizedText =
-        serde_json::from_str(r#"{"en":"Freshness","pl":"Aktualność","de":"Aktualität"}"#).unwrap();
+        serde_json::from_str(r#"{"en":"Freshness","pl":"Aktualność","de":"Aktualität","zh":"新鲜度"}"#)
+            .unwrap();
     assert_eq!(mapped.resolve(Language::EN), "Freshness");
     assert_eq!(mapped.resolve(pl), "Aktualność");
     assert_eq!(mapped.resolve_code("de"), "Aktualität");
+    assert_eq!(mapped.resolve_code("de_DE"), "Aktualität");
+    assert_eq!(mapped.resolve_code("zh_CN"), "新鲜度");
     assert_eq!(mapped.resolve_code("fr"), "Freshness");
+
+    let mut names = BTreeMap::new();
+    names.insert("ja".to_string(), "子猫".to_string());
+    names.insert("zh_CN".to_string(), "小猫".to_string());
+    assert_eq!(
+        resolve_localized_name("ja", "Kitten", Some("Kitten"), Some("Kotek"), &names),
+        "子猫"
+    );
+    assert_eq!(
+        resolve_localized_name("zh_CN", "Kitten", Some("Kitten"), Some("Kotek"), &names),
+        "小猫"
+    );
+    assert_eq!(
+        resolve_localized_name("pl", "Kitten", Some("Kitten"), Some("Kotek"), &names),
+        "Kotek"
+    );
+    assert_eq!(
+        resolve_localized_name("fr", "Kitten", Some("Kitten"), Some("Kotek"), &names),
+        "Kitten"
+    );
 }
 
 #[test]

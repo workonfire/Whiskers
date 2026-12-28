@@ -503,6 +503,7 @@ fn load_preview_from_dirs(
                 name: "Default".to_string(),
                 name_pl: Some("Domyślna".to_string()),
                 name_en: Some("Default".to_string()),
+                names: crate::manifest::default_skin_localized_names(),
                 author: manifest.character.author.clone(),
                 version: manifest.character.version.clone(),
             },

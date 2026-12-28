@@ -19,7 +19,7 @@ pub use care_schema::{
     CommandInputMode, CommandPromptSpec, CommandTypeParams, EffectHook, HeadRubHook,
     LocalizedText, MinigameConfig, MinigameItemSpec, MinigameSpec, NeedSpec, NeedThresholdSpec,
     ParticleKind, SoundId, SustainedHook, TimingBarParams, WhackTargetsParams, is_need_full,
-    parse_hex_color_rgb,
+    parse_hex_color_rgb, resolve_localized_name,
 };
 pub use economy::{CharacterLoadout, EconomyState, ShopCategory, ShopItemInfo, ShopTier};
 pub use i18n::{Language, LanguagePreference, TextKey, detect_language_from_env, system_language, tr};
