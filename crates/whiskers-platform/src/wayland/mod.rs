@@ -143,6 +143,7 @@ impl WaylandPetWindow {
             surface_scale: 1,
             main_fractional_scale: None,
             main_fractional_scale_obj: None,
+            main_viewport: None,
             configured: false,
             frame_callback_pending: false,
             closed: false,
@@ -243,10 +244,18 @@ impl WaylandPetWindow {
         if let Some(old_fs) = self.state.main_fractional_scale_obj.take() {
             old_fs.destroy();
         }
+        if let Some(old_vp) = self.state.main_viewport.take() {
+            old_vp.destroy();
+        }
         self.state.main_fractional_scale = None;
 
         let qh = self.event_queue.handle();
         let wl_surface = self.state.compositor_state.create_surface(&qh);
+        self.state.main_viewport = self
+            .state
+            .viewporter
+            .as_ref()
+            .map(|vp| vp.get_viewport(&wl_surface, &qh, ()));
         self.state.main_fractional_scale_obj = self
             .state
             .fractional_scale_manager
@@ -294,10 +303,18 @@ impl WaylandPetWindow {
         if let Some(old_fs) = self.state.main_fractional_scale_obj.take() {
             old_fs.destroy();
         }
+        if let Some(old_vp) = self.state.main_viewport.take() {
+            old_vp.destroy();
+        }
         self.state.main_fractional_scale = None;
 
         let qh = self.event_queue.handle();
         let wl_surface = self.state.compositor_state.create_surface(&qh);
+        self.state.main_viewport = self
+            .state
+            .viewporter
+            .as_ref()
+            .map(|vp| vp.get_viewport(&wl_surface, &qh, ()));
         self.state.main_fractional_scale_obj = self
             .state
             .fractional_scale_manager
@@ -610,10 +627,24 @@ impl PetWindow for WaylandPetWindow {
         self.state.configured && !self.state.frame_callback_pending
     }
 
+    fn window_scale_factor(&self) -> f32 {
+        let int_scale = self.state.surface_scale.clamp(1, 4) as f32;
+        if self.state.main_viewport.is_some() {
+            self.state
+                .main_fractional_scale
+                .unwrap_or(int_scale)
+                .clamp(1.0, 4.0)
+        } else {
+            int_scale
+        }
+    }
+
     fn present(
         &mut self,
-        width: u32,
-        height: u32,
+        logical_width: u32,
+        logical_height: u32,
+        buffer_width: u32,
+        buffer_height: u32,
         rgba_premultiplied: &[u8],
         input_rects: &[InputRect],
     ) {
@@ -624,17 +655,27 @@ impl PetWindow for WaylandPetWindow {
             }
         }
 
-        let stride = (width * 4) as i32;
+        let px_w = buffer_width.max(1);
+        let px_h = buffer_height.max(1);
+        let pixel_bytes = (px_w * px_h * 4) as usize;
+        if rgba_premultiplied.len() < pixel_bytes {
+            return;
+        }
+        let needed = pixel_bytes * 3;
+        if self.state.pool.len() < needed {
+            let _ = self.state.pool.resize(needed);
+        }
+
+        let stride = (px_w * 4) as i32;
         let Ok((buffer, canvas)) = self.state.pool.create_buffer(
-            width as i32,
-            height as i32,
+            px_w as i32,
+            px_h as i32,
             stride,
             wl_shm::Format::Argb8888,
         ) else {
             return;
         };
 
-        let pixel_bytes = (width * height * 4) as usize;
         let dst = &mut canvas[..pixel_bytes];
         for (src_px, dst_px) in rgba_premultiplied[..pixel_bytes]
             .chunks_exact(4)
@@ -662,8 +703,16 @@ impl PetWindow for WaylandPetWindow {
         let qh = self.event_queue.handle();
         let request_frame = !input_rects.is_empty();
         if let Some(surface) = self.state.wl_surface() {
+            if let Some(viewport) = self.state.main_viewport.as_ref() {
+                surface.set_buffer_scale(1);
+                viewport
+                    .set_destination(logical_width.max(1) as i32, logical_height.max(1) as i32);
+            } else {
+                let int_scale = (px_w / logical_width.max(1)).clamp(1, 4);
+                surface.set_buffer_scale(int_scale as i32);
+            }
             let _ = buffer.attach_to(surface);
-            surface.damage_buffer(0, 0, width as i32, height as i32);
+            surface.damage_buffer(0, 0, px_w as i32, px_h as i32);
             if request_frame {
                 surface.frame(&qh, surface.clone());
             }

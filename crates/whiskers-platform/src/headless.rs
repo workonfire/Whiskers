@@ -136,14 +136,19 @@ impl PetWindow for HeadlessWindow {
 
     fn present(
         &mut self,
-        width: u32,
-        height: u32,
+        logical_width: u32,
+        logical_height: u32,
+        buffer_width: u32,
+        buffer_height: u32,
         rgba_premultiplied: &[u8],
         input_rects: &[InputRect],
     ) {
-        debug_assert_eq!(rgba_premultiplied.len(), (width * height * 4) as usize);
-        self.width = width;
-        self.height = height;
+        debug_assert_eq!(
+            rgba_premultiplied.len(),
+            (buffer_width * buffer_height * 4) as usize
+        );
+        self.width = logical_width;
+        self.height = logical_height;
         self.presented_frames += 1;
         self.last_input_rects.clear();
         self.last_input_rects.extend_from_slice(input_rects);

@@ -38,6 +38,9 @@ impl DaemonApp {
                     ActionTriggerResult::OnCooldown { remaining_secs } => IpcResponse::Error {
                         message: format!("action on cooldown ({remaining_secs}s remaining)"),
                     },
+                    ActionTriggerResult::NeedFull { need_ids } => IpcResponse::Error {
+                        message: format!("need already at 100% ({})", need_ids.join(", ")),
+                    },
                     ActionTriggerResult::UnknownAction => IpcResponse::Error {
                         message: format!("unknown action '{action_id}'"),
                     },

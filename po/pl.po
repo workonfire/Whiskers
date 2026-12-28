@@ -722,6 +722,10 @@ msgstr "Inne"
 msgid "Mini-game"
 msgstr "Mini-gra"
 
+#. CareNeedAlreadyFull
+msgid "{need} is already at 100%"
+msgstr "{need} wynosi już 100%"
+
 #. ActionClose
 msgid "Close"
 msgstr "Zamknij"

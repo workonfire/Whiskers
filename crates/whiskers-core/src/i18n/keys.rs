@@ -181,6 +181,7 @@ pub const TEXT_KEYS: &[(&str, Option<&str>, &str)] = &[
     ("CategoryLinuxDistros", None, "Linux Distros"),
     ("CategoryOther", None, "Other"),
     ("CareActionSubMinigame", None, "Mini-game"),
+    ("CareNeedAlreadyFull", None, "{need} is already at 100%"),
     ("ActionClose", None, "Close"),
     ("MinigameResultGreat", None, "Great job!"),
     ("MinigameResultGood", None, "Nice work!"),

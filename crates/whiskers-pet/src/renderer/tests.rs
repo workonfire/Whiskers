@@ -358,6 +358,115 @@ fn need_speech_bubbles_render_legibly_unclipped_and_localized_at_default_scale()
 }
 
 #[test]
+fn hidpi_surface_scale_renders_higher_resolution_buffer_with_logical_input_rects() {
+    let mut renderer = PetRenderer::new(0.5, ResolvedCharacter::builtin_default());
+    let pl = Language::from_code("pl").unwrap();
+    renderer.set_language(pl);
+
+    let mut frame = sample_frame(PetState::Idle);
+    frame.bubble = Some(BubbleKind::NeedAlert {
+        need_id: "hunger".into(),
+        text: LocalizedText::en_pl("Food!", "Jeść!"),
+        color_rgb: [218, 102, 48],
+    });
+
+    renderer.set_surface_scale(2.0);
+    assert_eq!((renderer.width(), renderer.height()), (80, 80));
+    assert_eq!((renderer.buffer_width(), renderer.buffer_height()), (160, 160));
+
+    renderer.render(&frame);
+    let rects = renderer.compute_input_rects();
+    assert!(!rects.is_empty());
+    for r in &rects {
+        assert!(r.x >= 0 && r.y >= 0);
+        assert!(
+            r.x + r.width <= renderer.width() as i32,
+            "input rect exceeds logical width: {r:?}"
+        );
+        assert!(
+            r.y + r.height <= renderer.height() as i32,
+            "input rect exceeds logical height: {r:?}"
+        );
+    }
+
+    renderer.set_surface_scale(1.5);
+    assert_eq!((renderer.width(), renderer.height()), (80, 80));
+    assert_eq!((renderer.buffer_width(), renderer.buffer_height()), (120, 120));
+    assert!(renderer.needs_render(&frame, false));
+    renderer.render(&frame);
+    assert!(!renderer.compute_input_rects().is_empty());
+}
+
+#[test]
+fn long_multi_word_need_bubbles_render_unclipped_at_default_scale() {
+    let mut renderer = PetRenderer::new(0.5, ResolvedCharacter::builtin_default());
+    let pl = Language::from_code("pl").unwrap();
+    renderer.set_language(pl);
+
+    let base_frame = sample_frame(PetState::Idle);
+    renderer.render(&base_frame);
+    let without_bubble = renderer.data().to_vec();
+
+    let w = renderer.buffer_width() as usize;
+    let h = renderer.buffer_height() as usize;
+
+    let long_bubbles = [
+        ("Jeść!", [218, 102, 48]),
+        ("Głaszcz!", [216, 92, 144]),
+        ("Kąpiel!", [56, 158, 212]),
+        ("Wolne mirrory!", [23, 147, 209]),
+        ("Poczytaj Arch Wiki!", [23, 147, 209]),
+        ("Gorący CPU! 95°C!", [180, 96, 224]),
+        ("pacman -Syu!", [23, 147, 209]),
+    ];
+
+    for (label, color_rgb) in long_bubbles {
+        let mut frame = base_frame.clone();
+        frame.bubble = Some(BubbleKind::NeedAlert {
+            need_id: "test".into(),
+            text: LocalizedText::en_pl(label, label),
+            color_rgb,
+        });
+        renderer.render(&frame);
+        let pixels = renderer.data();
+
+        let mut min_x = w;
+        let mut max_x = 0usize;
+        let mut min_y = h;
+        let mut max_y = 0usize;
+        for y in 0..h {
+            for x in 0..w {
+                let off = (y * w + x) * 4;
+                if pixels[off..off + 4] != without_bubble[off..off + 4] {
+                    min_x = min_x.min(x);
+                    max_x = max_x.max(x);
+                    min_y = min_y.min(y);
+                    max_y = max_y.max(y);
+                }
+            }
+        }
+        let bw = max_x.saturating_sub(min_x) + 1;
+        let bh = max_y.saturating_sub(min_y) + 1;
+        assert!(
+            bw >= 44,
+            "expected '{label}' bubble width >= 44px at 1.0x, got {bw}px"
+        );
+        assert!(
+            bh >= 20,
+            "expected '{label}' bubble height >= 20px at 1.0x, got {bh}px"
+        );
+        assert!(
+            min_x > 0 && max_x + 1 < w,
+            "'{label}' bubble clipped horizontally: {min_x}..={max_x} (w={w})"
+        );
+        assert!(
+            min_y > 0,
+            "'{label}' bubble clipped at top edge: min_y={min_y}"
+        );
+    }
+}
+
+#[test]
 fn declarative_action_uses_animation_fallback_chain_and_renders_custom_bubbles() {
     use whiskers_core::{LocalizedText, ParticleKind};
 

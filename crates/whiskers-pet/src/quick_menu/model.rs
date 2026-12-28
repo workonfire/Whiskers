@@ -107,6 +107,7 @@ pub struct QuickMenuActionItem {
     pub active: bool,
     pub is_minigame: bool,
     pub cooldown_secs: u32,
+    pub need_full: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -148,7 +149,7 @@ pub struct QuickMenuModel {
 pub(super) struct ModelFingerprint {
     language: Language,
     needs: Vec<(String, u8, [u8; 3])>,
-    groups: Vec<(String, ActionGroupStyle, Vec<(String, bool, u32)>)>,
+    groups: Vec<(String, ActionGroupStyle, Vec<(String, bool, u32, bool)>)>,
     fish_coins: u32,
     hidden: bool,
     laser_active: bool,
@@ -214,6 +215,7 @@ impl QuickMenuModel {
                     } else {
                         sim.action_cooldowns.remaining_secs(&act.id)
                     };
+                    let need_full = !is_active && sim.is_action_need_full(&act.id);
                     QuickMenuActionItem {
                         id: act.id.clone(),
                         label,
@@ -221,6 +223,7 @@ impl QuickMenuModel {
                         active: is_active,
                         is_minigame: act.mode == ActionMode::Minigame,
                         cooldown_secs,
+                        need_full,
                     }
                 })
                 .collect();
@@ -291,7 +294,7 @@ impl QuickMenuModel {
                         g.style,
                         g.items
                             .iter()
-                            .map(|it| (it.id.clone(), it.active, it.cooldown_secs))
+                            .map(|it| (it.id.clone(), it.active, it.cooldown_secs, it.need_full))
                             .collect(),
                     )
                 })

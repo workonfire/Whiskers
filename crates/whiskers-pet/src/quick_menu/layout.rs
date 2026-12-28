@@ -154,7 +154,10 @@ impl QuickMenuBubble {
         );
 
         if let Some(QuickMenuAction::TriggerAction(hovered_id)) = &self.hovered
-            && let Some(item) = group.items.iter().find(|it| &it.id == hovered_id)
+            && let Some(item) = group
+                .items
+                .iter()
+                .find(|it| &it.id == hovered_id && it.cooldown_secs == 0 && !it.need_full)
         {
             self.draw_text_right(
                 &item.label,
@@ -177,7 +180,7 @@ impl QuickMenuBubble {
             let rect = Rect::new(bx, btn_y, btn_w, btn_h);
             let action = QuickMenuAction::TriggerAction(item.id.clone());
 
-            if item.cooldown_secs > 0 {
+            if item.cooldown_secs > 0 || item.need_full {
                 if let Some(p) = rounded_rect_path(rect.x, rect.y, rect.w, rect.h, 10.0) {
                     fill_path(
                         &mut self.pixmap,
@@ -211,12 +214,16 @@ impl QuickMenuBubble {
                         xf,
                     );
                 }
-                let cd_label = format!("{}s", item.cooldown_secs);
+                let badge = if item.cooldown_secs > 0 {
+                    format!("{}s", item.cooldown_secs)
+                } else {
+                    "100%".to_string()
+                };
                 self.draw_text_centered_fitted(
-                    &cd_label,
+                    &badge,
                     rect.cx(),
                     rect.cy() + 4.5,
-                    12.5,
+                    if item.cooldown_secs > 0 { 12.5 } else { 11.0 },
                     rect.w - 6.0,
                     Color::from_rgba8(220, 226, 238, 245),
                     true,
@@ -290,7 +297,7 @@ impl QuickMenuBubble {
                 let rect = Rect::new(tx, ty, tile_w, TILE_ROW_H);
                 let action = QuickMenuAction::TriggerAction(item.id.clone());
 
-                if item.cooldown_secs > 0 {
+                if item.cooldown_secs > 0 || item.need_full {
                     if let Some(p) = rounded_rect_path(rect.x, rect.y, rect.w, rect.h, 12.0) {
                         fill_path(
                             &mut self.pixmap,
@@ -324,9 +331,13 @@ impl QuickMenuBubble {
                             xf,
                         );
                     }
-                    let cd_label = format!("{}s", item.cooldown_secs);
+                    let status_label = if item.cooldown_secs > 0 {
+                        format!("{}s", item.cooldown_secs)
+                    } else {
+                        "100%".to_string()
+                    };
                     self.draw_text_centered_fitted(
-                        &cd_label,
+                        &status_label,
                         rect.cx(),
                         rect.y + 47.5,
                         12.0,

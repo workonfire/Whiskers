@@ -76,6 +76,9 @@ impl StaticPaths {
 pub struct PetRenderer {
     pixmap: Pixmap,
     scale: f32,
+    surface_scale: f32,
+    logical_width: u32,
+    logical_height: u32,
     language: Language,
     character: ResolvedCharacter,
     static_paths: StaticPaths,
@@ -89,12 +92,15 @@ impl PetRenderer {
     pub fn new(scale: f32, character: ResolvedCharacter) -> Self {
         let scale = scale.clamp(0.2, 4.0);
         let (base_w, base_h) = character.base_size();
-        let px_w = ((base_w as f32) * scale).round().max(1.0) as u32;
-        let px_h = ((base_h as f32) * scale).round().max(1.0) as u32;
-        let pixmap = Pixmap::new(px_w, px_h).expect("valid pixmap dimensions");
+        let logical_width = ((base_w as f32) * scale).round().max(1.0) as u32;
+        let logical_height = ((base_h as f32) * scale).round().max(1.0) as u32;
+        let pixmap = Pixmap::new(logical_width, logical_height).expect("valid pixmap dimensions");
         Self {
             pixmap,
             scale,
+            surface_scale: 1.0,
+            logical_width,
+            logical_height,
             language: Language::default(),
             character,
             static_paths: StaticPaths::new(),
@@ -102,6 +108,23 @@ impl PetRenderer {
             cached_input_rects: Vec::new(),
             last_mask_key: None,
             frames_since_mask: 0,
+        }
+    }
+
+    fn rebuild_pixmap_if_needed(&mut self) {
+        let (base_w, base_h) = self.character.base_size();
+        self.logical_width = ((base_w as f32) * self.scale).round().max(1.0) as u32;
+        self.logical_height = ((base_h as f32) * self.scale).round().max(1.0) as u32;
+        let buf_w = ((self.logical_width as f32) * self.surface_scale)
+            .round()
+            .max(1.0) as u32;
+        let buf_h = ((self.logical_height as f32) * self.surface_scale)
+            .round()
+            .max(1.0) as u32;
+        if (buf_w != self.pixmap.width() || buf_h != self.pixmap.height())
+            && let Some(pm) = Pixmap::new(buf_w, buf_h)
+        {
+            self.pixmap = pm;
         }
     }
 
@@ -115,15 +138,8 @@ impl PetRenderer {
     }
 
     pub fn set_character(&mut self, character: ResolvedCharacter) {
-        let (new_w, new_h) = character.base_size();
-        let px_w = ((new_w as f32) * self.scale).round().max(1.0) as u32;
-        let px_h = ((new_h as f32) * self.scale).round().max(1.0) as u32;
-        if px_w != self.pixmap.width() || px_h != self.pixmap.height() {
-            if let Some(pm) = Pixmap::new(px_w, px_h) {
-                self.pixmap = pm;
-            }
-        }
         self.character = character;
+        self.rebuild_pixmap_if_needed();
         self.last_signature = None;
         self.invalidate_input_mask();
     }
@@ -134,21 +150,39 @@ impl PetRenderer {
             return;
         }
         self.scale = scale;
-        let (base_w, base_h) = self.character.base_size();
-        let px_w = ((base_w as f32) * scale).round().max(1.0) as u32;
-        let px_h = ((base_h as f32) * scale).round().max(1.0) as u32;
-        if let Some(pm) = Pixmap::new(px_w, px_h) {
-            self.pixmap = pm;
-        }
+        self.rebuild_pixmap_if_needed();
         self.last_signature = None;
         self.invalidate_input_mask();
     }
 
+    pub fn set_surface_scale(&mut self, surface_scale: f32) {
+        let surface_scale = surface_scale.clamp(1.0, 4.0);
+        if (self.surface_scale - surface_scale).abs() < 1e-3 {
+            return;
+        }
+        self.surface_scale = surface_scale;
+        self.rebuild_pixmap_if_needed();
+        self.last_signature = None;
+        self.invalidate_input_mask();
+    }
+
+    /// Logical surface width in desktop coordinates.
     pub fn width(&self) -> u32 {
+        self.logical_width
+    }
+
+    /// Logical surface height in desktop coordinates.
+    pub fn height(&self) -> u32 {
+        self.logical_height
+    }
+
+    /// Physical pixel buffer width (equal to `width()` when `surface_scale == 1.0`).
+    pub fn buffer_width(&self) -> u32 {
         self.pixmap.width()
     }
 
-    pub fn height(&self) -> u32 {
+    /// Physical pixel buffer height (equal to `height()` when `surface_scale == 1.0`).
+    pub fn buffer_height(&self) -> u32 {
         self.pixmap.height()
     }
 
@@ -320,13 +354,16 @@ impl PetRenderer {
         self.last_signature = Some(self.frame_signature(frame));
         self.pixmap.fill(Color::TRANSPARENT);
 
-        let base_xf = Transform::from_scale(self.scale, self.scale);
+        let (base_w, base_h) = self.character.base_size();
+        let base_xf = Transform::from_scale(
+            self.pixmap.width() as f32 / base_w.max(1) as f32,
+            self.pixmap.height() as f32 / base_h.max(1) as f32,
+        );
         let palette = self.character.skin.manifest.palette;
         let outline = rgba(palette.outline);
-        let (base_w, base_h) = self.character.base_size();
         let box_xf = Transform::from_scale(
-            self.scale * (base_w as f32 / BASE_SIZE as f32),
-            self.scale * (base_h as f32 / BASE_SIZE as f32),
+            self.pixmap.width() as f32 / BASE_SIZE as f32,
+            self.pixmap.height() as f32 / BASE_SIZE as f32,
         );
 
         // 1. Subtle ground shadow (hidden while mid-air or perching on a window titlebar).
@@ -559,12 +596,17 @@ impl PetRenderer {
         &self.cached_input_rects
     }
 
-    /// Computes horizontal coarse strips of opaque pixels for Wayland `wl_region` / X11 `XShape`.
+    /// Computes horizontal coarse strips of opaque pixels in logical surface coordinates
+    /// for Wayland `wl_region` / X11 `XShape`.
     pub fn compute_input_rects(&self) -> Vec<InputRect> {
         let w = self.pixmap.width() as usize;
         let h = self.pixmap.height() as usize;
+        let lw = self.logical_width.max(1) as i32;
+        let lh = self.logical_height.max(1) as i32;
+        let sx = (w as f32) / (lw as f32);
+        let sy = (h as f32) / (lh as f32);
         let data = self.pixmap.data();
-        let strip_h = 4usize;
+        let strip_h = (4.0 * sy).round().max(1.0) as usize;
         let mut rects = Vec::new();
 
         let mut y = 0;
@@ -586,12 +628,18 @@ impl PetRenderer {
                 }
             }
             if min_x < max_x {
-                rects.push(InputRect {
-                    x: min_x as i32,
-                    y: y as i32,
-                    width: (max_x - min_x) as i32,
-                    height: (y_end - y) as i32,
-                });
+                let lx0 = ((min_x as f32) / sx).floor().clamp(0.0, lw as f32) as i32;
+                let lx1 = ((max_x as f32) / sx).ceil().clamp(0.0, lw as f32) as i32;
+                let ly0 = ((y as f32) / sy).floor().clamp(0.0, lh as f32) as i32;
+                let ly1 = ((y_end as f32) / sy).ceil().clamp(0.0, lh as f32) as i32;
+                if lx1 > lx0 && ly1 > ly0 {
+                    rects.push(InputRect {
+                        x: lx0,
+                        y: ly0,
+                        width: lx1 - lx0,
+                        height: ly1 - ly0,
+                    });
+                }
             }
             y += strip_h;
         }

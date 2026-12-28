@@ -44,4 +44,30 @@ fn formats_declarative_hints_tooltips_and_need_statuses() {
         fallback_gtk_icon_name(Some("terminal")),
         "utilities-terminal-symbolic"
     );
+
+    let mut needs = std::collections::BTreeMap::new();
+    needs.insert("hunger".into(), 99.0);
+    needs.insert("hygiene".into(), 100.0);
+    needs.insert("mood".into(), 70.0);
+    needs.insert("energy".into(), 80.0);
+    assert_eq!(format_action_full_reason(fish, &schema, &needs, pl), None);
+    let brush = schema.find_action("brush").unwrap();
+    assert_eq!(
+        format_action_full_reason(brush, &schema, &needs, pl).as_deref(),
+        Some("Czystość wynosi już 100%")
+    );
+    assert_eq!(
+        format_action_full_reason(brush, &schema, &needs, Language::EN).as_deref(),
+        Some("Hygiene is already at 100%")
+    );
+
+    needs.insert("hunger".into(), 100.0);
+    assert_eq!(
+        format_action_full_reason(fish, &schema, &needs, pl).as_deref(),
+        Some("Głód wynosi już 100%")
+    );
+    assert_eq!(
+        format_action_full_reason(treat, &schema, &needs, pl).as_deref(),
+        Some("Głód wynosi już 100%")
+    );
 }

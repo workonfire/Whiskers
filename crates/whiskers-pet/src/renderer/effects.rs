@@ -5,7 +5,10 @@ use whiskers_core::{BubbleKind, CoinPopup};
 use crate::gfx::{
     ellipse_path, fill_and_stroke, fill_path, heart_path, rounded_rect_path, stroke_path,
 };
-use crate::text::{measure_text_ink_bounds_px, measure_text_px, rasterize_text_into, select_font};
+use crate::text::{
+    css_px_to_ab_scale, measure_text_ink_bounds_px, measure_text_px, rasterize_text_crisp_into,
+    select_font,
+};
 
 use super::PetRenderer;
 
@@ -232,46 +235,135 @@ impl PetRenderer {
             return;
         };
         let [r, g, b] = *color_rgb;
-        let tint = |c: u8| ((c as f32) * 0.08 + 255.0 * 0.92).round() as u8;
-        let dark = |c: u8| ((c as f32) * 0.28).round() as u8;
+        // Pure, high-contrast bright fill + rich deep ink so text stays legible against
+        // both dark and bright wallpapers without background bleed-through.
+        let tint = |c: u8| ((c as f32) * 0.04 + 255.0 * 0.96).round() as u8;
+        let dark = |c: u8| ((c as f32) * 0.14).round() as u8;
         let (fill, border, text_col) = (
-            Color::from_rgba8(tint(r), tint(g), tint(b), 248),
+            Color::from_rgba8(tint(r), tint(g), tint(b), 255),
             Color::from_rgba8(r, g, b, 255),
             Color::from_rgba8(dark(r), dark(g), dark(b), 255),
         );
 
+        let (base_w, base_h) = base_size;
+        let px_per_base_x = self.pixmap.width() as f32 / base_w.max(1.0);
+        let px_per_base_y = self.pixmap.height() as f32 / base_h.max(1.0);
+        let px_per_base = px_per_base_x.min(px_per_base_y).max(0.05);
+
         let (font_opt, faux_bold) = select_font(true);
-        let base_font_size = 25.0_f32;
-        let text_w_base = match font_opt {
-            Some(font) => measure_text_px(font, label, base_font_size * self.scale) / self.scale,
-            None => label.chars().count() as f32 * base_font_size * 0.56,
+        let measure_line_base = |text: &str, font_css_base: f32| -> f32 {
+            match font_opt {
+                Some(font) => {
+                    let ab_px = css_px_to_ab_scale(font, font_css_base * px_per_base);
+                    measure_text_px(font, text, ab_px) / px_per_base
+                }
+                None => text.chars().count() as f32 * font_css_base * 0.58,
+            }
         };
 
-        let pad_x = 14.0_f32;
-        let raw_w = (text_w_base + pad_x * 2.0).max(74.0);
-        let raw_h = 34.0_f32;
-        let raw_tail_h = 8.0_f32;
-        let raw_tail_half_w = 7.0_f32;
-        let raw_total_h = raw_h + raw_tail_h;
+        let margin_x = 4.0_f32;
+        let margin_top = 3.0_f32;
+        let max_bubble_w = (base_w - margin_x * 2.0).max(24.0);
+        let max_total_h = (base_h * 0.46).max(28.0);
+        let raw_tail_h = 7.0_f32;
+        let raw_tail_half_w = 6.5_f32;
 
-        let (base_w, base_h) = base_size;
-        let fit_scale = ((base_w - 8.0).max(24.0) / raw_w)
-            .min((base_h * 0.48).max(24.0) / raw_total_h)
+        // Target CSS em size in base coordinates (30.0 -> 15.0 CSS px at default 1.0x pet scale).
+        let target_single_css = 30.0_f32;
+        let pad_x_single = 13.0_f32;
+        let w1_raw = (measure_line_base(label, target_single_css) + pad_x_single * 2.0).max(86.0);
+        let h1_raw = 45.0_f32;
+        let scale1 = (max_bubble_w / w1_raw)
+            .min(max_total_h / (h1_raw + raw_tail_h))
             .clamp(0.42, 1.0);
+        let font1 = target_single_css * scale1;
 
-        let w = raw_w * fit_scale;
-        let h = raw_h * fit_scale;
-        let th = raw_tail_h * fit_scale;
-        let thw = raw_tail_half_w * fit_scale;
-        let radius = (12.0 * fit_scale).min(w * 0.5).min(h * 0.5);
+        // For longer multi-word labels (e.g. "Wolne mirrory!", "Poczytaj Arch Wiki!"),
+        // wrap cleanly onto two balanced lines whenever that yields noticeably larger text.
+        let mut lines: Vec<&str> = vec![label];
+        let mut font_css_base = font1;
+        let mut fit_scale = scale1;
+        let mut pad_x = (pad_x_single * scale1).max(9.0);
+        let mut raw_h = h1_raw * scale1;
+        let mut th = raw_tail_h * scale1;
+        let mut thw = raw_tail_half_w * scale1;
+        let mut text_w_base = measure_line_base(label, font1);
+
+        if scale1 < 0.88
+            && let Some((l1, l2)) = split_balanced_two_lines(label, |s| {
+                measure_line_base(s, target_single_css)
+            })
+        {
+            let target_two_css = 24.5_f32;
+            let pad_x_two = 12.0_f32;
+            let max_line_w_raw =
+                measure_line_base(l1, target_two_css).max(measure_line_base(l2, target_two_css));
+            let w2_raw = (max_line_w_raw + pad_x_two * 2.0).max(86.0);
+            let h2_raw = target_two_css * 2.32;
+            let scale2 = (max_bubble_w / w2_raw)
+                .min(max_total_h / (h2_raw + raw_tail_h))
+                .clamp(0.42, 1.0);
+            let font2 = target_two_css * scale2;
+            if font2 > font1 * 1.12 {
+                lines = vec![l1, l2];
+                font_css_base = font2;
+                fit_scale = scale2;
+                pad_x = (pad_x_two * scale2).max(9.0);
+                raw_h = h2_raw * scale2;
+                th = (raw_tail_h * scale2).max(5.0);
+                thw = (raw_tail_half_w * scale2).max(4.8);
+                text_w_base = measure_line_base(l1, font2).max(measure_line_base(l2, font2));
+            }
+        }
+
+        let w = (text_w_base + pad_x * 2.0)
+            .max(82.0 * fit_scale)
+            .min(max_bubble_w);
+        let line_step_base = font_css_base * 1.10;
+
+        // Ensure vertical padding comfortably clears tall diacritics (Ś, Ć, Ż) and descenders.
+        let ab_px = font_opt
+            .map(|font| css_px_to_ab_scale(font, (font_css_base * px_per_base).max(6.0)))
+            .unwrap_or((font_css_base * px_per_base).max(6.0));
+        let measured_ink_h_base = match font_opt {
+            Some(font) => {
+                let mut total_min_y = f32::INFINITY;
+                let mut total_max_y = f32::NEG_INFINITY;
+                for (i, line) in lines.iter().enumerate() {
+                    if let Some((_, min_y, _, max_y)) =
+                        measure_text_ink_bounds_px(font, line, ab_px)
+                    {
+                        let dy = i as f32 * line_step_base * px_per_base;
+                        total_min_y = total_min_y.min(min_y + dy);
+                        total_max_y = total_max_y.max(max_y + dy);
+                    }
+                }
+                if total_min_y.is_finite() && total_max_y.is_finite() {
+                    (total_max_y - total_min_y) / px_per_base
+                } else {
+                    font_css_base * lines.len() as f32
+                }
+            }
+            None => font_css_base * lines.len() as f32,
+        };
+        let min_pad_y = if lines.len() > 1 {
+            (font_css_base * 0.28).clamp(5.0, 9.0)
+        } else {
+            (font_css_base * 0.36).clamp(7.0, 12.0)
+        };
+        let h = raw_h
+            .max(measured_ink_h_base + min_pad_y * 2.0)
+            .min((max_total_h - th).max(20.0));
+        let radius = (12.0 * fit_scale).clamp(7.0, (w * 0.5).min(h * 0.5));
 
         let bob = (t * 3.2).sin() * 2.0;
-        let cx = anchor
-            .0
-            .clamp(w * 0.5 + 4.0, (base_w - w * 0.5 - 4.0).max(w * 0.5 + 4.0));
+        let cx = anchor.0.clamp(
+            w * 0.5 + margin_x,
+            (base_w - w * 0.5 - margin_x).max(w * 0.5 + margin_x),
+        );
         let x0 = cx - w * 0.5;
         let desired_y0 = anchor.1 - (h + th) * 0.55;
-        let y0 = (desired_y0 + bob).clamp(4.0, (base_h - h - th - 4.0).max(4.0));
+        let y0 = (desired_y0 + bob).clamp(margin_top, (base_h - h - th - 4.0).max(margin_top));
         let min_tail_x = x0 + radius + thw + 1.5;
         let max_tail_x = x0 + w - radius - thw - 1.5;
         let tail_x = if max_tail_x >= min_tail_x {
@@ -295,37 +387,64 @@ impl PetRenderer {
         if let Some(bubble_path) =
             speech_bubble_bottom_beak_path(x0, y0, w, h, radius, tail_x, th, thw)
         {
-            let stroke_w = (2.6 * fit_scale).max(1.8);
+            let stroke_w = (2.4 * fit_scale).max(1.8);
             fill_and_stroke(&mut self.pixmap, &bubble_path, fill, border, stroke_w, xf);
         }
 
         if let Some(font) = font_opt {
-            let px_size = (base_font_size * fit_scale * self.scale).max(6.0);
-            let box_cx_px = (x0 + w * 0.5) * self.scale;
-            let box_cy_px = (y0 + h * 0.5) * self.scale;
-            let (origin_x, baseline_y) =
-                if let Some((min_x, min_y, max_x, max_y)) =
-                    measure_text_ink_bounds_px(font, label, px_size)
-                {
-                    (
-                        box_cx_px - (min_x + max_x) * 0.5,
-                        box_cy_px - (min_y + max_y) * 0.5,
-                    )
+            let css_px_physical = (font_css_base * px_per_base).max(6.0);
+            let box_cx_px = (x0 + w * 0.5) * px_per_base_x;
+            let box_cy_px = (y0 + h * 0.5) * px_per_base_y;
+            let line_step_px = line_step_base * px_per_base_y;
+
+            // Gentle stem darkening for small physical sizes (< 28 CSS px), fading cleanly to
+            // neutral 0.92 at large HiDPI sizes so strokes and Polish diacritics stay crisp.
+            let t_size = ((css_px_physical - 12.0) / 20.0).clamp(0.0, 1.0);
+            let coverage_gamma = 0.72 + t_size * 0.20;
+            let faux_offset = (0.35 * px_per_base).max(0.35);
+
+            let line_bounds: Vec<Option<(f32, f32, f32, f32)>> = lines
+                .iter()
+                .map(|line| measure_text_ink_bounds_px(font, line, ab_px))
+                .collect();
+
+            let mut total_min_y = f32::INFINITY;
+            let mut total_max_y = f32::NEG_INFINITY;
+            for (i, b) in line_bounds.iter().enumerate() {
+                if let Some((_, min_y, _, max_y)) = b {
+                    let dy = i as f32 * line_step_px;
+                    total_min_y = total_min_y.min(min_y + dy);
+                    total_max_y = total_max_y.max(max_y + dy);
+                }
+            }
+            let first_baseline_y = if total_min_y.is_finite() && total_max_y.is_finite() {
+                box_cy_px - (total_min_y + total_max_y) * 0.5
+            } else {
+                box_cy_px - ((lines.len() - 1) as f32 * line_step_px) * 0.5
+                    + css_px_physical * 0.35
+            };
+
+            for (i, (line, bounds)) in lines.iter().zip(line_bounds.iter()).enumerate() {
+                let origin_x = if let Some((min_x, _, max_x, _)) = bounds {
+                    box_cx_px - (min_x + max_x) * 0.5
                 } else {
-                    let adv = measure_text_px(font, label, px_size);
-                    (box_cx_px - adv * 0.5, box_cy_px + px_size * 0.34)
+                    let adv = measure_text_px(font, line, ab_px);
+                    box_cx_px - adv * 0.5
                 };
-            rasterize_text_into(
-                &mut self.pixmap,
-                font,
-                label,
-                origin_x,
-                baseline_y,
-                px_size,
-                text_col,
-                faux_bold,
-                (0.35 * self.scale).max(0.35),
-            );
+                let baseline_y = first_baseline_y + i as f32 * line_step_px;
+                rasterize_text_crisp_into(
+                    &mut self.pixmap,
+                    font,
+                    line,
+                    origin_x,
+                    baseline_y,
+                    ab_px,
+                    text_col,
+                    faux_bold,
+                    faux_offset,
+                    coverage_gamma,
+                );
+            }
         }
     }
 
@@ -458,6 +577,31 @@ impl PetRenderer {
             fill_path(&mut self.pixmap, &eye, stroke_col, pill_xf);
         }
     }
+}
+
+/// Splits `text` at a whitespace boundary into two non-empty lines that minimize
+/// the wider line's measured width.
+fn split_balanced_two_lines<'a>(
+    text: &'a str,
+    mut measure: impl FnMut(&str) -> f32,
+) -> Option<(&'a str, &'a str)> {
+    let trimmed = text.trim();
+    let mut best: Option<(&'a str, &'a str, f32)> = None;
+    for (idx, ch) in trimmed.char_indices() {
+        if !ch.is_whitespace() {
+            continue;
+        }
+        let left = trimmed[..idx].trim_end();
+        let right = trimmed[idx + ch.len_utf8()..].trim_start();
+        if left.is_empty() || right.is_empty() {
+            continue;
+        }
+        let score = measure(left).max(measure(right));
+        if best.is_none_or(|(_, _, prev)| score < prev) {
+            best = Some((left, right, score));
+        }
+    }
+    best.map(|(l, r, _)| (l, r))
 }
 
 #[allow(clippy::too_many_arguments)]

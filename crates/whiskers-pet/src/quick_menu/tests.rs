@@ -371,3 +371,52 @@ fn renders_custom_distro_named_action_groups_and_custom_svg_icons() {
     assert_eq!(tray_view.action_groups.len(), 3);
     assert!(tray_view.action_groups[2].as_submenu);
 }
+
+#[test]
+fn full_needs_disable_quick_menu_hit_zones_and_tray_items() {
+    let mut sim = catboy_sim();
+    sim.set_need_value("hunger", 100.0);
+    sim.set_need_value("energy", 80.0);
+    sim.set_need_value("mood", 80.0);
+    sim.set_need_value("hygiene", 100.0);
+
+    let pl = Language::from_code("pl").unwrap();
+    let model = QuickMenuModel::from_sim(&sim, pl, false);
+    let mut bubble = QuickMenuBubble::new();
+    let cfg = bubble.begin_open(160, 160, 1.0, model.compute_card_height());
+    bubble.on_configured(-70, -350, cfg.width, cfg.height);
+    bubble.render(&model, 1.0);
+
+    // 5 foods + brush + bath are disabled (7 removed from 16 -> 9 clickable zones).
+    assert_eq!(bubble.hit_zones.len(), 9);
+    for blocked in ["milk", "fish", "ramen", "tuna", "treat", "brush", "bath"] {
+        assert!(
+            !bubble
+                .hit_zones
+                .iter()
+                .any(|z| z.action == QuickMenuAction::TriggerAction(blocked.into())),
+            "expected '{blocked}' to be disabled at 100% need"
+        );
+    }
+    assert!(bubble.hit_zones.iter().any(|z| z.action == QuickMenuAction::TriggerAction("pet".into())));
+    assert!(bubble.hit_zones.iter().any(|z| z.action == QuickMenuAction::TriggerAction("sleep".into())));
+
+    // Tray mirrors the same enabled/disabled state.
+    let tray_view =
+        crate::tray::TraySharedView::from_daemon(&sim, &PetSettings::default(), false, Vec::new());
+    let feeding = &tray_view.action_groups[0];
+    assert!(feeding.items.iter().all(|it| !it.enabled));
+    let care = &tray_view.action_groups[1];
+    assert!(care.items.iter().find(|it| it.id == "pet").unwrap().enabled);
+    assert!(care.items.iter().find(|it| it.id == "sleep").unwrap().enabled);
+    assert!(!care.items.iter().find(|it| it.id == "brush").unwrap().enabled);
+    assert!(!care.items.iter().find(|it| it.id == "bath").unwrap().enabled);
+
+    // Dropping hunger to 99% triggers a bubble re-render and restores feeding hit zones.
+    sim.set_need_value("hunger", 99.0);
+    let updated = QuickMenuModel::from_sim(&sim, pl, false);
+    assert!(bubble.needs_render(&updated, 1.0));
+    bubble.render(&updated, 1.0);
+    assert!(bubble.hit_zones.iter().any(|z| z.action == QuickMenuAction::TriggerAction("fish".into())));
+    assert!(bubble.hit_zones.iter().any(|z| z.action == QuickMenuAction::TriggerAction("treat".into())));
+}

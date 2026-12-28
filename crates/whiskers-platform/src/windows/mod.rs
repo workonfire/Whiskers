@@ -228,15 +228,24 @@ impl PetWindow for WindowsPetWindow {
 
     fn present(
         &mut self,
-        width: u32,
-        height: u32,
+        _logical_width: u32,
+        _logical_height: u32,
+        buffer_width: u32,
+        buffer_height: u32,
         rgba_premultiplied: &[u8],
         _input_rects: &[InputRect],
     ) {
         // Layered per-pixel alpha windows automatically pass clicks through alpha=0 pixels.
-        upload_layered_window(self.hwnd, self.position, width, height, rgba_premultiplied, true);
-        self.width = width;
-        self.height = height;
+        upload_layered_window(
+            self.hwnd,
+            self.position,
+            buffer_width,
+            buffer_height,
+            rgba_premultiplied,
+            true,
+        );
+        self.width = buffer_width;
+        self.height = buffer_height;
     }
 
     fn poll_events(&mut self) -> Vec<PlatformEvent> {

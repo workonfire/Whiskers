@@ -21,7 +21,7 @@ use smithay_client_toolkit::reexports::protocols::wp::{
         wp_fractional_scale_manager_v1::WpFractionalScaleManagerV1,
         wp_fractional_scale_v1::WpFractionalScaleV1,
     },
-    viewporter::client::wp_viewporter::WpViewporter,
+    viewporter::client::{wp_viewport::WpViewport, wp_viewporter::WpViewporter},
 };
 use smithay_client_toolkit::reexports::protocols::xdg::toplevel_icon::v1::client::xdg_toplevel_icon_manager_v1::XdgToplevelIconManagerV1;
 use whiskers_core::{MonitorInfo, ScreenBounds};
@@ -67,6 +67,7 @@ pub(super) struct WaylandAppState {
     pub(super) surface_scale: i32,
     pub(super) main_fractional_scale: Option<f32>,
     pub(super) main_fractional_scale_obj: Option<WpFractionalScaleV1>,
+    pub(super) main_viewport: Option<WpViewport>,
     pub(super) configured: bool,
     pub(super) frame_callback_pending: bool,
     pub(super) closed: bool,
@@ -287,6 +288,9 @@ impl Drop for WaylandAppState {
         self.popup = None;
         if let Some(fs) = self.main_fractional_scale_obj.take() {
             fs.destroy();
+        }
+        if let Some(vp) = self.main_viewport.take() {
+            vp.destroy();
         }
     }
 }

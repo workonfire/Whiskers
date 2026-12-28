@@ -305,11 +305,21 @@ pub trait PetWindow {
     fn ready_to_present(&self) -> bool {
         true
     }
+    /// Scale factor (integer or fractional, e.g. `1.25`, `1.5`, `2.0`) recommended for
+    /// rendering sharp HiDPI content into the main pet window surface.
+    fn window_scale_factor(&self) -> f32 {
+        1.0
+    }
     /// Presents an RGBA8 premultiplied pixel buffer and updates the click-through input mask.
+    /// `logical_width` and `logical_height` are surface-local logical pixels; the buffer itself
+    /// must contain `buffer_width * buffer_height * 4` bytes, and `input_rects` are specified
+    /// in logical surface coordinates.
     fn present(
         &mut self,
-        width: u32,
-        height: u32,
+        logical_width: u32,
+        logical_height: u32,
+        buffer_width: u32,
+        buffer_height: u32,
         rgba_premultiplied: &[u8],
         input_rects: &[InputRect],
     );

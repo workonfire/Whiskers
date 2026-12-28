@@ -1445,3 +1445,105 @@ fn declarative_hooks_and_sustained_toggle_action_work_for_custom_character() {
     assert_eq!(sim.active_sustained_action(), None);
     assert!(sim.need_value("stability") >= 98.0);
 }
+
+#[test]
+fn actions_are_blocked_when_target_need_is_at_100_percent() {
+    let bounds = ScreenBounds::new(0, 0, 1920, 1080);
+    let mut sim = classic_sim(bounds, (80, 80));
+    sim.pos = Vec2::new(400.0, bounds.floor_y(80.0));
+    sim.enter_state(PetState::Idle, 10.0);
+    let _ = sim.take_sound_ids();
+
+    // Hunger at 100% (including 99.6% which displays as 100%) blocks ALL feeding items
+    // (including treat) without mutating hygiene, coins, cooldowns, or sounds.
+    sim.set_need_value("hunger", 99.6);
+    sim.set_need_value("mood", 50.0);
+    sim.set_need_value("energy", 50.0);
+    sim.set_need_value("hygiene", 50.0);
+    let coins_before = sim.economy.fish_coins;
+    for food in ["milk", "fish", "ramen", "tuna", "treat"] {
+        assert_eq!(
+            sim.trigger_action(food),
+            ActionTriggerResult::NeedFull {
+                need_ids: vec!["hunger".into()]
+            },
+            "food '{food}' should be blocked when hunger displays 100%"
+        );
+        assert_eq!(sim.action_cooldowns.remaining_secs(food), 0);
+    }
+    assert!((sim.need_value("hygiene") - 50.0).abs() < 1e-5);
+    assert_eq!(sim.economy.fish_coins, coins_before);
+    assert!(sim.take_sound_ids().is_empty());
+
+    // Dropping below 99.5% (displays as 99%) re-enables feeding immediately.
+    sim.set_need_value("hunger", 99.4);
+    assert_eq!(sim.trigger_action("milk"), ActionTriggerResult::Triggered);
+
+    // Mood at 100% blocks petting.
+    sim.set_need_value("mood", 100.0);
+    assert_eq!(
+        sim.trigger_action("pet"),
+        ActionTriggerResult::NeedFull {
+            need_ids: vec!["mood".into()]
+        }
+    );
+    assert_eq!(sim.action_cooldowns.remaining_secs("pet"), 0);
+
+    // Hygiene at 100% blocks both brush and bath even while mood is low.
+    sim.set_need_value("mood", 50.0);
+    sim.set_need_value("hygiene", 100.0);
+    assert_eq!(
+        sim.trigger_action("brush"),
+        ActionTriggerResult::NeedFull {
+            need_ids: vec!["hygiene".into()]
+        }
+    );
+    assert_eq!(
+        sim.trigger_action("bath"),
+        ActionTriggerResult::NeedFull {
+            need_ids: vec!["hygiene".into()]
+        }
+    );
+
+    // Energy at 100% blocks starting sleep, but waking up from active sleep still works.
+    sim.set_need_value("energy", 100.0);
+    assert_eq!(
+        sim.trigger_action("sleep"),
+        ActionTriggerResult::NeedFull {
+            need_ids: vec!["energy".into()]
+        }
+    );
+    sim.set_need_value("energy", 50.0);
+    assert_eq!(sim.trigger_action("sleep"), ActionTriggerResult::Triggered);
+    sim.set_need_value("energy", 100.0);
+    assert!(!sim.is_action_need_full("sleep"));
+    assert_eq!(
+        sim.trigger_action("sleep"),
+        ActionTriggerResult::StoppedSustained
+    );
+
+    // Custom character: instant, toggle_state, and minigame actions respect 100% target needs.
+    sim.set_character_care_schema("arch", sample_arch_care_schema());
+    sim.set_need_value("freshness", 100.0);
+    sim.set_need_value("mirrors", 100.0);
+    sim.set_need_value("stability", 100.0);
+    assert_eq!(
+        sim.trigger_action("pacman_syu"),
+        ActionTriggerResult::NeedFull {
+            need_ids: vec!["freshness".into()]
+        }
+    );
+    assert_eq!(
+        sim.trigger_action("read_wiki"),
+        ActionTriggerResult::NeedFull {
+            need_ids: vec!["stability".into()]
+        }
+    );
+    assert_eq!(
+        sim.trigger_action("reflector"),
+        ActionTriggerResult::NeedFull {
+            need_ids: vec!["mirrors".into()]
+        }
+    );
+    assert_eq!(sim.action_cooldowns.remaining_secs("reflector"), 0);
+}

@@ -1,19 +1,8 @@
-use ab_glyph::{Font, FontArc};
 use tiny_skia::Color;
 
-use crate::text::{measure_text_px, rasterize_text_into, select_font};
+use crate::text::{css_px_to_ab_scale, measure_text_px, rasterize_text_into, select_font};
 
 use super::QuickMenuBubble;
-
-/// Converts a CSS-like em pixel size (`font-size: Npx`) into the vertical line-height
-/// scale expected by `ab_glyph::PxScale`, ensuring consistent optical sizing across
-/// different system fonts (e.g. Adwaita Sans vs. Noto Sans vs. DejaVu Sans).
-fn css_px_to_ab_scale(font: &FontArc, css_px: f32) -> f32 {
-    match font.units_per_em() {
-        Some(upm) if upm > 0.0 => css_px * (font.height_unscaled() / upm),
-        _ => css_px,
-    }
-}
 
 impl QuickMenuBubble {
     pub(super) fn measure_text(&self, text: &str, size_logical: f32, semi_bold: bool) -> f32 {

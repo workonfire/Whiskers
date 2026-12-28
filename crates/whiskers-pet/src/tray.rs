@@ -60,7 +60,9 @@ impl TraySharedView {
                         } else {
                             act.name.resolve(lang).to_string()
                         };
-                        let enabled = is_active || sim.action_cooldowns.remaining_secs(&act.id) == 0;
+                        let enabled = is_active
+                            || (sim.action_cooldowns.remaining_secs(&act.id) == 0
+                                && !sim.is_action_need_full(&act.id));
                         TrayActionItem {
                             id: act.id.clone(),
                             label,

@@ -26,6 +26,16 @@ pub(crate) fn select_font(semi_bold: bool) -> (Option<&'static FontArc>, bool) {
     (regular.as_ref().or(bold.as_ref()), false)
 }
 
+/// Converts a CSS-like em pixel size (`font-size: Npx`) into the vertical line-height
+/// scale expected by `ab_glyph::PxScale`, ensuring consistent optical sizing across
+/// different system fonts (e.g. Adwaita Sans vs. Noto Sans vs. DejaVu Sans).
+pub(crate) fn css_px_to_ab_scale(font: &FontArc, css_px: f32) -> f32 {
+    match font.units_per_em() {
+        Some(upm) if upm > 0.0 => css_px * (font.height_unscaled() / upm),
+        _ => css_px,
+    }
+}
+
 /// Measures the horizontal advance width of `text` in pixels at `px_size`.
 pub(crate) fn measure_text_px(font: &FontArc, text: &str, px_size: f32) -> f32 {
     let scale = PxScale::from(px_size.max(1.0));
@@ -97,6 +107,62 @@ pub(crate) fn rasterize_text_into(
     faux_bold: bool,
     faux_bold_offset: f32,
 ) {
+    rasterize_text_impl(
+        pixmap,
+        font,
+        text,
+        origin_x,
+        baseline_y,
+        px_size,
+        color,
+        faux_bold,
+        faux_bold_offset,
+        1.0,
+    );
+}
+
+/// Rasterizes dark-on-light `text` with subtle stem-darkening (`coverage_gamma < 1.0`)
+/// so small unhinted glyphs and diacritics remain crisp and readable at low pixel sizes.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn rasterize_text_crisp_into(
+    pixmap: &mut Pixmap,
+    font: &FontArc,
+    text: &str,
+    origin_x: f32,
+    baseline_y: f32,
+    px_size: f32,
+    color: Color,
+    faux_bold: bool,
+    faux_bold_offset: f32,
+    coverage_gamma: f32,
+) {
+    rasterize_text_impl(
+        pixmap,
+        font,
+        text,
+        origin_x,
+        baseline_y,
+        px_size,
+        color,
+        faux_bold,
+        faux_bold_offset,
+        coverage_gamma.clamp(0.45, 1.0),
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+fn rasterize_text_impl(
+    pixmap: &mut Pixmap,
+    font: &FontArc,
+    text: &str,
+    origin_x: f32,
+    baseline_y: f32,
+    px_size: f32,
+    color: Color,
+    faux_bold: bool,
+    faux_bold_offset: f32,
+    coverage_gamma: f32,
+) {
     let px_scale = PxScale::from(px_size.max(1.0));
     let scaled = font.as_scaled(px_scale);
 
@@ -113,6 +179,7 @@ pub(crate) fn rasterize_text_into(
     let dst = pixmap.data_mut();
     let origin_x = origin_x.round();
     let baseline_y = baseline_y.round();
+    let apply_gamma = (coverage_gamma - 1.0).abs() > 1e-3;
 
     for &(x_off, alpha_mult) in active_passes {
         let mut pen_x = origin_x + x_off;
@@ -134,7 +201,16 @@ pub(crate) fn rasterize_text_into(
                     if px < 0 || py < 0 || px >= pm_w || py >= pm_h {
                         return;
                     }
-                    let a = (cov.clamp(0.0, 1.0) * ca * alpha_mult).clamp(0.0, 1.0);
+                    let clamped = cov.clamp(0.0, 1.0);
+                    if clamped <= 0.002 {
+                        return;
+                    }
+                    let shaped = if apply_gamma {
+                        clamped.powf(coverage_gamma)
+                    } else {
+                        clamped
+                    };
+                    let a = (shaped * ca * alpha_mult).clamp(0.0, 1.0);
                     if a <= 0.002 {
                         return;
                     }

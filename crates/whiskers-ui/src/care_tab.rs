@@ -20,8 +20,9 @@ use whiskers_ipc::{IpcRequest, IpcResponse, PetSnapshot};
 use crate::preview_loader::{PreviewAssetLoader, install_css_provider, rgba_to_texture};
 pub(crate) use widgets::format_character_subtitle;
 use widgets::{
-    ActionTile, NeedCard, StripTile, apply_declarative_icon, format_action_primary_hint,
-    format_action_subtitle, format_action_tooltip, resolve_character_meta, resolve_need_status,
+    ActionTile, NeedCard, StripTile, apply_declarative_icon, format_action_full_reason,
+    format_action_primary_hint, format_action_subtitle, format_action_tooltip,
+    resolve_character_meta, resolve_need_status,
 };
 
 const HERO_PORTRAIT_SIZE: u32 = 84;
@@ -633,6 +634,7 @@ impl CareTab {
                         self.dynamic_strip_tiles.borrow_mut().push(StripTile {
                             action_id: action.id.clone(),
                             normal_hint,
+                            normal_tooltip: tip,
                             button,
                             hint_label,
                         });
@@ -865,19 +867,23 @@ impl CareTab {
 
         self.set_interactive_sensitive(true);
 
-        // Update Strip tiles (per-action cooldown)
+        // Update Strip tiles (per-action cooldown & 100% full-need gating)
         for tile in self.dynamic_strip_tiles.borrow().iter() {
             let cd = s.action_cooldowns.get(&tile.action_id).copied().unwrap_or(0);
-            tile.set_cooldown(cd);
+            let full_reason = schema
+                .find_action(&tile.action_id)
+                .and_then(|act| format_action_full_reason(act, schema, &s.needs, lang));
+            tile.set_availability(cd, full_reason.as_deref());
         }
 
-        // Update Action tiles (cooldowns & ToggleState active state)
+        // Update Action tiles (cooldowns, 100% full-need gating & ToggleState active state)
         for entry in self.dynamic_action_tiles.borrow().iter() {
             let Some(action) = schema.find_action(&entry.action_id) else {
                 continue;
             };
             let is_active = action.mode == ActionMode::ToggleState
                 && active_sustained_id == Some(action.id.as_str());
+            let tip = format_action_tooltip(action, schema, lang);
             if is_active {
                 apply_declarative_icon(
                     &entry.tile.icon,
@@ -893,6 +899,11 @@ impl CareTab {
                 entry.tile.clear_cooldown_style();
                 let sub = format_action_subtitle(action, schema, lang, true);
                 entry.tile.sub_label.set_label(&sub);
+                entry.tile.button.set_tooltip_text(if tip.is_empty() {
+                    None
+                } else {
+                    Some(tip.as_str())
+                });
                 entry.tile.set_active(true);
                 entry.tile.button.set_sensitive(true);
             } else {
@@ -907,7 +918,10 @@ impl CareTab {
                 entry.tile.set_active(false);
                 let cd = s.action_cooldowns.get(&action.id).copied().unwrap_or(0);
                 let sub = format_action_subtitle(action, schema, lang, false);
-                entry.tile.set_cooldown(cd, &sub);
+                let full_reason = format_action_full_reason(action, schema, &s.needs, lang);
+                entry
+                    .tile
+                    .set_availability(cd, full_reason.as_deref(), &sub, &tip);
             }
         }
 

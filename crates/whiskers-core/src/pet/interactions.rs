@@ -13,6 +13,7 @@ pub enum ActionTriggerResult {
     Triggered,
     StoppedSustained,
     OnCooldown { remaining_secs: u32 },
+    NeedFull { need_ids: Vec<String> },
     UnknownAction,
     LaunchMinigame {
         session_token: u64,
@@ -139,6 +140,33 @@ impl PetSimulation {
         true
     }
 
+    /// Returns `true` when `action_id` cannot be triggered because its target need(s)
+    /// are already at 100%. Active `ToggleState` actions return `false` so stopping them
+    /// (e.g. waking up) remains available.
+    pub fn is_action_need_full(&self, action_id: &str) -> bool {
+        let Some(action) = self.care_schema.find_action(action_id) else {
+            return false;
+        };
+        if action.mode == ActionMode::ToggleState
+            && self.active_sustained_action() == Some(action.id.as_str())
+        {
+            return false;
+        }
+        self.care_schema
+            .is_action_blocked_by_full_needs(action, &self.need_values.values)
+    }
+
+    fn blocking_full_need_ids(&self, action: &ActionSpec) -> Option<Vec<String>> {
+        let blocking = self
+            .care_schema
+            .blocking_full_needs(action, &self.need_values.values);
+        if blocking.is_empty() {
+            None
+        } else {
+            Some(blocking.into_iter().map(|n| n.id.clone()).collect())
+        }
+    }
+
     /// Executes any declarative care action (`Instant`, `ToggleState`, or `Minigame`) by ID.
     ///
     /// For `Minigame` actions, cooldown starts immediately on launch and a one-shot
@@ -158,6 +186,9 @@ impl PetSimulation {
                 if rem > 0 {
                     return ActionTriggerResult::OnCooldown { remaining_secs: rem };
                 }
+                if let Some(need_ids) = self.blocking_full_need_ids(&action) {
+                    return ActionTriggerResult::NeedFull { need_ids };
+                }
                 self.action_cooldowns
                     .set_action_secs(&action.id, action.cooldown_secs);
                 if let Some(sound) = &action.sound {
@@ -170,6 +201,9 @@ impl PetSimulation {
                 let rem = self.action_cooldowns.remaining_secs(&action.id);
                 if rem > 0 {
                     return ActionTriggerResult::OnCooldown { remaining_secs: rem };
+                }
+                if let Some(need_ids) = self.blocking_full_need_ids(&action) {
+                    return ActionTriggerResult::NeedFull { need_ids };
                 }
                 self.action_cooldowns
                     .set_action_secs(&action.id, action.cooldown_secs);
@@ -229,6 +263,9 @@ impl PetSimulation {
                 let rem = self.action_cooldowns.remaining_secs(&action.id);
                 if rem > 0 {
                     return ActionTriggerResult::OnCooldown { remaining_secs: rem };
+                }
+                if let Some(need_ids) = self.blocking_full_need_ids(&action) {
+                    return ActionTriggerResult::NeedFull { need_ids };
                 }
                 // Cooldown starts immediately when the mini-game launches.
                 self.action_cooldowns

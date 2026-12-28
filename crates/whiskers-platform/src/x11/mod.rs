@@ -369,11 +369,15 @@ impl PetWindow for X11PetWindow {
 
     fn present(
         &mut self,
-        width: u32,
-        height: u32,
+        _logical_width: u32,
+        _logical_height: u32,
+        buffer_width: u32,
+        buffer_height: u32,
         rgba_premultiplied: &[u8],
         input_rects: &[InputRect],
     ) {
+        let width = buffer_width;
+        let height = buffer_height;
         let pixel_bytes = (width * height * 4) as usize;
         if self.scratch_bgra.len() != pixel_bytes {
             self.scratch_bgra.resize(pixel_bytes, 0);

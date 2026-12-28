@@ -137,6 +137,11 @@ impl From<String> for SoundId {
     }
 }
 
+/// Returns `true` when a need value (`0.0..=100.0`) displays as 100% (i.e. `>= 99.5`).
+pub fn is_need_full(value: f32) -> bool {
+    value.clamp(0.0, 100.0).round() as u32 >= 100
+}
+
 /// Parses `"#RRGGBB"` into `[r, g, b]`.
 pub fn parse_hex_color_rgb(hex: &str) -> Option<[u8; 3]> {
     let s = hex.trim().strip_prefix('#').unwrap_or(hex.trim());
@@ -821,6 +826,121 @@ impl CareSchema {
 
     pub fn actions_in_group<'a>(&'a self, group_id: &'a str) -> impl Iterator<Item = &'a ActionSpec> {
         self.actions.iter().filter(move |a| a.group == group_id)
+    }
+
+    /// Returns the primary/target need IDs that `action` is meant to replenish.
+    ///
+    /// Resolution order:
+    /// 1. Explicit `reward.if_any_below` keys (for `Instant` actions declaring their target needs,
+    ///    e.g. all feeding items targeting `"hunger"`, including treats).
+    /// 2. For `ToggleState` actions: `auto_exit_when.need` when it checks an upper threshold (`gte`),
+    ///    otherwise the need with the largest positive `per_sec_effects` delta.
+    /// 3. For `Minigame` actions: the need with the largest positive `max_effects` (or `min_effects`) delta.
+    /// 4. For `Instant` actions without `if_any_below`: the need with the largest positive `effects` delta.
+    pub fn action_target_needs<'a>(&'a self, action: &'a ActionSpec) -> Vec<&'a str> {
+        let pick_strongest_positive = |effects: &BTreeMap<String, f32>| -> Vec<&'a str> {
+            let mut best: Option<(&'a str, f32)> = None;
+            for need in &self.needs {
+                if let Some(&delta) = effects.get(&need.id)
+                    && delta > 0.0
+                    && best.map(|(_, b)| delta > b).unwrap_or(true)
+                {
+                    best = Some((need.id.as_str(), delta));
+                }
+            }
+            best.map(|(id, _)| vec![id]).unwrap_or_default()
+        };
+
+        match action.mode {
+            ActionMode::Instant => {
+                if let Some(reward) = &action.reward
+                    && !reward.if_any_below.is_empty()
+                {
+                    let targets: Vec<&'a str> = self
+                        .needs
+                        .iter()
+                        .filter(|n| reward.if_any_below.contains_key(&n.id))
+                        .map(|n| n.id.as_str())
+                        .collect();
+                    if !targets.is_empty() {
+                        return targets;
+                    }
+                }
+                pick_strongest_positive(&action.effects)
+            }
+            ActionMode::ToggleState => {
+                if let Some(cond) = &action.auto_exit_when
+                    && cond.gte.is_some()
+                    && let Some(need) = self.find_need(&cond.need)
+                {
+                    return vec![need.id.as_str()];
+                }
+                pick_strongest_positive(&action.per_sec_effects)
+            }
+            ActionMode::Minigame => {
+                let Some(mg) = action
+                    .minigame
+                    .as_deref()
+                    .and_then(|id| self.find_minigame(id))
+                else {
+                    return Vec::new();
+                };
+                let primary = pick_strongest_positive(&mg.max_effects);
+                if !primary.is_empty() {
+                    primary
+                } else {
+                    pick_strongest_positive(&mg.min_effects)
+                }
+            }
+        }
+    }
+
+    /// Returns `true` when `action` has at least one target need and every target need
+    /// is already at 100% (display-rounded).
+    pub fn is_action_blocked_by_full_needs(
+        &self,
+        action: &ActionSpec,
+        needs: &BTreeMap<String, f32>,
+    ) -> bool {
+        let targets = self.action_target_needs(action);
+        if targets.is_empty() {
+            return false;
+        }
+        targets.into_iter().all(|need_id| {
+            let val = needs
+                .get(need_id)
+                .copied()
+                .or_else(|| self.find_need(need_id).map(|n| n.initial))
+                .unwrap_or(0.0);
+            is_need_full(val)
+        })
+    }
+
+    /// Returns the [`NeedSpec`]s blocking `action` when all of its target needs are at 100%.
+    pub fn blocking_full_needs<'a>(
+        &'a self,
+        action: &'a ActionSpec,
+        needs: &BTreeMap<String, f32>,
+    ) -> Vec<&'a NeedSpec> {
+        let targets = self.action_target_needs(action);
+        if targets.is_empty() {
+            return Vec::new();
+        }
+        let all_full = targets.iter().all(|need_id| {
+            let val = needs
+                .get(*need_id)
+                .copied()
+                .or_else(|| self.find_need(need_id).map(|n| n.initial))
+                .unwrap_or(0.0);
+            is_need_full(val)
+        });
+        if !all_full {
+            return Vec::new();
+        }
+        targets
+            .into_iter()
+            .filter_map(|id| self.find_need(id))
+            .collect()
     }
 
     /// Validates cross-references and colors, returning human-readable warning messages.

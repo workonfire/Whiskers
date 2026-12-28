@@ -203,18 +203,26 @@ impl NeedCard {
 pub(super) struct StripTile {
     pub(super) action_id: String,
     pub(super) normal_hint: String,
+    pub(super) normal_tooltip: String,
     pub(super) button: gtk4::Button,
     pub(super) hint_label: gtk4::Label,
 }
 
 impl StripTile {
-    pub(super) fn set_cooldown(&self, remaining_secs: u32) {
+    pub(super) fn set_availability(&self, remaining_secs: u32, full_reason: Option<&str>) {
         if remaining_secs > 0 {
             self.hint_label.set_label(&format!("⏳ {remaining_secs} s"));
+            self.button.set_tooltip_text(Some(&self.normal_tooltip));
+            self.button.add_css_class("care-tile-cooldown");
+            self.button.set_sensitive(false);
+        } else if let Some(reason) = full_reason {
+            self.hint_label.set_label("✓ 100%");
+            self.button.set_tooltip_text(Some(reason));
             self.button.add_css_class("care-tile-cooldown");
             self.button.set_sensitive(false);
         } else {
             self.hint_label.set_label(&self.normal_hint);
+            self.button.set_tooltip_text(Some(&self.normal_tooltip));
             self.button.remove_css_class("care-tile-cooldown");
             self.button.set_sensitive(true);
         }
@@ -222,6 +230,7 @@ impl StripTile {
 
     pub(super) fn clear_cooldown_style(&self) {
         self.hint_label.set_label(&self.normal_hint);
+        self.button.set_tooltip_text(Some(&self.normal_tooltip));
         self.button.remove_css_class("care-tile-cooldown");
     }
 }
@@ -319,15 +328,34 @@ impl ActionTile {
         }
     }
 
-    pub(super) fn set_cooldown(&self, remaining_secs: u32, normal_subtitle: &str) {
+    pub(super) fn set_availability(
+        &self,
+        remaining_secs: u32,
+        full_reason: Option<&str>,
+        normal_subtitle: &str,
+        normal_tooltip: &str,
+    ) {
+        let tip = if normal_tooltip.is_empty() {
+            None
+        } else {
+            Some(normal_tooltip)
+        };
         if remaining_secs > 0 {
             self.sub_label.set_label(&format!("⏳ {remaining_secs} s"));
             self.sub_label.add_css_class("numeric");
+            self.button.set_tooltip_text(tip);
+            self.button.add_css_class("care-tile-cooldown");
+            self.button.set_sensitive(false);
+        } else if let Some(reason) = full_reason {
+            self.sub_label.set_label("✓ 100%");
+            self.sub_label.add_css_class("numeric");
+            self.button.set_tooltip_text(Some(reason));
             self.button.add_css_class("care-tile-cooldown");
             self.button.set_sensitive(false);
         } else {
             self.sub_label.set_label(normal_subtitle);
             self.sub_label.remove_css_class("numeric");
+            self.button.set_tooltip_text(tip);
             self.button.remove_css_class("care-tile-cooldown");
             self.button.set_sensitive(true);
         }
@@ -542,6 +570,23 @@ pub(super) fn format_action_tooltip(
     } else {
         format!("{} · {}", action.name.resolve(lang), parts.join(", "))
     }
+}
+
+/// Returns a localized tooltip explaining why `action` is blocked when its target need(s)
+/// are already at 100%, or `None` when the action is not blocked by full needs.
+pub(super) fn format_action_full_reason(
+    action: &ActionSpec,
+    schema: &CareSchema,
+    needs: &std::collections::BTreeMap<String, f32>,
+    lang: Language,
+) -> Option<String> {
+    let blocking = schema.blocking_full_needs(action, needs);
+    if blocking.is_empty() {
+        return None;
+    }
+    let names: Vec<&str> = blocking.iter().map(|n| n.name.resolve(lang)).collect();
+    let joined = names.join(", ");
+    Some(tr(lang, TextKey::CareNeedAlreadyFull).replace("{need}", &joined))
 }
 
 #[cfg(test)]

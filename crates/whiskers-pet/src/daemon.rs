@@ -188,6 +188,7 @@ impl DaemonApp {
         let char_icons = resolved.icons.clone();
         let mut renderer = PetRenderer::new(render_scale, resolved);
         renderer.set_language(resolved_lang);
+        renderer.set_surface_scale(window.window_scale_factor());
         let mut quick_menu = QuickMenuBubble::new();
         quick_menu.set_icons(char_icons);
         let audio = AudioEngine::new(
@@ -392,12 +393,16 @@ impl DaemonApp {
         effectively_hidden: bool,
         frame_budget: Duration,
     ) {
+        self.renderer.set_surface_scale(self.window.window_scale_factor());
+
         if effectively_hidden {
             if !self.hidden_frame_presented {
                 self.renderer.clear_transparent();
                 self.window.present(
                     self.renderer.width(),
                     self.renderer.height(),
+                    self.renderer.buffer_width(),
+                    self.renderer.buffer_height(),
                     self.renderer.data(),
                     &[],
                 );
@@ -428,6 +433,8 @@ impl DaemonApp {
                 self.window.present(
                     self.renderer.width(),
                     self.renderer.height(),
+                    self.renderer.buffer_width(),
+                    self.renderer.buffer_height(),
                     self.renderer.data(),
                     self.renderer.input_rects(),
                 );
