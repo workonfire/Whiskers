@@ -1,0 +1,72 @@
+name: Windows
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    name: Build Windows Installer & Portable
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Set up MSYS2 (UCRT64)
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          release: true
+          install: >-
+            mingw-w64-ucrt-x86_64-rust
+            mingw-w64-ucrt-x86_64-gtk4
+            mingw-w64-ucrt-x86_64-libadwaita
+            mingw-w64-ucrt-x86_64-librsvg
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-vulkan-loader
+            mingw-w64-ucrt-x86_64-gettext-tools
+            mingw-w64-ucrt-x86_64-hicolor-icon-theme
+            make
+            zip
+        env:
+          MSYS2_PATH_TYPE: inherit
+
+      - name: Cache Cargo
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target/release
+            packaging/windows/GTKwinInstaller/target/release
+          key: windows-cargo-${{ hashFiles('Cargo.lock', 'packaging/windows/GTKwinInstaller/Cargo.lock') }}
+          restore-keys: |
+            windows-cargo-
+
+      - name: Build Windows installer and portable archive
+        run: bash packaging/windows/build-installer.sh
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: whiskers-windows-installer
+          path: target/windows-dist/*-setup.exe
+          compression-level: 0
+
+      - name: Upload portable zip
+        uses: actions/upload-artifact@v7
+        with:
+          name: whiskers-windows-portable
+          path: target/windows-dist/*-portable.zip
+          compression-level: 0

@@ -1,0 +1,3 @@
+[submodule "packaging/windows/GTKwinInstaller"]
+	path = packaging/windows/GTKwinInstaller
+	url = https://github.com/oliwierwk/GTKwinInstaller

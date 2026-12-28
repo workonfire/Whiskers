@@ -269,7 +269,44 @@ To uninstall: `make uninstall-user` (or `sudo make uninstall`).
    ./target/release/whiskers-ui.exe
    ```
 
-#### Option 2: Pet Daemon Only (No GTK Required)
+#### Option 2: Building the Windows Installer & Portable Archive (`GTKwinInstaller`)
+
+Whiskers bundles [GTKwinInstaller](https://github.com/oliwierwk/GTKwinInstaller) as a Git submodule at `packaging/windows/GTKwinInstaller` to build a self-extracting GTK4 + Libadwaita installer (`setup.exe`, including an uninstaller and Start Menu/Desktop shortcuts for `whiskers-pet.exe`) as well as a self-contained portable `.zip` archive.
+
+1. Ensure the `GTKwinInstaller` submodule is initialized (or clone with `--recursive`):
+   ```bash
+   git submodule update --init --recursive
+   ```
+2. Open the **MSYS2 UCRT64** terminal and install the required build and packaging dependencies:
+   ```bash
+   pacman -Syu
+   pacman -S --needed \
+     mingw-w64-ucrt-x86_64-rust \
+     mingw-w64-ucrt-x86_64-gtk4 \
+     mingw-w64-ucrt-x86_64-libadwaita \
+     mingw-w64-ucrt-x86_64-librsvg \
+     mingw-w64-ucrt-x86_64-pkgconf \
+     mingw-w64-ucrt-x86_64-gcc \
+     mingw-w64-ucrt-x86_64-vulkan-loader \
+     mingw-w64-ucrt-x86_64-gettext-tools \
+     mingw-w64-ucrt-x86_64-hicolor-icon-theme \
+     make \
+     zip
+   ```
+3. Run the packaging script from the repository root:
+   ```bash
+   ./packaging/windows/build-installer.sh
+   ```
+   This builds `whiskers-pet.exe` and `whiskers-ui.exe` in release mode, stages all runtime assets and GTK4/Libadwaita DLLs, and produces:
+   - `target/windows-dist/Whiskers-<version>-windows-x86_64-setup.exe` — self-extracting graphical installer (also supports `/silent`, `/noninteractive`, `/reinstall`, `/force`, `/close`, and `/launch`)
+   - `target/windows-dist/Whiskers-<version>-windows-x86_64-portable.zip` — portable archive ready to extract and run
+
+   You can also invoke `GTKwinInstaller`'s `Makefile` directly (all branding and path settings live in [packaging/windows/installer.env](packaging/windows/installer.env)):
+   ```bash
+   make -C packaging/windows/GTKwinInstaller package-windows INSTALLER_ENV=../installer.env
+   ```
+
+#### Option 3: Pet Daemon Only (No GTK Required)
 
 `whiskers-pet` uses native Win32 APIs directly and does **not** require GTK4 or Libadwaita. With standard `rustup` installed, you can build just the desktop pet binary:
 
