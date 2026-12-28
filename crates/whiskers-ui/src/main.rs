@@ -7,6 +7,7 @@ mod panel;
 mod preview_loader;
 mod settings_tab;
 mod shop_tab;
+mod updater;
 
 use gtk4::prelude::*;
 use gtk4::{gio, glib};

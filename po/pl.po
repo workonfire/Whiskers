@@ -781,3 +781,147 @@ msgstr "Trafienia: {hits} / {target}"
 #. MinigameCommandPlaceholder
 msgid "Type command and press Enter…"
 msgstr "Wpisz komendę i naciśnij Enter…"
+
+#. SectionUpdates
+msgid "Updates"
+msgstr "Aktualizacje"
+
+#. ActionCheckForUpdates
+msgid "Check for Updates"
+msgstr "Sprawdź aktualizacje"
+
+#. ActionUpdate
+msgid "Update"
+msgstr "Zaktualizuj"
+
+#. LabelAutoCheckUpdates
+msgid "Automatic Update Checks"
+msgstr "Automatyczne sprawdzanie aktualizacji"
+
+#. LabelAutoCheckUpdatesSubtitle
+msgid "Automatically check for new versions on startup"
+msgstr "Automatycznie sprawdzaj dostępność nowych wersji przy uruchomieniu"
+
+#. UpdateDialogTitle
+msgid "Software Update"
+msgstr "Aktualizacja oprogramowania"
+
+#. UpdateAvailableHeading
+msgid "Update Available"
+msgstr "Dostępna aktualizacja"
+
+#. UpdateBannerTitle
+msgid "Whiskers {version} is available"
+msgstr "Dostępna jest wersja Whiskers {version}"
+
+#. UpdateAvailableSubtitle
+msgid "Whiskers {new_version} is available (you have {current_version})."
+msgstr "Dostępna jest wersja Whiskers {new_version} (obecnie masz {current_version})."
+
+#. UpdateWhatsNew
+msgid "What's New"
+msgstr "Co nowego"
+
+#. UpdateManualInstallHint
+msgid "Automatic installation is only available for installed Windows builds. Open the release page to download the update manually."
+msgstr "Automatyczna instalacja jest dostępna tylko dla zainstalowanej wersji na Windows. Otwórz stronę wydania, aby pobrać aktualizację ręcznie."
+
+#. ActionSkipVersion
+msgid "Skip This Version"
+msgstr "Pomiń tę wersję"
+
+#. ActionLater
+msgid "Later"
+msgstr "Później"
+
+#. ActionCancel
+msgid "Cancel"
+msgstr "Anuluj"
+
+#. ActionOk
+msgid "OK"
+msgstr "OK"
+
+#. ActionDownloadAndInstall
+msgid "Download and Install"
+msgstr "Pobierz i zainstaluj"
+
+#. ActionOpenReleasePage
+msgid "Open Release Page"
+msgstr "Otwórz stronę wydania"
+
+#. UpdateDownloading
+msgid "Downloading update..."
+msgstr "Pobieranie aktualizacji..."
+
+#. UpdateDownloadingProgress
+msgid "Downloading update... {downloaded} / {total}"
+msgstr "Pobieranie aktualizacji... {downloaded} / {total}"
+
+#. UpdateCancelling
+msgid "Cancelling download..."
+msgstr "Anulowanie pobierania..."
+
+#. UpdateDownloadCancelled
+msgid "Download cancelled."
+msgstr "Pobieranie zostało anulowane."
+
+#. UpdateStartingInstaller
+msgid "Starting installer..."
+msgstr "Uruchamianie instalatora..."
+
+#. UpdateNoneHeading
+msgid "No Updates Available"
+msgstr "Brak dostępnych aktualizacji"
+
+#. UpdateNoneBody
+msgid "You are already running the latest version of Whiskers ({version})."
+msgstr "Używasz już najnowszej wersji Whiskers ({version})."
+
+#. UpdateCheckFailedHeading
+msgid "Update Check Failed"
+msgstr "Nie udało się sprawdzić aktualizacji"
+
+#. UpdateCheckFailedFallback
+msgid "Could not check for updates."
+msgstr "Nie udało się sprawdzić aktualizacji."
+
+#. UpdateCheckFailedDetail
+msgid "Could not check for updates: {error}"
+msgstr "Nie udało się sprawdzić aktualizacji: {error}"
+
+#. UpdateErrorRateLimit
+msgid "GitHub API rate limit exceeded. Please try again later."
+msgstr "Przekroczono limit zapytań GitHub API. Spróbuj ponownie później."
+
+#. UpdateErrorHttpStatus
+msgid "Update server returned HTTP {code}."
+msgstr "Serwer aktualizacji zwrócił kod HTTP {code}."
+
+#. UpdateErrorInvalidData
+msgid "Update server returned invalid data."
+msgstr "Serwer aktualizacji zwrócił nieprawidłowe dane."
+
+#. UpdateErrorNoInstaller
+msgid "No Windows installer was found for this release."
+msgstr "Nie znaleziono instalatora Windows dla tego wydania."
+
+#. UpdateErrorUntrustedUrl
+msgid "Refusing to download update from an untrusted address."
+msgstr "Odmówiono pobrania aktualizacji z niezaufanego adresu."
+
+#. UpdateErrorUntrustedRedirect
+msgid "Update download redirected to an untrusted address."
+msgstr "Pobieranie aktualizacji zostało przekierowane na niezaufany adres."
+
+#. UpdateErrorChecksumMismatch
+msgid "Downloaded file checksum does not match. The update was aborted."
+msgstr "Suma kontrolna pobranego pliku nie zgadza się. Aktualizacja została przerwana."
+
+#. UpdateErrorInstallerMissing
+msgid "Downloaded installer file could not be found."
+msgstr "Nie znaleziono pobranego pliku instalatora."
+
+#. UpdateErrorLaunchFailed
+msgid "Failed to launch the installer: {error}"
+msgstr "Nie udało się uruchomić instalatora: {error}"

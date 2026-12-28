@@ -779,3 +779,147 @@ msgstr ""
 #. MinigameCommandPlaceholder
 msgid "Type command and press Enter…"
 msgstr ""
+
+#. SectionUpdates
+msgid "Updates"
+msgstr ""
+
+#. ActionCheckForUpdates
+msgid "Check for Updates"
+msgstr ""
+
+#. ActionUpdate
+msgid "Update"
+msgstr ""
+
+#. LabelAutoCheckUpdates
+msgid "Automatic Update Checks"
+msgstr ""
+
+#. LabelAutoCheckUpdatesSubtitle
+msgid "Automatically check for new versions on startup"
+msgstr ""
+
+#. UpdateDialogTitle
+msgid "Software Update"
+msgstr ""
+
+#. UpdateAvailableHeading
+msgid "Update Available"
+msgstr ""
+
+#. UpdateBannerTitle
+msgid "Whiskers {version} is available"
+msgstr ""
+
+#. UpdateAvailableSubtitle
+msgid "Whiskers {new_version} is available (you have {current_version})."
+msgstr ""
+
+#. UpdateWhatsNew
+msgid "What's New"
+msgstr ""
+
+#. UpdateManualInstallHint
+msgid "Automatic installation is only available for installed Windows builds. Open the release page to download the update manually."
+msgstr ""
+
+#. ActionSkipVersion
+msgid "Skip This Version"
+msgstr ""
+
+#. ActionLater
+msgid "Later"
+msgstr ""
+
+#. ActionCancel
+msgid "Cancel"
+msgstr ""
+
+#. ActionOk
+msgid "OK"
+msgstr ""
+
+#. ActionDownloadAndInstall
+msgid "Download and Install"
+msgstr ""
+
+#. ActionOpenReleasePage
+msgid "Open Release Page"
+msgstr ""
+
+#. UpdateDownloading
+msgid "Downloading update..."
+msgstr ""
+
+#. UpdateDownloadingProgress
+msgid "Downloading update... {downloaded} / {total}"
+msgstr ""
+
+#. UpdateCancelling
+msgid "Cancelling download..."
+msgstr ""
+
+#. UpdateDownloadCancelled
+msgid "Download cancelled."
+msgstr ""
+
+#. UpdateStartingInstaller
+msgid "Starting installer..."
+msgstr ""
+
+#. UpdateNoneHeading
+msgid "No Updates Available"
+msgstr ""
+
+#. UpdateNoneBody
+msgid "You are already running the latest version of Whiskers ({version})."
+msgstr ""
+
+#. UpdateCheckFailedHeading
+msgid "Update Check Failed"
+msgstr ""
+
+#. UpdateCheckFailedFallback
+msgid "Could not check for updates."
+msgstr ""
+
+#. UpdateCheckFailedDetail
+msgid "Could not check for updates: {error}"
+msgstr ""
+
+#. UpdateErrorRateLimit
+msgid "GitHub API rate limit exceeded. Please try again later."
+msgstr ""
+
+#. UpdateErrorHttpStatus
+msgid "Update server returned HTTP {code}."
+msgstr ""
+
+#. UpdateErrorInvalidData
+msgid "Update server returned invalid data."
+msgstr ""
+
+#. UpdateErrorNoInstaller
+msgid "No Windows installer was found for this release."
+msgstr ""
+
+#. UpdateErrorUntrustedUrl
+msgid "Refusing to download update from an untrusted address."
+msgstr ""
+
+#. UpdateErrorUntrustedRedirect
+msgid "Update download redirected to an untrusted address."
+msgstr ""
+
+#. UpdateErrorChecksumMismatch
+msgid "Downloaded file checksum does not match. The update was aborted."
+msgstr ""
+
+#. UpdateErrorInstallerMissing
+msgid "Downloaded installer file could not be found."
+msgstr ""
+
+#. UpdateErrorLaunchFailed
+msgid "Failed to launch the installer: {error}"
+msgstr ""

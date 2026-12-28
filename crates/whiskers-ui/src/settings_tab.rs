@@ -16,6 +16,7 @@ use whiskers_platform::BackendKind;
 use whiskers_platform::is_gnome_wayland_session;
 
 use crate::about::AboutSection;
+use crate::updater::UpdateController;
 
 const DEFAULT_BASE_PX: f32 = 160.0 * BASE_RENDER_SCALE;
 const SCALE_MARKS: [f64; 6] = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0];
@@ -26,6 +27,7 @@ pub(crate) struct SettingsTab {
     appearance_group: adw::PreferencesGroup,
     behavior_group: adw::PreferencesGroup,
     system_group: adw::PreferencesGroup,
+    updates_group: adw::PreferencesGroup,
     gnome_group: adw::PreferencesGroup,
     about_section: AboutSection,
     lang_row: adw::ComboRow,
@@ -38,6 +40,9 @@ pub(crate) struct SettingsTab {
     volume_row: adw::ActionRow,
     monitor_row: adw::ComboRow,
     auto_hide_fs_row: adw::SwitchRow,
+    auto_check_updates_row: adw::SwitchRow,
+    check_updates_row: adw::ActionRow,
+    check_updates_btn: gtk4::Button,
     gnome_status_row: adw::ActionRow,
     gnome_install_btn: gtk4::Button,
     base_px_size: Rc<Cell<(f32, f32)>>,
@@ -56,6 +61,7 @@ impl SettingsTab {
         #[cfg_attr(not(target_os = "linux"), allow(unused_variables))]
         toast_overlay: adw::ToastOverlay,
         on_changed: Rc<dyn Fn()>,
+        updater: UpdateController,
     ) -> Self {
         let initial_settings = settings_state.borrow().clone();
         let base_px_size = Rc::new(Cell::new((DEFAULT_BASE_PX, DEFAULT_BASE_PX)));
@@ -159,6 +165,51 @@ impl SettingsTab {
         system_group.add(&monitor_row);
         system_group.add(&auto_hide_fs_row);
 
+        // --- Updates (Windows only) ---
+        let updates_group = adw::PreferencesGroup::builder()
+            .title(glib::markup_escape_text(tr(
+                initial_lang,
+                TextKey::SectionUpdates,
+            )))
+            .visible(updater.supported())
+            .build();
+        let auto_check_updates_row = adw::SwitchRow::builder()
+            .title(tr(initial_lang, TextKey::LabelAutoCheckUpdates))
+            .subtitle(tr(initial_lang, TextKey::LabelAutoCheckUpdatesSubtitle))
+            .active(updater.auto_check_enabled())
+            .build();
+        let check_updates_row = adw::ActionRow::builder()
+            .title(tr(initial_lang, TextKey::ActionCheckForUpdates))
+            .build();
+        let check_updates_btn = gtk4::Button::builder()
+            .label(tr(initial_lang, TextKey::ActionCheckForUpdates))
+            .valign(gtk4::Align::Center)
+            .build();
+        check_updates_row.add_suffix(&check_updates_btn);
+        updates_group.add(&auto_check_updates_row);
+        updates_group.add(&check_updates_row);
+
+        if updater.supported() {
+            {
+                let updater = updater.clone();
+                auto_check_updates_row.connect_active_notify(move |row| {
+                    updater.set_auto_check(row.is_active());
+                });
+            }
+            {
+                let updater = updater.clone();
+                check_updates_btn.connect_clicked(move |_| {
+                    updater.check_for_updates(true);
+                });
+            }
+            {
+                let check_updates_btn = check_updates_btn.clone();
+                updater.on_check_state_changed(Rc::new(move |in_progress| {
+                    check_updates_btn.set_sensitive(!in_progress);
+                }));
+            }
+        }
+
         // --- GNOME Wayland Helper ---
         let gnome_wayland_session = is_gnome_wayland_session();
 
@@ -193,6 +244,9 @@ impl SettingsTab {
         settings_box.append(&appearance_group);
         settings_box.append(&behavior_group);
         settings_box.append(&system_group);
+        if updater.supported() {
+            settings_box.append(&updates_group);
+        }
         #[cfg(target_os = "linux")]
         settings_box.append(&gnome_group);
         settings_box.append(&about_section.group);
@@ -366,6 +420,7 @@ impl SettingsTab {
             appearance_group,
             behavior_group,
             system_group,
+            updates_group,
             gnome_group,
             about_section,
             lang_row,
@@ -378,6 +433,9 @@ impl SettingsTab {
             volume_row,
             monitor_row,
             auto_hide_fs_row,
+            auto_check_updates_row,
+            check_updates_row,
+            check_updates_btn,
             gnome_status_row,
             gnome_install_btn,
             base_px_size,
@@ -418,6 +476,10 @@ impl SettingsTab {
             lang,
             TextKey::SectionSystem,
         )));
+        self.updates_group.set_title(&glib::markup_escape_text(tr(
+            lang,
+            TextKey::SectionUpdates,
+        )));
         self.gnome_group.set_title(&glib::markup_escape_text(tr(
             lang,
             TextKey::SectionGnomeHelper,
@@ -442,6 +504,14 @@ impl SettingsTab {
             .set_title(tr(lang, TextKey::LabelAutoHideFullscreen));
         self.auto_hide_fs_row
             .set_subtitle(tr(lang, TextKey::LabelAutoHideFullscreenSubtitle));
+        self.auto_check_updates_row
+            .set_title(tr(lang, TextKey::LabelAutoCheckUpdates));
+        self.auto_check_updates_row
+            .set_subtitle(tr(lang, TextKey::LabelAutoCheckUpdatesSubtitle));
+        self.check_updates_row
+            .set_title(tr(lang, TextKey::ActionCheckForUpdates));
+        self.check_updates_btn
+            .set_label(tr(lang, TextKey::ActionCheckForUpdates));
         self.gnome_status_row
             .set_title(tr(lang, TextKey::LabelGnomeStatus));
         self.gnome_install_btn

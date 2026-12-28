@@ -15,6 +15,7 @@ use crate::care_tab::CareTab;
 use crate::focus_tab::FocusTab;
 use crate::settings_tab::SettingsTab;
 use crate::shop_tab::ShopTab;
+use crate::updater::UpdateController;
 
 type CallbackSlot = Rc<RefCell<Option<Rc<dyn Fn()>>>>;
 
@@ -39,6 +40,7 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
     crate::locale::apply_gtk_language(lang);
     let settings_state = Rc::new(RefCell::new(initial_settings));
     let last_menu_state = Rc::new(Cell::new((lang, false)));
+    let updater = UpdateController::new(lang);
 
     // --- HeaderBar + ViewStack + ViewSwitcher + Primary Menu ---
     let stack = adw::ViewStack::new();
@@ -51,7 +53,7 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
     let menu_btn = gtk4::MenuButton::builder()
         .icon_name("open-menu-symbolic")
         .tooltip_text(tr(lang, TextKey::MenuMainTooltip))
-        .menu_model(&build_primary_menu(lang, false))
+        .menu_model(&build_primary_menu(lang, false, updater.supported()))
         .build();
     header.pack_end(&menu_btn);
 
@@ -149,6 +151,7 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
         Rc::clone(&settings_state),
         toast_overlay.clone(),
         Rc::clone(&tab_on_changed),
+        updater.clone(),
     );
     let settings_page = stack.add_titled_with_icon(
         &settings_tab.root,
@@ -162,6 +165,7 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
     toolbar_view.add_top_bar(&header);
     toolbar_view.add_top_bar(&status_banner);
     toolbar_view.add_top_bar(&gnome_banner);
+    toolbar_view.add_top_bar(updater.banner());
     toolbar_view.set_content(Some(&stack));
     toast_overlay.set_child(Some(&toolbar_view));
 
@@ -199,6 +203,39 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
         });
     }
 
+    if updater.supported() {
+        let action_check_updates = gio::SimpleAction::new("check-updates", None);
+        {
+            let updater = updater.clone();
+            action_check_updates.connect_activate(move |_, _| {
+                updater.check_for_updates(true);
+            });
+        }
+        window.add_action(&action_check_updates);
+        updater.bind_check_action(&action_check_updates);
+    }
+
+    {
+        let updater_for_install = updater.clone();
+        let app_for_install = app.clone();
+        updater.bind_window(
+            &window,
+            Rc::new(move || {
+                updater_for_install.shutdown();
+                let _ = whiskers_ipc::send_request(&IpcRequest::Shutdown);
+                app_for_install.quit();
+            }),
+        );
+    }
+
+    {
+        let updater = updater.clone();
+        window.connect_close_request(move |_| {
+            updater.shutdown();
+            glib::Propagation::Proceed
+        });
+    }
+
     // --- Apply fetched PetSnapshot to chrome and all tabs ---
     let apply_snapshot: Rc<dyn Fn(Option<PetSnapshot>)> = {
         let window = window.clone();
@@ -219,6 +256,7 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
         let shop_tab = shop_tab.clone();
         let focus_tab = focus_tab.clone();
         let settings_tab = settings_tab.clone();
+        let updater = updater.clone();
 
         Rc::new(move |snap: Option<PetSnapshot>| {
             if let Some(s) = &snap {
@@ -272,11 +310,12 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
             gnome_banner.set_revealed(missing_gnome_ext && !on_settings_tab);
 
             menu_btn.set_tooltip_text(Some(tr(l, TextKey::MenuMainTooltip)));
+            updater.sync_language(l);
 
             let hidden = snap.as_ref().map(|s| s.hidden).unwrap_or(false);
             if last_menu_state.get() != (l, hidden) {
                 last_menu_state.set((l, hidden));
-                menu_btn.set_menu_model(Some(&build_primary_menu(l, hidden)));
+                menu_btn.set_menu_model(Some(&build_primary_menu(l, hidden, updater.supported())));
             }
             action_toggle_hidden.set_enabled(snap.is_some());
             action_shutdown_pet.set_enabled(snap.is_some());
@@ -334,6 +373,7 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
     if open_settings {
         stack.set_visible_child_name("settings");
     }
+    updater.start();
     window.present();
 }
 
@@ -391,7 +431,7 @@ fn make_async_snapshot_refresher(apply_snapshot: Rc<dyn Fn(Option<PetSnapshot>)>
     trigger
 }
 
-fn build_primary_menu(lang: Language, hidden: bool) -> gio::Menu {
+fn build_primary_menu(lang: Language, hidden: bool, show_updates: bool) -> gio::Menu {
     let menu = gio::Menu::new();
 
     let pet_section = gio::Menu::new();
@@ -417,6 +457,12 @@ fn build_primary_menu(lang: Language, hidden: bool) -> gio::Menu {
     menu.append_section(None, &daemon_section);
 
     let about_section = gio::Menu::new();
+    if show_updates {
+        about_section.append(
+            Some(tr(lang, TextKey::ActionCheckForUpdates)),
+            Some("win.check-updates"),
+        );
+    }
     about_section.append(Some(tr(lang, TextKey::ActionAbout)), Some("win.about"));
     menu.append_section(None, &about_section);
 
