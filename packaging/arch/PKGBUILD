@@ -8,11 +8,14 @@ url='https://github.com/workonfire/Whiskers'
 license=('GPL-3.0-or-later')
 depends=(
     'alsa-lib'
-    'gcc-libs'
+    'cairo'
+    'emoji-font'
     'glib2'
+    'glibc'
     'gtk4'
     'hicolor-icon-theme'
-    'libadwaita' # dodać emotki chyba
+    'libadwaita'
+    'libgcc'
     'libpipewire'
     'libxkbcommon'
     'pango'
@@ -20,7 +23,6 @@ depends=(
 makedepends=(
     'cargo'
     'clang'
-    'pkgconf'
 )
 optdepends=(
     'gnome-shell: Wayland window helper extension (whiskers-helper@wzium.eu)'
