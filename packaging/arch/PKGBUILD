@@ -13,11 +13,13 @@ depends=(
     'gtk4'
     'hicolor-icon-theme'
     'libadwaita' # dodać emotki chyba
+    'libpipewire'
     'libxkbcommon'
     'pango'
 )
 makedepends=(
     'cargo'
+    'clang'
     'pkgconf'
 )
 optdepends=(

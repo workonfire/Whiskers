@@ -1,10 +1,9 @@
 use std::collections::HashMap;
 use std::fs::File;
-use std::io::BufReader;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use rodio::{Decoder, OutputStream, OutputStreamHandle, Sink};
+use rodio::{Decoder, DeviceSinkBuilder, MixerDeviceSink, Player};
 use whiskers_assets::{SoundsManifest, VoiceProfile, default_sound_search_dirs};
 use whiskers_core::SoundId;
 
@@ -18,9 +17,8 @@ const MAX_NUMBERED_VARIANTS: usize = 8;
 /// (including exact paths, lists, and `*` wildcards) or resolved from global
 /// `assets/sounds/` directories for built-in `SoundId`s (`_1.._8` variants).
 pub struct AudioEngine {
-    stream: Option<OutputStream>,
-    handle: Option<OutputStreamHandle>,
-    active_sinks: Vec<Sink>,
+    sink: Option<MixerDeviceSink>,
+    active_players: Vec<Player>,
     last_activity: Option<Instant>,
     last_init_failure: Option<Instant>,
     last_variant: HashMap<String, usize>,
@@ -44,9 +42,8 @@ impl AudioEngine {
         character_roots: Vec<PathBuf>,
     ) -> Self {
         Self {
-            stream: None,
-            handle: None,
-            active_sinks: Vec::new(),
+            sink: None,
+            active_players: Vec::new(),
             last_activity: None,
             last_init_failure: None,
             last_variant: HashMap::new(),
@@ -83,14 +80,15 @@ impl AudioEngine {
         }
     }
 
-    /// Drops the active `OutputStream` once all playing sounds have finished and the idle
-    /// grace period has elapsed, allowing PipeWire/PulseAudio and audio hardware to sleep.
+    /// Drops the active `MixerDeviceSink` once all playing sounds have finished and the idle
+    /// grace period has elapsed, allowing PipeWire/PulseAudio and audio hardware to sleep
+    /// and ensuring subsequent playback follows default output device changes (e.g. Bluetooth).
     pub fn release_if_idle(&mut self) {
-        if self.stream.is_none() {
+        if self.sink.is_none() {
             return;
         }
-        self.active_sinks.retain(|sink| !sink.empty());
-        if !self.active_sinks.is_empty() {
+        self.active_players.retain(|player| !player.empty());
+        if !self.active_players.is_empty() {
             self.last_activity = Some(Instant::now());
             return;
         }
@@ -104,27 +102,25 @@ impl AudioEngine {
     }
 
     fn release_stream(&mut self) {
-        self.active_sinks.clear();
-        self.handle = None;
-        self.stream = None;
+        self.active_players.clear();
+        self.sink = None;
         self.last_activity = None;
     }
 
-    fn ensure_stream(&mut self) -> Option<&OutputStreamHandle> {
+    fn ensure_sink(&mut self) -> Option<&MixerDeviceSink> {
         if self.headless {
             return None;
         }
-        if self.handle.is_none() {
+        if self.sink.is_none() {
             if let Some(failed_at) = self.last_init_failure
                 && failed_at.elapsed() < RETRY_AUDIO_INIT_COOLDOWN
             {
                 return None;
             }
-            match OutputStream::try_default() {
-                Ok((stream, handle)) => {
-                    tracing::debug!("Audio output stream opened on demand via rodio");
-                    self.stream = Some(stream);
-                    self.handle = Some(handle);
+            match open_default_sink() {
+                Ok(mut sink) => {
+                    sink.log_on_drop(false);
+                    self.sink = Some(sink);
                     self.last_init_failure = None;
                 }
                 Err(err) => {
@@ -134,7 +130,7 @@ impl AudioEngine {
                 }
             }
         }
-        self.handle.as_ref()
+        self.sink.as_ref()
     }
 
     fn next_rand(&mut self) -> u64 {
@@ -184,23 +180,65 @@ impl AudioEngine {
             tracing::warn!("Failed to open sound asset {}", chosen_path.display());
             return;
         };
-        let Ok(source) = Decoder::new(BufReader::new(file)) else {
+        let Ok(source) = Decoder::try_from(file) else {
             tracing::warn!("Failed to decode sound asset {}", chosen_path.display());
             return;
         };
 
-        let Some(handle) = self.ensure_stream() else {
+        let Some(sink) = self.ensure_sink() else {
             return;
         };
-        let Ok(sink) = Sink::try_new(handle) else {
-            return;
-        };
-        sink.set_volume(self.volume * 0.48);
-        self.active_sinks.retain(|s| !s.empty());
-        sink.append(source);
-        self.active_sinks.push(sink);
+        let player = Player::connect_new(sink.mixer());
+        player.set_volume(self.volume * 0.48);
+        player.append(source);
+        self.active_players.retain(|p| !p.empty());
+        self.active_players.push(player);
         self.last_activity = Some(Instant::now());
     }
+}
+
+/// Opens the default audio output sink.
+///
+/// On PipeWire/ALSA, `BufferSize::Default` lets the sound server schedule at its native graph
+/// quantum (~21 ms on speakers, adapting cleanly to Bluetooth A2DP without underruns).
+/// On legacy PulseAudio fallback, `rodio`'s fixed buffer is kept because PulseAudio's
+/// `BufferSize::Default` (`tlength = -1`) defaults to a ~2 s prebuffer.
+#[cfg(target_os = "linux")]
+fn open_default_sink() -> Result<MixerDeviceSink, rodio::stream::DeviceSinkError> {
+    use cpal::traits::HostTrait as _;
+
+    let host = cpal::default_host();
+    let host_id = host.id();
+    let use_default_buffer = !matches!(host_id, cpal::HostId::PulseAudio);
+
+    let sink = host
+        .default_output_device()
+        .ok_or(rodio::stream::DeviceSinkError::NoDevice)
+        .and_then(|device| {
+            let mut builder = DeviceSinkBuilder::from_device(device)?;
+            if use_default_buffer {
+                builder = builder.with_buffer_size(rodio::cpal::BufferSize::Default);
+            }
+            builder.open_sink_or_fallback()
+        })
+        .or_else(|_| DeviceSinkBuilder::open_default_sink())?;
+
+    tracing::debug!(
+        host = %host_id,
+        config = ?sink.config(),
+        "Audio output sink opened on demand via rodio"
+    );
+    Ok(sink)
+}
+
+#[cfg(not(target_os = "linux"))]
+fn open_default_sink() -> Result<MixerDeviceSink, rodio::stream::DeviceSinkError> {
+    let sink = DeviceSinkBuilder::open_default_sink()?;
+    tracing::debug!(
+        config = ?sink.config(),
+        "Audio output sink opened on demand via rodio"
+    );
+    Ok(sink)
 }
 
 fn collect_stem_files(dir: &Path, stem: &str) -> Vec<PathBuf> {

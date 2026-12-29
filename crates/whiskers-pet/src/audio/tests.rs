@@ -1,5 +1,4 @@
 use std::fs::File;
-use std::io::BufReader;
 use std::path::PathBuf;
 
 use rodio::{Decoder, Source};
@@ -44,9 +43,9 @@ fn bundled_wav_assets_exist_and_decode_for_all_builtin_ids_and_profiles() {
             for path in paths {
                 let file = File::open(&path)
                     .unwrap_or_else(|e| panic!("failed to open {}: {e}", path.display()));
-                let decoder = Decoder::new(BufReader::new(file))
+                let decoder = Decoder::try_from(file)
                     .unwrap_or_else(|e| panic!("failed to decode {}: {e}", path.display()));
-                assert!(decoder.sample_rate() >= 16_000);
+                assert!(decoder.sample_rate().get() >= 16_000);
                 let sample_count = decoder.take(256).count();
                 assert!(
                     sample_count > 0,

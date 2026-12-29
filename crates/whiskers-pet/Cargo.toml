@@ -17,4 +17,5 @@ whiskers-ipc.workspace = true
 whiskers-platform.workspace = true
 
 [target.'cfg(target_os = "linux")'.dependencies]
+cpal.workspace = true
 ksni.workspace = true
