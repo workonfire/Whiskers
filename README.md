@@ -111,9 +111,7 @@ You do not need to duplicate an entire character to add a new skin — drop a sk
    ```toml
    [skin]
    id = "my_skin"
-   name = "My Custom Skin"
-   name_pl = "Moja Skórka"
-   name_en = "My Custom Skin"
+   name = { en = "My Custom Skin", pl = "Moja Skórka" }
    author = "Your Name"
    version = "0.1.0"
 
@@ -126,10 +124,17 @@ You do not need to duplicate an entire character to add a new skin — drop a sk
    frame_width = 80
    frame_height = 80
 
-   # Optional: hex color remap applied when wearing shared `replace`-mode outfits
+   # Optional: hex color remap applied when wearing shared `replace`-mode outfits.
+   # Any `[wardrobe.color_groups]` colors remapped here are also mapped automatically
+   # for shop color variants without duplicating entries in `character.toml`.
    [outfit_remap]
    "#F3EEFC" = "#FFE2EC"
    "#66A9F0" = "#5CC4A4"
+
+   # Optional: override `[wardrobe.color_groups]` source hexes directly for this skin
+   # (useful when the skin does not use `[outfit_remap]`).
+   [color_groups]
+   hair = ["#A96B86", "#C9789B", "#E59BB8", "#F6C0D4", "#FFE2EC"]
    ```
 2. **Draw your sprite sheets:**
    - Whiskers natively supports both **`.svg`** (rendered via `resvg`) and **`.png`** (RGBA with transparency).
@@ -145,6 +150,31 @@ You do not need to duplicate an entire character to add a new skin — drop a sk
 ### Creating a Full Custom Character
 
 To build a brand-new character (with custom hitboxes, `voice_profile`, `[sounds]` `.wav`/`.ogg` mappings, `wardrobe/` outfits & accessories, or custom declarative `[[needs]]`, `[[actions]]`, and `[[minigames]]`), create `<characters-dir>/<character-id>/character.toml` with `schema_version = 1`.
+
+#### Defining Wardrobe Color Variants (`[wardrobe.color_groups]`)
+
+Instead of repeating raw hex-to-hex pairs for every color variant, declare the character's recolorable source zones once in `[wardrobe.color_groups]` (using hex colors from the default skin), then reference them in each `[[wardrobe.colors]]` entry via `[wardrobe.colors.palette]`:
+
+```toml
+[wardrobe.color_groups]
+# Multi-shade ramp (ordered dark -> light)
+body = ["#13384F", "#1793D1", "#6AC5F3", "#E0F5FF"]
+# Flat multi-hex zone (e.g. a collar with two close shades)
+collar = ["#CC4844", "#C44454"]
+
+[[wardrobe.colors]]
+id = "mint"
+name = "Mint"
+price = 200
+[wardrobe.colors.palette]
+# Exact 1-to-1 array matching the group's length:
+body = ["#123D30", "#1F9C72", "#5EE0B4", "#E8FFF7"]
+# Or a single flat hex string applied to every source color in the group:
+collar = "#5CC8A4"
+```
+
+- **Multi-skin support:** If a skin defines `[outfit_remap]` in its `manifest.toml`, Whiskers automatically maps the base `[wardrobe.color_groups]` hexes through `[outfit_remap]` so shop colors work on that skin without duplicating hexes in `character.toml`. Skins without `[outfit_remap]` can declare their own `[color_groups]` override in `manifest.toml`.
+- **Ad-hoc overrides:** `[wardrobe.colors.remap]` (`"#SRC" = "#DST"`) remains supported both standalone and as a per-hex override on top of `[wardrobe.colors.palette]`.
 
 Use the built-in manifests as templates:
 - Cat character + skins & wardrobe: [assets/characters/catboy/character.toml](assets/characters/catboy/character.toml), [assets/characters/catboy/skins/default/manifest.toml](assets/characters/catboy/skins/default/manifest.toml), [assets/characters/catboy/skins/sakura/manifest.toml](assets/characters/catboy/skins/sakura/manifest.toml)

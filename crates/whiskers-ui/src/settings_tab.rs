@@ -1,4 +1,5 @@
 use std::cell::{Cell, RefCell};
+use std::ops::Deref;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -13,6 +14,8 @@ use whiskers_core::{
 use whiskers_ipc::{IpcRequest, PetSnapshot};
 #[cfg(any(target_os = "linux", test))]
 use whiskers_platform::BackendKind;
+#[cfg(target_os = "linux")]
+use whiskers_platform::gnome_dbus::GnomeExtensionStatus;
 use whiskers_platform::is_gnome_wayland_session;
 
 use crate::about::AboutSection;
@@ -23,6 +26,18 @@ const SCALE_MARKS: [f64; 6] = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0];
 
 #[derive(Clone)]
 pub(crate) struct SettingsTab {
+    inner: Rc<SettingsTabInner>,
+}
+
+impl Deref for SettingsTab {
+    type Target = SettingsTabInner;
+
+    fn deref(&self) -> &Self::Target {
+        &self.inner
+    }
+}
+
+pub(crate) struct SettingsTabInner {
     pub(crate) root: gtk4::ScrolledWindow,
     appearance_group: adw::PreferencesGroup,
     behavior_group: adw::PreferencesGroup,
@@ -34,10 +49,13 @@ pub(crate) struct SettingsTab {
     scale_row: adw::ActionRow,
     scale_adj: gtk4::Adjustment,
     speed_row: adw::ActionRow,
+    speed_scale: gtk4::Scale,
     opacity_row: adw::ActionRow,
+    opacity_scale: gtk4::Scale,
     sit_windows_row: adw::SwitchRow,
     muted_row: adw::SwitchRow,
     volume_row: adw::ActionRow,
+    volume_scale: gtk4::Scale,
     monitor_row: adw::ComboRow,
     auto_hide_fs_row: adw::SwitchRow,
     auto_check_updates_row: adw::SwitchRow,
@@ -45,13 +63,242 @@ pub(crate) struct SettingsTab {
     check_updates_btn: gtk4::Button,
     gnome_status_row: adw::ActionRow,
     gnome_install_btn: gtk4::Button,
-    base_px_size: Rc<Cell<(f32, f32)>>,
-    lang_labels: Rc<RefCell<Vec<String>>>,
-    monitor_ids: Rc<RefCell<Vec<Option<String>>>>,
-    monitor_labels: Rc<RefCell<Vec<String>>>,
-    syncing: Rc<Cell<bool>>,
+    settings_state: Rc<RefCell<PetSettings>>,
+    last_lang: Cell<Language>,
+    base_px_size: Cell<(f32, f32)>,
+    pending_scale_push: Cell<bool>,
+    lang_labels: RefCell<Vec<String>>,
+    monitor_ids: RefCell<Vec<Option<String>>>,
+    monitor_labels: RefCell<Vec<String>>,
+    syncing: Cell<bool>,
     #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     gnome_wayland_session: bool,
+}
+
+struct AppearanceGroupWidgets {
+    group: adw::PreferencesGroup,
+    lang_row: adw::ComboRow,
+    lang_labels: Vec<String>,
+    scale_row: adw::ActionRow,
+    scale_adj: gtk4::Adjustment,
+    speed_row: adw::ActionRow,
+    speed_scale: gtk4::Scale,
+    opacity_row: adw::ActionRow,
+    opacity_scale: gtk4::Scale,
+}
+
+struct BehaviorGroupWidgets {
+    group: adw::PreferencesGroup,
+    sit_windows_row: adw::SwitchRow,
+    muted_row: adw::SwitchRow,
+    volume_row: adw::ActionRow,
+    volume_scale: gtk4::Scale,
+}
+
+struct SystemGroupWidgets {
+    group: adw::PreferencesGroup,
+    monitor_row: adw::ComboRow,
+    auto_hide_fs_row: adw::SwitchRow,
+}
+
+struct UpdatesGroupWidgets {
+    group: adw::PreferencesGroup,
+    auto_check_row: adw::SwitchRow,
+    check_row: adw::ActionRow,
+    check_btn: gtk4::Button,
+}
+
+struct GnomeGroupWidgets {
+    group: adw::PreferencesGroup,
+    status_row: adw::ActionRow,
+    install_btn: gtk4::Button,
+}
+
+fn build_appearance_group(
+    lang: Language,
+    settings: &PetSettings,
+    base_px: (f32, f32),
+) -> AppearanceGroupWidgets {
+    let group = adw::PreferencesGroup::builder()
+        .title(glib::markup_escape_text(tr(lang, TextKey::SectionAppearance)))
+        .build();
+
+    let lang_labels = build_language_labels(lang, system_language());
+    let lang_refs: Vec<&str> = lang_labels.iter().map(String::as_str).collect();
+    let lang_model = gtk4::StringList::new(&lang_refs);
+    let lang_row = adw::ComboRow::builder()
+        .title(tr(lang, TextKey::LabelLanguage))
+        .subtitle(tr(lang, TextKey::LabelLanguageSubtitle))
+        .model(&lang_model)
+        .selected(language_pref_to_index(settings.language))
+        .build();
+
+    let (scale_row, scale_adj) =
+        build_pet_scale_row(tr(lang, TextKey::LabelScale), settings.scale, base_px);
+    let (speed_row, speed_scale) = build_slider_row(
+        tr(lang, TextKey::LabelMoveSpeed),
+        0.3,
+        2.0,
+        0.1,
+        settings.move_speed as f64,
+    );
+    let (opacity_row, opacity_scale) = build_slider_row(
+        tr(lang, TextKey::LabelOpacity),
+        0.3,
+        1.0,
+        0.05,
+        settings.opacity as f64,
+    );
+
+    group.add(&lang_row);
+    group.add(&scale_row);
+    group.add(&speed_row);
+    group.add(&opacity_row);
+
+    AppearanceGroupWidgets {
+        group,
+        lang_row,
+        lang_labels,
+        scale_row,
+        scale_adj,
+        speed_row,
+        speed_scale,
+        opacity_row,
+        opacity_scale,
+    }
+}
+
+fn build_behavior_group(lang: Language, settings: &PetSettings) -> BehaviorGroupWidgets {
+    let group = adw::PreferencesGroup::builder()
+        .title(glib::markup_escape_text(tr(lang, TextKey::SectionBehavior)))
+        .build();
+    let sit_windows_row = adw::SwitchRow::builder()
+        .title(tr(lang, TextKey::LabelSitOnWindows))
+        .subtitle(tr(lang, TextKey::LabelSitOnWindowsSubtitle))
+        .active(settings.sit_on_windows)
+        .build();
+    let muted_row = adw::SwitchRow::builder()
+        .title(tr(lang, TextKey::LabelMuted))
+        .active(settings.muted)
+        .build();
+    let (volume_row, volume_scale) = build_slider_row(
+        tr(lang, TextKey::LabelVolume),
+        0.0,
+        1.0,
+        0.05,
+        settings.volume as f64,
+    );
+
+    group.add(&sit_windows_row);
+    group.add(&muted_row);
+    group.add(&volume_row);
+
+    BehaviorGroupWidgets {
+        group,
+        sit_windows_row,
+        muted_row,
+        volume_row,
+        volume_scale,
+    }
+}
+
+fn build_system_group(lang: Language, settings: &PetSettings) -> SystemGroupWidgets {
+    let group = adw::PreferencesGroup::builder()
+        .title(glib::markup_escape_text(tr(lang, TextKey::SectionSystem)))
+        .build();
+    let initial_monitor_model = gtk4::StringList::new(&[tr(lang, TextKey::MonitorPrimaryAuto)]);
+    let monitor_row = adw::ComboRow::builder()
+        .title(tr(lang, TextKey::LabelMonitor))
+        .subtitle(tr(lang, TextKey::LabelMonitorSubtitle))
+        .model(&initial_monitor_model)
+        .selected(0)
+        .build();
+    let auto_hide_fs_row = adw::SwitchRow::builder()
+        .title(tr(lang, TextKey::LabelAutoHideFullscreen))
+        .subtitle(tr(lang, TextKey::LabelAutoHideFullscreenSubtitle))
+        .active(settings.auto_hide_fullscreen)
+        .build();
+    group.add(&monitor_row);
+    group.add(&auto_hide_fs_row);
+
+    SystemGroupWidgets {
+        group,
+        monitor_row,
+        auto_hide_fs_row,
+    }
+}
+
+fn build_updates_group(lang: Language, updater: &UpdateController) -> UpdatesGroupWidgets {
+    let group = adw::PreferencesGroup::builder()
+        .title(glib::markup_escape_text(tr(lang, TextKey::SectionUpdates)))
+        .visible(updater.supported())
+        .build();
+    let auto_check_row = adw::SwitchRow::builder()
+        .title(tr(lang, TextKey::LabelAutoCheckUpdates))
+        .subtitle(tr(lang, TextKey::LabelAutoCheckUpdatesSubtitle))
+        .active(updater.auto_check_enabled())
+        .build();
+    let check_row = adw::ActionRow::builder()
+        .title(tr(lang, TextKey::ActionCheckForUpdates))
+        .build();
+    let check_btn = gtk4::Button::builder()
+        .label(tr(lang, TextKey::ActionCheckForUpdates))
+        .valign(gtk4::Align::Center)
+        .build();
+    check_row.add_suffix(&check_btn);
+    group.add(&auto_check_row);
+    group.add(&check_row);
+
+    if updater.supported() {
+        {
+            let updater = updater.clone();
+            auto_check_row.connect_active_notify(move |row| {
+                updater.set_auto_check(row.is_active());
+            });
+        }
+        {
+            let updater = updater.clone();
+            check_btn.connect_clicked(move |_| {
+                updater.check_for_updates(true);
+            });
+        }
+        {
+            let check_btn = check_btn.clone();
+            updater.on_check_state_changed(Rc::new(move |in_progress| {
+                check_btn.set_sensitive(!in_progress);
+            }));
+        }
+    }
+
+    UpdatesGroupWidgets {
+        group,
+        auto_check_row,
+        check_row,
+        check_btn,
+    }
+}
+
+fn build_gnome_group(lang: Language, gnome_wayland_session: bool) -> GnomeGroupWidgets {
+    let group = adw::PreferencesGroup::builder()
+        .title(glib::markup_escape_text(tr(lang, TextKey::SectionGnomeHelper)))
+        .visible(gnome_wayland_session)
+        .build();
+    let status_row = adw::ActionRow::builder()
+        .title(tr(lang, TextKey::LabelGnomeStatus))
+        .subtitle("—")
+        .build();
+    let install_btn = gtk4::Button::builder()
+        .label(tr(lang, TextKey::ActionInstallGnomeHelper))
+        .valign(gtk4::Align::Center)
+        .build();
+    status_row.add_suffix(&install_btn);
+    group.add(&status_row);
+
+    GnomeGroupWidgets {
+        group,
+        status_row,
+        install_btn,
+    }
 }
 
 impl SettingsTab {
@@ -64,173 +311,14 @@ impl SettingsTab {
         updater: UpdateController,
     ) -> Self {
         let initial_settings = settings_state.borrow().clone();
-        let base_px_size = Rc::new(Cell::new((DEFAULT_BASE_PX, DEFAULT_BASE_PX)));
-        let pending_scale_push = Rc::new(Cell::new(false));
-        let monitor_ids: Rc<RefCell<Vec<Option<String>>>> = Rc::new(RefCell::new(vec![None]));
-        let monitor_labels: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
-        let syncing = Rc::new(Cell::new(false));
-
-        // --- Appearance ---
-        let appearance_group = adw::PreferencesGroup::builder()
-            .title(glib::markup_escape_text(tr(
-                initial_lang,
-                TextKey::SectionAppearance,
-            )))
-            .build();
-
-        let initial_lang_labels = build_language_labels(initial_lang, system_language());
-        let lang_labels = Rc::new(RefCell::new(initial_lang_labels.clone()));
-        let lang_refs: Vec<&str> = initial_lang_labels.iter().map(String::as_str).collect();
-        let lang_model = gtk4::StringList::new(&lang_refs);
-        let lang_row = adw::ComboRow::builder()
-            .title(tr(initial_lang, TextKey::LabelLanguage))
-            .subtitle(tr(initial_lang, TextKey::LabelLanguageSubtitle))
-            .model(&lang_model)
-            .selected(language_pref_to_index(initial_settings.language))
-            .build();
-
-        let (scale_row, scale_adj) = build_pet_scale_row(
-            tr(initial_lang, TextKey::LabelScale),
-            initial_settings.scale,
-            base_px_size.get(),
-        );
-        let (speed_row, speed_scale) = build_slider_row(
-            tr(initial_lang, TextKey::LabelMoveSpeed),
-            0.3,
-            2.0,
-            0.1,
-            initial_settings.move_speed as f64,
-        );
-        let (opacity_row, opacity_scale) = build_slider_row(
-            tr(initial_lang, TextKey::LabelOpacity),
-            0.3,
-            1.0,
-            0.05,
-            initial_settings.opacity as f64,
-        );
-
-        appearance_group.add(&lang_row);
-        appearance_group.add(&scale_row);
-        appearance_group.add(&speed_row);
-        appearance_group.add(&opacity_row);
-
-        // --- Behavior ---
-        let behavior_group = adw::PreferencesGroup::builder()
-            .title(glib::markup_escape_text(tr(
-                initial_lang,
-                TextKey::SectionBehavior,
-            )))
-            .build();
-        let sit_windows_row = adw::SwitchRow::builder()
-            .title(tr(initial_lang, TextKey::LabelSitOnWindows))
-            .subtitle(tr(initial_lang, TextKey::LabelSitOnWindowsSubtitle))
-            .active(initial_settings.sit_on_windows)
-            .build();
-        let muted_row = adw::SwitchRow::builder()
-            .title(tr(initial_lang, TextKey::LabelMuted))
-            .active(initial_settings.muted)
-            .build();
-        let (volume_row, volume_scale) = build_slider_row(
-            tr(initial_lang, TextKey::LabelVolume),
-            0.0,
-            1.0,
-            0.05,
-            initial_settings.volume as f64,
-        );
-
-        behavior_group.add(&sit_windows_row);
-        behavior_group.add(&muted_row);
-        behavior_group.add(&volume_row);
-
-        // --- System ---
-        let system_group = adw::PreferencesGroup::builder()
-            .title(glib::markup_escape_text(tr(
-                initial_lang,
-                TextKey::SectionSystem,
-            )))
-            .build();
-        let initial_monitor_model =
-            gtk4::StringList::new(&[tr(initial_lang, TextKey::MonitorPrimaryAuto)]);
-        let monitor_row = adw::ComboRow::builder()
-            .title(tr(initial_lang, TextKey::LabelMonitor))
-            .subtitle(tr(initial_lang, TextKey::LabelMonitorSubtitle))
-            .model(&initial_monitor_model)
-            .selected(0)
-            .build();
-        let auto_hide_fs_row = adw::SwitchRow::builder()
-            .title(tr(initial_lang, TextKey::LabelAutoHideFullscreen))
-            .subtitle(tr(initial_lang, TextKey::LabelAutoHideFullscreenSubtitle))
-            .active(initial_settings.auto_hide_fullscreen)
-            .build();
-        system_group.add(&monitor_row);
-        system_group.add(&auto_hide_fs_row);
-
-        // --- Updates (Windows only) ---
-        let updates_group = adw::PreferencesGroup::builder()
-            .title(glib::markup_escape_text(tr(
-                initial_lang,
-                TextKey::SectionUpdates,
-            )))
-            .visible(updater.supported())
-            .build();
-        let auto_check_updates_row = adw::SwitchRow::builder()
-            .title(tr(initial_lang, TextKey::LabelAutoCheckUpdates))
-            .subtitle(tr(initial_lang, TextKey::LabelAutoCheckUpdatesSubtitle))
-            .active(updater.auto_check_enabled())
-            .build();
-        let check_updates_row = adw::ActionRow::builder()
-            .title(tr(initial_lang, TextKey::ActionCheckForUpdates))
-            .build();
-        let check_updates_btn = gtk4::Button::builder()
-            .label(tr(initial_lang, TextKey::ActionCheckForUpdates))
-            .valign(gtk4::Align::Center)
-            .build();
-        check_updates_row.add_suffix(&check_updates_btn);
-        updates_group.add(&auto_check_updates_row);
-        updates_group.add(&check_updates_row);
-
-        if updater.supported() {
-            {
-                let updater = updater.clone();
-                auto_check_updates_row.connect_active_notify(move |row| {
-                    updater.set_auto_check(row.is_active());
-                });
-            }
-            {
-                let updater = updater.clone();
-                check_updates_btn.connect_clicked(move |_| {
-                    updater.check_for_updates(true);
-                });
-            }
-            {
-                let check_updates_btn = check_updates_btn.clone();
-                updater.on_check_state_changed(Rc::new(move |in_progress| {
-                    check_updates_btn.set_sensitive(!in_progress);
-                }));
-            }
-        }
-
-        // --- GNOME Wayland Helper ---
+        let default_base_px = (DEFAULT_BASE_PX, DEFAULT_BASE_PX);
         let gnome_wayland_session = is_gnome_wayland_session();
 
-        let gnome_group = adw::PreferencesGroup::builder()
-            .title(glib::markup_escape_text(tr(
-                initial_lang,
-                TextKey::SectionGnomeHelper,
-            )))
-            .visible(gnome_wayland_session)
-            .build();
-        let gnome_status_row = adw::ActionRow::builder()
-            .title(tr(initial_lang, TextKey::LabelGnomeStatus))
-            .subtitle("—")
-            .build();
-        let gnome_install_btn = gtk4::Button::builder()
-            .label(tr(initial_lang, TextKey::ActionInstallGnomeHelper))
-            .valign(gtk4::Align::Center)
-            .build();
-        gnome_status_row.add_suffix(&gnome_install_btn);
-        gnome_group.add(&gnome_status_row);
-
+        let appearance = build_appearance_group(initial_lang, &initial_settings, default_base_px);
+        let behavior = build_behavior_group(initial_lang, &initial_settings);
+        let system = build_system_group(initial_lang, &initial_settings);
+        let updates = build_updates_group(initial_lang, &updater);
+        let gnome = build_gnome_group(initial_lang, gnome_wayland_session);
         let about_section = AboutSection::build(initial_lang, Rc::clone(&settings_state));
 
         let settings_box = gtk4::Box::builder()
@@ -241,14 +329,14 @@ impl SettingsTab {
             .margin_start(16)
             .margin_end(16)
             .build();
-        settings_box.append(&appearance_group);
-        settings_box.append(&behavior_group);
-        settings_box.append(&system_group);
+        settings_box.append(&appearance.group);
+        settings_box.append(&behavior.group);
+        settings_box.append(&system.group);
         if updater.supported() {
-            settings_box.append(&updates_group);
+            settings_box.append(&updates.group);
         }
         #[cfg(target_os = "linux")]
-        settings_box.append(&gnome_group);
+        settings_box.append(&gnome.group);
         settings_box.append(&about_section.group);
 
         let clamp = adw::Clamp::builder()
@@ -260,146 +348,176 @@ impl SettingsTab {
             .child(&clamp)
             .build();
 
-        // --- Helper: push updated settings over IPC ---
-        let push_settings: Rc<dyn Fn()> = {
-            let settings_state = Rc::clone(&settings_state);
-            let monitor_ids = Rc::clone(&monitor_ids);
-            let syncing = Rc::clone(&syncing);
-            let lang_row = lang_row.clone();
-            let scale_adj = scale_adj.clone();
-            let speed_scale = speed_scale.clone();
-            let opacity_scale = opacity_scale.clone();
-            let sit_windows_row = sit_windows_row.clone();
-            let muted_row = muted_row.clone();
-            let volume_scale = volume_scale.clone();
-            let monitor_row = monitor_row.clone();
-            let auto_hide_fs_row = auto_hide_fs_row.clone();
-
-            Rc::new(move || {
-                if syncing.get() {
-                    return;
-                }
-                let new_lang = index_to_language_pref(lang_row.selected());
-                let (character_id, skin_id, character_skins, character_names, prev_monitor) = {
-                    let prev = settings_state.borrow();
-                    (
-                        prev.character_id.clone(),
-                        prev.skin_id.clone(),
-                        prev.character_skins.clone(),
-                        prev.character_names.clone(),
-                        prev.monitor.clone(),
-                    )
-                };
-                let selected_monitor = {
-                    let ids = monitor_ids.borrow();
-                    ids.get(monitor_row.selected() as usize)
-                        .cloned()
-                        .unwrap_or(prev_monitor)
-                };
-                let updated = PetSettings {
-                    language: new_lang,
-                    scale: ((scale_adj.value() * 100.0).round() / 100.0) as f32,
-                    move_speed: speed_scale.value() as f32,
-                    opacity: opacity_scale.value() as f32,
-                    volume: volume_scale.value() as f32,
-                    muted: muted_row.is_active(),
-                    auto_hide_fullscreen: auto_hide_fs_row.is_active(),
-                    sit_on_windows: sit_windows_row.is_active(),
-                    character_id,
-                    skin_id,
-                    character_skins,
-                    character_names,
-                    monitor: selected_monitor,
-                }
-                .sanitized();
-
-                *settings_state.borrow_mut() = updated.clone();
-                let _ = whiskers_ipc::send_request(&IpcRequest::UpdateSettings { settings: updated });
-            })
+        let tab = Self {
+            inner: Rc::new(SettingsTabInner {
+                root,
+                appearance_group: appearance.group,
+                behavior_group: behavior.group,
+                system_group: system.group,
+                updates_group: updates.group,
+                gnome_group: gnome.group,
+                about_section,
+                lang_row: appearance.lang_row,
+                scale_row: appearance.scale_row,
+                scale_adj: appearance.scale_adj,
+                speed_row: appearance.speed_row,
+                speed_scale: appearance.speed_scale,
+                opacity_row: appearance.opacity_row,
+                opacity_scale: appearance.opacity_scale,
+                sit_windows_row: behavior.sit_windows_row,
+                muted_row: behavior.muted_row,
+                volume_row: behavior.volume_row,
+                volume_scale: behavior.volume_scale,
+                monitor_row: system.monitor_row,
+                auto_hide_fs_row: system.auto_hide_fs_row,
+                auto_check_updates_row: updates.auto_check_row,
+                check_updates_row: updates.check_row,
+                check_updates_btn: updates.check_btn,
+                gnome_status_row: gnome.status_row,
+                gnome_install_btn: gnome.install_btn,
+                settings_state,
+                last_lang: Cell::new(initial_lang),
+                base_px_size: Cell::new(default_base_px),
+                pending_scale_push: Cell::new(false),
+                lang_labels: RefCell::new(appearance.lang_labels),
+                monitor_ids: RefCell::new(vec![None]),
+                monitor_labels: RefCell::new(Vec::new()),
+                syncing: Cell::new(false),
+                gnome_wayland_session,
+            }),
         };
 
-        // --- Wire Settings Controls ---
+        tab.wire_controls(toast_overlay, on_changed);
+        tab
+    }
+
+    fn push_settings(&self) {
+        if self.syncing.get() {
+            return;
+        }
+        let new_lang = index_to_language_pref(self.lang_row.selected());
+        let (character_id, skin_id, character_skins, character_names, prev_monitor) = {
+            let prev = self.settings_state.borrow();
+            (
+                prev.character_id.clone(),
+                prev.skin_id.clone(),
+                prev.character_skins.clone(),
+                prev.character_names.clone(),
+                prev.monitor.clone(),
+            )
+        };
+        let selected_monitor = {
+            let ids = self.monitor_ids.borrow();
+            ids.get(self.monitor_row.selected() as usize)
+                .cloned()
+                .unwrap_or(prev_monitor)
+        };
+        let updated = PetSettings {
+            language: new_lang,
+            scale: ((self.scale_adj.value() * 100.0).round() / 100.0) as f32,
+            move_speed: self.speed_scale.value() as f32,
+            opacity: self.opacity_scale.value() as f32,
+            volume: self.volume_scale.value() as f32,
+            muted: self.muted_row.is_active(),
+            auto_hide_fullscreen: self.auto_hide_fs_row.is_active(),
+            sit_on_windows: self.sit_windows_row.is_active(),
+            character_id,
+            skin_id,
+            character_skins,
+            character_names,
+            monitor: selected_monitor,
+        }
+        .sanitized();
+
+        *self.settings_state.borrow_mut() = updated.clone();
+        let _ = whiskers_ipc::send_request(&IpcRequest::UpdateSettings { settings: updated });
+    }
+
+    fn wire_controls(
+        &self,
+        #[cfg_attr(not(target_os = "linux"), allow(unused_variables))]
+        toast_overlay: adw::ToastOverlay,
+        on_changed: Rc<dyn Fn()>,
+    ) {
         {
-            let push = Rc::clone(&push_settings);
+            let tab = self.clone();
             let on_changed = Rc::clone(&on_changed);
-            let syncing = Rc::clone(&syncing);
-            lang_row.connect_selected_notify(move |_| {
-                if syncing.get() {
+            self.lang_row.connect_selected_notify(move |_| {
+                if tab.syncing.get() {
                     return;
                 }
-                push();
+                tab.push_settings();
                 on_changed();
             });
         }
         {
-            let push = Rc::clone(&push_settings);
-            let syncing = Rc::clone(&syncing);
-            let pending_scale_push = Rc::clone(&pending_scale_push);
-            let base_px_size = Rc::clone(&base_px_size);
-            let scale_row = scale_row.clone();
-            scale_adj.connect_value_changed(move |adj| {
+            let tab = self.clone();
+            self.scale_adj.connect_value_changed(move |adj| {
                 let val = ((adj.value() * 100.0).round() / 100.0) as f32;
-                scale_row.set_subtitle(&format_scale_subtitle(val, base_px_size.get()));
-                if syncing.get() {
+                tab.scale_row
+                    .set_subtitle(&format_scale_subtitle(val, tab.base_px_size.get()));
+                if tab.syncing.get() {
                     return;
                 }
-                if !pending_scale_push.get() {
-                    pending_scale_push.set(true);
-                    let pending = Rc::clone(&pending_scale_push);
-                    let push = Rc::clone(&push);
+                if !tab.pending_scale_push.get() {
+                    tab.pending_scale_push.set(true);
+                    let tab_push = tab.clone();
                     glib::timeout_add_local_once(Duration::from_millis(33), move || {
-                        pending.set(false);
-                        push();
+                        tab_push.pending_scale_push.set(false);
+                        tab_push.push_settings();
                     });
                 }
             });
         }
         {
-            let push = Rc::clone(&push_settings);
-            speed_scale.connect_value_changed(move |_| push());
+            let tab = self.clone();
+            self.speed_scale
+                .connect_value_changed(move |_| tab.push_settings());
         }
         {
-            let push = Rc::clone(&push_settings);
-            opacity_scale.connect_value_changed(move |_| push());
+            let tab = self.clone();
+            self.opacity_scale
+                .connect_value_changed(move |_| tab.push_settings());
         }
         {
-            let push = Rc::clone(&push_settings);
-            sit_windows_row.connect_active_notify(move |_| push());
+            let tab = self.clone();
+            self.sit_windows_row
+                .connect_active_notify(move |_| tab.push_settings());
         }
         {
-            let push = Rc::clone(&push_settings);
-            muted_row.connect_active_notify(move |_| push());
+            let tab = self.clone();
+            self.muted_row
+                .connect_active_notify(move |_| tab.push_settings());
         }
         {
-            let push = Rc::clone(&push_settings);
-            volume_scale.connect_value_changed(move |_| push());
+            let tab = self.clone();
+            self.volume_scale
+                .connect_value_changed(move |_| tab.push_settings());
         }
         {
-            let push = Rc::clone(&push_settings);
-            monitor_row.connect_selected_notify(move |_| push());
+            let tab = self.clone();
+            self.monitor_row
+                .connect_selected_notify(move |_| tab.push_settings());
         }
         {
-            let push = Rc::clone(&push_settings);
-            auto_hide_fs_row.connect_active_notify(move |_| push());
+            let tab = self.clone();
+            self.auto_hide_fs_row
+                .connect_active_notify(move |_| tab.push_settings());
         }
 
-        // --- Wire GNOME Extension Install/Enable Button ---
         #[cfg(target_os = "linux")]
         {
-            let toast_overlay = toast_overlay.clone();
-            let settings_state = Rc::clone(&settings_state);
+            let tab = self.clone();
             let on_changed = Rc::clone(&on_changed);
-            gnome_install_btn.connect_clicked(move |_| {
+            self.gnome_install_btn.connect_clicked(move |_| {
                 use whiskers_platform::gnome_dbus::{
                     GnomeInstallOutcome, install_or_enable_gnome_extension,
                 };
-                let l = settings_state.borrow().resolved_language();
+                let l = tab.settings_state.borrow().resolved_language();
                 match install_or_enable_gnome_extension() {
                     Ok(GnomeInstallOutcome::EnabledNow) => {
-                        toast_overlay.add_toast(adw::Toast::new(tr(
-                            l,
-                            TextKey::GnomeInstallEnabledNow,
-                        )));
+                        toast_overlay
+                            .add_toast(adw::Toast::new(tr(l, TextKey::GnomeInstallEnabledNow)));
                     }
                     Ok(GnomeInstallOutcome::InstalledNeedsRelogin) => {
                         toast_overlay.add_toast(adw::Toast::new(tr(
@@ -414,40 +532,15 @@ impl SettingsTab {
                 on_changed();
             });
         }
-
-        Self {
-            root,
-            appearance_group,
-            behavior_group,
-            system_group,
-            updates_group,
-            gnome_group,
-            about_section,
-            lang_row,
-            scale_row,
-            scale_adj,
-            speed_row,
-            opacity_row,
-            sit_windows_row,
-            muted_row,
-            volume_row,
-            monitor_row,
-            auto_hide_fs_row,
-            auto_check_updates_row,
-            check_updates_row,
-            check_updates_btn,
-            gnome_status_row,
-            gnome_install_btn,
-            base_px_size,
-            lang_labels,
-            monitor_ids,
-            monitor_labels,
-            syncing,
-            gnome_wayland_session,
-        }
     }
 
-    pub(crate) fn sync(&self, lang: Language, settings: &PetSettings, snap: Option<&PetSnapshot>) {
+    pub(crate) fn sync(
+        &self,
+        lang: Language,
+        settings: &PetSettings,
+        snap: Option<&PetSnapshot>,
+        #[cfg(target_os = "linux")] gnome_ext_status: Option<GnomeExtensionStatus>,
+    ) {
         if let Some(s) = snap
             && s.settings.scale > 0.01
             && s.width > 0
@@ -455,13 +548,54 @@ impl SettingsTab {
         {
             let bw = (s.width as f32 / s.settings.scale).round().max(16.0);
             let bh = (s.height as f32 / s.settings.scale).round().max(16.0);
-            self.base_px_size.set((bw, bh));
-            self.scale_row.set_subtitle(&format_scale_subtitle(
-                self.scale_adj.value() as f32,
-                (bw, bh),
-            ));
+            if self.base_px_size.get() != (bw, bh) {
+                self.base_px_size.set((bw, bh));
+                self.scale_row.set_subtitle(&format_scale_subtitle(
+                    self.scale_adj.value() as f32,
+                    (bw, bh),
+                ));
+            }
         }
 
+        if self.last_lang.get() != lang {
+            self.last_lang.set(lang);
+            self.sync_translations(lang);
+        }
+
+        self.sync_monitors(lang, settings, snap);
+
+        #[cfg(target_os = "linux")]
+        {
+            let show_gnome_section = should_show_gnome_extension_section(
+                snap.map(|s| (s.backend.as_str(), s.gnome_helper_active)),
+                self.gnome_wayland_session,
+            );
+            self.gnome_group.set_visible(show_gnome_section);
+            if show_gnome_section && let Some(status) = gnome_ext_status {
+                match status {
+                    GnomeExtensionStatus::Active => {
+                        self.gnome_status_row
+                            .set_subtitle(tr(lang, TextKey::GnomeStatusActive));
+                        self.gnome_install_btn.set_sensitive(false);
+                    }
+                    GnomeExtensionStatus::InstalledInactive => {
+                        self.gnome_status_row
+                            .set_subtitle(tr(lang, TextKey::GnomeStatusInstalledInactive));
+                        self.gnome_install_btn.set_sensitive(true);
+                    }
+                    GnomeExtensionStatus::NotInstalled => {
+                        self.gnome_status_row
+                            .set_subtitle(tr(lang, TextKey::GnomeStatusNotInstalled));
+                        self.gnome_install_btn.set_sensitive(true);
+                    }
+                }
+            }
+        }
+
+        self.sync_language_row(lang, settings.language, snap.is_some());
+    }
+
+    fn sync_translations(&self, lang: Language) {
         self.appearance_group
             .set_title(&glib::markup_escape_text(tr(
                 lang,
@@ -517,41 +651,6 @@ impl SettingsTab {
         self.gnome_install_btn
             .set_label(tr(lang, TextKey::ActionInstallGnomeHelper));
         self.about_section.sync(lang);
-
-        self.sync_monitors(lang, settings, snap);
-
-        #[cfg(target_os = "linux")]
-        {
-            let show_gnome_section = should_show_gnome_extension_section(
-                snap.map(|s| (s.backend.as_str(), s.gnome_helper_active)),
-                self.gnome_wayland_session,
-            );
-            self.gnome_group.set_visible(show_gnome_section);
-            if show_gnome_section {
-                use whiskers_platform::gnome_dbus::{
-                    GnomeExtensionStatus, detect_gnome_extension_status,
-                };
-                match detect_gnome_extension_status() {
-                    GnomeExtensionStatus::Active => {
-                        self.gnome_status_row
-                            .set_subtitle(tr(lang, TextKey::GnomeStatusActive));
-                        self.gnome_install_btn.set_sensitive(false);
-                    }
-                    GnomeExtensionStatus::InstalledInactive => {
-                        self.gnome_status_row
-                            .set_subtitle(tr(lang, TextKey::GnomeStatusInstalledInactive));
-                        self.gnome_install_btn.set_sensitive(true);
-                    }
-                    GnomeExtensionStatus::NotInstalled => {
-                        self.gnome_status_row
-                            .set_subtitle(tr(lang, TextKey::GnomeStatusNotInstalled));
-                        self.gnome_install_btn.set_sensitive(true);
-                    }
-                }
-            }
-        }
-
-        self.sync_language_row(lang, settings.language, snap.is_some());
     }
 
     fn sync_language_row(

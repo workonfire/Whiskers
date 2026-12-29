@@ -1,10 +1,11 @@
 mod widgets;
 
-use std::cell::RefCell;
-use std::path::PathBuf;
+use std::cell::{Cell, RefCell};
+use std::ops::Deref;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Once;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use gtk4::glib;
 use gtk4::prelude::*;
@@ -17,16 +18,15 @@ use whiskers_core::{
 };
 use whiskers_ipc::{IpcRequest, IpcResponse, PetSnapshot};
 
-use crate::preview_loader::{PreviewAssetLoader, install_css_provider, rgba_to_texture};
-pub(crate) use widgets::format_character_subtitle;
+use crate::gtk_util::{clear_box_children, install_css_provider, rgba_to_texture};
+use crate::preview_loader::{PreviewAnimTimer, PreviewAssetLoader, PreviewRenderKey};
 use widgets::{
-    ActionTile, NeedCard, StripTile, apply_declarative_icon, format_action_full_reason,
-    format_action_primary_hint, format_action_subtitle, format_action_tooltip,
-    resolve_character_meta, resolve_need_status,
+    ActionTile, NeedCard, ResolvedCharacterMeta, StripTile, apply_declarative_icon,
+    find_character_care_schema, format_action_full_reason, format_action_subtitle,
+    format_action_tooltip, resolve_character_meta, resolve_need_status,
 };
 
 const HERO_PORTRAIT_SIZE: u32 = 84;
-const PORTRAIT_ANIM_INTERVAL_MS: u64 = 40;
 const CARE_CSS: &str = include_str!("styles/care.css");
 
 static CSS_INIT: Once = Once::new();
@@ -35,21 +35,27 @@ fn install_care_css() {
     CSS_INIT.call_once(|| install_css_provider(CARE_CSS));
 }
 
-#[derive(Clone, PartialEq, Eq)]
-struct PortraitRenderKey {
-    character_id: String,
-    skin_id: String,
-    outfit: String,
-    accessory: String,
-    color: String,
-}
-
 #[derive(Clone, PartialEq)]
 struct DynamicSchemaKey {
     character_id: String,
     language: Language,
     schema: CareSchema,
     root_dir: Option<PathBuf>,
+}
+
+impl DynamicSchemaKey {
+    fn matches(
+        &self,
+        char_id: &str,
+        lang: Language,
+        schema: &CareSchema,
+        char_root: Option<&Path>,
+    ) -> bool {
+        self.character_id == char_id
+            && self.language == lang
+            && self.root_dir.as_deref() == char_root
+            && self.schema == *schema
+    }
 }
 
 #[derive(Clone)]
@@ -62,10 +68,23 @@ struct DynamicNeedEntry {
 struct DynamicTileEntry {
     action_id: String,
     tile: ActionTile,
+    icon_is_active: Cell<bool>,
 }
 
 #[derive(Clone)]
 pub struct CareTab {
+    inner: Rc<CareTabInner>,
+}
+
+impl Deref for CareTab {
+    type Target = CareTabInner;
+
+    fn deref(&self) -> &Self::Target {
+        &self.inner
+    }
+}
+
+pub struct CareTabInner {
     pub root: gtk4::ScrolledWindow,
     // Hero card
     portrait_picture: gtk4::Picture,
@@ -83,23 +102,297 @@ pub struct CareTab {
     needs_group: adw::PreferencesGroup,
     needs_grid: gtk4::Grid,
     action_groups_box: gtk4::Box,
-    dynamic_needs: Rc<RefCell<Vec<DynamicNeedEntry>>>,
-    dynamic_strip_tiles: Rc<RefCell<Vec<StripTile>>>,
-    dynamic_action_tiles: Rc<RefCell<Vec<DynamicTileEntry>>>,
-    built_schema_key: Rc<RefCell<Option<DynamicSchemaKey>>>,
+    dynamic_needs: RefCell<Vec<DynamicNeedEntry>>,
+    dynamic_strip_tiles: RefCell<Vec<StripTile>>,
+    dynamic_action_tiles: RefCell<Vec<DynamicTileEntry>>,
+    built_schema_key: RefCell<Option<DynamicSchemaKey>>,
     on_changed: Rc<dyn Fn()>,
-    // Fixed Desktop toy tiles (Laser, Yarn Ball, Cardboard Box — unchanged)
+    // Fixed Desktop toy tiles (Laser, Yarn Ball, Cardboard Box)
     toys_group: adw::PreferencesGroup,
     laser_tile: ActionTile,
     ball_tile: ActionTile,
     box_tile: ActionTile,
     // Internal state & async portrait cache
-    characters: Rc<RefCell<Vec<CharacterSummary>>>,
+    last_lang: Cell<Language>,
+    characters: RefCell<Vec<CharacterSummary>>,
     preview_loader: PreviewAssetLoader,
-    active_loadout: Rc<RefCell<CharacterLoadout>>,
+    active_loadout: RefCell<CharacterLoadout>,
     anim_start: Instant,
-    anim_timer: Rc<RefCell<Option<glib::SourceId>>>,
-    last_render_key: Rc<RefCell<Option<PortraitRenderKey>>>,
+    anim_timer: PreviewAnimTimer,
+    last_render_key: RefCell<Option<PreviewRenderKey>>,
+}
+
+struct RenamePopoverWidgets {
+    popover: gtk4::Popover,
+    btn: gtk4::MenuButton,
+    title_label: gtk4::Label,
+    entry: gtk4::Entry,
+    reset_btn: gtk4::Button,
+    save_btn: gtk4::Button,
+}
+
+struct HeroCardWidgets {
+    card: gtk4::Box,
+    portrait_picture: gtk4::Picture,
+    name_label: gtk4::Label,
+    skin_label: gtk4::Label,
+    state_pill: gtk4::Label,
+    coins_pill: gtk4::Label,
+    wellbeing_pill: gtk4::Label,
+    hide_btn: gtk4::Button,
+}
+
+struct ToysSectionWidgets {
+    group: adw::PreferencesGroup,
+    laser_tile: ActionTile,
+    ball_tile: ActionTile,
+    box_tile: ActionTile,
+}
+
+fn build_rename_popover(lang: Language, init_meta: &ResolvedCharacterMeta) -> RenamePopoverWidgets {
+    let title_label = gtk4::Label::builder()
+        .label(tr(lang, TextKey::ActionRenameCharacter))
+        .xalign(0.0)
+        .build();
+    title_label.add_css_class("heading");
+
+    let entry = gtk4::Entry::builder()
+        .max_length(MAX_CHARACTER_NAME_LEN as i32)
+        .width_chars(22)
+        .placeholder_text(&init_meta.default_name)
+        .text(init_meta.custom_name.as_deref().unwrap_or(""))
+        .build();
+
+    let reset_btn = gtk4::Button::builder()
+        .label(tr(lang, TextKey::ActionResetName))
+        .visible(init_meta.custom_name.is_some())
+        .build();
+
+    let save_btn = gtk4::Button::builder()
+        .label(tr(lang, TextKey::ActionSave))
+        .build();
+    save_btn.add_css_class("suggested-action");
+
+    let actions = gtk4::Box::builder()
+        .orientation(gtk4::Orientation::Horizontal)
+        .spacing(8)
+        .halign(gtk4::Align::End)
+        .build();
+    actions.append(&reset_btn);
+    actions.append(&save_btn);
+
+    let rename_box = gtk4::Box::builder()
+        .orientation(gtk4::Orientation::Vertical)
+        .spacing(10)
+        .margin_top(6)
+        .margin_bottom(6)
+        .margin_start(6)
+        .margin_end(6)
+        .build();
+    rename_box.append(&title_label);
+    rename_box.append(&entry);
+    rename_box.append(&actions);
+
+    let popover = gtk4::Popover::builder().child(&rename_box).build();
+
+    let btn = gtk4::MenuButton::builder()
+        .icon_name("document-edit-symbolic")
+        .tooltip_text(tr(lang, TextKey::ActionRenameCharacter))
+        .valign(gtk4::Align::Center)
+        .popover(&popover)
+        .build();
+    btn.add_css_class("flat");
+    btn.add_css_class("circular");
+    btn.add_css_class("care-rename-btn");
+
+    RenamePopoverWidgets {
+        popover,
+        btn,
+        title_label,
+        entry,
+        reset_btn,
+        save_btn,
+    }
+}
+
+fn build_hero_card(
+    lang: Language,
+    init_meta: &ResolvedCharacterMeta,
+    rename_btn: &gtk4::MenuButton,
+) -> HeroCardWidgets {
+    let portrait_picture = gtk4::Picture::builder()
+        .can_shrink(false)
+        .halign(gtk4::Align::Center)
+        .valign(gtk4::Align::Center)
+        .build();
+    portrait_picture.set_size_request(HERO_PORTRAIT_SIZE as i32, HERO_PORTRAIT_SIZE as i32);
+
+    let portrait_stage = gtk4::Box::builder()
+        .orientation(gtk4::Orientation::Vertical)
+        .halign(gtk4::Align::Center)
+        .valign(gtk4::Align::Center)
+        .build();
+    portrait_stage.add_css_class("care-portrait-stage");
+    portrait_stage.append(&portrait_picture);
+
+    let name_label = gtk4::Label::builder()
+        .label(&init_meta.display_name)
+        .xalign(0.0)
+        .ellipsize(gtk4::pango::EllipsizeMode::End)
+        .build();
+    name_label.add_css_class("title-2");
+
+    let skin_label = gtk4::Label::builder()
+        .label(&init_meta.subtitle)
+        .xalign(0.0)
+        .valign(gtk4::Align::Baseline)
+        .ellipsize(gtk4::pango::EllipsizeMode::End)
+        .visible(!init_meta.subtitle.is_empty())
+        .build();
+    skin_label.add_css_class("dim-label");
+    skin_label.add_css_class("caption");
+
+    let title_line = gtk4::Box::builder()
+        .orientation(gtk4::Orientation::Horizontal)
+        .spacing(6)
+        .build();
+    title_line.append(&name_label);
+    title_line.append(rename_btn);
+    title_line.append(&skin_label);
+
+    let state_pill = gtk4::Label::builder()
+        .label("—")
+        .halign(gtk4::Align::Start)
+        .ellipsize(gtk4::pango::EllipsizeMode::End)
+        .build();
+    state_pill.add_css_class("care-state-pill");
+
+    let coins_pill = gtk4::Label::builder()
+        .label("🐟 —")
+        .halign(gtk4::Align::Start)
+        .tooltip_text(tr(lang, TextKey::LabelFishCoins))
+        .build();
+    coins_pill.add_css_class("care-meta-pill");
+    coins_pill.add_css_class("numeric");
+
+    let wellbeing_pill = gtk4::Label::builder()
+        .label("♥ —")
+        .halign(gtk4::Align::Start)
+        .ellipsize(gtk4::pango::EllipsizeMode::End)
+        .build();
+    wellbeing_pill.add_css_class("care-meta-pill");
+    wellbeing_pill.add_css_class("numeric");
+
+    let pills_row = gtk4::Box::builder()
+        .orientation(gtk4::Orientation::Horizontal)
+        .spacing(6)
+        .build();
+    pills_row.append(&coins_pill);
+    pills_row.append(&wellbeing_pill);
+
+    let hero_meta = gtk4::Box::builder()
+        .orientation(gtk4::Orientation::Vertical)
+        .spacing(6)
+        .valign(gtk4::Align::Center)
+        .hexpand(true)
+        .build();
+    hero_meta.append(&title_line);
+    hero_meta.append(&state_pill);
+    hero_meta.append(&pills_row);
+
+    let hide_btn = gtk4::Button::builder()
+        .icon_name("view-conceal-symbolic")
+        .tooltip_text(tr(lang, TextKey::ActionHide))
+        .valign(gtk4::Align::Start)
+        .build();
+    hide_btn.add_css_class("circular");
+    hide_btn.add_css_class("flat");
+
+    let card = gtk4::Box::builder()
+        .orientation(gtk4::Orientation::Horizontal)
+        .spacing(16)
+        .build();
+    card.add_css_class("card");
+    card.add_css_class("care-hero-card");
+    card.append(&portrait_stage);
+    card.append(&hero_meta);
+    card.append(&hide_btn);
+
+    HeroCardWidgets {
+        card,
+        portrait_picture,
+        name_label,
+        skin_label,
+        state_pill,
+        coins_pill,
+        wellbeing_pill,
+        hide_btn,
+    }
+}
+
+fn build_toys_section(lang: Language, on_changed: &Rc<dyn Fn()>) -> ToysSectionWidgets {
+    let group = adw::PreferencesGroup::builder()
+        .title(glib::markup_escape_text(tr(lang, TextKey::SectionToys)))
+        .build();
+
+    let laser_tile = ActionTile::build(
+        "find-location-symbolic",
+        tr(lang, TextKey::QuickTileLaser),
+        tr(lang, TextKey::ToyStatusInactive),
+    );
+    let ball_tile = ActionTile::build(
+        "applications-games-symbolic",
+        tr(lang, TextKey::QuickTileYarn),
+        tr(lang, TextKey::ActionThrowBall),
+    );
+    let box_tile = ActionTile::build(
+        "package-x-generic-symbolic",
+        tr(lang, TextKey::QuickTileBox),
+        tr(lang, TextKey::ActionBoxOn),
+    );
+
+    let toys_box = gtk4::Box::builder()
+        .orientation(gtk4::Orientation::Horizontal)
+        .spacing(10)
+        .homogeneous(true)
+        .build();
+    toys_box.append(&laser_tile.button);
+    toys_box.append(&ball_tile.button);
+    toys_box.append(&box_tile.button);
+    group.add(&toys_box);
+
+    let wire_toy = |button: &gtk4::Button, req: IpcRequest| {
+        let on_changed = Rc::clone(on_changed);
+        button.connect_clicked(move |_| {
+            let _ = whiskers_ipc::send_request(&req);
+            on_changed();
+        });
+    };
+    wire_toy(&laser_tile.button, IpcRequest::ToggleLaser);
+    wire_toy(&ball_tile.button, IpcRequest::ToggleBall);
+    wire_toy(&box_tile.button, IpcRequest::ToggleBox);
+
+    ToysSectionWidgets {
+        group,
+        laser_tile,
+        ball_tile,
+        box_tile,
+    }
+}
+
+fn sync_toy_tile(
+    tile: &ActionTile,
+    active: bool,
+    active_sub: &str,
+    inactive_sub: &str,
+    active_tip: &str,
+    inactive_tip: &str,
+) {
+    tile.set_active(active);
+    tile.sub_label
+        .set_label(if active { active_sub } else { inactive_sub });
+    tile.button
+        .set_tooltip_text(Some(if active { active_tip } else { inactive_tip }));
 }
 
 impl CareTab {
@@ -107,6 +400,7 @@ impl CareTab {
         initial_lang: Language,
         settings_state: Rc<RefCell<PetSettings>>,
         toast_overlay: adw::ToastOverlay,
+        preview_loader: PreviewAssetLoader,
         on_changed: Rc<dyn Fn()>,
     ) -> Self {
         install_care_css();
@@ -115,245 +409,15 @@ impl CareTab {
         let init_settings = settings_state.borrow().clone();
         let init_meta = resolve_character_meta(&initial_chars, &init_settings, initial_lang);
 
-        let characters = Rc::new(RefCell::new(initial_chars));
-        let preview_loader =
-            PreviewAssetLoader::new(init_meta.char_id.clone(), init_meta.skin_id.clone());
-        let active_loadout = Rc::new(RefCell::new(CharacterLoadout::default()));
-        let anim_start = Instant::now();
-        let anim_timer: Rc<RefCell<Option<glib::SourceId>>> = Rc::new(RefCell::new(None));
-        let last_render_key: Rc<RefCell<Option<PortraitRenderKey>>> = Rc::new(RefCell::new(None));
+        let rename = build_rename_popover(initial_lang, &init_meta);
+        let hero = build_hero_card(initial_lang, &init_meta, &rename.btn);
 
-        // --- 1. Hero Card ---
-        let portrait_picture = gtk4::Picture::builder()
-            .can_shrink(false)
-            .halign(gtk4::Align::Center)
-            .valign(gtk4::Align::Center)
-            .build();
-        portrait_picture.set_size_request(HERO_PORTRAIT_SIZE as i32, HERO_PORTRAIT_SIZE as i32);
-
-        let portrait_stage = gtk4::Box::builder()
-            .orientation(gtk4::Orientation::Vertical)
-            .halign(gtk4::Align::Center)
-            .valign(gtk4::Align::Center)
-            .build();
-        portrait_stage.add_css_class("care-portrait-stage");
-        portrait_stage.append(&portrait_picture);
-
-        let hero_name_label = gtk4::Label::builder()
-            .label(&init_meta.display_name)
-            .xalign(0.0)
-            .ellipsize(gtk4::pango::EllipsizeMode::End)
-            .build();
-        hero_name_label.add_css_class("title-2");
-
-        let hero_skin_label = gtk4::Label::builder()
-            .label(&init_meta.subtitle)
-            .xalign(0.0)
-            .valign(gtk4::Align::Baseline)
-            .ellipsize(gtk4::pango::EllipsizeMode::End)
-            .visible(!init_meta.subtitle.is_empty())
-            .build();
-        hero_skin_label.add_css_class("dim-label");
-        hero_skin_label.add_css_class("caption");
-
-        // Inline rename popover attached to a subtle flat edit button next to the character name.
-        let rename_title_label = gtk4::Label::builder()
-            .label(tr(initial_lang, TextKey::ActionRenameCharacter))
-            .xalign(0.0)
-            .build();
-        rename_title_label.add_css_class("heading");
-
-        let rename_entry = gtk4::Entry::builder()
-            .max_length(MAX_CHARACTER_NAME_LEN as i32)
-            .width_chars(22)
-            .placeholder_text(&init_meta.default_name)
-            .text(init_meta.custom_name.as_deref().unwrap_or(""))
-            .build();
-
-        let rename_reset_btn = gtk4::Button::builder()
-            .label(tr(initial_lang, TextKey::ActionResetName))
-            .visible(init_meta.custom_name.is_some())
-            .build();
-
-        let rename_save_btn = gtk4::Button::builder()
-            .label(tr(initial_lang, TextKey::ActionSave))
-            .build();
-        rename_save_btn.add_css_class("suggested-action");
-
-        let rename_actions = gtk4::Box::builder()
-            .orientation(gtk4::Orientation::Horizontal)
-            .spacing(8)
-            .halign(gtk4::Align::End)
-            .build();
-        rename_actions.append(&rename_reset_btn);
-        rename_actions.append(&rename_save_btn);
-
-        let rename_box = gtk4::Box::builder()
-            .orientation(gtk4::Orientation::Vertical)
-            .spacing(10)
-            .margin_top(6)
-            .margin_bottom(6)
-            .margin_start(6)
-            .margin_end(6)
-            .build();
-        rename_box.append(&rename_title_label);
-        rename_box.append(&rename_entry);
-        rename_box.append(&rename_actions);
-
-        let rename_popover = gtk4::Popover::builder().child(&rename_box).build();
-
-        let rename_btn = gtk4::MenuButton::builder()
-            .icon_name("document-edit-symbolic")
-            .tooltip_text(tr(initial_lang, TextKey::ActionRenameCharacter))
-            .valign(gtk4::Align::Center)
-            .popover(&rename_popover)
-            .build();
-        rename_btn.add_css_class("flat");
-        rename_btn.add_css_class("circular");
-        rename_btn.add_css_class("care-rename-btn");
-
-        {
-            let characters = Rc::clone(&characters);
-            let settings_state = Rc::clone(&settings_state);
-            let rename_entry = rename_entry.clone();
-            let rename_reset_btn = rename_reset_btn.clone();
-            rename_popover.connect_show(move |_| {
-                let st = settings_state.borrow().clone();
-                let meta =
-                    resolve_character_meta(&characters.borrow(), &st, st.resolved_language());
-                rename_entry.set_text(meta.custom_name.as_deref().unwrap_or(""));
-                rename_entry.set_placeholder_text(Some(&meta.default_name));
-                rename_reset_btn.set_visible(meta.custom_name.is_some());
-                rename_entry.grab_focus();
-                rename_entry.select_region(0, -1);
-            });
-        }
-
-        let commit_rename: Rc<dyn Fn(Option<String>)> = {
-            let characters = Rc::clone(&characters);
-            let settings_state = Rc::clone(&settings_state);
-            let rename_popover = rename_popover.clone();
-            let toast_overlay = toast_overlay.clone();
-            let on_changed = Rc::clone(&on_changed);
-            Rc::new(move |new_name: Option<String>| {
-                let (char_id, lang, had_custom) = {
-                    let st = settings_state.borrow();
-                    let resolved_lang = st.resolved_language();
-                    let meta = resolve_character_meta(&characters.borrow(), &st, resolved_lang);
-                    (meta.char_id, resolved_lang, meta.custom_name.is_some())
-                };
-                let clean = new_name.as_deref().and_then(sanitize_character_name);
-                settings_state
-                    .borrow_mut()
-                    .set_custom_name(&char_id, clean.as_deref());
-                let _ = whiskers_ipc::send_request(&IpcRequest::SetCharacterName {
-                    character_id: char_id,
-                    name: clean.clone(),
-                });
-                rename_popover.popdown();
-                if clean.is_some() {
-                    toast_overlay.add_toast(adw::Toast::new(tr(lang, TextKey::ToastNameSaved)));
-                } else if had_custom {
-                    toast_overlay.add_toast(adw::Toast::new(tr(lang, TextKey::ToastNameReset)));
-                }
-                on_changed();
-            })
-        };
-
-        {
-            let commit = Rc::clone(&commit_rename);
-            let rename_entry = rename_entry.clone();
-            rename_save_btn.connect_clicked(move |_| {
-                commit(Some(rename_entry.text().to_string()));
-            });
-        }
-        {
-            let commit = Rc::clone(&commit_rename);
-            rename_entry.connect_activate(move |entry| {
-                commit(Some(entry.text().to_string()));
-            });
-        }
-        {
-            let commit = Rc::clone(&commit_rename);
-            rename_reset_btn.connect_clicked(move |_| {
-                commit(None);
-            });
-        }
-
-        let title_line = gtk4::Box::builder()
-            .orientation(gtk4::Orientation::Horizontal)
-            .spacing(6)
-            .build();
-        title_line.append(&hero_name_label);
-        title_line.append(&rename_btn);
-        title_line.append(&hero_skin_label);
-
-        let hero_state_pill = gtk4::Label::builder()
-            .label("—")
-            .halign(gtk4::Align::Start)
-            .ellipsize(gtk4::pango::EllipsizeMode::End)
-            .build();
-        hero_state_pill.add_css_class("care-state-pill");
-
-        let hero_coins_pill = gtk4::Label::builder()
-            .label("🐟 —")
-            .halign(gtk4::Align::Start)
-            .tooltip_text(tr(initial_lang, TextKey::LabelFishCoins))
-            .build();
-        hero_coins_pill.add_css_class("care-meta-pill");
-        hero_coins_pill.add_css_class("numeric");
-
-        let hero_wellbeing_pill = gtk4::Label::builder()
-            .label("♥ —")
-            .halign(gtk4::Align::Start)
-            .ellipsize(gtk4::pango::EllipsizeMode::End)
-            .build();
-        hero_wellbeing_pill.add_css_class("care-meta-pill");
-        hero_wellbeing_pill.add_css_class("numeric");
-
-        let pills_row = gtk4::Box::builder()
-            .orientation(gtk4::Orientation::Horizontal)
-            .spacing(6)
-            .build();
-        pills_row.append(&hero_coins_pill);
-        pills_row.append(&hero_wellbeing_pill);
-
-        let hero_meta = gtk4::Box::builder()
-            .orientation(gtk4::Orientation::Vertical)
-            .spacing(6)
-            .valign(gtk4::Align::Center)
-            .hexpand(true)
-            .build();
-        hero_meta.append(&title_line);
-        hero_meta.append(&hero_state_pill);
-        hero_meta.append(&pills_row);
-
-        let hide_btn = gtk4::Button::builder()
-            .icon_name("view-conceal-symbolic")
-            .tooltip_text(tr(initial_lang, TextKey::ActionHide))
-            .valign(gtk4::Align::Start)
-            .build();
-        hide_btn.add_css_class("circular");
-        hide_btn.add_css_class("flat");
-
-        let hero_card = gtk4::Box::builder()
-            .orientation(gtk4::Orientation::Horizontal)
-            .spacing(16)
-            .build();
-        hero_card.add_css_class("card");
-        hero_card.add_css_class("care-hero-card");
-        hero_card.append(&portrait_stage);
-        hero_card.append(&hero_meta);
-        hero_card.append(&hide_btn);
-
-        // --- 2. Dynamic Needs Grid ---
         let needs_group = adw::PreferencesGroup::builder()
             .title(glib::markup_escape_text(tr(
                 initial_lang,
                 TextKey::SectionNeeds,
             )))
             .build();
-
         let needs_grid = gtk4::Grid::builder()
             .column_homogeneous(true)
             .row_homogeneous(true)
@@ -362,77 +426,21 @@ impl CareTab {
             .build();
         needs_group.add(&needs_grid);
 
-        // --- 3. Dynamic Named Action Groups Container ---
         let action_groups_box = gtk4::Box::builder()
             .orientation(gtk4::Orientation::Vertical)
             .spacing(18)
             .build();
 
-        // --- 4. Fixed Desktop Toys (3 icon tiles — Laser, Yarn Ball, Cardboard Box) ---
-        let toys_group = adw::PreferencesGroup::builder()
-            .title(glib::markup_escape_text(tr(
-                initial_lang,
-                TextKey::SectionToys,
-            )))
-            .build();
+        let toys = build_toys_section(initial_lang, &on_changed);
 
-        let laser_tile = ActionTile::build(
-            "find-location-symbolic",
-            tr(initial_lang, TextKey::QuickTileLaser),
-            tr(initial_lang, TextKey::ToyStatusInactive),
-        );
-        let ball_tile = ActionTile::build(
-            "applications-games-symbolic",
-            tr(initial_lang, TextKey::QuickTileYarn),
-            tr(initial_lang, TextKey::ActionThrowBall),
-        );
-        let box_tile = ActionTile::build(
-            "package-x-generic-symbolic",
-            tr(initial_lang, TextKey::QuickTileBox),
-            tr(initial_lang, TextKey::ActionBoxOn),
-        );
-
-        let toys_box = gtk4::Box::builder()
-            .orientation(gtk4::Orientation::Horizontal)
-            .spacing(10)
-            .homogeneous(true)
-            .build();
-        toys_box.append(&laser_tile.button);
-        toys_box.append(&ball_tile.button);
-        toys_box.append(&box_tile.button);
-        toys_group.add(&toys_box);
-
-        // --- Wire Fixed Buttons ---
         {
             let on_changed = Rc::clone(&on_changed);
-            hide_btn.connect_clicked(move |_| {
+            hero.hide_btn.connect_clicked(move |_| {
                 let _ = whiskers_ipc::send_request(&IpcRequest::ToggleHidden);
                 on_changed();
             });
         }
-        {
-            let on_changed = Rc::clone(&on_changed);
-            laser_tile.button.connect_clicked(move |_| {
-                let _ = whiskers_ipc::send_request(&IpcRequest::ToggleLaser);
-                on_changed();
-            });
-        }
-        {
-            let on_changed = Rc::clone(&on_changed);
-            ball_tile.button.connect_clicked(move |_| {
-                let _ = whiskers_ipc::send_request(&IpcRequest::SpawnBall);
-                on_changed();
-            });
-        }
-        {
-            let on_changed = Rc::clone(&on_changed);
-            box_tile.button.connect_clicked(move |_| {
-                let _ = whiskers_ipc::send_request(&IpcRequest::ToggleBox);
-                on_changed();
-            });
-        }
 
-        // --- Assemble Scrollable Page ---
         let content = gtk4::Box::builder()
             .orientation(gtk4::Orientation::Vertical)
             .spacing(18)
@@ -441,10 +449,10 @@ impl CareTab {
             .margin_start(16)
             .margin_end(16)
             .build();
-        content.append(&hero_card);
+        content.append(&hero.card);
         content.append(&needs_group);
         content.append(&action_groups_box);
-        content.append(&toys_group);
+        content.append(&toys.group);
 
         let clamp = adw::Clamp::builder()
             .maximum_size(640)
@@ -456,37 +464,47 @@ impl CareTab {
             .build();
 
         let tab = Self {
-            root,
-            portrait_picture,
-            hero_name_label,
-            hero_skin_label,
-            rename_btn,
-            rename_title_label,
-            rename_reset_btn,
-            rename_save_btn,
-            hero_state_pill,
-            hero_coins_pill,
-            hero_wellbeing_pill,
-            hide_btn,
-            needs_group,
-            needs_grid,
-            action_groups_box,
-            dynamic_needs: Rc::new(RefCell::new(Vec::new())),
-            dynamic_strip_tiles: Rc::new(RefCell::new(Vec::new())),
-            dynamic_action_tiles: Rc::new(RefCell::new(Vec::new())),
-            built_schema_key: Rc::new(RefCell::new(None)),
-            on_changed,
-            toys_group,
-            laser_tile,
-            ball_tile,
-            box_tile,
-            characters,
-            preview_loader,
-            active_loadout,
-            anim_start,
-            anim_timer,
-            last_render_key,
+            inner: Rc::new(CareTabInner {
+                root,
+                portrait_picture: hero.portrait_picture,
+                hero_name_label: hero.name_label,
+                hero_skin_label: hero.skin_label,
+                rename_btn: rename.btn,
+                rename_title_label: rename.title_label,
+                rename_reset_btn: rename.reset_btn,
+                rename_save_btn: rename.save_btn,
+                hero_state_pill: hero.state_pill,
+                hero_coins_pill: hero.coins_pill,
+                hero_wellbeing_pill: hero.wellbeing_pill,
+                hide_btn: hero.hide_btn,
+                needs_group,
+                needs_grid,
+                action_groups_box,
+                dynamic_needs: RefCell::new(Vec::new()),
+                dynamic_strip_tiles: RefCell::new(Vec::new()),
+                dynamic_action_tiles: RefCell::new(Vec::new()),
+                built_schema_key: RefCell::new(None),
+                on_changed,
+                toys_group: toys.group,
+                laser_tile: toys.laser_tile,
+                ball_tile: toys.ball_tile,
+                box_tile: toys.box_tile,
+                last_lang: Cell::new(initial_lang),
+                characters: RefCell::new(initial_chars),
+                preview_loader,
+                active_loadout: RefCell::new(CharacterLoadout::default()),
+                anim_start: Instant::now(),
+                anim_timer: PreviewAnimTimer::new(),
+                last_render_key: RefCell::new(None),
+            }),
         };
+
+        tab.wire_rename_popover(
+            &rename.popover,
+            &rename.entry,
+            settings_state,
+            toast_overlay,
+        );
 
         {
             let tab_ref = tab.clone();
@@ -502,14 +520,93 @@ impl CareTab {
             });
         }
 
-        tab.ensure_dynamic_widgets(
-            &init_meta.char_id,
-            initial_lang,
-            &init_meta.care_schema,
-            init_meta.root_dir.as_deref(),
-        );
+        {
+            let chars = tab.characters.borrow();
+            let default_schema = CareSchema::default();
+            let init_schema =
+                find_character_care_schema(&chars, &init_meta.char_id).unwrap_or(&default_schema);
+            tab.ensure_dynamic_widgets(
+                &init_meta.char_id,
+                initial_lang,
+                init_schema,
+                init_meta.root_dir.as_deref(),
+            );
+        }
         tab.render_portrait();
         tab
+    }
+
+    fn wire_rename_popover(
+        &self,
+        popover: &gtk4::Popover,
+        entry: &gtk4::Entry,
+        settings_state: Rc<RefCell<PetSettings>>,
+        toast_overlay: adw::ToastOverlay,
+    ) {
+        {
+            let tab = self.clone();
+            let settings_state = Rc::clone(&settings_state);
+            let entry = entry.clone();
+            popover.connect_show(move |_| {
+                let st = settings_state.borrow().clone();
+                let meta =
+                    resolve_character_meta(&tab.characters.borrow(), &st, st.resolved_language());
+                entry.set_text(meta.custom_name.as_deref().unwrap_or(""));
+                entry.set_placeholder_text(Some(&meta.default_name));
+                tab.rename_reset_btn.set_visible(meta.custom_name.is_some());
+                entry.grab_focus();
+                entry.select_region(0, -1);
+            });
+        }
+
+        let commit_rename: Rc<dyn Fn(Option<String>)> = {
+            let tab = self.clone();
+            let popover = popover.clone();
+            Rc::new(move |new_name: Option<String>| {
+                let (char_id, lang, had_custom) = {
+                    let st = settings_state.borrow();
+                    let resolved_lang = st.resolved_language();
+                    let meta =
+                        resolve_character_meta(&tab.characters.borrow(), &st, resolved_lang);
+                    (meta.char_id, resolved_lang, meta.custom_name.is_some())
+                };
+                let clean = new_name.as_deref().and_then(sanitize_character_name);
+                settings_state
+                    .borrow_mut()
+                    .set_custom_name(&char_id, clean.as_deref());
+                let _ = whiskers_ipc::send_request(&IpcRequest::SetCharacterName {
+                    character_id: char_id,
+                    name: clean.clone(),
+                });
+                popover.popdown();
+                if clean.is_some() {
+                    toast_overlay.add_toast(adw::Toast::new(tr(lang, TextKey::ToastNameSaved)));
+                } else if had_custom {
+                    toast_overlay.add_toast(adw::Toast::new(tr(lang, TextKey::ToastNameReset)));
+                }
+                (tab.on_changed)();
+            })
+        };
+
+        {
+            let commit = Rc::clone(&commit_rename);
+            let entry = entry.clone();
+            self.rename_save_btn.connect_clicked(move |_| {
+                commit(Some(entry.text().to_string()));
+            });
+        }
+        {
+            let commit = Rc::clone(&commit_rename);
+            entry.connect_activate(move |entry| {
+                commit(Some(entry.text().to_string()));
+            });
+        }
+        {
+            let commit = Rc::clone(&commit_rename);
+            self.rename_reset_btn.connect_clicked(move |_| {
+                commit(None);
+            });
+        }
     }
 
     pub fn refresh_characters(&self) {
@@ -522,25 +619,27 @@ impl CareTab {
         char_id: &str,
         lang: Language,
         schema: &CareSchema,
-        char_root: Option<&std::path::Path>,
+        char_root: Option<&Path>,
     ) {
+        if self
+            .built_schema_key
+            .borrow()
+            .as_ref()
+            .is_some_and(|k| k.matches(char_id, lang, schema, char_root))
+        {
+            return;
+        }
         let desired_key = DynamicSchemaKey {
             character_id: char_id.to_string(),
             language: lang,
             schema: schema.clone(),
             root_dir: char_root.map(PathBuf::from),
         };
-        if self.built_schema_key.borrow().as_ref() == Some(&desired_key) {
-            return;
-        }
 
-        // Clear existing dynamic children
         while let Some(child) = self.needs_grid.first_child() {
             self.needs_grid.remove(&child);
         }
-        while let Some(child) = self.action_groups_box.first_child() {
-            self.action_groups_box.remove(&child);
-        }
+        clear_box_children(&self.action_groups_box);
         self.dynamic_needs.borrow_mut().clear();
         self.dynamic_strip_tiles.borrow_mut().clear();
         self.dynamic_action_tiles.borrow_mut().clear();
@@ -577,67 +676,10 @@ impl CareTab {
                         .build();
 
                     for action in actions {
-                        let normal_hint = format_action_primary_hint(action, schema);
-                        let tile_content = gtk4::Box::builder()
-                            .orientation(gtk4::Orientation::Vertical)
-                            .spacing(3)
-                            .halign(gtk4::Align::Center)
-                            .valign(gtk4::Align::Center)
-                            .build();
-
-                        if let Some(emoji) = action.emoji.as_deref() {
-                            let emoji_lbl = gtk4::Label::new(Some(emoji));
-                            emoji_lbl.add_css_class("care-food-emoji");
-                            tile_content.append(&emoji_lbl);
-                        } else {
-                            let img = gtk4::Image::builder()
-                                .pixel_size(22)
-                                .halign(gtk4::Align::Center)
-                                .build();
-                            apply_declarative_icon(
-                                &img,
-                                action.gtk_icon.as_deref(),
-                                action.icon.as_deref(),
-                                char_root,
-                                22,
-                            );
-                            tile_content.append(&img);
-                        }
-
-                        let name_label = gtk4::Label::builder()
-                            .label(action.name.resolve(lang))
-                            .ellipsize(gtk4::pango::EllipsizeMode::End)
-                            .build();
-                        name_label.add_css_class("care-tile-title");
-                        tile_content.append(&name_label);
-
-                        let hint_label = gtk4::Label::builder()
-                            .label(&normal_hint)
-                            .ellipsize(gtk4::pango::EllipsizeMode::End)
-                            .build();
-                        hint_label.add_css_class("care-tile-sub");
-                        hint_label.add_css_class("dim-label");
-                        hint_label.add_css_class("numeric");
-                        tile_content.append(&hint_label);
-
-                        let tip = format_action_tooltip(action, schema, lang);
-                        let button = gtk4::Button::builder()
-                            .child(&tile_content)
-                            .tooltip_text(&tip)
-                            .hexpand(true)
-                            .build();
-                        button.add_css_class("card");
-                        button.add_css_class("care-food-tile");
-
-                        self.wire_action_button(&button, &action.id, lang);
-                        strip_box.append(&button);
-                        self.dynamic_strip_tiles.borrow_mut().push(StripTile {
-                            action_id: action.id.clone(),
-                            normal_hint,
-                            normal_tooltip: tip,
-                            button,
-                            hint_label,
-                        });
+                        let tile = StripTile::build_for_action(action, schema, lang, char_root);
+                        self.wire_action_button(&tile.button, &action.id, lang);
+                        strip_box.append(&tile.button);
+                        self.dynamic_strip_tiles.borrow_mut().push(tile);
                     }
                     pref_group.add(&strip_box);
                 }
@@ -655,12 +697,14 @@ impl CareTab {
                             .build();
 
                         for action in chunk {
-                            let tile = ActionTile::build_for_action(action, schema, lang, char_root);
+                            let tile =
+                                ActionTile::build_for_action(action, schema, lang, char_root);
                             self.wire_action_button(&tile.button, &action.id, lang);
                             row.append(&tile.button);
                             self.dynamic_action_tiles.borrow_mut().push(DynamicTileEntry {
                                 action_id: action.id.clone(),
                                 tile,
+                                icon_is_active: Cell::new(false),
                             });
                         }
                         rows_box.append(&row);
@@ -677,9 +721,7 @@ impl CareTab {
 
     fn wire_action_button(&self, button: &gtk4::Button, action_id: &str, lang: Language) {
         let action_id = action_id.to_string();
-        let on_changed = Rc::clone(&self.on_changed);
-        let built_schema_key = Rc::clone(&self.built_schema_key);
-        let root = self.root.clone();
+        let tab = self.clone();
         button.connect_clicked(move |_| {
             let resp = whiskers_ipc::send_request(&IpcRequest::TriggerAction {
                 action_id: action_id.clone(),
@@ -691,10 +733,12 @@ impl CareTab {
                 ..
             }) = resp
             {
-                let parent = root
+                let parent = tab
+                    .root
                     .root()
                     .and_then(|r| r.downcast::<gtk4::Window>().ok());
-                let schema = built_schema_key
+                let schema = tab
+                    .built_schema_key
                     .borrow()
                     .as_ref()
                     .map(|k| k.schema.clone())
@@ -706,15 +750,56 @@ impl CareTab {
                     minigame,
                     schema,
                     lang,
-                    Rc::clone(&on_changed),
+                    Rc::clone(&tab.on_changed),
                 );
             }
-            on_changed();
+            (tab.on_changed)();
         });
     }
 
     pub fn sync(&self, lang: Language, settings: &PetSettings, snap: Option<&PetSnapshot>) {
-        // Update static localized section titles & labels
+        if self.last_lang.get() != lang {
+            self.last_lang.set(lang);
+            self.sync_translations(lang);
+        }
+
+        let chars = self.characters.borrow();
+        let meta = resolve_character_meta(&chars, settings, lang);
+        self.hero_name_label.set_label(&meta.display_name);
+        self.hero_skin_label.set_label(&meta.subtitle);
+        self.hero_skin_label.set_visible(!meta.subtitle.is_empty());
+
+        let default_schema = CareSchema::default();
+        let active_schema: &CareSchema = snap
+            .filter(|s| !s.care_schema.is_empty())
+            .map(|s| &s.care_schema)
+            .or_else(|| find_character_care_schema(&chars, &meta.char_id))
+            .unwrap_or(&default_schema);
+        self.ensure_dynamic_widgets(
+            &meta.char_id,
+            lang,
+            active_schema,
+            meta.root_dir.as_deref(),
+        );
+
+        let tab_ref = self.clone();
+        self.preview_loader
+            .request(&meta.char_id, &meta.skin_id, move |_| {
+                *tab_ref.last_render_key.borrow_mut() = None;
+                tab_ref.render_portrait();
+            });
+
+        if let Some(s) = snap {
+            *self.active_loadout.borrow_mut() = s.economy.loadout(&meta.char_id);
+            self.render_portrait();
+            self.sync_connected(lang, s, active_schema, meta.root_dir.as_deref());
+        } else {
+            self.render_portrait();
+            self.sync_disconnected();
+        }
+    }
+
+    fn sync_translations(&self, lang: Language) {
         self.needs_group.set_title(&glib::markup_escape_text(tr(
             lang,
             TextKey::SectionNeeds,
@@ -744,39 +829,6 @@ impl CareTab {
             .set_label(tr(lang, TextKey::ActionResetName));
         self.rename_save_btn
             .set_label(tr(lang, TextKey::ActionSave));
-
-        // Resolve character & skin display names and ensure portrait assets are loaded
-        let meta = resolve_character_meta(&self.characters.borrow(), settings, lang);
-        self.hero_name_label.set_label(&meta.display_name);
-        self.hero_skin_label.set_label(&meta.subtitle);
-        self.hero_skin_label.set_visible(!meta.subtitle.is_empty());
-
-        let active_schema = snap
-            .filter(|s| !s.care_schema.is_empty())
-            .map(|s| s.care_schema.clone())
-            .unwrap_or_else(|| meta.care_schema.clone());
-        self.ensure_dynamic_widgets(
-            &meta.char_id,
-            lang,
-            &active_schema,
-            meta.root_dir.as_deref(),
-        );
-
-        let tab_ref = self.clone();
-        self.preview_loader
-            .request(&meta.char_id, &meta.skin_id, move |_| {
-                *tab_ref.last_render_key.borrow_mut() = None;
-                tab_ref.render_portrait();
-            });
-
-        if let Some(s) = snap {
-            *self.active_loadout.borrow_mut() = s.economy.loadout(&meta.char_id);
-            self.render_portrait();
-            self.sync_connected(lang, s, &active_schema, meta.root_dir.as_deref());
-        } else {
-            self.render_portrait();
-            self.sync_disconnected();
-        }
     }
 
     fn sync_connected(
@@ -884,14 +936,30 @@ impl CareTab {
             let is_active = action.mode == ActionMode::ToggleState
                 && active_sustained_id == Some(action.id.as_str());
             let tip = format_action_tooltip(action, schema, lang);
+            if entry.icon_is_active.get() != is_active {
+                entry.icon_is_active.set(is_active);
+                if is_active {
+                    apply_declarative_icon(
+                        &entry.tile.icon,
+                        action
+                            .active_gtk_icon
+                            .as_deref()
+                            .or(action.gtk_icon.as_deref()),
+                        action.active_icon.as_deref().or(action.icon.as_deref()),
+                        char_root,
+                        22,
+                    );
+                } else {
+                    apply_declarative_icon(
+                        &entry.tile.icon,
+                        action.gtk_icon.as_deref(),
+                        action.icon.as_deref(),
+                        char_root,
+                        22,
+                    );
+                }
+            }
             if is_active {
-                apply_declarative_icon(
-                    &entry.tile.icon,
-                    action.active_gtk_icon.as_deref().or(action.gtk_icon.as_deref()),
-                    action.active_icon.as_deref().or(action.icon.as_deref()),
-                    char_root,
-                    22,
-                );
                 entry
                     .tile
                     .title_label
@@ -907,13 +975,6 @@ impl CareTab {
                 entry.tile.set_active(true);
                 entry.tile.button.set_sensitive(true);
             } else {
-                apply_declarative_icon(
-                    &entry.tile.icon,
-                    action.gtk_icon.as_deref(),
-                    action.icon.as_deref(),
-                    char_root,
-                    22,
-                );
                 entry.tile.title_label.set_label(action.name.resolve(lang));
                 entry.tile.set_active(false);
                 let cd = s.action_cooldowns.get(&action.id).copied().unwrap_or(0);
@@ -925,48 +986,31 @@ impl CareTab {
             }
         }
 
-        // Toys active states (Laser, Yarn Ball, Cardboard Box — unchanged)
-        self.laser_tile.set_active(s.toys.laser_active);
-        self.laser_tile.sub_label.set_label(if s.toys.laser_active {
-            tr(lang, TextKey::ToyStatusActive)
-        } else {
-            tr(lang, TextKey::ToyStatusInactive)
-        });
-        self.laser_tile
-            .button
-            .set_tooltip_text(Some(if s.toys.laser_active {
-                tr(lang, TextKey::ActionLaserOff)
-            } else {
-                tr(lang, TextKey::ActionLaserOn)
-            }));
-
-        self.ball_tile.set_active(s.toys.ball_active);
-        self.ball_tile.sub_label.set_label(if s.toys.ball_active {
-            tr(lang, TextKey::ToyStatusOnDesktop)
-        } else {
-            tr(lang, TextKey::ActionThrowBall)
-        });
-        self.ball_tile
-            .button
-            .set_tooltip_text(Some(if s.toys.ball_active {
-                tr(lang, TextKey::ActionRemoveBall)
-            } else {
-                tr(lang, TextKey::ActionThrowBall)
-            }));
-
-        self.box_tile.set_active(s.toys.box_active);
-        self.box_tile.sub_label.set_label(if s.toys.box_active {
-            tr(lang, TextKey::ToyStatusOnDesktop)
-        } else {
-            tr(lang, TextKey::ActionBoxOn)
-        });
-        self.box_tile
-            .button
-            .set_tooltip_text(Some(if s.toys.box_active {
-                tr(lang, TextKey::ActionBoxOff)
-            } else {
-                tr(lang, TextKey::ActionBoxOn)
-            }));
+        // Toys active states (Laser, Yarn Ball, Cardboard Box)
+        sync_toy_tile(
+            &self.laser_tile,
+            s.toys.laser_active,
+            tr(lang, TextKey::ToyStatusActive),
+            tr(lang, TextKey::ToyStatusInactive),
+            tr(lang, TextKey::ActionLaserOff),
+            tr(lang, TextKey::ActionLaserOn),
+        );
+        sync_toy_tile(
+            &self.ball_tile,
+            s.toys.ball_active,
+            tr(lang, TextKey::ToyStatusOnDesktop),
+            tr(lang, TextKey::ActionThrowBall),
+            tr(lang, TextKey::ActionRemoveBall),
+            tr(lang, TextKey::ActionThrowBall),
+        );
+        sync_toy_tile(
+            &self.box_tile,
+            s.toys.box_active,
+            tr(lang, TextKey::ToyStatusOnDesktop),
+            tr(lang, TextKey::ActionBoxOn),
+            tr(lang, TextKey::ActionBoxOff),
+            tr(lang, TextKey::ActionBoxOn),
+        );
     }
 
     fn sync_disconnected(&self) {
@@ -1018,32 +1062,17 @@ impl CareTab {
     }
 
     fn stop_anim_timer(&self) {
-        if let Some(source_id) = self.anim_timer.borrow_mut().take() {
-            source_id.remove();
-        }
+        self.anim_timer.stop();
     }
 
     fn sync_anim_timer(&self) {
-        let should_run = self.root.is_mapped() && self.has_animated_portrait();
-        if should_run {
-            if self.anim_timer.borrow().is_none() {
-                let tab_ref = self.clone();
-                let source_id = glib::timeout_add_local(
-                    Duration::from_millis(PORTRAIT_ANIM_INTERVAL_MS),
-                    move || {
-                        if !tab_ref.root.is_mapped() || !tab_ref.has_animated_portrait() {
-                            *tab_ref.anim_timer.borrow_mut() = None;
-                            return glib::ControlFlow::Break;
-                        }
-                        tab_ref.tick_animated_portrait();
-                        glib::ControlFlow::Continue
-                    },
-                );
-                *self.anim_timer.borrow_mut() = Some(source_id);
-            }
-        } else {
-            self.stop_anim_timer();
-        }
+        let check_tab = self.clone();
+        let tick_tab = self.clone();
+        self.anim_timer.sync(
+            &self.root,
+            move || check_tab.has_animated_portrait(),
+            move || tick_tab.tick_animated_portrait(),
+        );
     }
 
     fn tick_animated_portrait(&self) {
@@ -1067,7 +1096,7 @@ impl CareTab {
     fn render_portrait(&self) {
         let (char_id, skin_id) = self.preview_loader.loaded_key();
         let loadout = self.active_loadout.borrow().clone();
-        let key = PortraitRenderKey {
+        let key = PreviewRenderKey {
             character_id: char_id,
             skin_id,
             outfit: loadout.outfit.clone(),

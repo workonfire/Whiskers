@@ -28,6 +28,8 @@ use crate::tray::{TrayController, TraySharedView};
 
 use self::commands::apply_character_geometry;
 
+const TRAY_SYNC_INTERVAL: Duration = Duration::from_millis(250);
+
 pub(crate) struct DaemonApp {
     settings: PetSettings,
     base_w: u32,
@@ -47,6 +49,7 @@ pub(crate) struct DaemonApp {
     manual_hidden: bool,
     fullscreen_hidden: bool,
     dirty_save: bool,
+    tray_dirty: bool,
     hidden_frame_presented: bool,
     force_present: bool,
     frame_count: u64,
@@ -54,6 +57,7 @@ pub(crate) struct DaemonApp {
 
     last_tick: Instant,
     last_save: Instant,
+    last_tray_sync: Instant,
     last_fs_check: Instant,
     last_child_reap: Instant,
     last_win_check: Instant,
@@ -249,12 +253,14 @@ impl DaemonApp {
             manual_hidden: false,
             fullscreen_hidden: false,
             dirty_save: false,
+            tray_dirty: false,
             hidden_frame_presented: false,
             force_present: false,
             frame_count: 0,
             character_load_gen: 0,
             last_tick: now,
             last_save: now,
+            last_tray_sync: now,
             last_fs_check: now,
             last_child_reap: now,
             last_win_check: now,
@@ -461,13 +467,17 @@ impl DaemonApp {
     }
 
     fn sync_tray_and_save(&mut self) {
-        if let Some(tray) = &self.tray_controller {
+        if let Some(tray) = &self.tray_controller
+            && (self.tray_dirty || self.last_tray_sync.elapsed() >= TRAY_SYNC_INTERVAL)
+        {
             tray.sync(TraySharedView::from_daemon(
                 &self.sim,
                 &self.settings,
                 self.manual_hidden,
                 self.window.monitors(),
             ));
+            self.tray_dirty = false;
+            self.last_tray_sync = Instant::now();
         }
 
         if self.backend_kind != BackendKind::Headless

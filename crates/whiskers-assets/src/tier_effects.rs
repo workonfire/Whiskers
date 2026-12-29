@@ -3,7 +3,10 @@ use tiny_skia::{
 };
 use whiskers_core::ShopTier;
 
-use crate::{CharacterManifest, SkinManifest, parse_hex_remap_table};
+use crate::{
+    CharacterManifest, ColorGroupTarget, SkinManifest, SpriteSheet, WardrobeColorSpec,
+    WardrobeManifest, parse_hex_remap_table, parse_hex_rgb,
+};
 
 /// Per-pixel animated shader effect driven by an item's [`ShopTier`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -43,9 +46,96 @@ pub struct PaletteRemapEntry {
     pub from_color_variant: bool,
 }
 
+fn resolve_group_target_pairs(
+    src_hexes: &[String],
+    target: &ColorGroupTarget,
+) -> Vec<([u8; 3], [u8; 3])> {
+    match target {
+        ColorGroupTarget::Flat(dst_hex) => {
+            let Some(dst_rgb) = parse_hex_rgb(dst_hex) else {
+                return Vec::new();
+            };
+            src_hexes
+                .iter()
+                .filter_map(|src| Some((parse_hex_rgb(src)?, dst_rgb)))
+                .collect()
+        }
+        ColorGroupTarget::Ramp(dst_hexes) => {
+            if src_hexes.len() != dst_hexes.len() {
+                return Vec::new();
+            }
+            src_hexes
+                .iter()
+                .zip(dst_hexes.iter())
+                .filter_map(|(src, dst)| Some((parse_hex_rgb(src)?, parse_hex_rgb(dst)?)))
+                .collect()
+        }
+    }
+}
+
+/// Resolves a color variant's `[wardrobe.colors.palette]` (via `[wardrobe.color_groups]`, skin
+/// `[color_groups]`, and skin `[outfit_remap]`) plus any raw `[wardrobe.colors.remap]` entries
+/// into exact `(from_rgb, to_rgb)` pairs.
+pub fn resolve_color_variant_pairs(
+    wardrobe: &WardrobeManifest,
+    skin_manifest: &SkinManifest,
+    from_replace_outfit: bool,
+    color_spec: &WardrobeColorSpec,
+) -> Vec<([u8; 3], [u8; 3])> {
+    let mut pairs: Vec<([u8; 3], [u8; 3])> = Vec::new();
+
+    if !color_spec.palette.is_empty() {
+        let skin_outfit_pairs = parse_hex_remap_table(&skin_manifest.outfit_remap);
+        for (group_name, target) in &color_spec.palette {
+            if !from_replace_outfit
+                && let Some(skin_hexes) = skin_manifest.color_groups.get(group_name)
+            {
+                pairs.extend(resolve_group_target_pairs(skin_hexes, target));
+                continue;
+            }
+            let Some(base_hexes) = wardrobe.color_groups.get(group_name) else {
+                continue;
+            };
+            let base_pairs = resolve_group_target_pairs(base_hexes, target);
+            if from_replace_outfit || skin_outfit_pairs.is_empty() {
+                pairs.extend(base_pairs);
+            } else {
+                for (base_rgb, dst_rgb) in base_pairs {
+                    if let Some(&(_, skin_rgb)) =
+                        skin_outfit_pairs.iter().find(|(src, _)| *src == base_rgb)
+                    {
+                        pairs.push((skin_rgb, dst_rgb));
+                        // Also keep `base_rgb` for animations inherited from the default skin,
+                        // unless `base_rgb` is itself a target color of another `outfit_remap` entry.
+                        if skin_rgb != base_rgb
+                            && !skin_outfit_pairs.iter().any(|(_, dst)| *dst == base_rgb)
+                        {
+                            pairs.push((base_rgb, dst_rgb));
+                        }
+                    } else {
+                        pairs.push((base_rgb, dst_rgb));
+                    }
+                }
+            }
+        }
+    }
+
+    if !color_spec.remap.is_empty() {
+        for (src, dst) in parse_hex_remap_table(&color_spec.remap) {
+            if let Some(slot) = pairs.iter_mut().find(|(k, _)| *k == src) {
+                slot.1 = dst;
+            } else {
+                pairs.push((src, dst));
+            }
+        }
+    }
+
+    pairs
+}
+
 /// Builds the exact RGB color-swap table purely from manifest data:
 /// 1. Active skin's `[outfit_remap]` (when wearing a shared `Replace`-mode outfit),
-/// 2. Active color variant's `[wardrobe.colors.remap]` from `character.toml`.
+/// 2. Active color variant's `[wardrobe.colors.palette]` and `[wardrobe.colors.remap]` from `character.toml`.
 pub fn build_palette_remap(
     manifest: &CharacterManifest,
     skin_manifest: &SkinManifest,
@@ -66,35 +156,197 @@ pub fn build_palette_remap(
             .collect();
     }
 
-    if let Some(color_spec) = manifest.wardrobe.find_color(color_variant_id)
-        && !color_spec.remap.is_empty()
-    {
-        let color_pairs = parse_hex_remap_table(&color_spec.remap);
-        // If an entry in `table` maps `A -> B` and `color_pairs` maps `B -> C`, chain to `A -> C`.
-        for entry in &mut table {
-            if let Some(&(_, final_dst)) =
-                color_pairs.iter().find(|(src, _)| *src == entry.final_to)
-            {
-                entry.final_to = final_dst;
-                entry.from_color_variant = true;
+    if let Some(color_spec) = manifest.wardrobe.find_color(color_variant_id) {
+        let color_pairs = resolve_color_variant_pairs(
+            &manifest.wardrobe,
+            skin_manifest,
+            from_replace_outfit,
+            color_spec,
+        );
+        if !color_pairs.is_empty() {
+            // If an entry in `table` maps `A -> B` and `color_pairs` maps `B -> C`, chain to `A -> C`.
+            for entry in &mut table {
+                if let Some(&(_, final_dst)) =
+                    color_pairs.iter().find(|(src, _)| *src == entry.final_to)
+                {
+                    entry.final_to = final_dst;
+                    entry.from_color_variant = true;
+                }
             }
-        }
-        for (k, v) in color_pairs {
-            if let Some(slot) = table.iter_mut().find(|e| e.from == k) {
-                slot.final_to = v;
-                slot.from_color_variant = true;
-            } else {
-                table.push(PaletteRemapEntry {
-                    from: k,
-                    skin_mapped: k,
-                    final_to: v,
-                    from_color_variant: true,
-                });
+            for (k, v) in color_pairs {
+                if let Some(slot) = table.iter_mut().find(|e| e.from == k) {
+                    slot.final_to = v;
+                    slot.from_color_variant = true;
+                } else {
+                    table.push(PaletteRemapEntry {
+                        from: k,
+                        skin_mapped: k,
+                        final_to: v,
+                        from_color_variant: true,
+                    });
+                }
             }
         }
     }
 
     table
+}
+
+/// Parameters controlling nearest-neighbor sprite-frame blitting with palette remap and tier shaders.
+#[derive(Debug, Clone, Copy)]
+pub struct SpriteBlitParams<'a> {
+    pub frame_idx: u32,
+    pub flip_x: bool,
+    pub x_offset_src: i32,
+    pub y_offset_src: i32,
+    pub remap: &'a [PaletteRemapEntry],
+    pub tier_effect: SpriteTierEffect,
+    pub remap_tier_effect: SpriteTierEffect,
+    pub outfit_diff_base: Option<&'a SpriteSheet>,
+    pub total_time: f32,
+}
+
+impl Default for SpriteBlitParams<'_> {
+    fn default() -> Self {
+        Self {
+            frame_idx: 0,
+            flip_x: false,
+            x_offset_src: 0,
+            y_offset_src: 0,
+            remap: &[],
+            tier_effect: SpriteTierEffect::None,
+            remap_tier_effect: SpriteTierEffect::None,
+            outfit_diff_base: None,
+            total_time: 0.0,
+        }
+    }
+}
+
+/// Blits a single frame from `sheet` into a premultiplied RGBA8 destination buffer (`dst_w` x `dst_h`)
+/// using nearest-neighbor scaling, optional exact-RGB palette remap, and animated tier shaders.
+pub fn blit_sprite_frame_rgba(
+    dst: &mut [u8],
+    (dst_w, dst_h): (usize, usize),
+    sheet: &SpriteSheet,
+    params: &SpriteBlitParams<'_>,
+) {
+    let fw = sheet.frame_width as usize;
+    let fh = sheet.frame_height as usize;
+    let sheet_w = sheet.width as usize;
+    if fw == 0 || fh == 0 || dst_w == 0 || dst_h == 0 {
+        return;
+    }
+    let src_x0 = (params.frame_idx * sheet.frame_width) as usize;
+    let inv_fw = 1.0 / (fw as f32);
+    let inv_fh = 1.0 / (fh as f32);
+    let shiny_sweep = shiny_sweep_phase(params.total_time);
+
+    for dy in 0..dst_h {
+        let sy_i = (dy * fh / dst_h) as i32 - params.y_offset_src;
+        if sy_i < 0 || sy_i >= fh as i32 {
+            continue;
+        }
+        let sy = sy_i as usize;
+        let y_norm = sy as f32 * inv_fh;
+        for dx in 0..dst_w {
+            let mut sx_i = (dx * fw / dst_w) as i32;
+            if params.flip_x {
+                sx_i = (fw as i32 - 1) - sx_i;
+            }
+            sx_i -= params.x_offset_src;
+            if sx_i < 0 || sx_i >= fw as i32 {
+                continue;
+            }
+            let sx = src_x0 + sx_i as usize;
+            let src_off = (sy * sheet_w + sx) * 4;
+            let dst_off = (dy * dst_w + dx) * 4;
+            if src_off + 4 <= sheet.rgba_premultiplied.len() && dst_off + 4 <= dst.len() {
+                let mut sr = sheet.rgba_premultiplied[src_off];
+                let mut sg = sheet.rgba_premultiplied[src_off + 1];
+                let mut sb = sheet.rgba_premultiplied[src_off + 2];
+                let sa = sheet.rgba_premultiplied[src_off + 3];
+                if sa == 0 {
+                    continue;
+                }
+                let mut skin_rgb = [sr, sg, sb];
+                let mut color_remapped = false;
+                if sa == 255 && !params.remap.is_empty() {
+                    let key = [sr, sg, sb];
+                    for entry in params.remap {
+                        if key == entry.from {
+                            skin_rgb = entry.skin_mapped;
+                            sr = entry.final_to[0];
+                            sg = entry.final_to[1];
+                            sb = entry.final_to[2];
+                            color_remapped = entry.from_color_variant;
+                            break;
+                        }
+                    }
+                }
+                let is_outfit_pixel = match params.outfit_diff_base {
+                    Some(base)
+                        if base.width == sheet.width
+                            && base.height == sheet.height
+                            && src_off + 4 <= base.rgba_premultiplied.len() =>
+                    {
+                        let ba = base.rgba_premultiplied[src_off + 3];
+                        if ba == 0 {
+                            true
+                        } else {
+                            let dr =
+                                (skin_rgb[0] as i16 - base.rgba_premultiplied[src_off] as i16)
+                                    .abs();
+                            let dg =
+                                (skin_rgb[1] as i16 - base.rgba_premultiplied[src_off + 1] as i16)
+                                    .abs();
+                            let db =
+                                (skin_rgb[2] as i16 - base.rgba_premultiplied[src_off + 2] as i16)
+                                    .abs();
+                            dr.max(dg).max(db) > 20
+                        }
+                    }
+                    _ => true,
+                };
+                let outfit_fx_here = if is_outfit_pixel {
+                    params.tier_effect
+                } else {
+                    SpriteTierEffect::None
+                };
+                let active_fx = if color_remapped {
+                    outfit_fx_here.combine(params.remap_tier_effect)
+                } else {
+                    outfit_fx_here
+                };
+                if sa == 255 && active_fx != SpriteTierEffect::None {
+                    [sr, sg, sb] = apply_tier_pixel_effect(
+                        [sr, sg, sb],
+                        active_fx,
+                        color_remapped,
+                        sx_i as f32 * inv_fw,
+                        y_norm,
+                        params.total_time,
+                        shiny_sweep,
+                    );
+                }
+                if sa == 255 {
+                    dst[dst_off] = sr;
+                    dst[dst_off + 1] = sg;
+                    dst[dst_off + 2] = sb;
+                    dst[dst_off + 3] = 255;
+                } else {
+                    let inv_a = 255 - sa as u16;
+                    dst[dst_off] =
+                        (sr as u16 + (dst[dst_off] as u16 * inv_a + 127) / 255).min(255) as u8;
+                    dst[dst_off + 1] =
+                        (sg as u16 + (dst[dst_off + 1] as u16 * inv_a + 127) / 255).min(255) as u8;
+                    dst[dst_off + 2] =
+                        (sb as u16 + (dst[dst_off + 2] as u16 * inv_a + 127) / 255).min(255) as u8;
+                    dst[dst_off + 3] =
+                        (sa as u16 + (dst[dst_off + 3] as u16 * inv_a + 127) / 255).min(255) as u8;
+                }
+            }
+        }
+    }
 }
 
 /// Computes the diagonal gleam sweep position for [`SpriteTierEffect::Shiny`] at `total_time`.

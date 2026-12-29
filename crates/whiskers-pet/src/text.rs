@@ -33,16 +33,6 @@ pub(crate) fn select_font(semi_bold: bool) -> (Option<&'static FontArc>, bool) {
     (regular.as_ref().or(bold.as_ref()), false)
 }
 
-/// Converts a CSS-like em pixel size (`font-size: Npx`) into the vertical line-height
-/// scale expected by `ab_glyph::PxScale`, ensuring consistent optical sizing across
-/// different system fonts (e.g. Adwaita Sans vs. Noto Sans vs. DejaVu Sans).
-pub(crate) fn css_px_to_ab_scale(font: &FontArc, css_px: f32) -> f32 {
-    match font.units_per_em() {
-        Some(upm) if upm > 0.0 => css_px * (font.height_unscaled() / upm),
-        _ => css_px,
-    }
-}
-
 fn font_height_ratio(font: &FontArc) -> f32 {
     match font.units_per_em() {
         Some(upm) if upm > 0.0 => (font.height_unscaled() / upm).max(0.1),
@@ -50,14 +40,21 @@ fn font_height_ratio(font: &FontArc) -> f32 {
     }
 }
 
+/// Converts a CSS-like em pixel size (`font-size: Npx`) into the vertical line-height
+/// scale expected by `ab_glyph::PxScale`, ensuring consistent optical sizing across
+/// different system fonts (e.g. Adwaita Sans vs. Noto Sans vs. DejaVu Sans).
+pub(crate) fn css_px_to_ab_scale(font: &FontArc, css_px: f32) -> f32 {
+    css_px * font_height_ratio(font)
+}
+
 /// Resolves the best font and optically matched `PxScale` for rendering `ch`.
 /// Uses `primary` whenever it contains a glyph for `ch`; otherwise searches lazy
 /// fallback fonts (such as Noto Sans CJK / Yu Gothic / Microsoft YaHei).
-fn resolve_glyph_font<'a>(
-    primary: &'a FontArc,
+fn resolve_glyph_font(
+    primary: &FontArc,
     ch: char,
     primary_px_size: f32,
-) -> (&'a FontArc, GlyphId, PxScale) {
+) -> (&FontArc, GlyphId, PxScale) {
     let base_px = primary_px_size.max(1.0);
     let primary_gid = primary.glyph_id(ch);
     if primary_gid != GlyphId(0) || ch.is_control() {
@@ -90,39 +87,15 @@ fn resolve_glyph_font<'a>(
     (primary, primary_gid, PxScale::from(base_px))
 }
 
-/// Measures the horizontal advance width of `text` in pixels at `px_size`.
-pub(crate) fn measure_text_px(font: &FontArc, text: &str, px_size: f32) -> f32 {
-    let mut width = 0.0f32;
-    let mut prev: Option<(*const FontArc, GlyphId)> = None;
-    for ch in text.chars() {
-        let (active_font, gid, scale) = resolve_glyph_font(font, ch, px_size);
-        let scaled = active_font.as_scaled(scale);
-        let font_ptr = active_font as *const FontArc;
-        if let Some((prev_font, prev_gid)) = prev
-            && prev_font == font_ptr
-        {
-            width += scaled.kern(prev_gid, gid);
-        }
-        width += scaled.h_advance(gid);
-        prev = Some((font_ptr, gid));
-    }
-    width
-}
-
-/// Measures the exact inked bounding box `(min_x, min_y, max_x, max_y)` of `text`
-/// in pixel coordinates relative to `(origin_x = 0.0, baseline_y = 0.0)`.
-pub(crate) fn measure_text_ink_bounds_px(
+fn for_each_positioned_glyph(
     font: &FontArc,
     text: &str,
     px_size: f32,
-) -> Option<(f32, f32, f32, f32)> {
-    let mut pen_x = 0.0f32;
+    start_x: f32,
+    mut on_glyph: impl FnMut(&FontArc, GlyphId, PxScale, f32),
+) -> f32 {
+    let mut pen_x = start_x;
     let mut prev: Option<(*const FontArc, GlyphId)> = None;
-    let mut min_x = f32::INFINITY;
-    let mut min_y = f32::INFINITY;
-    let mut max_x = f32::NEG_INFINITY;
-    let mut max_y = f32::NEG_INFINITY;
-
     for ch in text.chars() {
         let (active_font, gid, scale) = resolve_glyph_font(font, ch, px_size);
         let scaled = active_font.as_scaled(scale);
@@ -132,6 +105,31 @@ pub(crate) fn measure_text_ink_bounds_px(
         {
             pen_x += scaled.kern(prev_gid, gid);
         }
+        on_glyph(active_font, gid, scale, pen_x);
+        pen_x += scaled.h_advance(gid);
+        prev = Some((font_ptr, gid));
+    }
+    pen_x - start_x
+}
+
+/// Measures the horizontal advance width of `text` in pixels at `px_size`.
+pub(crate) fn measure_text_px(font: &FontArc, text: &str, px_size: f32) -> f32 {
+    for_each_positioned_glyph(font, text, px_size, 0.0, |_, _, _, _| {})
+}
+
+/// Measures the exact inked bounding box `(min_x, min_y, max_x, max_y)` of `text`
+/// in pixel coordinates relative to `(origin_x = 0.0, baseline_y = 0.0)`.
+pub(crate) fn measure_text_ink_bounds_px(
+    font: &FontArc,
+    text: &str,
+    px_size: f32,
+) -> Option<(f32, f32, f32, f32)> {
+    let mut min_x = f32::INFINITY;
+    let mut min_y = f32::INFINITY;
+    let mut max_x = f32::NEG_INFINITY;
+    let mut max_y = f32::NEG_INFINITY;
+
+    for_each_positioned_glyph(font, text, px_size, 0.0, |active_font, gid, scale, pen_x| {
         let glyph = gid.with_scale_and_position(scale, ab_glyph::point(pen_x, 0.0));
         if let Some(outlined) = active_font.outline_glyph(glyph) {
             let b = outlined.px_bounds();
@@ -140,9 +138,7 @@ pub(crate) fn measure_text_ink_bounds_px(
             max_x = max_x.max(b.max.x);
             max_y = max_y.max(b.max.y);
         }
-        pen_x += scaled.h_advance(gid);
-        prev = Some((font_ptr, gid));
-    }
+    });
 
     if min_x.is_finite() && max_x.is_finite() && min_y.is_finite() && max_y.is_finite() {
         Some((min_x, min_y, max_x, max_y))
@@ -151,83 +147,40 @@ pub(crate) fn measure_text_ink_bounds_px(
     }
 }
 
-/// Rasterizes `text` into `pixmap` at pixel coordinates `(origin_x, baseline_y)` using
-/// premultiplied alpha src-over blending.
-#[allow(clippy::too_many_arguments)]
+/// Styling parameters for CPU text rasterization into a `tiny_skia::Pixmap`.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct TextRasterStyle {
+    pub px_size: f32,
+    pub color: Color,
+    pub faux_bold: bool,
+    pub faux_bold_offset: f32,
+    /// Gamma exponent applied to glyph coverage (`1.0` = neutral; `< 1.0` darkens stems
+    /// so small dark-on-light text and diacritics stay crisp).
+    pub coverage_gamma: f32,
+}
+
+/// Rasterizes `text` into `pixmap` at pixel coordinates `origin = (origin_x, baseline_y)`
+/// using premultiplied alpha src-over blending.
 pub(crate) fn rasterize_text_into(
     pixmap: &mut Pixmap,
     font: &FontArc,
     text: &str,
-    origin_x: f32,
-    baseline_y: f32,
-    px_size: f32,
-    color: Color,
-    faux_bold: bool,
-    faux_bold_offset: f32,
+    origin: (f32, f32),
+    style: TextRasterStyle,
 ) {
-    rasterize_text_impl(
-        pixmap,
-        font,
-        text,
-        origin_x,
-        baseline_y,
-        px_size,
-        color,
-        faux_bold,
-        faux_bold_offset,
-        1.0,
-    );
-}
+    let (origin_x, baseline_y) = origin;
+    let coverage_gamma = style.coverage_gamma.clamp(0.45, 1.0);
+    let cr = (style.color.red() * 255.0).round() as u8;
+    let cg = (style.color.green() * 255.0).round() as u8;
+    let cb = (style.color.blue() * 255.0).round() as u8;
+    let ca = style.color.alpha();
 
-/// Rasterizes dark-on-light `text` with subtle stem-darkening (`coverage_gamma < 1.0`)
-/// so small unhinted glyphs and diacritics remain crisp and readable at low pixel sizes.
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn rasterize_text_crisp_into(
-    pixmap: &mut Pixmap,
-    font: &FontArc,
-    text: &str,
-    origin_x: f32,
-    baseline_y: f32,
-    px_size: f32,
-    color: Color,
-    faux_bold: bool,
-    faux_bold_offset: f32,
-    coverage_gamma: f32,
-) {
-    rasterize_text_impl(
-        pixmap,
-        font,
-        text,
-        origin_x,
-        baseline_y,
-        px_size,
-        color,
-        faux_bold,
-        faux_bold_offset,
-        coverage_gamma.clamp(0.45, 1.0),
-    );
-}
-
-#[allow(clippy::too_many_arguments)]
-fn rasterize_text_impl(
-    pixmap: &mut Pixmap,
-    font: &FontArc,
-    text: &str,
-    origin_x: f32,
-    baseline_y: f32,
-    px_size: f32,
-    color: Color,
-    faux_bold: bool,
-    faux_bold_offset: f32,
-    coverage_gamma: f32,
-) {
-    let cr = (color.red() * 255.0).round() as u8;
-    let cg = (color.green() * 255.0).round() as u8;
-    let cb = (color.blue() * 255.0).round() as u8;
-    let ca = color.alpha();
-
-    let passes: [(f32, f32); 2] = [(0.0, 1.0), (faux_bold_offset, 0.55)];
-    let active_passes = if faux_bold { &passes[..] } else { &passes[..1] };
+    let passes: [(f32, f32); 2] = [(0.0, 1.0), (style.faux_bold_offset, 0.55)];
+    let active_passes = if style.faux_bold {
+        &passes[..]
+    } else {
+        &passes[..1]
+    };
 
     let pm_w = pixmap.width() as i32;
     let pm_h = pixmap.height() as i32;
@@ -237,59 +190,55 @@ fn rasterize_text_impl(
     let apply_gamma = (coverage_gamma - 1.0).abs() > 1e-3;
 
     for &(x_off, alpha_mult) in active_passes {
-        let mut pen_x = origin_x + x_off;
-        let mut prev: Option<(*const FontArc, GlyphId)> = None;
-
-        for ch in text.chars() {
-            let (active_font, gid, px_scale) = resolve_glyph_font(font, ch, px_size);
-            let scaled = active_font.as_scaled(px_scale);
-            let font_ptr = active_font as *const FontArc;
-            if let Some((prev_font, prev_gid)) = prev
-                && prev_font == font_ptr
-            {
-                pen_x += scaled.kern(prev_gid, gid);
-            }
-            let glyph = gid.with_scale_and_position(px_scale, ab_glyph::point(pen_x, baseline_y));
-            if let Some(outlined) = active_font.outline_glyph(glyph) {
-                let bounds = outlined.px_bounds();
-                let min_x = bounds.min.x.floor() as i32;
-                let min_y = bounds.min.y.floor() as i32;
-                outlined.draw(|gx, gy, cov| {
-                    let px = min_x + gx as i32;
-                    let py = min_y + gy as i32;
-                    if px < 0 || py < 0 || px >= pm_w || py >= pm_h {
-                        return;
-                    }
-                    let clamped = cov.clamp(0.0, 1.0);
-                    if clamped <= 0.002 {
-                        return;
-                    }
-                    let shaped = if apply_gamma {
-                        clamped.powf(coverage_gamma)
-                    } else {
-                        clamped
-                    };
-                    let a = (shaped * ca * alpha_mult).clamp(0.0, 1.0);
-                    if a <= 0.002 {
-                        return;
-                    }
-                    let off = ((py * pm_w + px) * 4) as usize;
-                    // Premultiplied alpha src-over blend
-                    let sr = cr as f32 * a;
-                    let sg = cg as f32 * a;
-                    let sb = cb as f32 * a;
-                    let inv_a = 1.0 - a;
-                    dst[off] = (sr + dst[off] as f32 * inv_a).min(255.0).round() as u8;
-                    dst[off + 1] = (sg + dst[off + 1] as f32 * inv_a).min(255.0).round() as u8;
-                    dst[off + 2] = (sb + dst[off + 2] as f32 * inv_a).min(255.0).round() as u8;
-                    dst[off + 3] = (a * 255.0 + dst[off + 3] as f32 * inv_a)
-                        .min(255.0)
-                        .round() as u8;
-                });
-            }
-            pen_x += scaled.h_advance(gid);
-            prev = Some((font_ptr, gid));
-        }
+        for_each_positioned_glyph(
+            font,
+            text,
+            style.px_size,
+            origin_x + x_off,
+            |active_font, gid, px_scale, pen_x| {
+                let glyph =
+                    gid.with_scale_and_position(px_scale, ab_glyph::point(pen_x, baseline_y));
+                if let Some(outlined) = active_font.outline_glyph(glyph) {
+                    let bounds = outlined.px_bounds();
+                    let min_x = bounds.min.x.floor() as i32;
+                    let min_y = bounds.min.y.floor() as i32;
+                    outlined.draw(|gx, gy, cov| {
+                        let px = min_x + gx as i32;
+                        let py = min_y + gy as i32;
+                        if px < 0 || py < 0 || px >= pm_w || py >= pm_h {
+                            return;
+                        }
+                        let clamped = cov.clamp(0.0, 1.0);
+                        if clamped <= 0.002 {
+                            return;
+                        }
+                        let shaped = if apply_gamma {
+                            clamped.powf(coverage_gamma)
+                        } else {
+                            clamped
+                        };
+                        let a = (shaped * ca * alpha_mult).clamp(0.0, 1.0);
+                        if a <= 0.002 {
+                            return;
+                        }
+                        let off = ((py * pm_w + px) * 4) as usize;
+                        // Premultiplied alpha src-over blend
+                        let sr = cr as f32 * a;
+                        let sg = cg as f32 * a;
+                        let sb = cb as f32 * a;
+                        let inv_a = 1.0 - a;
+                        dst[off] = (sr + dst[off] as f32 * inv_a).min(255.0).round() as u8;
+                        dst[off + 1] =
+                            (sg + dst[off + 1] as f32 * inv_a).min(255.0).round() as u8;
+                        dst[off + 2] =
+                            (sb + dst[off + 2] as f32 * inv_a).min(255.0).round() as u8;
+                        dst[off + 3] = (a * 255.0 + dst[off + 3] as f32 * inv_a)
+                            .min(255.0)
+                            .round() as u8;
+                    });
+                }
+            },
+        );
     }
 }
 

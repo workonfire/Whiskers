@@ -4,9 +4,12 @@ use directories::ProjectDirs;
 
 use crate::care::{SAVE_VERSION, SaveData, unix_now};
 
+pub fn project_dirs() -> Option<ProjectDirs> {
+    ProjectDirs::from("eu", "wzium", "Whiskers")
+}
+
 pub fn state_file_path() -> Option<PathBuf> {
-    let dirs = ProjectDirs::from("eu", "wzium", "Whiskers")?;
-    Some(dirs.data_dir().join("state.json"))
+    Some(project_dirs()?.data_dir().join("state.json"))
 }
 
 pub fn load_state() -> Option<SaveData> {

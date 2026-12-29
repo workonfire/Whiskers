@@ -6,7 +6,7 @@ use std::sync::{
 use std::time::Duration;
 
 use whiskers_assets::ResolvedCharacter;
-use whiskers_core::{LanguagePreference, PetSettings, ShopCategory};
+use whiskers_core::{PetSettings, ShopCategory};
 use whiskers_ipc::{IpcRequest, IpcResponse, PetSnapshot};
 
 use crate::quick_menu::QuickMenuAction;
@@ -17,7 +17,6 @@ pub enum DaemonCommand {
         launch_minigame_ui: bool,
         reply: Option<Sender<IpcResponse>>,
     },
-    StopSustainedAction,
     CompleteMinigame {
         session_token: u64,
         action_id: String,
@@ -25,7 +24,7 @@ pub enum DaemonCommand {
         reply: Sender<IpcResponse>,
     },
     ToggleLaser,
-    SpawnBall,
+    ToggleBall,
     ToggleBox,
     StartPomodoro { work_minutes: u32, break_minutes: u32 },
     PausePomodoro,
@@ -34,8 +33,12 @@ pub enum DaemonCommand {
     SelectCharacter {
         character_id: String,
         skin_id: Option<String>,
+        reply: Option<Sender<Result<(), String>>>,
     },
-    SelectSkin(String),
+    SelectSkin {
+        skin_id: String,
+        reply: Option<Sender<Result<(), String>>>,
+    },
     SetCharacterName {
         character_id: String,
         name: Option<String>,
@@ -43,23 +46,16 @@ pub enum DaemonCommand {
     CharacterLoaded {
         generation: u64,
         character: Box<ResolvedCharacter>,
+        reply: Option<Sender<Result<(), String>>>,
     },
     BuyItem {
         category: Option<ShopCategory>,
         item_id: String,
         reply: Sender<Result<(), String>>,
     },
-    EquipItem {
-        category: Option<ShopCategory>,
-        item_id: String,
-        reply: Sender<Result<(), String>>,
-    },
-    SetHidden(bool),
     ToggleHidden,
-    SetLanguage(LanguagePreference),
     SelectMonitor(Option<String>),
     UpdateSettings(PetSettings),
-    MoveTo(i32, i32),
     GetSnapshot {
         reply: Sender<PetSnapshot>,
     },
@@ -77,7 +73,7 @@ pub(crate) fn dispatch_quick_menu_action(action: QuickMenuAction, cmd_tx: &Sende
             reply: None,
         },
         QuickMenuAction::ToggleLaser => DaemonCommand::ToggleLaser,
-        QuickMenuAction::SpawnBall => DaemonCommand::SpawnBall,
+        QuickMenuAction::ToggleBall => DaemonCommand::ToggleBall,
         QuickMenuAction::ToggleBox => DaemonCommand::ToggleBox,
         QuickMenuAction::StartPomodoro => DaemonCommand::StartPomodoro {
             work_minutes: 25,
@@ -91,6 +87,39 @@ pub(crate) fn dispatch_quick_menu_action(action: QuickMenuAction, cmd_tx: &Sende
         QuickMenuAction::Shutdown => DaemonCommand::Shutdown,
     };
     let _ = cmd_tx.send(cmd);
+}
+
+const IPC_REPLY_TIMEOUT: Duration = Duration::from_secs(2);
+const IPC_CHAR_LOAD_TIMEOUT: Duration = Duration::from_secs(5);
+
+pub(crate) fn request_daemon<T>(
+    tx: &Sender<DaemonCommand>,
+    timeout: Duration,
+    make_cmd: impl FnOnce(Sender<T>) -> DaemonCommand,
+    map_reply: impl FnOnce(T) -> IpcResponse,
+) -> IpcResponse {
+    let (rtx, rrx) = mpsc::channel();
+    if tx.send(make_cmd(rtx)).is_err() {
+        return IpcResponse::Error {
+            message: "daemon shutting down".into(),
+        };
+    }
+    match rrx.recv_timeout(timeout) {
+        Ok(val) => map_reply(val),
+        Err(mpsc::RecvTimeoutError::Disconnected) => IpcResponse::Error {
+            message: "daemon shutting down".into(),
+        },
+        Err(mpsc::RecvTimeoutError::Timeout) => IpcResponse::Error {
+            message: "timeout".into(),
+        },
+    }
+}
+
+fn map_unit_result(res: Result<(), String>) -> IpcResponse {
+    match res {
+        Ok(()) => IpcResponse::Ok,
+        Err(message) => IpcResponse::Error { message },
+    }
 }
 
 pub(crate) fn spawn_ipc_thread(cmd_tx: Sender<DaemonCommand>, running: Arc<AtomicBool>) {
@@ -120,80 +149,43 @@ pub(crate) fn spawn_ipc_thread(cmd_tx: Sender<DaemonCommand>, running: Arc<Atomi
                 let running_ref = Arc::clone(&running);
 
                 let _ = whiskers_ipc::handle_connection(stream, |req| match req {
-                    IpcRequest::Ping => IpcResponse::Pong {
-                        version: env!("CARGO_PKG_VERSION").to_string(),
-                    },
-                    IpcRequest::GetSnapshot => {
-                        let (rtx, rrx) = mpsc::channel();
-                        if tx.send(DaemonCommand::GetSnapshot { reply: rtx }).is_err() {
-                            return IpcResponse::Error {
-                                message: "daemon shutting down".into(),
-                            };
-                        }
-                        match rrx.recv_timeout(Duration::from_secs(2)) {
-                            Ok(snap) => IpcResponse::Snapshot(snap),
-                            Err(_) => IpcResponse::Error {
-                                message: "timeout".into(),
-                            },
-                        }
-                    }
-                    IpcRequest::TriggerAction { action_id } => {
-                        let (rtx, rrx) = mpsc::channel();
-                        if tx
-                            .send(DaemonCommand::TriggerAction {
-                                action_id,
-                                launch_minigame_ui: false,
-                                reply: Some(rtx),
-                            })
-                            .is_err()
-                        {
-                            return IpcResponse::Error {
-                                message: "daemon shutting down".into(),
-                            };
-                        }
-                        match rrx.recv_timeout(Duration::from_secs(2)) {
-                            Ok(resp) => resp,
-                            Err(_) => IpcResponse::Error {
-                                message: "timeout".into(),
-                            },
-                        }
-                    }
-                    IpcRequest::StopSustainedAction => {
-                        let _ = tx.send(DaemonCommand::StopSustainedAction);
-                        IpcResponse::Ok
-                    }
+                    IpcRequest::GetSnapshot => request_daemon(
+                        &tx,
+                        IPC_REPLY_TIMEOUT,
+                        |reply| DaemonCommand::GetSnapshot { reply },
+                        IpcResponse::Snapshot,
+                    ),
+                    IpcRequest::TriggerAction { action_id } => request_daemon(
+                        &tx,
+                        IPC_REPLY_TIMEOUT,
+                        |reply| DaemonCommand::TriggerAction {
+                            action_id,
+                            launch_minigame_ui: false,
+                            reply: Some(reply),
+                        },
+                        |resp| resp,
+                    ),
                     IpcRequest::CompleteMinigame {
                         session_token,
                         action_id,
                         score,
-                    } => {
-                        let (rtx, rrx) = mpsc::channel();
-                        if tx
-                            .send(DaemonCommand::CompleteMinigame {
-                                session_token,
-                                action_id,
-                                score,
-                                reply: rtx,
-                            })
-                            .is_err()
-                        {
-                            return IpcResponse::Error {
-                                message: "daemon shutting down".into(),
-                            };
-                        }
-                        match rrx.recv_timeout(Duration::from_secs(2)) {
-                            Ok(resp) => resp,
-                            Err(_) => IpcResponse::Error {
-                                message: "timeout".into(),
-                            },
-                        }
-                    }
+                    } => request_daemon(
+                        &tx,
+                        IPC_REPLY_TIMEOUT,
+                        |reply| DaemonCommand::CompleteMinigame {
+                            session_token,
+                            action_id,
+                            score,
+                            reply,
+                        },
+                        |resp| resp,
+                    ),
                     IpcRequest::ToggleLaser => {
                         let _ = tx.send(DaemonCommand::ToggleLaser);
                         IpcResponse::Ok
                     }
-                    IpcRequest::SpawnBall => {
-                        let _ = tx.send(DaemonCommand::SpawnBall);
+                    IpcRequest::ToggleBall => {
+                        let _ = tx.send(DaemonCommand::ToggleBall);
                         IpcResponse::Ok
                     }
                     IpcRequest::ToggleBox => {
@@ -225,73 +217,45 @@ pub(crate) fn spawn_ipc_thread(cmd_tx: Sender<DaemonCommand>, running: Arc<Atomi
                     IpcRequest::SelectCharacter {
                         character_id,
                         skin_id,
-                    } => {
-                        let _ = tx.send(DaemonCommand::SelectCharacter {
+                    } => request_daemon(
+                        &tx,
+                        IPC_CHAR_LOAD_TIMEOUT,
+                        |reply| DaemonCommand::SelectCharacter {
                             character_id,
                             skin_id,
-                        });
-                        IpcResponse::Ok
-                    }
-                    IpcRequest::SelectSkin { skin_id } => {
-                        let _ = tx.send(DaemonCommand::SelectSkin(skin_id));
-                        IpcResponse::Ok
-                    }
+                            reply: Some(reply),
+                        },
+                        map_unit_result,
+                    ),
+                    IpcRequest::SelectSkin { skin_id } => request_daemon(
+                        &tx,
+                        IPC_CHAR_LOAD_TIMEOUT,
+                        |reply| DaemonCommand::SelectSkin {
+                            skin_id,
+                            reply: Some(reply),
+                        },
+                        map_unit_result,
+                    ),
                     IpcRequest::SetCharacterName { character_id, name } => {
                         let _ = tx.send(DaemonCommand::SetCharacterName { character_id, name });
                         IpcResponse::Ok
                     }
-                    IpcRequest::BuyItem { category, item_id } => {
-                        let (rtx, rrx) = mpsc::channel();
-                        let _ = tx.send(DaemonCommand::BuyItem {
+                    IpcRequest::BuyItem { category, item_id } => request_daemon(
+                        &tx,
+                        IPC_REPLY_TIMEOUT,
+                        |reply| DaemonCommand::BuyItem {
                             category,
                             item_id,
-                            reply: rtx,
-                        });
-                        match rrx.recv_timeout(Duration::from_secs(2)) {
-                            Ok(Ok(())) => IpcResponse::Ok,
-                            Ok(Err(message)) => IpcResponse::Error { message },
-                            Err(_) => IpcResponse::Error {
-                                message: "timeout".into(),
-                            },
-                        }
-                    }
-                    IpcRequest::EquipItem { category, item_id } => {
-                        let (rtx, rrx) = mpsc::channel();
-                        let _ = tx.send(DaemonCommand::EquipItem {
-                            category,
-                            item_id,
-                            reply: rtx,
-                        });
-                        match rrx.recv_timeout(Duration::from_secs(2)) {
-                            Ok(Ok(())) => IpcResponse::Ok,
-                            Ok(Err(message)) => IpcResponse::Error { message },
-                            Err(_) => IpcResponse::Error {
-                                message: "timeout".into(),
-                            },
-                        }
-                    }
-                    IpcRequest::SetHidden { hidden } => {
-                        let _ = tx.send(DaemonCommand::SetHidden(hidden));
-                        IpcResponse::Ok
-                    }
+                            reply,
+                        },
+                        map_unit_result,
+                    ),
                     IpcRequest::ToggleHidden => {
                         let _ = tx.send(DaemonCommand::ToggleHidden);
                         IpcResponse::Ok
                     }
-                    IpcRequest::SetLanguage { language } => {
-                        let _ = tx.send(DaemonCommand::SetLanguage(language));
-                        IpcResponse::Ok
-                    }
-                    IpcRequest::SelectMonitor { monitor } => {
-                        let _ = tx.send(DaemonCommand::SelectMonitor(monitor));
-                        IpcResponse::Ok
-                    }
                     IpcRequest::UpdateSettings { settings } => {
                         let _ = tx.send(DaemonCommand::UpdateSettings(settings));
-                        IpcResponse::Ok
-                    }
-                    IpcRequest::MoveTo { x, y } => {
-                        let _ = tx.send(DaemonCommand::MoveTo(x, y));
                         IpcResponse::Ok
                     }
                     IpcRequest::Shutdown => {

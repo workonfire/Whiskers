@@ -57,6 +57,10 @@ pub struct PetSimulation {
 
     // Character-driven geometry, care schema, frozen per-character needs & wardrobe catalog
     active_character_id: String,
+    /// Character ID owning `self.need_values` and `self.care_schema`.
+    /// Tracked independently from `active_character_id` so calling `set_character_catalog`
+    /// before `set_character_care_schema` can never skip freezing outgoing needs.
+    needs_character_id: String,
     care_schema: CareSchema,
     saved_character_needs: HashMap<String, CharacterNeedState>,
     active_catalog: Vec<ShopItemInfo>,
@@ -152,6 +156,7 @@ impl PetSimulation {
             toys: ToyState::default(),
             economy: EconomyState::default(),
             active_character_id: DEFAULT_CHARACTER_ID.to_string(),
+            needs_character_id: DEFAULT_CHARACTER_ID.to_string(),
             care_schema,
             saved_character_needs: HashMap::new(),
             active_catalog: Vec::new(),
@@ -287,14 +292,15 @@ impl PetSimulation {
     /// incoming character's needs without applying offline decay for inactive time.
     pub fn set_character_care_schema(&mut self, character_id: &str, schema: CareSchema) {
         let now = unix_now();
-        let switching = self.active_character_id != character_id;
+        let switching = self.needs_character_id != character_id;
         if switching {
             let mut frozen = self.need_values.clone();
             frozen.last_active_unix = now;
             self.saved_character_needs
-                .insert(self.active_character_id.clone(), frozen);
+                .insert(self.needs_character_id.clone(), frozen);
 
             self.active_character_id = character_id.to_string();
+            self.needs_character_id = character_id.to_string();
             self.care_schema = schema;
             let mut next_needs = self
                 .saved_character_needs
@@ -315,9 +321,21 @@ impl PetSimulation {
                 self.enter_state(PetState::Idle, 2.0);
             }
         } else {
+            self.active_character_id = character_id.to_string();
             self.care_schema = schema;
             self.need_values.ensure_schema_defaults(&self.care_schema);
         }
+    }
+
+    /// Atomically switches the active character's care schema and wardrobe catalog.
+    pub fn switch_character(
+        &mut self,
+        character_id: &str,
+        schema: CareSchema,
+        catalog: Vec<ShopItemInfo>,
+    ) {
+        self.set_character_care_schema(character_id, schema);
+        self.set_character_catalog(character_id, catalog);
     }
 
     pub fn active_catalog(&self) -> &[ShopItemInfo] {
@@ -342,6 +360,7 @@ impl PetSimulation {
         sanitized.sanitize();
 
         self.active_character_id = sanitized.settings.character_id.clone();
+        self.needs_character_id = sanitized.settings.character_id.clone();
         self.saved_character_needs = sanitized.character_needs.clone();
         self.pomodoro.completed_sessions = sanitized.pomodoro_completed;
         self.economy = sanitized.economy.clone();
@@ -370,7 +389,7 @@ impl PetSimulation {
         let mut character_needs = self.saved_character_needs.clone();
         let mut active = self.need_values.clone();
         active.last_active_unix = now;
-        character_needs.insert(self.active_character_id.clone(), active);
+        character_needs.insert(self.needs_character_id.clone(), active);
 
         SaveData {
             version: SAVE_VERSION,
@@ -420,7 +439,7 @@ impl PetSimulation {
         self.dragging
     }
 
-    pub fn is_sleeping(&self) -> bool {
+    pub fn is_in_sustained_action(&self) -> bool {
         self.state.is_sustained()
     }
 

@@ -305,14 +305,12 @@ pub(super) fn build_timing_bar_view(
     }
 
     // 60 FPS animation loop
-    let finished_notified = Rc::new(Cell::new(false));
     {
         let st = Rc::clone(&state);
         let area = area.clone();
         let update_labels = Rc::clone(&update_labels);
         let cancelled = Rc::clone(&cancelled);
         let on_finish = Rc::clone(&on_finish);
-        let finished_notified = Rc::clone(&finished_notified);
         glib::timeout_add_local(Duration::from_millis(16), move || {
             if cancelled.get() {
                 return glib::ControlFlow::Break;
@@ -329,9 +327,7 @@ pub(super) fn build_timing_bar_view(
             };
             area.queue_draw();
             if let Some(score) = done_score {
-                if !finished_notified.replace(true) {
-                    on_finish(score);
-                }
+                on_finish(score);
                 return glib::ControlFlow::Break;
             }
             glib::ControlFlow::Continue

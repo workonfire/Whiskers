@@ -174,17 +174,7 @@ impl PetWindow for WindowsPetWindow {
     }
 
     fn set_preferred_monitor(&mut self, monitor_id: Option<&str>) -> bool {
-        self.preferred_monitor = monitor_id.and_then(|raw| {
-            let trimmed = raw.trim();
-            if trimmed.is_empty()
-                || trimmed.eq_ignore_ascii_case("primary")
-                || trimmed.eq_ignore_ascii_case("auto")
-            {
-                None
-            } else {
-                Some(trimmed.to_string())
-            }
-        });
+        self.preferred_monitor = crate::normalize_monitor_id(monitor_id);
         self.session_monitor_override = None;
         self.refresh_monitors()
     }

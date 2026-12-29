@@ -1,20 +1,10 @@
 [skin]
 id = "calico"
-name = "Calico"
-name_pl = "Trójkolorowy (Calico)"
-name_en = "Calico (Tricolor)"
-names = { de = "Glückskatze (Dreifarbig)", es = "Calicó (Tricolor)", fr = "Calico (Tricolore)", it = "Calico (Tricolore)", ja = "三毛猫（カリコ）", ru = "Трёхцветный (Калико)", zh_CN = "三花猫" }
+name = { en = "Calico (Tricolor)", pl = "Trójkolorowy (Calico)", de = "Glückskatze (Dreifarbig)", es = "Calicó (Tricolor)", fr = "Calico (Tricolore)", it = "Calico (Tricolore)", ja = "三毛猫（カリコ）", ru = "Трёхцветный (Калико)", zh_CN = "三花猫" }
 author = "Whiskers"
 version = "0.1.0"
 
 [palette]
 outline = [74, 52, 46, 255]
-hair_main = [252, 246, 238, 255]
-hair_shade = [228, 218, 208, 255]
-ear_inner = [248, 168, 184, 255]
 skin = [255, 250, 244, 255]
 hoodie = [236, 146, 68, 255]
-hoodie_accent = [106, 72, 58, 255]
-shorts = [106, 72, 58, 255]
-eye_iris = [236, 176, 86, 255]
-eye_dark = [44, 32, 28, 255]

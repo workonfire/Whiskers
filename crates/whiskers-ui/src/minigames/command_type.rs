@@ -37,10 +37,7 @@ impl CommandTypeState {
         };
         let mut rng = SimpleRng::new(seed);
         // Fisher-Yates shuffle so each session draws a fresh subset of commands.
-        for i in (1..prompts.len()).rev() {
-            let j = rng.index(i + 1);
-            prompts.swap(i, j);
-        }
+        rng.shuffle(&mut prompts);
         let total_rounds = params.rounds.clamp(1, 12);
         let time_per_round_secs = params.time_per_round_secs.clamp(4.0, 45.0);
         let mut st = Self {
@@ -84,11 +81,7 @@ impl CommandTypeState {
                 opts.push(d);
             }
         }
-        // Fisher-Yates shuffle
-        for i in (1..opts.len()).rev() {
-            let j = self.rng.index(i + 1);
-            opts.swap(i, j);
-        }
+        self.rng.shuffle(&mut opts);
         self.current_choices = opts;
     }
 
@@ -241,8 +234,8 @@ pub(super) fn build_command_type_view(
         .build();
     root.append(&stage_card);
 
-    let finished_notified = Rc::new(Cell::new(false));
-    let refresh_round: Rc<RefCell<Option<Rc<dyn Fn()>>>> = Rc::new(RefCell::new(None));
+    type RefreshSlot = Rc<RefCell<Option<Rc<dyn Fn()>>>>;
+    let refresh_round: RefreshSlot = Rc::new(RefCell::new(None));
 
     let do_refresh: Rc<dyn Fn()> = {
         let st = Rc::clone(&state);
@@ -254,7 +247,6 @@ pub(super) fn build_command_type_view(
         let entry = entry.clone();
         let choices_box = choices_box.clone();
         let on_finish = Rc::clone(&on_finish);
-        let finished_notified = Rc::clone(&finished_notified);
         let refresh_slot = Rc::clone(&refresh_round);
 
         Rc::new(move || {
@@ -289,9 +281,7 @@ pub(super) fn build_command_type_view(
             };
 
             if finished {
-                if !finished_notified.replace(true) {
-                    on_finish(final_score);
-                }
+                on_finish(final_score);
                 return;
             }
 
@@ -310,9 +300,7 @@ pub(super) fn build_command_type_view(
             }
 
             if show_choices {
-                while let Some(child) = choices_box.first_child() {
-                    choices_box.remove(&child);
-                }
+                crate::gtk_util::clear_box_children(&choices_box);
                 for opt in choices {
                     let btn = gtk4::Button::with_label(&opt);
                     let st_c = Rc::clone(&st);

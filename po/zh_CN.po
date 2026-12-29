@@ -131,10 +131,6 @@ msgstr "专注"
 msgid "Settings"
 msgstr "设置"
 
-#. StatusConnected
-msgid "Connected to whiskers-pet daemon"
-msgstr "已连接到 whiskers-pet 守护进程"
-
 #. StatusDisconnected
 msgid "whiskers-pet daemon is not running"
 msgstr "whiskers-pet 守护进程未运行"
@@ -154,30 +150,6 @@ msgstr "刷新"
 #. ActionShutdownPet
 msgid "Quit whiskers-pet"
 msgstr "退出 whiskers-pet"
-
-#. ActionFeed
-msgid "Feed"
-msgstr "喂食"
-
-#. ActionPet
-msgid "Pet"
-msgstr "抚摸"
-
-#. ActionSleep
-msgid "Sleep"
-msgstr "睡觉"
-
-#. ActionWake
-msgid "Wake up"
-msgstr "唤醒"
-
-#. ActionBrush, QuickTileBrush
-msgid "Brush"
-msgstr "梳毛"
-
-#. ActionBath, QuickTileBath
-msgid "Bath"
-msgstr "洗澡"
 
 #. ActionHide
 msgid "Hide pet"
@@ -267,38 +239,6 @@ msgstr "休息时间！起身伸展一下，喝口水吧！"
 msgid "Session paused"
 msgstr "已暂停"
 
-#. StatHunger
-msgid "Hunger"
-msgstr "饱食度"
-
-#. StatEnergy
-msgid "Energy / Sleep"
-msgstr "精力 / 睡眠"
-
-#. StatMood
-msgid "Mood / Attention"
-msgstr "心情 / 陪伴"
-
-#. StatHygiene
-msgid "Cleanliness / Grooming"
-msgstr "清洁 / 护理"
-
-#. StatEnergyShort
-msgid "Energy"
-msgstr "精力"
-
-#. StatMoodShort
-msgid "Mood"
-msgstr "心情"
-
-#. StatHygieneShort
-msgid "Hygiene"
-msgstr "清洁"
-
-#. SectionFeeding
-msgid "Feeding"
-msgstr "喂食"
-
 #. WellbeingGreat
 msgid "Feeling great"
 msgstr "状态极佳"
@@ -315,73 +255,9 @@ msgstr "状态一般"
 msgid "Needs care"
 msgstr "需要照料"
 
-#. NeedStatusFull
-msgid "Full"
-msgstr "吃饱了"
-
-#. NeedStatusPeckish
-msgid "Peckish"
-msgstr "有点饿"
-
-#. NeedStatusHungry
-msgid "Hungry!"
-msgstr "饿坏了！"
-
-#. NeedStatusRested
-msgid "Rested"
-msgstr "精力充沛"
-
-#. NeedStatusTired
-msgid "Tired"
-msgstr "有点累"
-
-#. NeedStatusSleepy
-msgid "Sleepy!"
-msgstr "好困！"
-
 #. NeedStatusRecharging
 msgid "Recharging…"
 msgstr "恢复精力中…"
-
-#. NeedStatusHappy
-msgid "Happy"
-msgstr "开心"
-
-#. NeedStatusBored
-msgid "Bored"
-msgstr "无聊"
-
-#. NeedStatusSulking
-msgid "Sad!"
-msgstr "难过！"
-
-#. NeedStatusClean
-msgid "Sparkling clean"
-msgstr "干干净净"
-
-#. NeedStatusMessy
-msgid "Needs brushing"
-msgstr "需要梳毛"
-
-#. NeedStatusDirty
-msgid "Needs a bath!"
-msgstr "该洗澡了！"
-
-#. ShortHunger
-msgid "hunger"
-msgstr "饱食度"
-
-#. ShortEnergy
-msgid "energy"
-msgstr "精力"
-
-#. ShortMood
-msgid "mood"
-msgstr "心情"
-
-#. ShortHygiene
-msgid "hygiene"
-msgstr "清洁"
 
 #. ToyStatusActive
 msgid "Active"
@@ -399,37 +275,9 @@ msgstr "在桌面上"
 msgid "Main Menu"
 msgstr "主菜单"
 
-#. CareActionSubPet
-msgid "+mood"
-msgstr "+心情"
-
-#. CareActionSubSleep
-msgid "+energy"
-msgstr "+精力"
-
-#. CareActionSubSleeping
-msgid "Sleeping"
-msgstr "睡觉中"
-
-#. CareActionSubBrush
-msgid "+hygiene · +mood"
-msgstr "+清洁 · +心情"
-
-#. CareActionSubBath
-msgid "++hygiene"
-msgstr "++清洁"
-
-#. SectionStatus
-msgid "Current Status"
-msgstr "当前状态"
-
 #. SectionNeeds
 msgid "Needs"
 msgstr "状态需求"
-
-#. SectionQuickActions
-msgid "Care & Feeding"
-msgstr "照料与喂食"
 
 #. SectionAppearance
 msgid "Appearance & Language"
@@ -446,18 +294,6 @@ msgstr "系统"
 #. SectionGnomeHelper
 msgid "GNOME Wayland Extension"
 msgstr "GNOME Wayland 扩展"
-
-#. LabelBackend
-msgid "Display backend"
-msgstr "显示后端"
-
-#. LabelState
-msgid "Pet state"
-msgstr "宠物状态"
-
-#. LabelPosition
-msgid "Screen position"
-msgstr "屏幕位置"
 
 #. LabelLanguage
 msgid "Interface language"
@@ -640,10 +476,6 @@ msgstr "休息时间！伸伸懒腰！"
 msgid "Playful! :3"
 msgstr "调皮中！ :3"
 
-#. GnomeExtensionHint
-msgid "Detected GNOME Wayland without active whiskers-helper@wzium.eu extension. Run ./gnome-extension/install.sh and enable the extension for native positioning and always-on-top."
-msgstr "检测到 GNOME Wayland 且 whiskers-helper@wzium.eu 扩展未启用。请运行 ./gnome-extension/install.sh 并启用该扩展，以支持原生定位和窗口置顶。"
-
 #. ActionAbout
 msgid "About Whiskers"
 msgstr "关于 Whiskers"
@@ -663,20 +495,6 @@ msgstr "作者的其他应用"
 #. OtherAppStacksDescription
 msgid "Color-and-number-matching card game"
 msgstr "颜色与数字配对卡牌游戏"
-
-#. QuickTilePet
-msgctxt "quick_tile"
-msgid "Pet"
-msgstr "摸摸"
-
-#. QuickTileSleep
-msgctxt "quick_tile"
-msgid "Sleep"
-msgstr "睡觉"
-
-#. QuickTileWake
-msgid "Wake"
-msgstr "唤醒"
 
 #. QuickTileLaser
 msgid "Laser"

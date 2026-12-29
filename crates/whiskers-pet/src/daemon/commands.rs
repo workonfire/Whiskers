@@ -1,7 +1,8 @@
 use std::sync::atomic::Ordering;
+use std::sync::mpsc::Sender;
 
 use whiskers_assets::{ResolvedCharacter, discover_character_summaries, load_character_and_skin};
-use whiskers_core::{ActionTriggerResult, PetSimulation};
+use whiskers_core::{ActionTriggerResult, PetSettings, PetSimulation};
 use whiskers_ipc::{IpcResponse, PetSnapshot};
 
 use crate::cli::{UiLaunchMode, launch_ui};
@@ -12,7 +13,11 @@ use super::DaemonApp;
 impl DaemonApp {
     pub(super) fn process_commands(&mut self) {
         while let Some(cmd) = self.pending_cmd.take().or_else(|| self.cmd_rx.try_recv().ok()) {
+            let mutates_tray = !matches!(cmd, DaemonCommand::GetSnapshot { .. });
             self.handle_command(cmd);
+            if mutates_tray {
+                self.tray_dirty = true;
+            }
         }
     }
 
@@ -22,99 +27,19 @@ impl DaemonApp {
                 action_id,
                 launch_minigame_ui,
                 reply,
-            } => {
-                let resp = match self.sim.trigger_action(&action_id) {
-                    ActionTriggerResult::Triggered => {
-                        if !self.sim.is_sleeping() {
-                            self.manual_hidden = false;
-                        }
-                        self.dirty_save = true;
-                        IpcResponse::Ok
-                    }
-                    ActionTriggerResult::StoppedSustained => {
-                        self.dirty_save = true;
-                        IpcResponse::Ok
-                    }
-                    ActionTriggerResult::OnCooldown { remaining_secs } => IpcResponse::Error {
-                        message: format!("action on cooldown ({remaining_secs}s remaining)"),
-                    },
-                    ActionTriggerResult::NeedFull { need_ids } => IpcResponse::Error {
-                        message: format!("need already at 100% ({})", need_ids.join(", ")),
-                    },
-                    ActionTriggerResult::UnknownAction => IpcResponse::Error {
-                        message: format!("unknown action '{action_id}'"),
-                    },
-                    ActionTriggerResult::LaunchMinigame {
-                        session_token,
-                        action_id,
-                        minigame_id,
-                    } => {
-                        self.manual_hidden = false;
-                        self.dirty_save = true;
-                        if launch_minigame_ui {
-                            launch_ui(
-                                UiLaunchMode::Minigame {
-                                    session_token,
-                                    action_id: action_id.clone(),
-                                },
-                                &mut self.ui_children,
-                            );
-                            IpcResponse::Ok
-                        } else if let Some(minigame) =
-                            self.sim.care_schema().find_minigame(&minigame_id).cloned()
-                        {
-                            IpcResponse::MinigameStarted {
-                                session_token,
-                                character_id: self.sim.active_character_id().to_string(),
-                                action_id,
-                                minigame,
-                            }
-                        } else {
-                            IpcResponse::Error {
-                                message: format!("unknown minigame '{minigame_id}'"),
-                            }
-                        }
-                    }
-                };
-                if let Some(tx) = reply {
-                    let _ = tx.send(resp);
-                }
-            }
-            DaemonCommand::StopSustainedAction => {
-                if self.sim.stop_sustained_action() {
-                    self.dirty_save = true;
-                }
-            }
+            } => self.handle_trigger_action(&action_id, launch_minigame_ui, reply),
             DaemonCommand::CompleteMinigame {
                 session_token,
                 action_id,
                 score,
                 reply,
-            } => {
-                let resp = match self.sim.complete_minigame(session_token, &action_id, score) {
-                    Ok(outcome) => {
-                        self.manual_hidden = false;
-                        self.dirty_save = true;
-                        IpcResponse::MinigameCompleted {
-                            action_id: outcome.action_id,
-                            minigame_id: outcome.minigame_id,
-                            score: outcome.score,
-                            coins_earned: outcome.coins_earned,
-                            applied_effects: outcome.applied_effects,
-                        }
-                    }
-                    Err(err) => IpcResponse::Error {
-                        message: err.to_string(),
-                    },
-                };
-                let _ = reply.send(resp);
-            }
+            } => self.handle_complete_minigame(session_token, &action_id, score, reply),
             DaemonCommand::ToggleLaser => {
                 self.manual_hidden = false;
                 self.sim.toggle_laser();
                 self.dirty_save = true;
             }
-            DaemonCommand::SpawnBall => {
+            DaemonCommand::ToggleBall => {
                 self.manual_hidden = false;
                 self.sim.toggle_ball();
                 self.dirty_save = true;
@@ -138,50 +63,11 @@ impl DaemonApp {
             DaemonCommand::SelectCharacter {
                 character_id,
                 skin_id,
-            } => {
-                let summaries = discover_character_summaries();
-                let matched = summaries
-                    .iter()
-                    .find(|c| c.id == character_id)
-                    .or_else(|| summaries.first());
-                let resolved_char = matched
-                    .map(|c| c.id.clone())
-                    .unwrap_or_else(|| character_id.clone());
-                let prev_char = self.settings.character_id.clone();
-                let prev_skin = self.settings.skin_id.clone();
-                self.settings.remember_skin(&prev_char, &prev_skin);
-
-                let resolved_skin = skin_id
-                    .filter(|s| !s.is_empty())
-                    .or_else(|| {
-                        self.settings
-                            .remembered_skin(&resolved_char)
-                            .filter(|saved| {
-                                matched
-                                    .map(|c| c.skins.iter().any(|s| s.id == *saved))
-                                    .unwrap_or(true)
-                            })
-                            .map(str::to_string)
-                    })
-                    .or_else(|| matched.map(|c| c.default_skin.clone()))
-                    .unwrap_or_else(|| self.settings.skin_id.clone());
-
-                self.settings
-                    .set_active_character_skin(resolved_char.clone(), resolved_skin.clone());
-                if let Some(summary) = matched {
-                    self.sim
-                        .set_character_catalog(&resolved_char, summary.shop_catalog.clone());
-                }
-
-                self.spawn_character_load(resolved_char, resolved_skin);
-                self.dirty_save = true;
-            }
-            DaemonCommand::SelectSkin(skin_id) => {
+                reply,
+            } => self.handle_select_character(&character_id, skin_id, reply),
+            DaemonCommand::SelectSkin { skin_id, reply } => {
                 let cur_char = self.settings.character_id.clone();
-                self.settings
-                    .set_active_character_skin(cur_char.clone(), skin_id.clone());
-                self.spawn_character_load(cur_char, skin_id);
-                self.dirty_save = true;
+                self.spawn_character_load(cur_char, skin_id, reply);
             }
             DaemonCommand::SetCharacterName { character_id, name } => {
                 let target = if character_id.trim().is_empty() {
@@ -195,11 +81,19 @@ impl DaemonApp {
             DaemonCommand::CharacterLoaded {
                 generation,
                 character,
+                reply,
             } => {
                 if generation == self.character_load_gen {
+                    let prev_char = self.settings.character_id.clone();
+                    let prev_skin = self.settings.skin_id.clone();
+                    self.settings.remember_skin(&prev_char, &prev_skin);
                     self.apply_active_character(*character);
+                    self.dirty_save = true;
                     self.last_render_at = None;
                     self.force_present = true;
+                }
+                if let Some(reply) = reply {
+                    let _ = reply.send(Ok(()));
                 }
             }
             DaemonCommand::BuyItem {
@@ -213,128 +107,18 @@ impl DaemonApp {
                 }
                 let _ = reply.send(res);
             }
-            DaemonCommand::EquipItem {
-                category,
-                item_id,
-                reply,
-            } => {
-                let res = self
-                    .sim
-                    .equip_item(category, &item_id)
-                    .map_err(|e| e.to_string());
-                if res.is_ok() {
-                    self.dirty_save = true;
-                }
-                let _ = reply.send(res);
-            }
-            DaemonCommand::SetHidden(val) => {
-                self.manual_hidden = val;
-            }
             DaemonCommand::ToggleHidden => {
                 self.manual_hidden = !self.manual_hidden;
-            }
-            DaemonCommand::SetLanguage(lang) => {
-                self.settings.language = lang;
-                self.renderer.set_language(self.settings.resolved_language());
-                self.dirty_save = true;
             }
             DaemonCommand::SelectMonitor(monitor) => {
                 self.settings.monitor = monitor;
                 self.settings = self.settings.clone().sanitized();
-                if self
-                    .window
-                    .set_preferred_monitor(self.settings.monitor.as_deref())
-                {
-                    self.sim.move_to_bounds(self.window.screen_bounds());
-                    let (wx, wy) = self.sim.window_position();
-                    self.window.set_position(wx, wy);
-                    self.last_render_at = None;
-                    self.force_present = true;
-                }
+                self.apply_preferred_monitor();
                 self.dirty_save = true;
             }
-            DaemonCommand::UpdateSettings(new_settings) => {
-                let mut sanitized = new_settings.sanitized();
-                for (ch, sk) in &self.settings.character_skins {
-                    sanitized
-                        .character_skins
-                        .entry(ch.clone())
-                        .or_insert_with(|| sk.clone());
-                }
-                let active_char = sanitized.character_id.clone();
-                let active_skin = sanitized.skin_id.clone();
-                sanitized.remember_skin(&active_char, &active_skin);
-                let scale_changed = (sanitized.scale - self.settings.scale).abs() > 1e-4;
-                let monitor_changed = sanitized.monitor != self.settings.monitor;
-                let appearance_changed = sanitized.character_id != self.settings.character_id
-                    || sanitized.skin_id != self.settings.skin_id;
-                self.settings = sanitized;
-                self.sim.apply_settings(&self.settings);
-                self.renderer.set_language(self.settings.resolved_language());
-                self.audio
-                    .set_volume(self.settings.volume, self.settings.muted);
-
-                if appearance_changed {
-                    self.spawn_character_load(
-                        self.settings.character_id.clone(),
-                        self.settings.skin_id.clone(),
-                    );
-                }
-                if scale_changed {
-                    let render_scale = self.settings.effective_render_scale();
-                    let new_w = ((self.base_w as f32) * render_scale).round().max(1.0) as u32;
-                    let new_h = ((self.base_h as f32) * render_scale).round().max(1.0) as u32;
-                    self.renderer.set_scale(render_scale);
-                    self.sim.set_size((new_w, new_h));
-                    self.window.resize(new_w, new_h);
-                    self.hidden_frame_presented = false;
-                    self.last_render_at = None;
-                    self.force_present = true;
-                }
-                if monitor_changed
-                    && self
-                        .window
-                        .set_preferred_monitor(self.settings.monitor.as_deref())
-                {
-                    self.sim.move_to_bounds(self.window.screen_bounds());
-                    let (wx, wy) = self.sim.window_position();
-                    self.window.set_position(wx, wy);
-                    self.last_render_at = None;
-                    self.force_present = true;
-                }
-                self.dirty_save = true;
-            }
-            DaemonCommand::MoveTo(mx, my) => {
-                self.sim.set_position(mx as f32, my as f32);
-            }
+            DaemonCommand::UpdateSettings(new_settings) => self.handle_update_settings(new_settings),
             DaemonCommand::GetSnapshot { reply } => {
-                let (sx, sy) = self.sim.window_position();
-                let _ = reply.send(PetSnapshot {
-                    x: sx,
-                    y: sy,
-                    width: self.renderer.width(),
-                    height: self.renderer.height(),
-                    state: self.sim.state.clone(),
-                    facing: self.sim.facing,
-                    care_schema: self.sim.care_schema().clone(),
-                    needs: self.sim.need_values.values.clone(),
-                    action_cooldowns: self.sim.action_cooldowns.remaining_map(),
-                    active_sustained_action: self
-                        .sim
-                        .active_sustained_action()
-                        .map(str::to_string),
-                    settings: self.settings.clone(),
-                    shop_catalog: self.sim.active_catalog().to_vec(),
-                    hidden: self.manual_hidden,
-                    auto_hidden_fullscreen: self.fullscreen_hidden,
-                    pomodoro: self.sim.pomodoro.snapshot(),
-                    toys: self.sim.toys.snapshot(),
-                    economy: self.sim.economy.clone(),
-                    backend: self.backend_kind.as_str().to_string(),
-                    gnome_helper_active: self.window.gnome_helper_active(),
-                    monitors: self.window.monitors(),
-                    active_monitor_id: self.window.active_monitor_id(),
-                });
+                let _ = reply.send(self.build_snapshot());
             }
             DaemonCommand::OpenPanel => {
                 launch_ui(UiLaunchMode::Panel, &mut self.ui_children);
@@ -342,48 +126,273 @@ impl DaemonApp {
             DaemonCommand::OpenSettings => {
                 launch_ui(UiLaunchMode::Settings, &mut self.ui_children);
             }
-            DaemonCommand::OpenQuickMenu => {
-                if self.quick_menu.is_open() {
-                    self.window.close_popup();
-                    self.quick_menu.mark_closed();
-                    self.sim.set_anchored_for_menu(false);
-                } else {
-                    let model = crate::quick_menu::QuickMenuModel::from_sim(
-                        &self.sim,
-                        self.settings.resolved_language(),
-                        self.manual_hidden,
-                    );
-                    let cfg = self.quick_menu.begin_open(
-                        self.renderer.width(),
-                        self.renderer.height(),
-                        self.window.popup_scale_factor(),
-                        model.compute_card_height(),
-                    );
-                    if self.window.open_popup(cfg) {
-                        self.sim.set_anchored_for_menu(true);
-                    } else {
-                        self.quick_menu.mark_closed();
-                        launch_ui(UiLaunchMode::Panel, &mut self.ui_children);
-                    }
-                }
-            }
+            DaemonCommand::OpenQuickMenu => self.toggle_quick_menu(),
             DaemonCommand::Shutdown => {
                 self.running.store(false, Ordering::Relaxed);
             }
         }
     }
 
-    fn spawn_character_load(&mut self, character_id: String, skin_id: String) {
+    fn handle_trigger_action(
+        &mut self,
+        action_id: &str,
+        launch_minigame_ui: bool,
+        reply: Option<Sender<IpcResponse>>,
+    ) {
+        let resp = match self.sim.trigger_action(action_id) {
+            ActionTriggerResult::Triggered => {
+                if !self.sim.is_in_sustained_action() {
+                    self.manual_hidden = false;
+                }
+                self.dirty_save = true;
+                IpcResponse::Ok
+            }
+            ActionTriggerResult::StoppedSustained => {
+                self.dirty_save = true;
+                IpcResponse::Ok
+            }
+            ActionTriggerResult::OnCooldown { remaining_secs } => IpcResponse::Error {
+                message: format!("action on cooldown ({remaining_secs}s remaining)"),
+            },
+            ActionTriggerResult::NeedFull { need_ids } => IpcResponse::Error {
+                message: format!("need already at 100% ({})", need_ids.join(", ")),
+            },
+            ActionTriggerResult::UnknownAction => IpcResponse::Error {
+                message: format!("unknown action '{action_id}'"),
+            },
+            ActionTriggerResult::LaunchMinigame {
+                session_token,
+                action_id,
+                minigame_id,
+            } => {
+                self.manual_hidden = false;
+                self.dirty_save = true;
+                if launch_minigame_ui {
+                    launch_ui(
+                        UiLaunchMode::Minigame {
+                            session_token,
+                            action_id: action_id.clone(),
+                        },
+                        &mut self.ui_children,
+                    );
+                    IpcResponse::Ok
+                } else if let Some(minigame) =
+                    self.sim.care_schema().find_minigame(&minigame_id).cloned()
+                {
+                    IpcResponse::MinigameStarted {
+                        session_token,
+                        character_id: self.sim.active_character_id().to_string(),
+                        action_id,
+                        minigame,
+                    }
+                } else {
+                    IpcResponse::Error {
+                        message: format!("unknown minigame '{minigame_id}'"),
+                    }
+                }
+            }
+        };
+        if let Some(tx) = reply {
+            let _ = tx.send(resp);
+        }
+    }
+
+    fn handle_complete_minigame(
+        &mut self,
+        session_token: u64,
+        action_id: &str,
+        score: f32,
+        reply: Sender<IpcResponse>,
+    ) {
+        let resp = match self.sim.complete_minigame(session_token, action_id, score) {
+            Ok(outcome) => {
+                self.manual_hidden = false;
+                self.dirty_save = true;
+                IpcResponse::MinigameCompleted {
+                    action_id: outcome.action_id,
+                    minigame_id: outcome.minigame_id,
+                    score: outcome.score,
+                    coins_earned: outcome.coins_earned,
+                    applied_effects: outcome.applied_effects,
+                }
+            }
+            Err(err) => IpcResponse::Error {
+                message: err.to_string(),
+            },
+        };
+        let _ = reply.send(resp);
+    }
+
+    fn handle_select_character(
+        &mut self,
+        character_id: &str,
+        skin_id: Option<String>,
+        reply: Option<Sender<Result<(), String>>>,
+    ) {
+        let summaries = discover_character_summaries();
+        let matched = summaries
+            .iter()
+            .find(|c| c.id == character_id)
+            .or_else(|| summaries.first());
+        let resolved_char = matched
+            .map(|c| c.id.clone())
+            .unwrap_or_else(|| character_id.to_string());
+        let resolved_skin = skin_id
+            .filter(|s| !s.is_empty())
+            .or_else(|| {
+                if resolved_char == self.settings.character_id {
+                    Some(self.settings.skin_id.clone())
+                } else {
+                    self.settings
+                        .remembered_skin(&resolved_char)
+                        .filter(|saved| {
+                            matched
+                                .map(|c| c.skins.iter().any(|s| s.id == *saved))
+                                .unwrap_or(true)
+                        })
+                        .map(str::to_string)
+                }
+            })
+            .or_else(|| matched.map(|c| c.default_skin.clone()))
+            .unwrap_or_else(|| self.settings.skin_id.clone());
+
+        self.spawn_character_load(resolved_char, resolved_skin, reply);
+    }
+
+    fn handle_update_settings(&mut self, new_settings: PetSettings) {
+        let mut sanitized = new_settings.sanitized();
+        for (ch, sk) in &self.settings.character_skins {
+            sanitized
+                .character_skins
+                .entry(ch.clone())
+                .or_insert_with(|| sk.clone());
+        }
+        let target_char = sanitized.character_id.clone();
+        let target_skin = sanitized.skin_id.clone();
+        let scale_changed = (sanitized.scale - self.settings.scale).abs() > 1e-4;
+        let monitor_changed = sanitized.monitor != self.settings.monitor;
+        let appearance_changed =
+            target_char != self.settings.character_id || target_skin != self.settings.skin_id;
+        if appearance_changed {
+            // Keep the currently loaded character/skin in settings until async loading succeeds.
+            sanitized.character_id = self.settings.character_id.clone();
+            sanitized.skin_id = self.settings.skin_id.clone();
+        } else {
+            sanitized.remember_skin(&target_char, &target_skin);
+        }
+        self.settings = sanitized;
+        self.sim.apply_settings(&self.settings);
+        self.renderer.set_language(self.settings.resolved_language());
+        self.audio
+            .set_volume(self.settings.volume, self.settings.muted);
+
+        if appearance_changed {
+            self.spawn_character_load(target_char, target_skin, None);
+        }
+        if scale_changed {
+            let render_scale = self.settings.effective_render_scale();
+            self.renderer.set_scale(render_scale);
+            self.resize_window_for_scale(render_scale);
+            self.last_render_at = None;
+            self.force_present = true;
+        }
+        if monitor_changed {
+            self.apply_preferred_monitor();
+        }
+        self.dirty_save = true;
+    }
+
+    fn apply_preferred_monitor(&mut self) {
+        if self
+            .window
+            .set_preferred_monitor(self.settings.monitor.as_deref())
+        {
+            self.sim.move_to_bounds(self.window.screen_bounds());
+            let (wx, wy) = self.sim.window_position();
+            self.window.set_position(wx, wy);
+            self.last_render_at = None;
+            self.force_present = true;
+        }
+    }
+
+    fn resize_window_for_scale(&mut self, render_scale: f32) {
+        let new_w = ((self.base_w as f32) * render_scale).round().max(1.0) as u32;
+        let new_h = ((self.base_h as f32) * render_scale).round().max(1.0) as u32;
+        self.sim.set_size((new_w, new_h));
+        self.window.resize(new_w, new_h);
+        self.hidden_frame_presented = false;
+    }
+
+    fn build_snapshot(&self) -> PetSnapshot {
+        let (sx, sy) = self.sim.window_position();
+        PetSnapshot {
+            x: sx,
+            y: sy,
+            width: self.renderer.width(),
+            height: self.renderer.height(),
+            state: self.sim.state.clone(),
+            facing: self.sim.facing,
+            care_schema: self.sim.care_schema().clone(),
+            needs: self.sim.need_values.values.clone(),
+            action_cooldowns: self.sim.action_cooldowns.remaining_map(),
+            active_sustained_action: self.sim.active_sustained_action().map(str::to_string),
+            settings: self.settings.clone(),
+            shop_catalog: self.sim.active_catalog().to_vec(),
+            hidden: self.manual_hidden,
+            auto_hidden_fullscreen: self.fullscreen_hidden,
+            pomodoro: self.sim.pomodoro.snapshot(),
+            toys: self.sim.toys.snapshot(),
+            economy: self.sim.economy.clone(),
+            backend: self.backend_kind.as_str().to_string(),
+            gnome_helper_active: self.window.gnome_helper_active(),
+            monitors: self.window.monitors(),
+            active_monitor_id: self.window.active_monitor_id(),
+        }
+    }
+
+    fn toggle_quick_menu(&mut self) {
+        if self.quick_menu.is_open() {
+            self.window.close_popup();
+            self.quick_menu.mark_closed();
+            self.sim.set_anchored_for_menu(false);
+        } else {
+            let model = crate::quick_menu::QuickMenuModel::from_sim(
+                &self.sim,
+                self.settings.resolved_language(),
+                self.manual_hidden,
+            );
+            let cfg = self.quick_menu.begin_open(
+                self.renderer.width(),
+                self.renderer.height(),
+                self.window.popup_scale_factor(),
+                model.compute_card_height(),
+            );
+            if self.window.open_popup(cfg) {
+                self.sim.set_anchored_for_menu(true);
+            } else {
+                self.quick_menu.mark_closed();
+                launch_ui(UiLaunchMode::Panel, &mut self.ui_children);
+            }
+        }
+    }
+
+    fn spawn_character_load(
+        &mut self,
+        character_id: String,
+        skin_id: String,
+        reply: Option<Sender<Result<(), String>>>,
+    ) {
         self.character_load_gen = self.character_load_gen.wrapping_add(1);
         let generation = self.character_load_gen;
         let cmd_tx = self.cmd_tx.clone();
-        let _ = std::thread::Builder::new()
+        if let Err(err) = std::thread::Builder::new()
             .name("whiskers-char-load".into())
             .spawn(move || match load_character_and_skin(&character_id, &skin_id) {
                 Ok(loaded) => {
                     let _ = cmd_tx.send(DaemonCommand::CharacterLoaded {
                         generation,
                         character: Box::new(loaded),
+                        reply,
                     });
                 }
                 Err(err) => {
@@ -392,8 +401,14 @@ impl DaemonApp {
                         skin = %skin_id,
                         "Failed to load character pack: {err}"
                     );
+                    if let Some(reply) = reply {
+                        let _ = reply.send(Err(err.to_string()));
+                    }
                 }
-            });
+            })
+        {
+            tracing::warn!("Failed to spawn character loader thread: {err}");
+        }
     }
 
     fn apply_active_character(&mut self, next: ResolvedCharacter) {
@@ -412,9 +427,7 @@ impl DaemonApp {
             );
         }
         self.sim
-            .set_character_care_schema(next.character_id(), care_schema);
-        self.sim
-            .set_character_catalog(next.character_id(), next.shop_catalog());
+            .switch_character(next.character_id(), care_schema, next.shop_catalog());
         apply_character_geometry(&mut self.sim, &next);
         self.audio.set_character_audio(
             next.manifest.character.voice_profile,
@@ -425,12 +438,7 @@ impl DaemonApp {
         self.renderer.set_character(next);
 
         if base_size_changed {
-            let render_scale = self.settings.effective_render_scale();
-            let new_w = ((self.base_w as f32) * render_scale).round().max(1.0) as u32;
-            let new_h = ((self.base_h as f32) * render_scale).round().max(1.0) as u32;
-            self.sim.set_size((new_w, new_h));
-            self.window.resize(new_w, new_h);
-            self.hidden_frame_presented = false;
+            self.resize_window_for_scale(self.settings.effective_render_scale());
         }
     }
 }

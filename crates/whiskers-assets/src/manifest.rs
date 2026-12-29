@@ -1,17 +1,24 @@
+mod skin;
+mod wardrobe;
+
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 use whiskers_core::{
     ActionGroupSpec, ActionSpec, CURRENT_CHARACTER_SCHEMA_VERSION, CareSchema, CharacterHooks,
-    Facing, Language, MinigameSpec, NeedSpec, ShopCategory, ShopItemInfo, ShopTier, TextKey,
-    resolve_localized_name, tr,
+    Facing, Language, LocalizedText, MinigameSpec, NeedSpec, TextKey, tr,
 };
 
 use crate::{AssetError, builtin};
 
-pub const DEFAULT_CHARACTER_ID: &str = "catboy";
-pub const DEFAULT_SKIN_ID: &str = "default";
+pub use skin::{AnimationSpec, SkinManifest, SkinMeta, SkinPalette, default_skin_localized_name};
+pub use wardrobe::{
+    ColorGroupTarget, OutfitMode, WardrobeAccessorySpec, WardrobeAnchorSpec, WardrobeColorSpec,
+    WardrobeManifest, WardrobeOutfitSpec, parse_hex_remap_table, parse_hex_rgb,
+};
+
+pub use whiskers_core::{DEFAULT_CHARACTER_ID, DEFAULT_SKIN_ID};
 
 /// Voice sound-pack profile selecting the default subdirectory under `assets/sounds/`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -125,22 +132,13 @@ fn default_facing_right() -> Facing {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct CharacterMeta {
     pub id: String,
-    pub name: String,
-    #[serde(default)]
-    pub name_pl: Option<String>,
-    #[serde(default)]
-    pub name_en: Option<String>,
-    #[serde(default)]
-    pub names: BTreeMap<String, String>,
+    pub name: LocalizedText,
     /// Logical category slug used to group characters in selectors (e.g. `"cats"`, `"linux_distros"`).
     #[serde(default)]
     pub category: Option<String>,
-    /// Optional custom Polish display label for third-party categories.
+    /// Optional custom localized display label for third-party categories.
     #[serde(default)]
-    pub category_pl: Option<String>,
-    /// Optional custom English display label for third-party categories.
-    #[serde(default)]
-    pub category_en: Option<String>,
+    pub category_label: Option<LocalizedText>,
     #[serde(default)]
     pub author: String,
     #[serde(default)]
@@ -164,19 +162,16 @@ pub struct CharacterMeta {
 /// Default fallback category slug for packs that omit `category` in `character.toml`.
 pub const DEFAULT_CHARACTER_CATEGORY: &str = "other";
 
-/// Resolves a localized display title for a character category slug + optional explicit overrides.
+/// Resolves a localized display title for a character category slug + optional explicit label.
 pub fn resolve_category_display_name(
     category_id: &str,
-    category_pl: Option<&str>,
-    category_en: Option<&str>,
+    category_label: Option<&LocalizedText>,
     lang_code: &str,
 ) -> String {
-    let explicit = match lang_code {
-        "pl" => category_pl.or(category_en),
-        "en" => category_en.or(category_pl),
-        _ => category_en.or(category_pl),
-    };
-    if let Some(label) = explicit.map(str::trim).filter(|s| !s.is_empty()) {
+    if let Some(label) = category_label
+        .map(|l| l.resolve_code(lang_code).trim())
+        .filter(|s| !s.is_empty())
+    {
         return label.to_string();
     }
     let resolved_lang = Language::from_code(lang_code).unwrap_or(Language::EN);
@@ -200,13 +195,7 @@ pub fn category_sort_key(category_id: &str) -> (u8, &str) {
 
 impl CharacterMeta {
     pub fn display_name(&self, lang_code: &str) -> &str {
-        resolve_localized_name(
-            lang_code,
-            &self.name,
-            self.name_en.as_deref(),
-            self.name_pl.as_deref(),
-            &self.names,
-        )
+        self.name.resolve_code(lang_code)
     }
 
     pub fn category_id(&self) -> &str {
@@ -218,222 +207,8 @@ impl CharacterMeta {
     }
 
     pub fn display_category(&self, lang_code: &str) -> String {
-        resolve_category_display_name(
-            self.category_id(),
-            self.category_pl.as_deref(),
-            self.category_en.as_deref(),
-            lang_code,
-        )
+        resolve_category_display_name(self.category_id(), self.category_label.as_ref(), lang_code)
     }
-}
-
-/// How a wardrobe outfit sprite is composited onto a character.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum OutfitMode {
-    /// Transparent clothing layer composited cleanly on top of the active skin sprite.
-    #[default]
-    Overlay,
-    /// Full replacement character sprite (applying the skin's `outfit_remap` if defined).
-    Replace,
-}
-
-/// Per-animation `(ox, oy)` pixel offsets for an accessory anchor (`head`, `neck`, etc.).
-#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
-pub struct WardrobeAnchorSpec {
-    #[serde(default)]
-    pub hidden: Vec<String>,
-    #[serde(default)]
-    pub offsets: HashMap<String, Vec<[i32; 2]>>,
-}
-
-impl WardrobeAnchorSpec {
-    pub fn offset_for(&self, anim: &str, frame_idx: u32) -> Option<(i32, i32)> {
-        if self.hidden.iter().any(|h| h == anim) {
-            return None;
-        }
-        let Some(frames) = self.offsets.get(anim) else {
-            return Some((0, 0));
-        };
-        if frames.is_empty() {
-            return Some((0, 0));
-        }
-        let pair = frames[(frame_idx as usize) % frames.len()];
-        Some((pair[0], pair[1]))
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct WardrobeOutfitSpec {
-    pub id: String,
-    pub name: String,
-    #[serde(default)]
-    pub name_pl: Option<String>,
-    #[serde(default)]
-    pub name_en: Option<String>,
-    #[serde(default)]
-    pub names: BTreeMap<String, String>,
-    #[serde(default)]
-    pub price: u32,
-    #[serde(default)]
-    pub tier: Option<ShopTier>,
-    #[serde(default)]
-    pub mode: OutfitMode,
-    #[serde(default)]
-    pub dir: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct WardrobeAccessorySpec {
-    pub id: String,
-    pub name: String,
-    #[serde(default)]
-    pub name_pl: Option<String>,
-    #[serde(default)]
-    pub name_en: Option<String>,
-    #[serde(default)]
-    pub names: BTreeMap<String, String>,
-    #[serde(default)]
-    pub price: u32,
-    #[serde(default)]
-    pub tier: Option<ShopTier>,
-    #[serde(default)]
-    pub anchor: Option<String>,
-    #[serde(default)]
-    pub hidden_animations: Vec<String>,
-    #[serde(default)]
-    pub sprite: Option<String>,
-    /// Optional per-animation sprite overrides (e.g. `walk = "wardrobe/accessories/glasses_side.svg"`).
-    #[serde(default)]
-    pub animation_sprites: HashMap<String, String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct WardrobeColorSpec {
-    pub id: String,
-    pub name: String,
-    #[serde(default)]
-    pub name_pl: Option<String>,
-    #[serde(default)]
-    pub name_en: Option<String>,
-    #[serde(default)]
-    pub names: BTreeMap<String, String>,
-    #[serde(default)]
-    pub price: u32,
-    #[serde(default)]
-    pub tier: Option<ShopTier>,
-    #[serde(default)]
-    pub remap: HashMap<String, String>,
-}
-
-/// Complete data-driven wardrobe definition embedded inside `character.toml`.
-#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
-pub struct WardrobeManifest {
-    #[serde(default)]
-    pub anchors: HashMap<String, WardrobeAnchorSpec>,
-    #[serde(default)]
-    pub outfits: Vec<WardrobeOutfitSpec>,
-    #[serde(default)]
-    pub accessories: Vec<WardrobeAccessorySpec>,
-    #[serde(default)]
-    pub colors: Vec<WardrobeColorSpec>,
-}
-
-impl WardrobeManifest {
-    pub fn is_empty(&self) -> bool {
-        self.outfits.is_empty() && self.accessories.is_empty() && self.colors.is_empty()
-    }
-
-    pub fn shop_catalog(&self) -> Vec<ShopItemInfo> {
-        let mut out =
-            Vec::with_capacity(self.outfits.len() + self.accessories.len() + self.colors.len());
-        for o in &self.outfits {
-            out.push(ShopItemInfo {
-                id: o.id.clone(),
-                category: ShopCategory::Outfit,
-                name: o.name.clone(),
-                name_pl: o.name_pl.clone(),
-                name_en: o.name_en.clone(),
-                names: o.names.clone(),
-                price: o.price,
-                tier: o.tier,
-            });
-        }
-        for a in &self.accessories {
-            out.push(ShopItemInfo {
-                id: a.id.clone(),
-                category: ShopCategory::Accessory,
-                name: a.name.clone(),
-                name_pl: a.name_pl.clone(),
-                name_en: a.name_en.clone(),
-                names: a.names.clone(),
-                price: a.price,
-                tier: a.tier,
-            });
-        }
-        for c in &self.colors {
-            out.push(ShopItemInfo {
-                id: c.id.clone(),
-                category: ShopCategory::Color,
-                name: c.name.clone(),
-                name_pl: c.name_pl.clone(),
-                name_en: c.name_en.clone(),
-                names: c.names.clone(),
-                price: c.price,
-                tier: c.tier,
-            });
-        }
-        out
-    }
-
-    pub fn find_outfit(&self, id: &str) -> Option<&WardrobeOutfitSpec> {
-        self.outfits.iter().find(|o| o.id == id)
-    }
-
-    pub fn find_accessory(&self, id: &str) -> Option<&WardrobeAccessorySpec> {
-        self.accessories.iter().find(|a| a.id == id)
-    }
-
-    pub fn find_color(&self, id: &str) -> Option<&WardrobeColorSpec> {
-        self.colors.iter().find(|c| c.id == id)
-    }
-
-    pub fn outfit_tier(&self, id: &str) -> ShopTier {
-        self.find_outfit(id)
-            .map(|o| o.tier.unwrap_or_else(|| ShopTier::from_price(o.price)))
-            .unwrap_or(ShopTier::Default)
-    }
-
-    pub fn accessory_tier(&self, id: &str) -> ShopTier {
-        self.find_accessory(id)
-            .map(|a| a.tier.unwrap_or_else(|| ShopTier::from_price(a.price)))
-            .unwrap_or(ShopTier::Default)
-    }
-
-    pub fn color_tier(&self, id: &str) -> ShopTier {
-        self.find_color(id)
-            .map(|c| c.tier.unwrap_or_else(|| ShopTier::from_price(c.price)))
-            .unwrap_or(ShopTier::Default)
-    }
-}
-
-/// Parses `"#RRGGBB"` -> `[r, g, b]`.
-pub fn parse_hex_rgb(hex: &str) -> Option<[u8; 3]> {
-    let s = hex.trim().strip_prefix('#').unwrap_or(hex.trim());
-    if s.len() != 6 {
-        return None;
-    }
-    let r = u8::from_str_radix(&s[0..2], 16).ok()?;
-    let g = u8::from_str_radix(&s[2..4], 16).ok()?;
-    let b = u8::from_str_radix(&s[4..6], 16).ok()?;
-    Some([r, g, b])
-}
-
-/// Converts a TOML hex color remap map into `(from_rgb, to_rgb)` pairs.
-pub fn parse_hex_remap_table(map: &HashMap<String, String>) -> Vec<([u8; 3], [u8; 3])> {
-    map.iter()
-        .filter_map(|(k, v)| Some((parse_hex_rgb(k)?, parse_hex_rgb(v)?)))
-        .collect()
 }
 
 /// Relative sound file path(s) or wildcard patterns declared under `[sounds]` in `character.toml`.
@@ -583,134 +358,4 @@ impl CharacterManifest {
             None => defaults,
         }
     }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct SkinMeta {
-    pub id: String,
-    pub name: String,
-    #[serde(default)]
-    pub name_pl: Option<String>,
-    #[serde(default)]
-    pub name_en: Option<String>,
-    #[serde(default)]
-    pub names: BTreeMap<String, String>,
-    #[serde(default)]
-    pub author: String,
-    #[serde(default)]
-    pub version: String,
-}
-
-/// Localized display names for synthesized default skins (characters without explicit skin manifests).
-pub fn default_skin_localized_names() -> BTreeMap<String, String> {
-    [
-        ("en", "Default"),
-        ("pl", "Domyślna"),
-        ("de", "Standard"),
-        ("es", "Predeterminado"),
-        ("fr", "Par défaut"),
-        ("it", "Predefinita"),
-        ("ja", "デフォルト"),
-        ("ru", "По умолчанию"),
-        ("zh_CN", "默认"),
-    ]
-    .into_iter()
-    .map(|(k, v)| (k.to_string(), v.to_string()))
-    .collect()
-}
-
-impl SkinMeta {
-    pub fn display_name(&self, lang_code: &str) -> &str {
-        resolve_localized_name(
-            lang_code,
-            &self.name,
-            self.name_en.as_deref(),
-            self.name_pl.as_deref(),
-            &self.names,
-        )
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct SkinManifest {
-    pub skin: SkinMeta,
-    #[serde(default)]
-    pub palette: SkinPalette,
-    #[serde(default)]
-    pub animations: HashMap<String, AnimationSpec>,
-    /// Optional hex color remap applied when wearing shared `replace`-mode outfits on this skin.
-    #[serde(default)]
-    pub outfit_remap: HashMap<String, String>,
-}
-
-impl SkinManifest {
-    pub fn from_toml_str(src: &str) -> Result<Self, AssetError> {
-        Ok(toml::from_str(src)?)
-    }
-
-    pub fn load_from_dir(dir: &Path) -> Result<Self, AssetError> {
-        let content = std::fs::read_to_string(dir.join("manifest.toml"))?;
-        Self::from_toml_str(&content)
-    }
-
-    /// Inherits any character-level animations that this skin did not explicitly override.
-    pub(crate) fn inherit_animations(&mut self, character: &CharacterManifest) {
-        for (anim_name, spec) in &character.animations {
-            self.animations
-                .entry(anim_name.clone())
-                .or_insert_with(|| spec.clone());
-        }
-    }
-}
-
-/// Customizable RGBA color palette for procedural skins and recolors.
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(default)]
-pub struct SkinPalette {
-    pub outline: [u8; 4],
-    pub hair_main: [u8; 4],
-    pub hair_shade: [u8; 4],
-    pub ear_inner: [u8; 4],
-    pub skin: [u8; 4],
-    pub hoodie: [u8; 4],
-    pub hoodie_accent: [u8; 4],
-    pub shorts: [u8; 4],
-    pub eye_iris: [u8; 4],
-    pub eye_dark: [u8; 4],
-}
-
-impl Default for SkinPalette {
-    fn default() -> Self {
-        Self {
-            outline: [44, 34, 66, 255],
-            hair_main: [232, 228, 248, 255],
-            hair_shade: [198, 192, 228, 255],
-            ear_inner: [255, 174, 200, 255],
-            skin: [255, 232, 214, 255],
-            hoodie: [130, 114, 216, 255],
-            hoodie_accent: [168, 156, 240, 255],
-            shorts: [62, 54, 96, 255],
-            eye_iris: [98, 176, 245, 255],
-            eye_dark: [34, 46, 84, 255],
-        }
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct AnimationSpec {
-    pub frames: u32,
-    pub fps: f32,
-    #[serde(default = "default_looping")]
-    pub looping: bool,
-    /// Optional relative path to a horizontal PNG sprite-sheet inside the skin or character directory.
-    #[serde(default)]
-    pub sprite_sheet: Option<String>,
-    #[serde(default)]
-    pub frame_width: Option<u32>,
-    #[serde(default)]
-    pub frame_height: Option<u32>,
-}
-
-fn default_looping() -> bool {
-    true
 }

@@ -7,7 +7,7 @@ use libadwaita as adw;
 use libadwaita::prelude::*;
 use whiskers_core::{Language, PetSettings, TextKey, tr};
 
-const APP_ICON_ID: &str = "eu.wzium.Whiskers";
+use crate::gtk_util::APP_ID as APP_ICON_ID;
 const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 const APP_AUTHOR: &str = "workonfire";
 const APP_DEVELOPER: &str = "workonfire <kolucki62@gmail.com>";

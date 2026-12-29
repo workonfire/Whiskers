@@ -5,12 +5,13 @@ use crate::gfx::{ellipse_path, fill_path, rounded_rect_path, stroke_path};
 
 use super::QuickMenuBubble;
 use super::icons::{
-    TileIcon, TileTone, draw_declarative_action_icon, draw_declarative_need_icon, draw_eye_icon,
-    draw_mini_fish_icon, draw_pause_icon, draw_play_icon, draw_power_icon, draw_reset_icon,
-    draw_sliders_icon, draw_tile_icon, draw_timer_icon,
+    ActionIconTarget, TileIcon, TileTone, draw_declarative_action_icon, draw_declarative_need_icon,
+    draw_eye_icon, draw_mini_fish_icon, draw_pause_icon, draw_play_icon, draw_power_icon,
+    draw_reset_icon, draw_sliders_icon, draw_tile_icon, draw_timer_icon,
 };
+use super::text::LabelStyle;
 use super::model::{
-    GROUP_GAP, HitZone, QuickMenuAction, QuickMenuActionGroup, QuickMenuModel, Rect, STRIP_GROUP_H,
+    HitZone, QuickMenuAction, QuickMenuActionGroup, QuickMenuModel, Rect, STRIP_GROUP_H,
     TILE_HEADER_H, TILE_ROW_GAP, TILE_ROW_H,
 };
 
@@ -51,12 +52,13 @@ impl QuickMenuBubble {
                 let label = format!("{}", pct.round() as u32);
                 self.draw_text_left_fitted(
                     &label,
-                    mx + 15.0,
-                    y + 12.0,
-                    12.0,
-                    item_w - 15.0,
-                    Color::from_rgba8(226, 226, 232, 235),
-                    false,
+                    (mx + 15.0, y + 12.0),
+                    LabelStyle {
+                        size_logical: 12.0,
+                        max_w: item_w - 15.0,
+                        color: Color::from_rgba8(226, 226, 232, 235),
+                        semi_bold: false,
+                    },
                 );
 
                 let bar_y = y + 19.5;
@@ -107,12 +109,13 @@ impl QuickMenuBubble {
         let coin_txt = format!("{}", model.fish_coins);
         self.draw_text_centered_fitted(
             &coin_txt,
-            pill_x + 41.0,
-            pill_y + 17.5,
-            12.5,
-            coins_w - 24.0,
-            Color::from_rgba8(224, 238, 255, 255),
-            true,
+            (pill_x + 41.0, pill_y + 17.5),
+            LabelStyle {
+                size_logical: 12.5,
+                max_w: coins_w - 24.0,
+                color: Color::from_rgba8(224, 238, 255, 255),
+                semi_bold: true,
+            },
         );
     }
 
@@ -200,10 +203,12 @@ impl QuickMenuBubble {
                     &mut self.pixmap,
                     &self.icons,
                     item.icon.as_deref(),
-                    rect.cx(),
-                    rect.cy(),
-                    18.0,
-                    false,
+                    ActionIconTarget {
+                        cx: rect.cx(),
+                        cy: rect.cy(),
+                        size_px: 18.0,
+                        active: false,
+                    },
                     xf,
                 );
                 if let Some(p) = rounded_rect_path(rect.x, rect.y, rect.w, rect.h, 10.0) {
@@ -221,12 +226,13 @@ impl QuickMenuBubble {
                 };
                 self.draw_text_centered_fitted(
                     &badge,
-                    rect.cx(),
-                    rect.cy() + 4.5,
-                    if item.cooldown_secs > 0 { 12.5 } else { 11.0 },
-                    rect.w - 6.0,
-                    Color::from_rgba8(220, 226, 238, 245),
-                    true,
+                    (rect.cx(), rect.cy() + 4.5),
+                    LabelStyle {
+                        size_logical: if item.cooldown_secs > 0 { 12.5 } else { 11.0 },
+                        max_w: rect.w - 6.0,
+                        color: Color::from_rgba8(220, 226, 238, 245),
+                        semi_bold: true,
+                    },
                 );
                 continue;
             }
@@ -256,10 +262,12 @@ impl QuickMenuBubble {
                 &mut self.pixmap,
                 &self.icons,
                 item.icon.as_deref(),
-                rect.cx(),
-                rect.cy(),
-                18.0,
-                item.active,
+                ActionIconTarget {
+                    cx: rect.cx(),
+                    cy: rect.cy(),
+                    size_px: 18.0,
+                    active: item.active,
+                },
                 xf,
             );
         }
@@ -317,10 +325,12 @@ impl QuickMenuBubble {
                         &mut self.pixmap,
                         &self.icons,
                         item.icon.as_deref(),
-                        rect.cx(),
-                        rect.y + 21.5,
-                        18.0,
-                        false,
+                        ActionIconTarget {
+                            cx: rect.cx(),
+                            cy: rect.y + 21.5,
+                            size_px: 18.0,
+                            active: false,
+                        },
                         xf,
                     );
                     if let Some(p) = rounded_rect_path(rect.x, rect.y, rect.w, rect.h, 12.0) {
@@ -338,12 +348,13 @@ impl QuickMenuBubble {
                     };
                     self.draw_text_centered_fitted(
                         &status_label,
-                        rect.cx(),
-                        rect.y + 47.5,
-                        12.0,
-                        rect.w - 8.0,
-                        Color::from_rgba8(174, 182, 198, 240),
-                        true,
+                        (rect.cx(), rect.y + 47.5),
+                        LabelStyle {
+                            size_logical: 12.0,
+                            max_w: rect.w - 8.0,
+                            color: Color::from_rgba8(174, 182, 198, 240),
+                            semi_bold: true,
+                        },
                     );
                     continue;
                 }
@@ -380,24 +391,26 @@ impl QuickMenuBubble {
                     &mut self.pixmap,
                     &self.icons,
                     item.icon.as_deref(),
-                    rect.cx(),
-                    rect.y + 21.5,
-                    18.0,
-                    item.active,
+                    ActionIconTarget {
+                        cx: rect.cx(),
+                        cy: rect.y + 21.5,
+                        size_px: 18.0,
+                        active: item.active,
+                    },
                     xf,
                 );
                 self.draw_text_centered_fitted(
                     &item.label,
-                    rect.cx(),
-                    rect.y + 47.5,
-                    12.0,
-                    rect.w - 8.0,
-                    text_col,
-                    false,
+                    (rect.cx(), rect.y + 47.5),
+                    LabelStyle {
+                        size_logical: 12.0,
+                        max_w: rect.w - 8.0,
+                        color: text_col,
+                        semi_bold: false,
+                    },
                 );
             }
         }
-        let _ = GROUP_GAP;
     }
 
     pub(super) fn draw_toys_row(
@@ -422,7 +435,7 @@ impl QuickMenuBubble {
                 },
             ),
             (
-                QuickMenuAction::SpawnBall,
+                QuickMenuAction::ToggleBall,
                 TileIcon::Yarn,
                 tr(lang, TextKey::QuickTileYarn),
                 if model.ball_active {
@@ -480,12 +493,13 @@ impl QuickMenuBubble {
             );
             self.draw_text_centered_fitted(
                 label,
-                rect.cx(),
-                rect.y + 47.5,
-                12.0,
-                rect.w - 8.0,
-                text_col,
-                false,
+                (rect.cx(), rect.y + 47.5),
+                LabelStyle {
+                    size_logical: 12.0,
+                    max_w: rect.w - 8.0,
+                    color: text_col,
+                    semi_bold: false,
+                },
             );
         }
     }
@@ -535,12 +549,13 @@ impl QuickMenuBubble {
                 );
                 self.draw_text_left_fitted(
                     tr(lang, TextKey::QuickFocusIdle),
-                    rect.x + 34.0,
-                    rect.y + 22.8,
-                    13.0,
-                    rect.w - 60.0,
-                    Color::from_rgba8(236, 236, 242, 255),
-                    false,
+                    (rect.x + 34.0, rect.y + 22.8),
+                    LabelStyle {
+                        size_logical: 13.0,
+                        max_w: rect.w - 60.0,
+                        color: Color::from_rgba8(236, 236, 242, 255),
+                        semi_bold: false,
+                    },
                 );
                 draw_play_icon(
                     &mut self.pixmap,
@@ -587,12 +602,13 @@ impl QuickMenuBubble {
                 let combined = format!("{phase_label} · {time_txt}");
                 self.draw_text_left_fitted(
                     &combined,
-                    rect.x + 25.0,
-                    rect.y + 22.8,
-                    13.0,
-                    rect.w - 92.0,
-                    Color::from_rgba8(242, 244, 250, 255),
-                    true,
+                    (rect.x + 25.0, rect.y + 22.8),
+                    LabelStyle {
+                        size_logical: 13.0,
+                        max_w: rect.w - 92.0,
+                        color: Color::from_rgba8(242, 244, 250, 255),
+                        semi_bold: true,
+                    },
                 );
 
                 let btn_w = 26.0;
@@ -735,22 +751,24 @@ impl QuickMenuBubble {
             );
             self.draw_text_centered_fitted(
                 footer_label,
-                panel_rect.cx() + 8.0,
-                panel_rect.y + 23.0,
-                13.2,
-                panel_rect.w - 36.0,
-                Color::WHITE,
-                true,
+                (panel_rect.cx() + 8.0, panel_rect.y + 23.0),
+                LabelStyle {
+                    size_logical: 13.2,
+                    max_w: panel_rect.w - 36.0,
+                    color: Color::WHITE,
+                    semi_bold: true,
+                },
             );
         } else {
             self.draw_text_centered_fitted(
                 footer_label,
-                panel_rect.cx(),
-                panel_rect.y + 22.8,
-                12.5,
-                panel_rect.w - 14.0,
-                Color::from_rgba8(245, 247, 255, 245),
-                false,
+                (panel_rect.cx(), panel_rect.y + 22.8),
+                LabelStyle {
+                    size_logical: 12.5,
+                    max_w: panel_rect.w - 14.0,
+                    color: Color::from_rgba8(245, 247, 255, 245),
+                    semi_bold: false,
+                },
             );
         }
 

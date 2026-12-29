@@ -131,10 +131,6 @@ msgstr "集中"
 msgid "Settings"
 msgstr "設定"
 
-#. StatusConnected
-msgid "Connected to whiskers-pet daemon"
-msgstr "whiskers-pet デーモンに接続済み"
-
 #. StatusDisconnected
 msgid "whiskers-pet daemon is not running"
 msgstr "whiskers-pet デーモンが起動していません"
@@ -154,30 +150,6 @@ msgstr "更新"
 #. ActionShutdownPet
 msgid "Quit whiskers-pet"
 msgstr "whiskers-pet を終了"
-
-#. ActionFeed
-msgid "Feed"
-msgstr "ごはんをあげる"
-
-#. ActionPet
-msgid "Pet"
-msgstr "なでる"
-
-#. ActionSleep
-msgid "Sleep"
-msgstr "寝かせる"
-
-#. ActionWake
-msgid "Wake up"
-msgstr "起こす"
-
-#. ActionBrush, QuickTileBrush
-msgid "Brush"
-msgstr "ブラッシング"
-
-#. ActionBath, QuickTileBath
-msgid "Bath"
-msgstr "お風呂"
 
 #. ActionHide
 msgid "Hide pet"
@@ -267,38 +239,6 @@ msgstr "休憩時間！背伸びをして水を飲みましょう！"
 msgid "Session paused"
 msgstr "セッション一時停止中"
 
-#. StatHunger
-msgid "Hunger"
-msgstr "満腹度"
-
-#. StatEnergy
-msgid "Energy / Sleep"
-msgstr "元気 / 睡眠"
-
-#. StatMood
-msgid "Mood / Attention"
-msgstr "ごきげん / 愛情"
-
-#. StatHygiene
-msgid "Cleanliness / Grooming"
-msgstr "清潔さ / グルーミング"
-
-#. StatEnergyShort
-msgid "Energy"
-msgstr "元気"
-
-#. StatMoodShort
-msgid "Mood"
-msgstr "ごきげん"
-
-#. StatHygieneShort
-msgid "Hygiene"
-msgstr "清潔"
-
-#. SectionFeeding
-msgid "Feeding"
-msgstr "ごはん"
-
 #. WellbeingGreat
 msgid "Feeling great"
 msgstr "絶好調"
@@ -315,73 +255,9 @@ msgstr "まずまず"
 msgid "Needs care"
 msgstr "お世話が必要"
 
-#. NeedStatusFull
-msgid "Full"
-msgstr "おなかいっぱい"
-
-#. NeedStatusPeckish
-msgid "Peckish"
-msgstr "少しおなかが空いた"
-
-#. NeedStatusHungry
-msgid "Hungry!"
-msgstr "おなかペコペコ！"
-
-#. NeedStatusRested
-msgid "Rested"
-msgstr "元気いっぱい"
-
-#. NeedStatusTired
-msgid "Tired"
-msgstr "お疲れ気味"
-
-#. NeedStatusSleepy
-msgid "Sleepy!"
-msgstr "ねむい！"
-
 #. NeedStatusRecharging
 msgid "Recharging…"
 msgstr "充電中…"
-
-#. NeedStatusHappy
-msgid "Happy"
-msgstr "ごきげん"
-
-#. NeedStatusBored
-msgid "Bored"
-msgstr "退屈"
-
-#. NeedStatusSulking
-msgid "Sad!"
-msgstr "しょんぼり！"
-
-#. NeedStatusClean
-msgid "Sparkling clean"
-msgstr "ぴかぴか"
-
-#. NeedStatusMessy
-msgid "Needs brushing"
-msgstr "ブラッシングが必要"
-
-#. NeedStatusDirty
-msgid "Needs a bath!"
-msgstr "お風呂に入りたい！"
-
-#. ShortHunger
-msgid "hunger"
-msgstr "満腹度"
-
-#. ShortEnergy
-msgid "energy"
-msgstr "元気"
-
-#. ShortMood
-msgid "mood"
-msgstr "ごきげん"
-
-#. ShortHygiene
-msgid "hygiene"
-msgstr "清潔"
 
 #. ToyStatusActive
 msgid "Active"
@@ -399,37 +275,9 @@ msgstr "デスクトップ上"
 msgid "Main Menu"
 msgstr "メインメニュー"
 
-#. CareActionSubPet
-msgid "+mood"
-msgstr "+ごきげん"
-
-#. CareActionSubSleep
-msgid "+energy"
-msgstr "+元気"
-
-#. CareActionSubSleeping
-msgid "Sleeping"
-msgstr "おやすみ中"
-
-#. CareActionSubBrush
-msgid "+hygiene · +mood"
-msgstr "+清潔 · +ごきげん"
-
-#. CareActionSubBath
-msgid "++hygiene"
-msgstr "++清潔"
-
-#. SectionStatus
-msgid "Current Status"
-msgstr "現在のステータス"
-
 #. SectionNeeds
 msgid "Needs"
 msgstr "パラメーター"
-
-#. SectionQuickActions
-msgid "Care & Feeding"
-msgstr "お世話とごはん"
 
 #. SectionAppearance
 msgid "Appearance & Language"
@@ -446,18 +294,6 @@ msgstr "システム"
 #. SectionGnomeHelper
 msgid "GNOME Wayland Extension"
 msgstr "GNOME Wayland 拡張機能"
-
-#. LabelBackend
-msgid "Display backend"
-msgstr "表示バックエンド"
-
-#. LabelState
-msgid "Pet state"
-msgstr "ペットの状態"
-
-#. LabelPosition
-msgid "Screen position"
-msgstr "画面上の位置"
 
 #. LabelLanguage
 msgid "Interface language"
@@ -640,10 +476,6 @@ msgstr "休憩タイム！ストレッチ！"
 msgid "Playful! :3"
 msgstr "ごきげん！ :3"
 
-#. GnomeExtensionHint
-msgid "Detected GNOME Wayland without active whiskers-helper@wzium.eu extension. Run ./gnome-extension/install.sh and enable the extension for native positioning and always-on-top."
-msgstr "whiskers-helper@wzium.eu 拡張機能が無効な GNOME Wayland を検出しました。ネイティブ配置と最前面表示のために ./gnome-extension/install.sh を実行して有効化してください。"
-
 #. ActionAbout
 msgid "About Whiskers"
 msgstr "Whiskers について"
@@ -663,20 +495,6 @@ msgstr "作者の他のアプリ"
 #. OtherAppStacksDescription
 msgid "Color-and-number-matching card game"
 msgstr "色と数字を合わせるカードゲーム"
-
-#. QuickTilePet
-msgctxt "quick_tile"
-msgid "Pet"
-msgstr "なでる"
-
-#. QuickTileSleep
-msgctxt "quick_tile"
-msgid "Sleep"
-msgstr "おやすみ"
-
-#. QuickTileWake
-msgid "Wake"
-msgstr "起こす"
 
 #. QuickTileLaser
 msgid "Laser"

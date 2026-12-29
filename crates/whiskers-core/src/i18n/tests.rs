@@ -17,16 +17,6 @@ fn loads_po_catalogs_and_translates_context_sensitive_keys() {
     assert_eq!(pl().gettext_language(), "pl_PL:pl:C");
 
     // Same English msgid with different msgctxt translates distinctly in Polish.
-    assert_eq!(tr(Language::EN, TextKey::ActionPet), "Pet");
-    assert_eq!(tr(Language::EN, TextKey::QuickTilePet), "Pet");
-    assert_eq!(tr(pl(), TextKey::ActionPet), "Pogłaszcz");
-    assert_eq!(tr(pl(), TextKey::QuickTilePet), "Głaszcz");
-
-    assert_eq!(tr(Language::EN, TextKey::ActionSleep), "Sleep");
-    assert_eq!(tr(Language::EN, TextKey::QuickTileSleep), "Sleep");
-    assert_eq!(tr(pl(), TextKey::ActionSleep), "Połóż spać");
-    assert_eq!(tr(pl(), TextKey::QuickTileSleep), "Śpij");
-
     assert_eq!(tr(Language::EN, TextKey::SectionSystem), "System");
     assert_eq!(tr(Language::EN, TextKey::LanguageSystemAuto), "System");
     assert_eq!(tr(pl(), TextKey::SectionSystem), "System");
@@ -210,8 +200,6 @@ fn loads_all_bundled_languages_with_complete_catalogs_and_locale_aliases() {
         assert!(!tr(lang, TextKey::TabCare).is_empty());
         assert!(!tr(lang, TextKey::TabSettings).is_empty());
         assert!(!tr(lang, TextKey::LanguageSystemAuto).is_empty());
-        assert!(!tr(lang, TextKey::QuickTilePet).is_empty());
-        assert!(!tr(lang, TextKey::QuickTileSleep).is_empty());
         assert!(!tr(lang, TextKey::UpdateErrorLaunchFailed).is_empty());
     }
 

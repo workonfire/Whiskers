@@ -3,6 +3,9 @@ use std::io::{BufReader, Cursor, Read};
 use std::path::Path;
 
 use crate::AssetError;
+use crate::image_decode::{
+    decode_png_premultiplied, is_svg_path, parse_svg_tree, render_svg_to_pixmap,
+};
 
 /// Decoded premultiplied RGBA8 sprite-sheet ready for blitting into `tiny-skia::Pixmap`.
 #[derive(Debug, Clone)]
@@ -23,12 +26,7 @@ impl SpriteSheet {
         frame_height: u32,
         expected_frames: u32,
     ) -> Result<Self, AssetError> {
-        let is_svg = path
-            .extension()
-            .and_then(|e| e.to_str())
-            .map(|e| e.eq_ignore_ascii_case("svg"))
-            .unwrap_or(false);
-        if is_svg {
+        if is_svg_path(path) {
             Self::load_svg(path, frame_width, frame_height, expected_frames)
         } else {
             Self::load_png(path, frame_width, frame_height, expected_frames)
@@ -51,9 +49,7 @@ impl SpriteSheet {
         frame_height: u32,
         expected_frames: u32,
     ) -> Result<Self, AssetError> {
-        let opt = resvg::usvg::Options::default();
-        let tree = resvg::usvg::Tree::from_data(bytes, &opt)
-            .map_err(|e| AssetError::Svg(e.to_string()))?;
+        let tree = parse_svg_tree(bytes)?;
 
         let svg_size = tree.size().to_int_size();
         let target_fw = frame_width.max(1);
@@ -80,9 +76,7 @@ impl SpriteSheet {
                 )
             };
 
-        let mut pixmap = resvg::tiny_skia::Pixmap::new(out_w, out_h)
-            .ok_or_else(|| AssetError::Svg(format!("invalid SVG pixmap size {out_w}x{out_h}")))?;
-        resvg::render(&tree, xf, &mut pixmap.as_mut());
+        let pixmap = render_svg_to_pixmap(&tree, out_w, out_h, xf)?;
 
         let cols = (out_w / target_fw).max(1);
         let frame_count = frames.min(cols);
@@ -132,61 +126,16 @@ impl SpriteSheet {
         frame_height: u32,
         expected_frames: u32,
     ) -> Result<Self, AssetError> {
-        let mut decoder = png::Decoder::new(reader_src);
-        decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
-        let mut reader = decoder
-            .read_info()
-            .map_err(|e| AssetError::Png(e.to_string()))?;
-        let mut buf = vec![0u8; reader.output_buffer_size()];
-        let info = reader
-            .next_frame(&mut buf)
-            .map_err(|e| AssetError::Png(e.to_string()))?;
-        let raw = &buf[..info.buffer_size()];
+        let (width, height, rgba) = decode_png_premultiplied(reader_src)?;
 
-        let pixel_count = (info.width * info.height) as usize;
-        let mut rgba = Vec::with_capacity(pixel_count * 4);
-        match info.color_type {
-            png::ColorType::Rgba => {
-                for px in raw.chunks_exact(4) {
-                    let a = px[3] as u16;
-                    rgba.push(((px[0] as u16 * a + 127) / 255) as u8);
-                    rgba.push(((px[1] as u16 * a + 127) / 255) as u8);
-                    rgba.push(((px[2] as u16 * a + 127) / 255) as u8);
-                    rgba.push(px[3]);
-                }
-            }
-            png::ColorType::Rgb => {
-                for px in raw.chunks_exact(3) {
-                    rgba.extend_from_slice(&[px[0], px[1], px[2], 255]);
-                }
-            }
-            png::ColorType::GrayscaleAlpha => {
-                for px in raw.chunks_exact(2) {
-                    let a = px[1] as u16;
-                    let g = ((px[0] as u16 * a + 127) / 255) as u8;
-                    rgba.extend_from_slice(&[g, g, g, px[1]]);
-                }
-            }
-            png::ColorType::Grayscale => {
-                for &g in raw {
-                    rgba.extend_from_slice(&[g, g, g, 255]);
-                }
-            }
-            other => {
-                return Err(AssetError::Png(format!(
-                    "unsupported decoded PNG color type: {other:?}"
-                )));
-            }
-        }
-
-        let fw = frame_width.max(1).min(info.width.max(1));
-        let fh = frame_height.max(1).min(info.height.max(1));
-        let cols = (info.width / fw).max(1);
+        let fw = frame_width.max(1).min(width.max(1));
+        let fh = frame_height.max(1).min(height.max(1));
+        let cols = (width / fw).max(1);
         let frame_count = expected_frames.max(1).min(cols);
 
         Ok(Self {
-            width: info.width,
-            height: info.height,
+            width,
+            height,
             frame_width: fw,
             frame_height: fh,
             frame_count,

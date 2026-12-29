@@ -143,13 +143,7 @@ pub(super) fn query_x11_monitors(
         monitors[best_idx].is_primary = true;
     }
 
-    monitors.sort_by(|a, b| {
-        b.is_primary
-            .cmp(&a.is_primary)
-            .then_with(|| a.bounds.x.cmp(&b.bounds.x))
-            .then_with(|| a.bounds.y.cmp(&b.bounds.y))
-            .then_with(|| a.id.cmp(&b.id))
-    });
+    crate::sort_monitors(&mut monitors);
 
     monitors
 }

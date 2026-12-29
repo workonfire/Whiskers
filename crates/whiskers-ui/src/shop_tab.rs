@@ -1,10 +1,11 @@
 mod cards;
+mod selectors;
 
 use std::cell::{Cell, RefCell};
+use std::ops::Deref;
 use std::rc::Rc;
 use std::sync::Once;
-use std::sync::mpsc::{self, TryRecvError};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use gtk4::glib;
 use gtk4::prelude::*;
@@ -17,16 +18,17 @@ use whiskers_core::{
 };
 use whiskers_ipc::IpcRequest;
 
-use crate::care_tab::format_character_subtitle;
-use crate::preview_loader::{PreviewAssetLoader, install_css_provider, rgba_to_texture};
-use cards::{
-    CharacterCategoryGroup, ShopCard, ThumbRenderKey, build_category_model, build_character_model,
-    build_skin_model, character_dropdown_labels, characters_in_category,
-    collect_character_categories, make_flow_box,
+use crate::gtk_util::{
+    format_character_subtitle, install_css_provider, rgba_to_texture, spawn_for_ui,
+};
+use crate::preview_loader::{PreviewAnimTimer, PreviewAssetLoader, PreviewRenderKey};
+use cards::{ShopCard, ThumbRenderKey, make_flow_box};
+use selectors::{
+    CharacterCategoryGroup, build_category_model, build_character_model, build_skin_model,
+    character_dropdown_labels, characters_in_category, collect_character_categories,
 };
 
 const MAIN_PREVIEW_SIZE: u32 = 160;
-const PREVIEW_ANIM_INTERVAL_MS: u64 = 40;
 const WARDROBE_CSS: &str = include_str!("styles/wardrobe.css");
 
 static CSS_INIT: Once = Once::new();
@@ -36,16 +38,29 @@ fn install_wardrobe_css() {
 }
 
 #[derive(Clone, PartialEq, Eq)]
-struct PreviewRenderKey {
+struct SelectorSyncKey {
+    lang: Language,
     character_id: String,
     skin_id: String,
-    outfit: String,
-    accessory: String,
-    color: String,
+    custom_name: Option<String>,
+    connected: bool,
+    chars_gen: u64,
 }
 
 #[derive(Clone)]
 pub struct ShopTab {
+    inner: Rc<ShopTabInner>,
+}
+
+impl Deref for ShopTab {
+    type Target = ShopTabInner;
+
+    fn deref(&self) -> &Self::Target {
+        &self.inner
+    }
+}
+
+pub struct ShopTabInner {
     pub root: gtk4::Box,
     // Sticky top preview header
     preview_picture: gtk4::Picture,
@@ -64,38 +79,295 @@ pub struct ShopTab {
     name_reset_btn: gtk4::Button,
     wardrobe_hint_row: adw::ActionRow,
     wardrobe_hint_group: adw::PreferencesGroup,
-    characters: Rc<RefCell<Vec<CharacterSummary>>>,
-    categories: Rc<RefCell<Vec<CharacterCategoryGroup>>>,
-    active_category_chars: Rc<RefCell<Vec<CharacterSummary>>>,
-    active_skins: Rc<RefCell<Vec<SkinSummary>>>,
-    last_category_labels: Rc<RefCell<Vec<String>>>,
-    last_char_labels: Rc<RefCell<Vec<String>>>,
-    last_synced_name: Rc<RefCell<(String, Option<String>)>>,
-    last_lang: Rc<Cell<Language>>,
-    syncing: Rc<Cell<bool>>,
+    characters: RefCell<Vec<CharacterSummary>>,
+    chars_gen: Cell<u64>,
+    last_selector_sync: RefCell<Option<SelectorSyncKey>>,
+    resolved_char_skin: RefCell<(String, String)>,
+    cached_fallback_catalog: RefCell<Vec<ShopItemInfo>>,
+    categories: RefCell<Vec<CharacterCategoryGroup>>,
+    active_category_chars: RefCell<Vec<CharacterSummary>>,
+    active_skins: RefCell<Vec<SkinSummary>>,
+    last_category_labels: RefCell<Vec<String>>,
+    last_char_labels: RefCell<Vec<String>>,
+    last_synced_name: RefCell<(String, Option<String>)>,
+    last_lang: Cell<Language>,
+    syncing: Cell<bool>,
     outfits_group: adw::PreferencesGroup,
     outfits_flow: gtk4::FlowBox,
     accessories_group: adw::PreferencesGroup,
     accessories_flow: gtk4::FlowBox,
     colors_group: adw::PreferencesGroup,
     colors_flow: gtk4::FlowBox,
-    rendered_catalog: Rc<RefCell<Vec<ShopItemInfo>>>,
-    cards: Rc<RefCell<Vec<ShopCard>>>,
+    rendered_catalog: RefCell<Vec<ShopItemInfo>>,
+    cards: RefCell<Vec<ShopCard>>,
     // Preview asset cache, async loading & hover try-on state
     preview_loader: PreviewAssetLoader,
-    pending_selection: Rc<Cell<u32>>,
-    active_loadout: Rc<RefCell<CharacterLoadout>>,
-    last_economy: Rc<RefCell<Option<EconomyState>>>,
-    last_connected: Rc<Cell<bool>>,
-    hovered_item: Rc<RefCell<Option<ShopItemInfo>>>,
-    hover_leave_timer: Rc<RefCell<Option<glib::SourceId>>>,
+    pending_selection: Cell<u32>,
+    active_loadout: RefCell<CharacterLoadout>,
+    last_economy: RefCell<Option<EconomyState>>,
+    last_connected: Cell<bool>,
+    hovered_item: RefCell<Option<ShopItemInfo>>,
+    hover_leave_timer: RefCell<Option<glib::SourceId>>,
     anim_start: Instant,
-    anim_timer: Rc<RefCell<Option<glib::SourceId>>>,
-    last_preview_key: Rc<RefCell<Option<PreviewRenderKey>>>,
-    last_thumb_key: Rc<RefCell<Option<ThumbRenderKey>>>,
+    anim_timer: PreviewAnimTimer,
+    last_preview_key: RefCell<Option<PreviewRenderKey>>,
+    last_thumb_key: RefCell<Option<ThumbRenderKey>>,
     settings_state: Rc<RefCell<PetSettings>>,
     toast_overlay: adw::ToastOverlay,
     on_changed: Rc<dyn Fn()>,
+}
+
+struct PreviewHeaderWidgets {
+    clamp: adw::Clamp,
+    picture: gtk4::Picture,
+    char_label: gtk4::Label,
+    skin_label: gtk4::Label,
+    status_stack: gtk4::Stack,
+    status_pill: gtk4::Label,
+    hint_label: gtk4::Label,
+    coins_badge: gtk4::Label,
+}
+
+struct CharacterSelectorWidgets {
+    group: adw::PreferencesGroup,
+    category_row: adw::ComboRow,
+    character_row: adw::ComboRow,
+    skin_row: adw::ComboRow,
+    name_row: adw::EntryRow,
+    name_reset_btn: gtk4::Button,
+}
+
+struct CatalogSectionWidgets {
+    wardrobe_hint_group: adw::PreferencesGroup,
+    wardrobe_hint_row: adw::ActionRow,
+    outfits_group: adw::PreferencesGroup,
+    outfits_flow: gtk4::FlowBox,
+    accessories_group: adw::PreferencesGroup,
+    accessories_flow: gtk4::FlowBox,
+    colors_group: adw::PreferencesGroup,
+    colors_flow: gtk4::FlowBox,
+}
+
+fn build_preview_header(
+    lang: Language,
+    char_name: &str,
+    subtitle: &str,
+) -> PreviewHeaderWidgets {
+    let picture = gtk4::Picture::builder()
+        .can_shrink(false)
+        .halign(gtk4::Align::Center)
+        .valign(gtk4::Align::Center)
+        .build();
+    picture.set_size_request(MAIN_PREVIEW_SIZE as i32, MAIN_PREVIEW_SIZE as i32);
+
+    let preview_stage = gtk4::Box::builder()
+        .orientation(gtk4::Orientation::Vertical)
+        .halign(gtk4::Align::Center)
+        .valign(gtk4::Align::Center)
+        .build();
+    preview_stage.add_css_class("wardrobe-preview-stage");
+    preview_stage.append(&picture);
+
+    let char_label = gtk4::Label::builder()
+        .label(char_name)
+        .xalign(0.0)
+        .wrap(true)
+        .build();
+    char_label.add_css_class("title-2");
+
+    let skin_label = gtk4::Label::builder()
+        .label(subtitle)
+        .xalign(0.0)
+        .wrap(true)
+        .build();
+    skin_label.add_css_class("dim-label");
+
+    let status_pill = gtk4::Label::builder()
+        .halign(gtk4::Align::Start)
+        .valign(gtk4::Align::Center)
+        .ellipsize(gtk4::pango::EllipsizeMode::End)
+        .build();
+    status_pill.add_css_class("wardrobe-preview-pill");
+
+    let hint_label = gtk4::Label::builder()
+        .label(tr(lang, TextKey::PreviewHoverHint))
+        .xalign(0.0)
+        .valign(gtk4::Align::Center)
+        .wrap(true)
+        .build();
+    hint_label.add_css_class("dim-label");
+    hint_label.add_css_class("caption");
+
+    let status_stack = gtk4::Stack::builder()
+        .vhomogeneous(true)
+        .hhomogeneous(false)
+        .transition_type(gtk4::StackTransitionType::Crossfade)
+        .transition_duration(120)
+        .halign(gtk4::Align::Fill)
+        .build();
+    status_stack.add_named(&hint_label, Some("hint"));
+    status_stack.add_named(&status_pill, Some("preview"));
+    status_stack.set_visible_child_name("hint");
+
+    let coins_badge = gtk4::Label::builder()
+        .label("🐟 50")
+        .halign(gtk4::Align::Start)
+        .tooltip_text(tr(lang, TextKey::LabelFishCoins))
+        .build();
+    coins_badge.add_css_class("wardrobe-coins-pill");
+
+    let preview_meta = gtk4::Box::builder()
+        .orientation(gtk4::Orientation::Vertical)
+        .spacing(6)
+        .valign(gtk4::Align::Center)
+        .hexpand(true)
+        .build();
+    preview_meta.append(&char_label);
+    preview_meta.append(&skin_label);
+    preview_meta.append(&coins_badge);
+    preview_meta.append(&status_stack);
+
+    let preview_card = gtk4::Box::builder()
+        .orientation(gtk4::Orientation::Horizontal)
+        .spacing(16)
+        .margin_top(12)
+        .margin_bottom(10)
+        .margin_start(16)
+        .margin_end(16)
+        .build();
+    preview_card.add_css_class("card");
+    preview_card.add_css_class("wardrobe-preview-bar");
+    preview_card.append(&preview_stage);
+    preview_card.append(&preview_meta);
+
+    let clamp = adw::Clamp::builder()
+        .maximum_size(640)
+        .child(&preview_card)
+        .build();
+
+    PreviewHeaderWidgets {
+        clamp,
+        picture,
+        char_label,
+        skin_label,
+        status_stack,
+        status_pill,
+        hint_label,
+        coins_badge,
+    }
+}
+
+struct InitialSelectorState<'a> {
+    categories: &'a [CharacterCategoryGroup],
+    cat_idx: usize,
+    char_labels: &'a [String],
+    char_idx: usize,
+    skins: &'a [SkinSummary],
+    skin_idx: usize,
+    custom_name: Option<&'a str>,
+}
+
+fn build_character_selector_group(
+    lang: Language,
+    init: &InitialSelectorState<'_>,
+) -> CharacterSelectorWidgets {
+    let group = adw::PreferencesGroup::builder()
+        .title(glib::markup_escape_text(tr(lang, TextKey::SectionCharacter)))
+        .build();
+
+    let category_model = build_category_model(init.categories);
+    let category_row = adw::ComboRow::builder()
+        .title(tr(lang, TextKey::LabelCategory))
+        .model(&category_model)
+        .selected(init.cat_idx as u32)
+        .build();
+    category_row.set_sensitive(init.categories.len() > 1);
+
+    let char_model = build_character_model(init.char_labels);
+    let character_row = adw::ComboRow::builder()
+        .title(tr(lang, TextKey::LabelCharacter))
+        .model(&char_model)
+        .selected(init.char_idx as u32)
+        .build();
+
+    let skin_model = build_skin_model(init.skins, lang);
+    let skin_row = adw::ComboRow::builder()
+        .title(tr(lang, TextKey::LabelSkin))
+        .model(&skin_model)
+        .selected(init.skin_idx as u32)
+        .build();
+    skin_row.set_sensitive(init.skins.len() > 1);
+
+    let name_row = adw::EntryRow::builder()
+        .title(tr(lang, TextKey::LabelCharacterName))
+        .show_apply_button(true)
+        .build();
+    name_row.set_text(init.custom_name.unwrap_or(""));
+
+    let name_reset_btn = gtk4::Button::builder()
+        .icon_name("edit-undo-symbolic")
+        .tooltip_text(tr(lang, TextKey::ActionResetName))
+        .valign(gtk4::Align::Center)
+        .visible(init.custom_name.is_some())
+        .build();
+    name_reset_btn.add_css_class("flat");
+    name_row.add_suffix(&name_reset_btn);
+
+    group.add(&category_row);
+    group.add(&character_row);
+    group.add(&skin_row);
+    group.add(&name_row);
+
+    CharacterSelectorWidgets {
+        group,
+        category_row,
+        character_row,
+        skin_row,
+        name_row,
+        name_reset_btn,
+    }
+}
+
+fn build_catalog_sections(lang: Language) -> CatalogSectionWidgets {
+    let wardrobe_hint_group = adw::PreferencesGroup::new();
+    let wardrobe_hint_row = adw::ActionRow::builder()
+        .title(tr(lang, TextKey::WardrobeUnsupportedHint))
+        .build();
+    wardrobe_hint_row.add_prefix(&gtk4::Image::from_icon_name("dialog-information-symbolic"));
+    wardrobe_hint_group.add(&wardrobe_hint_row);
+    wardrobe_hint_group.set_visible(false);
+
+    let outfits_group = adw::PreferencesGroup::builder()
+        .title(glib::markup_escape_text(tr(lang, TextKey::SectionShopOutfits)))
+        .build();
+    let outfits_flow = make_flow_box();
+    outfits_group.add(&outfits_flow);
+
+    let accessories_group = adw::PreferencesGroup::builder()
+        .title(glib::markup_escape_text(tr(
+            lang,
+            TextKey::SectionShopAccessories,
+        )))
+        .build();
+    let accessories_flow = make_flow_box();
+    accessories_group.add(&accessories_flow);
+
+    let colors_group = adw::PreferencesGroup::builder()
+        .title(glib::markup_escape_text(tr(lang, TextKey::SectionShopColors)))
+        .build();
+    let colors_flow = make_flow_box();
+    colors_group.add(&colors_flow);
+
+    CatalogSectionWidgets {
+        wardrobe_hint_group,
+        wardrobe_hint_row,
+        outfits_group,
+        outfits_flow,
+        accessories_group,
+        accessories_flow,
+        colors_group,
+        colors_flow,
+    }
 }
 
 impl ShopTab {
@@ -103,6 +375,7 @@ impl ShopTab {
         initial_lang: Language,
         settings_state: Rc<RefCell<PetSettings>>,
         toast_overlay: adw::ToastOverlay,
+        preview_loader: PreviewAssetLoader,
         on_changed: Rc<dyn Fn()>,
     ) -> Self {
         install_wardrobe_css();
@@ -119,11 +392,7 @@ impl ShopTab {
         let initial_categories = collect_character_categories(&initial_chars, initial_lang);
         let initial_cat_idx = initial_selected_char
             .as_ref()
-            .and_then(|ch| {
-                initial_categories
-                    .iter()
-                    .position(|g| g.id == ch.category_id())
-            })
+            .and_then(|ch| initial_categories.iter().position(|g| g.id == ch.category_id()))
             .unwrap_or(0);
         let initial_cat_id = initial_categories
             .get(initial_cat_idx)
@@ -147,11 +416,6 @@ impl ShopTab {
             .get(initial_char_idx)
             .map(|c| c.id.clone())
             .unwrap_or_else(|| DEFAULT_CHARACTER_ID.to_string());
-        let initial_skin_id = initial_skins
-            .get(initial_skin_idx)
-            .map(|s| s.id.clone())
-            .unwrap_or_else(|| DEFAULT_SKIN_ID.to_string());
-
         let initial_custom_name = init_settings
             .custom_name(&initial_char_id)
             .map(str::to_string);
@@ -159,56 +423,15 @@ impl ShopTab {
             initial_categories.iter().map(|g| g.label.clone()).collect();
         let initial_char_labels =
             character_dropdown_labels(&initial_cat_chars, &init_settings, initial_lang);
-        let characters = Rc::new(RefCell::new(initial_chars));
-        let categories = Rc::new(RefCell::new(initial_categories));
-        let active_category_chars = Rc::new(RefCell::new(initial_cat_chars));
-        let active_skins = Rc::new(RefCell::new(initial_skins));
-        let last_category_labels = Rc::new(RefCell::new(initial_category_labels));
-        let last_char_labels = Rc::new(RefCell::new(initial_char_labels));
-        let last_synced_name = Rc::new(RefCell::new((
-            initial_char_id.clone(),
-            initial_custom_name.clone(),
-        )));
-        let last_lang = Rc::new(Cell::new(initial_lang));
-        let syncing = Rc::new(Cell::new(false));
-        let preview_loader = PreviewAssetLoader::new(initial_char_id.clone(), initial_skin_id);
-        let pending_selection = Rc::new(Cell::new(0u32));
-        let active_loadout = Rc::new(RefCell::new(CharacterLoadout::default()));
-        let last_economy: Rc<RefCell<Option<EconomyState>>> = Rc::new(RefCell::new(None));
-        let last_connected = Rc::new(Cell::new(false));
-        let hovered_item: Rc<RefCell<Option<ShopItemInfo>>> = Rc::new(RefCell::new(None));
-        let hover_leave_timer: Rc<RefCell<Option<glib::SourceId>>> = Rc::new(RefCell::new(None));
-        let anim_start = Instant::now();
-        let anim_timer: Rc<RefCell<Option<glib::SourceId>>> = Rc::new(RefCell::new(None));
-        let last_preview_key: Rc<RefCell<Option<PreviewRenderKey>>> = Rc::new(RefCell::new(None));
-        let last_thumb_key: Rc<RefCell<Option<ThumbRenderKey>>> = Rc::new(RefCell::new(None));
 
-        // --- Pinned Top Preview Header ---
-        let preview_picture = gtk4::Picture::builder()
-            .can_shrink(false)
-            .halign(gtk4::Align::Center)
-            .valign(gtk4::Align::Center)
-            .build();
-        preview_picture.set_size_request(MAIN_PREVIEW_SIZE as i32, MAIN_PREVIEW_SIZE as i32);
-
-        let preview_stage = gtk4::Box::builder()
-            .orientation(gtk4::Orientation::Vertical)
-            .halign(gtk4::Align::Center)
-            .valign(gtk4::Align::Center)
-            .build();
-        preview_stage.add_css_class("wardrobe-preview-stage");
-        preview_stage.append(&preview_picture);
-
-        let initial_default_char_name = active_category_chars
-            .borrow()
+        let initial_default_char_name = initial_cat_chars
             .get(initial_char_idx)
             .map(|c| c.display_name(initial_lang.code()).to_string())
             .unwrap_or_default();
         let initial_char_name = initial_custom_name
             .clone()
             .unwrap_or_else(|| initial_default_char_name.clone());
-        let initial_skin_name = active_skins
-            .borrow()
+        let initial_skin_name = initial_skins
             .get(initial_skin_idx)
             .map(|s| s.display_name(initial_lang.code()).to_string())
             .unwrap_or_default();
@@ -217,175 +440,25 @@ impl ShopTab {
             &initial_char_name,
             &initial_skin_name,
         );
+        let initial_catalog = initial_cat_chars
+            .get(initial_char_idx)
+            .map(|c| c.shop_catalog.clone())
+            .unwrap_or_default();
 
-        let preview_char_label = gtk4::Label::builder()
-            .label(&initial_char_name)
-            .xalign(0.0)
-            .wrap(true)
-            .build();
-        preview_char_label.add_css_class("title-2");
-
-        let preview_skin_label = gtk4::Label::builder()
-            .label(&initial_subtitle)
-            .xalign(0.0)
-            .wrap(true)
-            .build();
-        preview_skin_label.add_css_class("dim-label");
-
-        let preview_status_pill = gtk4::Label::builder()
-            .halign(gtk4::Align::Start)
-            .valign(gtk4::Align::Center)
-            .ellipsize(gtk4::pango::EllipsizeMode::End)
-            .build();
-        preview_status_pill.add_css_class("wardrobe-preview-pill");
-
-        let preview_hint_label = gtk4::Label::builder()
-            .label(tr(initial_lang, TextKey::PreviewHoverHint))
-            .xalign(0.0)
-            .valign(gtk4::Align::Center)
-            .wrap(true)
-            .build();
-        preview_hint_label.add_css_class("dim-label");
-        preview_hint_label.add_css_class("caption");
-
-        let preview_status_stack = gtk4::Stack::builder()
-            .vhomogeneous(true)
-            .hhomogeneous(false)
-            .transition_type(gtk4::StackTransitionType::Crossfade)
-            .transition_duration(120)
-            .halign(gtk4::Align::Fill)
-            .build();
-        preview_status_stack.add_named(&preview_hint_label, Some("hint"));
-        preview_status_stack.add_named(&preview_status_pill, Some("preview"));
-        preview_status_stack.set_visible_child_name("hint");
-
-        let coins_badge = gtk4::Label::builder()
-            .label("🐟 50")
-            .halign(gtk4::Align::Start)
-            .tooltip_text(tr(initial_lang, TextKey::LabelFishCoins))
-            .build();
-        coins_badge.add_css_class("wardrobe-coins-pill");
-
-        let preview_meta = gtk4::Box::builder()
-            .orientation(gtk4::Orientation::Vertical)
-            .spacing(6)
-            .valign(gtk4::Align::Center)
-            .hexpand(true)
-            .build();
-        preview_meta.append(&preview_char_label);
-        preview_meta.append(&preview_skin_label);
-        preview_meta.append(&coins_badge);
-        preview_meta.append(&preview_status_stack);
-
-        let preview_card = gtk4::Box::builder()
-            .orientation(gtk4::Orientation::Horizontal)
-            .spacing(16)
-            .margin_top(12)
-            .margin_bottom(10)
-            .margin_start(16)
-            .margin_end(16)
-            .build();
-        preview_card.add_css_class("card");
-        preview_card.add_css_class("wardrobe-preview-bar");
-        preview_card.append(&preview_stage);
-        preview_card.append(&preview_meta);
-
-        let preview_clamp = adw::Clamp::builder()
-            .maximum_size(640)
-            .child(&preview_card)
-            .build();
-
-        let header_separator = gtk4::Separator::new(gtk4::Orientation::Horizontal);
-
-        // --- Category -> Character -> Skin selector group ---
-        let character_group = adw::PreferencesGroup::builder()
-            .title(glib::markup_escape_text(tr(
-                initial_lang,
-                TextKey::SectionCharacter,
-            )))
-            .build();
-
-        let category_model = build_category_model(&categories.borrow());
-        let category_row = adw::ComboRow::builder()
-            .title(tr(initial_lang, TextKey::LabelCategory))
-            .model(&category_model)
-            .selected(initial_cat_idx as u32)
-            .build();
-        category_row.set_sensitive(categories.borrow().len() > 1);
-
-        let char_model = build_character_model(&last_char_labels.borrow());
-        let character_row = adw::ComboRow::builder()
-            .title(tr(initial_lang, TextKey::LabelCharacter))
-            .model(&char_model)
-            .selected(initial_char_idx as u32)
-            .build();
-
-        let skin_model = build_skin_model(&active_skins.borrow(), initial_lang);
-        let skin_row = adw::ComboRow::builder()
-            .title(tr(initial_lang, TextKey::LabelSkin))
-            .model(&skin_model)
-            .selected(initial_skin_idx as u32)
-            .build();
-        skin_row.set_sensitive(active_skins.borrow().len() > 1);
-
-        let name_row = adw::EntryRow::builder()
-            .title(tr(initial_lang, TextKey::LabelCharacterName))
-            .show_apply_button(true)
-            .build();
-        name_row.set_text(initial_custom_name.as_deref().unwrap_or(""));
-
-        let name_reset_btn = gtk4::Button::builder()
-            .icon_name("edit-undo-symbolic")
-            .tooltip_text(tr(initial_lang, TextKey::ActionResetName))
-            .valign(gtk4::Align::Center)
-            .visible(initial_custom_name.is_some())
-            .build();
-        name_reset_btn.add_css_class("flat");
-        name_row.add_suffix(&name_reset_btn);
-
-        character_group.add(&category_row);
-        character_group.add(&character_row);
-        character_group.add(&skin_row);
-        character_group.add(&name_row);
-
-        // --- Optional notice when active character has no wardrobe items ---
-        let wardrobe_hint_group = adw::PreferencesGroup::new();
-        let wardrobe_hint_row = adw::ActionRow::builder()
-            .title(tr(initial_lang, TextKey::WardrobeUnsupportedHint))
-            .build();
-        wardrobe_hint_row.add_prefix(&gtk4::Image::from_icon_name(
-            "dialog-information-symbolic",
-        ));
-        wardrobe_hint_group.add(&wardrobe_hint_row);
-        wardrobe_hint_group.set_visible(false);
-
-        // --- Dynamic Wardrobe & Shop sections ---
-        let outfits_group = adw::PreferencesGroup::builder()
-            .title(glib::markup_escape_text(tr(
-                initial_lang,
-                TextKey::SectionShopOutfits,
-            )))
-            .build();
-        let outfits_flow = make_flow_box();
-        outfits_group.add(&outfits_flow);
-
-        let accessories_group = adw::PreferencesGroup::builder()
-            .title(glib::markup_escape_text(tr(
-                initial_lang,
-                TextKey::SectionShopAccessories,
-            )))
-            .build();
-        let accessories_flow = make_flow_box();
-        accessories_group.add(&accessories_flow);
-
-        let colors_group = adw::PreferencesGroup::builder()
-            .title(glib::markup_escape_text(tr(
-                initial_lang,
-                TextKey::SectionShopColors,
-            )))
-            .build();
-        let colors_flow = make_flow_box();
-        colors_group.add(&colors_flow);
+        let header = build_preview_header(initial_lang, &initial_char_name, &initial_subtitle);
+        let selectors = build_character_selector_group(
+            initial_lang,
+            &InitialSelectorState {
+                categories: &initial_categories,
+                cat_idx: initial_cat_idx,
+                char_labels: &initial_char_labels,
+                char_idx: initial_char_idx,
+                skins: &initial_skins,
+                skin_idx: initial_skin_idx,
+                custom_name: initial_custom_name.as_deref(),
+            },
+        );
+        let sections = build_catalog_sections(initial_lang);
 
         let content = gtk4::Box::builder()
             .orientation(gtk4::Orientation::Vertical)
@@ -395,11 +468,11 @@ impl ShopTab {
             .margin_start(16)
             .margin_end(16)
             .build();
-        content.append(&character_group);
-        content.append(&wardrobe_hint_group);
-        content.append(&outfits_group);
-        content.append(&accessories_group);
-        content.append(&colors_group);
+        content.append(&selectors.group);
+        content.append(&sections.wardrobe_hint_group);
+        content.append(&sections.outfits_group);
+        content.append(&sections.accessories_group);
+        content.append(&sections.colors_group);
 
         let clamp = adw::Clamp::builder()
             .maximum_size(640)
@@ -415,64 +488,83 @@ impl ShopTab {
             .orientation(gtk4::Orientation::Vertical)
             .spacing(0)
             .build();
-        root.append(&preview_clamp);
-        root.append(&header_separator);
+        root.append(&header.clamp);
+        root.append(&gtk4::Separator::new(gtk4::Orientation::Horizontal));
         root.append(&scroll);
 
         let tab = Self {
-            root,
-            preview_picture,
-            preview_char_label,
-            preview_skin_label,
-            preview_status_stack,
-            preview_status_pill,
-            preview_hint_label,
-            coins_badge,
-            character_group,
-            category_row: category_row.clone(),
-            character_row: character_row.clone(),
-            skin_row: skin_row.clone(),
-            name_row: name_row.clone(),
-            name_reset_btn: name_reset_btn.clone(),
-            wardrobe_hint_row,
-            wardrobe_hint_group,
-            characters,
-            categories,
-            active_category_chars,
-            active_skins,
-            last_category_labels,
-            last_char_labels,
-            last_synced_name,
-            last_lang,
-            syncing,
-            outfits_group,
-            outfits_flow,
-            accessories_group,
-            accessories_flow,
-            colors_group,
-            colors_flow,
-            rendered_catalog: Rc::new(RefCell::new(Vec::new())),
-            cards: Rc::new(RefCell::new(Vec::new())),
-            preview_loader,
-            pending_selection,
-            active_loadout,
-            last_economy,
-            last_connected,
-            hovered_item,
-            hover_leave_timer,
-            anim_start,
-            anim_timer,
-            last_preview_key,
-            last_thumb_key,
-            settings_state,
-            toast_overlay,
-            on_changed,
+            inner: Rc::new(ShopTabInner {
+                root,
+                preview_picture: header.picture,
+                preview_char_label: header.char_label,
+                preview_skin_label: header.skin_label,
+                preview_status_stack: header.status_stack,
+                preview_status_pill: header.status_pill,
+                preview_hint_label: header.hint_label,
+                coins_badge: header.coins_badge,
+                character_group: selectors.group,
+                category_row: selectors.category_row,
+                character_row: selectors.character_row,
+                skin_row: selectors.skin_row,
+                name_row: selectors.name_row,
+                name_reset_btn: selectors.name_reset_btn,
+                wardrobe_hint_row: sections.wardrobe_hint_row,
+                wardrobe_hint_group: sections.wardrobe_hint_group,
+                characters: RefCell::new(initial_chars),
+                chars_gen: Cell::new(0),
+                last_selector_sync: RefCell::new(None),
+                resolved_char_skin: RefCell::new((
+                    initial_char_id.clone(),
+                    initial_skins
+                        .get(initial_skin_idx)
+                        .map(|s| s.id.clone())
+                        .unwrap_or_else(|| init_settings.skin_id.clone()),
+                )),
+                cached_fallback_catalog: RefCell::new(initial_catalog.clone()),
+                categories: RefCell::new(initial_categories),
+                active_category_chars: RefCell::new(initial_cat_chars),
+                active_skins: RefCell::new(initial_skins),
+                last_category_labels: RefCell::new(initial_category_labels),
+                last_char_labels: RefCell::new(initial_char_labels),
+                last_synced_name: RefCell::new((initial_char_id, initial_custom_name)),
+                last_lang: Cell::new(initial_lang),
+                syncing: Cell::new(false),
+                outfits_group: sections.outfits_group,
+                outfits_flow: sections.outfits_flow,
+                accessories_group: sections.accessories_group,
+                accessories_flow: sections.accessories_flow,
+                colors_group: sections.colors_group,
+                colors_flow: sections.colors_flow,
+                rendered_catalog: RefCell::new(Vec::new()),
+                cards: RefCell::new(Vec::new()),
+                preview_loader,
+                pending_selection: Cell::new(0),
+                active_loadout: RefCell::new(CharacterLoadout::default()),
+                last_economy: RefCell::new(None),
+                last_connected: Cell::new(false),
+                hovered_item: RefCell::new(None),
+                hover_leave_timer: RefCell::new(None),
+                anim_start: Instant::now(),
+                anim_timer: PreviewAnimTimer::new(),
+                last_preview_key: RefCell::new(None),
+                last_thumb_key: RefCell::new(None),
+                settings_state,
+                toast_overlay,
+                on_changed,
+            }),
         };
 
-        // --- Wire Category -> Character -> Skin selectors (non-blocking IPC + async preview load) ---
+        tab.wire_selector_signals();
+        tab.rebuild_catalog_cards(&initial_catalog, initial_lang);
+        tab.update_main_preview(initial_lang);
+        tab
+    }
+
+    fn wire_selector_signals(&self) {
+        // Non-blocking IPC + async preview load for Category -> Character -> Skin -> Custom Name.
         {
-            let tab_ref = tab.clone();
-            category_row.connect_selected_notify(move |row| {
+            let tab_ref = self.clone();
+            self.category_row.connect_selected_notify(move |row| {
                 if tab_ref.syncing.get() {
                     return;
                 }
@@ -513,8 +605,8 @@ impl ShopTab {
         }
 
         {
-            let tab_ref = tab.clone();
-            character_row.connect_selected_notify(move |row| {
+            let tab_ref = self.clone();
+            self.character_row.connect_selected_notify(move |row| {
                 if tab_ref.syncing.get() {
                     return;
                 }
@@ -530,8 +622,8 @@ impl ShopTab {
         }
 
         {
-            let tab_ref = tab.clone();
-            skin_row.connect_selected_notify(move |row| {
+            let tab_ref = self.clone();
+            self.skin_row.connect_selected_notify(move |row| {
                 if tab_ref.syncing.get() {
                     return;
                 }
@@ -567,6 +659,7 @@ impl ShopTab {
                     .settings_state
                     .borrow_mut()
                     .set_active_character_skin(char_id.clone(), skin_id.clone());
+                *tab_ref.last_selector_sync.borrow_mut() = None;
 
                 tab_ref.request_preview_assets(&char_id, &skin_id);
                 tab_ref.send_selection_ipc_async(IpcRequest::SelectSkin { skin_id });
@@ -574,8 +667,8 @@ impl ShopTab {
         }
 
         {
-            let tab_ref = tab.clone();
-            name_row.connect_apply(move |row| {
+            let tab_ref = self.clone();
+            self.name_row.connect_apply(move |row| {
                 if tab_ref.syncing.get() {
                     return;
                 }
@@ -619,8 +712,8 @@ impl ShopTab {
         }
 
         {
-            let tab_ref = tab.clone();
-            name_reset_btn.connect_clicked(move |_| {
+            let tab_ref = self.clone();
+            self.name_reset_btn.connect_clicked(move |_| {
                 let (char_id, lang) = {
                     let st = tab_ref.settings_state.borrow();
                     (st.character_id.clone(), st.resolved_language())
@@ -646,28 +739,18 @@ impl ShopTab {
         }
 
         {
-            let tab_ref = tab.clone();
-            tab.root.connect_map(move |_| {
+            let tab_ref = self.clone();
+            self.root.connect_map(move |_| {
                 tab_ref.tick_animated_previews();
                 tab_ref.sync_anim_timer();
             });
         }
         {
-            let tab_ref = tab.clone();
-            tab.root.connect_unmap(move |_| {
+            let tab_ref = self.clone();
+            self.root.connect_unmap(move |_| {
                 tab_ref.stop_anim_timer();
             });
         }
-
-        let initial_catalog = tab
-            .active_category_chars
-            .borrow()
-            .get(initial_char_idx)
-            .map(|c| c.shop_catalog.clone())
-            .unwrap_or_default();
-        tab.rebuild_catalog_cards(&initial_catalog, initial_lang);
-        tab.update_main_preview(initial_lang);
-        tab
     }
 
     pub(super) fn anim_elapsed_secs(&self) -> f32 {
@@ -698,32 +781,17 @@ impl ShopTab {
     }
 
     fn stop_anim_timer(&self) {
-        if let Some(source_id) = self.anim_timer.borrow_mut().take() {
-            source_id.remove();
-        }
+        self.anim_timer.stop();
     }
 
     pub(super) fn sync_anim_timer(&self) {
-        let should_run = self.root.is_mapped() && self.has_any_animated_preview();
-        if should_run {
-            if self.anim_timer.borrow().is_none() {
-                let tab_ref = self.clone();
-                let source_id = glib::timeout_add_local(
-                    Duration::from_millis(PREVIEW_ANIM_INTERVAL_MS),
-                    move || {
-                        if !tab_ref.root.is_mapped() || !tab_ref.has_any_animated_preview() {
-                            *tab_ref.anim_timer.borrow_mut() = None;
-                            return glib::ControlFlow::Break;
-                        }
-                        tab_ref.tick_animated_previews();
-                        glib::ControlFlow::Continue
-                    },
-                );
-                *self.anim_timer.borrow_mut() = Some(source_id);
-            }
-        } else {
-            self.stop_anim_timer();
-        }
+        let check_tab = self.clone();
+        let tick_tab = self.clone();
+        self.anim_timer.sync(
+            &self.root,
+            move || check_tab.has_any_animated_preview(),
+            move || tick_tab.tick_animated_previews(),
+        );
     }
 
     fn tick_animated_previews(&self) {
@@ -758,26 +826,31 @@ impl ShopTab {
     fn send_selection_ipc_async(&self, req: IpcRequest) {
         self.pending_selection
             .set(self.pending_selection.get().saturating_add(1));
-        let (tx, rx) = mpsc::channel::<()>();
-        std::thread::spawn(move || {
-            let _ = whiskers_ipc::send_request(&req);
-            let _ = tx.send(());
-        });
-
-        let pending_selection = Rc::clone(&self.pending_selection);
-        let on_changed = Rc::clone(&self.on_changed);
-        glib::timeout_add_local(Duration::from_millis(16), move || match rx.try_recv() {
-            Ok(()) | Err(TryRecvError::Disconnected) => {
-                pending_selection.set(pending_selection.get().saturating_sub(1));
-                on_changed();
-                glib::ControlFlow::Break
-            }
-            Err(TryRecvError::Empty) => glib::ControlFlow::Continue,
-        });
+        let tab = self.clone();
+        spawn_for_ui(
+            16,
+            move || {
+                let _ = whiskers_ipc::send_request(&req);
+            },
+            move |_| {
+                tab.pending_selection
+                    .set(tab.pending_selection.get().saturating_sub(1));
+                (tab.on_changed)();
+            },
+        );
     }
 
     fn apply_user_character_selection(&self, chosen: &CharacterSummary) {
-        let (char_id, default_char_name, custom_name, target_skin, default_skin, new_skins, new_catalog, lang) = {
+        let (
+            char_id,
+            default_char_name,
+            custom_name,
+            target_skin,
+            default_skin,
+            new_skins,
+            new_catalog,
+            lang,
+        ) = {
             let st = self.settings_state.borrow();
             let lang = st.resolved_language();
             let target_skin = st
@@ -843,6 +916,9 @@ impl ShopTab {
         }
 
         // Immediately kick off non-blocking preview asset loading and update cards.
+        *self.last_selector_sync.borrow_mut() = None;
+        *self.resolved_char_skin.borrow_mut() = (char_id.clone(), resolved_skin_id.clone());
+        *self.cached_fallback_catalog.borrow_mut() = new_catalog.clone();
         self.request_preview_assets(&char_id, &resolved_skin_id);
         if *self.rendered_catalog.borrow() != new_catalog {
             self.rebuild_catalog_cards(&new_catalog, lang);
@@ -864,8 +940,7 @@ impl ShopTab {
                     a.id == b.id
                         && a.name == b.name
                         && a.category == b.category
-                        && a.category_pl == b.category_pl
-                        && a.category_en == b.category_en
+                        && a.category_label == b.category_label
                         && a.skins.len() == b.skins.len()
                         && a.skins
                             .iter()
@@ -903,12 +978,11 @@ impl ShopTab {
             .get(char_idx)
             .map(|c| c.skins.clone())
             .unwrap_or_default();
-        let skin_idx = skins
-            .iter()
-            .position(|s| s.id == st.skin_id)
-            .unwrap_or(0);
+        let skin_idx = skins.iter().position(|s| s.id == st.skin_id).unwrap_or(0);
 
         self.syncing.set(true);
+        self.chars_gen.set(self.chars_gen.get().wrapping_add(1));
+        *self.last_selector_sync.borrow_mut() = None;
         *self.characters.borrow_mut() = fresh;
         *self.categories.borrow_mut() = next_cats.clone();
         *self.active_category_chars.borrow_mut() = cat_chars.clone();
@@ -1015,6 +1089,29 @@ impl ShopTab {
         live_catalog: Option<&[ShopItemInfo]>,
         connected: bool,
     ) {
+        let lang_changed = self.last_lang.get() != lang;
+        if lang_changed {
+            self.last_lang.set(lang);
+            self.sync_translations(lang);
+        }
+
+        let (resolved_char_id, resolved_skin_id, selector_changed) =
+            self.sync_character_selectors(lang, lang_changed, settings, connected);
+
+        // Request cached/async idle preview assets whenever active character or skin changes.
+        self.request_preview_assets(&resolved_char_id, &resolved_skin_id);
+        self.sync_economy_and_catalog(
+            lang,
+            lang_changed || selector_changed,
+            &resolved_char_id,
+            economy,
+            live_catalog,
+            connected,
+        );
+        self.update_main_preview(lang);
+    }
+
+    fn sync_translations(&self, lang: Language) {
         self.character_group.set_title(&glib::markup_escape_text(tr(
             lang,
             TextKey::SectionCharacter,
@@ -1030,7 +1127,6 @@ impl ShopTab {
             .set_tooltip_text(Some(tr(lang, TextKey::ActionResetName)));
         self.wardrobe_hint_row
             .set_title(tr(lang, TextKey::WardrobeUnsupportedHint));
-
         self.coins_badge
             .set_tooltip_text(Some(tr(lang, TextKey::LabelFishCoins)));
         self.outfits_group.set_title(&glib::markup_escape_text(tr(
@@ -1046,13 +1142,30 @@ impl ShopTab {
             lang,
             TextKey::SectionShopColors,
         )));
+    }
 
-        let lang_changed = self.last_lang.get() != lang;
-        if lang_changed {
-            self.last_lang.set(lang);
+    fn sync_character_selectors(
+        &self,
+        lang: Language,
+        lang_changed: bool,
+        settings: &PetSettings,
+        connected: bool,
+    ) -> (String, String, bool) {
+        let sync_key = SelectorSyncKey {
+            lang,
+            character_id: settings.character_id.clone(),
+            skin_id: settings.skin_id.clone(),
+            custom_name: settings
+                .custom_name(&settings.character_id)
+                .map(str::to_string),
+            connected,
+            chars_gen: self.chars_gen.get(),
+        };
+        if self.last_selector_sync.borrow().as_ref() == Some(&sync_key) {
+            let (char_id, skin_id) = self.resolved_char_skin.borrow().clone();
+            return (char_id, skin_id, false);
         }
 
-        // Keep Category -> Character -> Skin dropdowns synchronized with live daemon settings & language.
         let all_chars = self.characters.borrow();
         let target_char = all_chars
             .iter()
@@ -1086,7 +1199,8 @@ impl ShopTab {
                 .iter()
                 .zip(next_cat_chars.iter())
                 .any(|(a, b)| a.id != b.id);
-        let char_changed = cat_chars_changed || self.character_row.selected() != target_char_idx as u32;
+        let char_changed =
+            cat_chars_changed || self.character_row.selected() != target_char_idx as u32;
 
         let next_char_labels = character_dropdown_labels(&next_cat_chars, settings, lang);
         let char_labels_changed = *self.last_char_labels.borrow() != next_char_labels;
@@ -1181,9 +1295,7 @@ impl ShopTab {
         self.character_row
             .set_sensitive(connected && !next_cat_chars.is_empty());
 
-        let live_custom_name = settings
-            .custom_name(&resolved_char_id)
-            .map(str::to_string);
+        let live_custom_name = settings.custom_name(&resolved_char_id).map(str::to_string);
         let next_name_key = (resolved_char_id.clone(), live_custom_name.clone());
         if *self.last_synced_name.borrow() != next_name_key {
             *self.last_synced_name.borrow_mut() = next_name_key;
@@ -1193,23 +1305,43 @@ impl ShopTab {
         self.name_reset_btn.set_visible(live_custom_name.is_some());
         self.name_row.set_sensitive(connected);
         self.syncing.set(false);
-        drop(all_chars);
 
-        // Request cached/async idle preview assets whenever active character or skin changes.
-        self.request_preview_assets(&resolved_char_id, &resolved_skin_id);
+        *self.cached_fallback_catalog.borrow_mut() = fallback_catalog;
+        *self.resolved_char_skin.borrow_mut() =
+            (resolved_char_id.clone(), resolved_skin_id.clone());
+        *self.last_selector_sync.borrow_mut() = Some(sync_key);
+        (resolved_char_id, resolved_skin_id, true)
+    }
 
-        // Sync active loadout & cached economy snapshot.
-        self.last_connected.set(connected);
-        *self.last_economy.borrow_mut() = economy.cloned();
+    fn sync_economy_and_catalog(
+        &self,
+        lang: Language,
+        force_card_refresh: bool,
+        char_id: &str,
+        economy: Option<&EconomyState>,
+        live_catalog: Option<&[ShopItemInfo]>,
+        connected: bool,
+    ) {
+        let prev_connected = self.last_connected.replace(connected);
+        let economy_changed = self.last_economy.borrow().as_ref() != economy;
+        if economy_changed {
+            *self.last_economy.borrow_mut() = economy.cloned();
+            if let Some(eco) = economy {
+                self.coins_badge
+                    .set_label(&format!("🐟 {}", eco.fish_coins));
+            } else {
+                self.coins_badge.set_label("🐟 —");
+            }
+        }
         if let Some(eco) = economy {
-            self.coins_badge
-                .set_label(&format!("🐟 {}", eco.fish_coins));
-            *self.active_loadout.borrow_mut() = eco.loadout(&resolved_char_id);
-        } else {
-            self.coins_badge.set_label("🐟 —");
+            let next_loadout = eco.loadout(char_id);
+            if *self.active_loadout.borrow() != next_loadout {
+                *self.active_loadout.borrow_mut() = next_loadout;
+            }
         }
 
         // Rebuild dynamic shop cards whenever the active character's catalog changes.
+        let fallback_catalog = self.cached_fallback_catalog.borrow();
         let effective_catalog: &[ShopItemInfo] = if self.has_pending_selection() {
             &fallback_catalog
         } else {
@@ -1217,12 +1349,15 @@ impl ShopTab {
         };
         let catalog_changed = *self.rendered_catalog.borrow() != effective_catalog;
         if catalog_changed {
-            self.rebuild_catalog_cards(effective_catalog, lang);
+            let to_build = effective_catalog.to_vec();
+            drop(fallback_catalog);
+            self.rebuild_catalog_cards(&to_build, lang);
         } else {
+            drop(fallback_catalog);
             self.refresh_card_thumbnails();
-            self.apply_card_economy_states(lang);
+            if economy_changed || prev_connected != connected || force_card_refresh {
+                self.apply_card_economy_states(lang);
+            }
         }
-
-        self.update_main_preview(lang);
     }
 }

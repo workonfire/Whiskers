@@ -296,19 +296,15 @@ impl Drop for WaylandAppState {
 }
 
 pub(super) fn detect_primary_fallback_hint(prefer_gnome_xdg: bool) -> Option<String> {
-    if prefer_gnome_xdg
-        || std::env::var("XDG_CURRENT_DESKTOP")
-            .map(|d| d.to_ascii_uppercase().contains("GNOME"))
-            .unwrap_or(false)
+    if (prefer_gnome_xdg || crate::is_gnome_wayland_session())
+        && let Some(connector) = query_mutter_primary_connector()
     {
-        if let Some(connector) = query_mutter_primary_connector() {
-            return Some(connector);
-        }
+        return Some(connector);
     }
-    if std::env::var_os("DISPLAY").is_some() {
-        if let Some(connector) = crate::x11::query_primary_output_name() {
-            return Some(connector);
-        }
+    if std::env::var_os("DISPLAY").is_some()
+        && let Some(connector) = crate::x11::query_primary_output_name()
+    {
+        return Some(connector);
     }
     None
 }

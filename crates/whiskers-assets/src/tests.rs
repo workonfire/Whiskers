@@ -88,8 +88,7 @@ fn discovers_external_sprite_sheet_character_and_custom_skins() {
         r#"
 [character]
 id = "fox"
-name = "Pixel Fox"
-name_pl = "Pikselowy Lisek"
+name = { en = "Pixel Fox", pl = "Pikselowy Lisek" }
 author = "test"
 version = "0.1.0"
 schema_version = 1
@@ -471,18 +470,22 @@ fn loads_arch_character_pack_with_valid_schema_sprites_icons_and_sounds() {
             }
         }
     }
+    let color_warnings = loaded.manifest.wardrobe.validate_colors();
+    assert!(
+        color_warnings.is_empty(),
+        "arch wardrobe color validation warnings: {color_warnings:?}"
+    );
     for color in &loaded.manifest.wardrobe.colors {
         if color.id != "default" {
-            let parsed = parse_hex_remap_table(&color.remap);
-            assert_eq!(
-                parsed.len(),
-                color.remap.len(),
-                "arch color '{}' contains invalid hex entries",
-                color.id
+            let resolved = resolve_color_variant_pairs(
+                &loaded.manifest.wardrobe,
+                &default_skin.manifest,
+                false,
+                color,
             );
             assert!(
-                !parsed.is_empty(),
-                "arch color '{}' should declare remap entries",
+                !resolved.is_empty(),
+                "arch color '{}' should resolve remap entries",
                 color.id
             );
         }
@@ -688,18 +691,22 @@ fn loads_gentoo_character_pack_with_valid_schema_sprites_icons_and_sounds() {
             }
         }
     }
+    let color_warnings = loaded.manifest.wardrobe.validate_colors();
+    assert!(
+        color_warnings.is_empty(),
+        "gentoo wardrobe color validation warnings: {color_warnings:?}"
+    );
     for color in &loaded.manifest.wardrobe.colors {
         if color.id != "default" {
-            let parsed = parse_hex_remap_table(&color.remap);
-            assert_eq!(
-                parsed.len(),
-                color.remap.len(),
-                "gentoo color '{}' contains invalid hex entries",
-                color.id
+            let resolved = resolve_color_variant_pairs(
+                &loaded.manifest.wardrobe,
+                &default_skin.manifest,
+                false,
+                color,
             );
             assert!(
-                !parsed.is_empty(),
-                "gentoo color '{}' should declare remap entries",
+                !resolved.is_empty(),
+                "gentoo color '{}' should resolve remap entries",
                 color.id
             );
         }
@@ -710,7 +717,7 @@ fn loads_gentoo_character_pack_with_valid_schema_sprites_icons_and_sounds() {
 fn all_bundled_characters_and_wardrobes_have_translations_for_all_languages() {
     let repo_chars = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../assets/characters");
-    let langs = ["de", "es", "fr", "it", "ja", "pl", "ru", "zh_CN"];
+    let langs = ["en", "de", "es", "fr", "it", "ja", "pl", "ru", "zh_CN"];
 
     for char_id in ["catboy", "kitten", "arch", "gentoo"] {
         let loaded = LoadedCharacter::load_from_dir(&repo_chars.join(char_id))
@@ -726,13 +733,11 @@ fn all_bundled_characters_and_wardrobes_have_translations_for_all_languages() {
                     "{char_id} item '{}' empty for {code}",
                     item.id
                 );
-                if code != "pl" {
-                    assert!(
-                        item.names.contains_key(code),
-                        "{char_id} item '{}' missing translation for {code}",
-                        item.id
-                    );
-                }
+                assert!(
+                    item.name.has_language(code),
+                    "{char_id} item '{}' missing translation for {code}",
+                    item.id
+                );
             }
         }
 
@@ -744,13 +749,11 @@ fn all_bundled_characters_and_wardrobes_have_translations_for_all_languages() {
                     "{char_id} skin '{}' empty for {code}",
                     skin.manifest.skin.id
                 );
-                if code != "pl" {
-                    assert!(
-                        skin.manifest.skin.names.contains_key(code),
-                        "{char_id} skin '{}' missing translation for {code}",
-                        skin.manifest.skin.id
-                    );
-                }
+                assert!(
+                    skin.manifest.skin.name.has_language(code),
+                    "{char_id} skin '{}' missing translation for {code}",
+                    skin.manifest.skin.id
+                );
             }
         }
     }
@@ -761,4 +764,179 @@ fn all_bundled_characters_and_wardrobes_have_translations_for_all_languages() {
     assert_eq!(kitten.manifest.character.display_name("ja"), "子猫");
     assert_eq!(kitten.manifest.character.display_name("ru"), "Котёнок");
     assert_eq!(kitten.manifest.character.display_name("zh_CN"), "小猫");
+}
+
+#[test]
+fn bundled_color_groups_validate_and_resolve_across_skins_and_replace_outfits() {
+    let repo_chars = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../assets/characters");
+
+    for char_id in ["catboy", "kitten", "arch", "gentoo"] {
+        let loaded = LoadedCharacter::load_from_dir(&repo_chars.join(char_id))
+            .unwrap_or_else(|e| panic!("failed to load {char_id}: {e}"));
+        let warnings = loaded.manifest.wardrobe.validate_colors();
+        assert!(
+            warnings.is_empty(),
+            "{char_id} had wardrobe color validation warnings: {warnings:?}"
+        );
+        for skin in &loaded.skins {
+            for color in &loaded.manifest.wardrobe.colors {
+                if color.id == "default" {
+                    continue;
+                }
+                let table = build_palette_remap(
+                    &loaded.manifest,
+                    &skin.manifest,
+                    false,
+                    &color.id,
+                );
+                assert!(
+                    table.iter().any(|e| e.from_color_variant),
+                    "{char_id}/{} color '{}' produced no color_variant entries",
+                    skin.manifest.skin.id,
+                    color.id
+                );
+            }
+        }
+    }
+
+    // Verify Catboy Sakura chains through `[outfit_remap]` automatically without duplicating hexes.
+    let catboy = LoadedCharacter::builtin_catboy();
+    let sakura = catboy.resolve_skin("sakura").expect("sakura skin");
+
+    let direct = build_palette_remap(&catboy.manifest, &sakura.manifest, false, "midnight");
+    assert!(
+        direct.iter().any(|e| {
+            e.from == [0xFF, 0xE2, 0xEC]
+                && e.final_to == [0x56, 0x68, 0xAC]
+                && e.from_color_variant
+        }),
+        "sakura direct hair highlight should map #FFE2EC -> #5668AC"
+    );
+    assert!(
+        direct.iter().any(|e| {
+            e.from == [0x5C, 0xC4, 0xA4]
+                && e.final_to == [0xF4, 0xC4, 0x52]
+                && e.from_color_variant
+        }),
+        "sakura direct eye iris should map #5CC4A4 -> #F4C452"
+    );
+
+    let replace = build_palette_remap(&catboy.manifest, &sakura.manifest, true, "midnight");
+    assert!(
+        replace.iter().any(|e| {
+            e.from == [0xF3, 0xEE, 0xFC]
+                && e.skin_mapped == [0xFF, 0xE2, 0xEC]
+                && e.final_to == [0x56, 0x68, 0xAC]
+                && e.from_color_variant
+        }),
+        "sakura replace-outfit hair highlight should preserve skin_mapped=#FFE2EC and final_to=#5668AC"
+    );
+    assert!(
+        replace.iter().any(|e| {
+            e.from == [0x55, 0x44, 0x72]
+                && e.skin_mapped == [0x7B, 0x44, 0x5C]
+                && e.final_to == [0x7B, 0x44, 0x5C]
+                && !e.from_color_variant
+        }),
+        "sakura replace-outfit non-hair outline should remain from_color_variant=false"
+    );
+}
+
+#[test]
+fn skin_color_groups_override_raw_remap_and_validation_checks() {
+    let char_toml = r##"
+[character]
+id = "sample"
+name = "Sample"
+schema_version = 1
+
+[wardrobe.color_groups]
+body = ["#111111", "#222222"]
+badge = ["#333333", "#444444"]
+
+[[wardrobe.colors]]
+id = "mint"
+name = "Mint"
+price = 100
+[wardrobe.colors.palette]
+body = ["#010203", "#040506"]
+badge = "#0A0B0C"
+[wardrobe.colors.remap]
+"#555555" = "#0D0E0F"
+"##;
+    let manifest = CharacterManifest::from_toml_str(char_toml).expect("parse sample character");
+    assert!(manifest.wardrobe.validate_colors().is_empty());
+
+    let skin_toml = r##"
+[skin]
+id = "alt"
+name = "Alt"
+
+[color_groups]
+body = ["#AAAAAA", "#BBBBBB"]
+"##;
+    let skin = SkinManifest::from_toml_str(skin_toml).expect("parse sample skin");
+    let table = build_palette_remap(&manifest, &skin, false, "mint");
+    assert!(table.iter().any(|e| e.from == [0xAA, 0xAA, 0xAA] && e.final_to == [0x01, 0x02, 0x03]));
+    assert!(table.iter().any(|e| e.from == [0xBB, 0xBB, 0xBB] && e.final_to == [0x04, 0x05, 0x06]));
+    assert!(table.iter().any(|e| e.from == [0x33, 0x33, 0x33] && e.final_to == [0x0A, 0x0B, 0x0C]));
+    assert!(table.iter().any(|e| e.from == [0x44, 0x44, 0x44] && e.final_to == [0x0A, 0x0B, 0x0C]));
+    assert!(table.iter().any(|e| e.from == [0x55, 0x55, 0x55] && e.final_to == [0x0D, 0x0E, 0x0F]));
+
+    let bad_toml = r##"
+[character]
+id = "bad"
+name = "Bad"
+schema_version = 1
+
+[wardrobe.color_groups]
+body = ["#111111", "#222222"]
+
+[[wardrobe.colors]]
+id = "broken"
+name = "Broken"
+[wardrobe.colors.palette]
+body = ["#010203"]
+missing = "#AABBCC"
+"##;
+    let bad = CharacterManifest::from_toml_str(bad_toml).expect("parse bad manifest");
+    let warnings = bad.wardrobe.validate_colors();
+    assert_eq!(warnings.len(), 2, "expected length mismatch + unknown group warnings: {warnings:?}");
+}
+
+#[test]
+fn shared_blit_sprite_frame_rgba_handles_remap_and_horizontal_flip() {
+    // 2x1 single-frame sheet: pixel 0 = #FF0000 (opaque), pixel 1 = #00FF00 (opaque)
+    let sheet = SpriteSheet {
+        width: 2,
+        height: 1,
+        frame_width: 2,
+        frame_height: 1,
+        frame_count: 1,
+        rgba_premultiplied: vec![
+            0xFF, 0x00, 0x00, 0xFF, // x=0
+            0x00, 0xFF, 0x00, 0xFF, // x=1
+        ],
+    };
+    let remap = [PaletteRemapEntry {
+        from: [0xFF, 0x00, 0x00],
+        skin_mapped: [0xFF, 0x00, 0x00],
+        final_to: [0x00, 0x00, 0xFF],
+        from_color_variant: true,
+    }];
+    let mut dst = vec![0u8; 2 * 4];
+    blit_sprite_frame_rgba(
+        &mut dst,
+        (2, 1),
+        &sheet,
+        &SpriteBlitParams {
+            flip_x: true,
+            remap: &remap,
+            ..SpriteBlitParams::default()
+        },
+    );
+    // Flipped horizontally: dx=0 comes from sx=1 (#00FF00), dx=1 comes from sx=0 (#FF0000 -> #0000FF)
+    assert_eq!(&dst[0..4], &[0x00, 0xFF, 0x00, 0xFF]);
+    assert_eq!(&dst[4..8], &[0x00, 0x00, 0xFF, 0xFF]);
 }

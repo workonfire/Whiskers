@@ -1,6 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::AssetError;
+use crate::image_decode::{parse_svg_tree, render_svg_to_pixmap};
 
 pub const APP_ICON_NAME: &str = "eu.wzium.Whiskers";
 pub const APP_ICON_SYMBOLIC_NAME: &str = "eu.wzium.Whiskers-symbolic";
@@ -16,17 +17,7 @@ pub fn embedded_app_icon_rgba_premultiplied(size: u32) -> Option<(u32, u32, Vec<
     if size == 0 {
         return None;
     }
-    let opt = resvg::usvg::Options::default();
-    let tree = resvg::usvg::Tree::from_data(APP_ICON_SCALABLE_SVG, &opt).ok()?;
-    let svg_size = tree.size();
-    let sx = size as f32 / svg_size.width().max(1.0);
-    let sy = size as f32 / svg_size.height().max(1.0);
-    let mut pixmap = resvg::tiny_skia::Pixmap::new(size, size)?;
-    resvg::render(
-        &tree,
-        resvg::tiny_skia::Transform::from_scale(sx, sy),
-        &mut pixmap.as_mut(),
-    );
+    let pixmap = rasterize_square_svg(APP_ICON_SCALABLE_SVG, size).ok()?;
     Some((size, size, pixmap.take()))
 }
 
@@ -71,31 +62,31 @@ pub fn icon_theme_search_dirs() -> Vec<PathBuf> {
     out
 }
 
+fn rasterize_square_svg(bytes: &[u8], size: u32) -> Result<resvg::tiny_skia::Pixmap, AssetError> {
+    let tree = parse_svg_tree(bytes)?;
+    let svg_size = tree.size();
+    let sx = size as f32 / svg_size.width().max(1.0);
+    let sy = size as f32 / svg_size.height().max(1.0);
+    render_svg_to_pixmap(
+        &tree,
+        size,
+        size,
+        resvg::tiny_skia::Transform::from_scale(sx, sy),
+    )
+}
+
 fn rasterize_symbolic_svg_to_argb32(
     bytes: &[u8],
     size: u32,
 ) -> Result<(i32, i32, Vec<u8>), AssetError> {
-    let opt = resvg::usvg::Options::default();
-    let tree =
-        resvg::usvg::Tree::from_data(bytes, &opt).map_err(|e| AssetError::Svg(e.to_string()))?;
-
-    let svg_size = tree.size();
-    let sx = size as f32 / svg_size.width().max(1.0);
-    let sy = size as f32 / svg_size.height().max(1.0);
-    let mut pixmap = resvg::tiny_skia::Pixmap::new(size, size)
-        .ok_or_else(|| AssetError::Svg(format!("invalid tray icon size {size}x{size}")))?;
-    resvg::render(
-        &tree,
-        resvg::tiny_skia::Transform::from_scale(sx, sy),
-        &mut pixmap.as_mut(),
-    );
+    let pixmap = rasterize_square_svg(bytes, size)?;
 
     // StatusNotifierItem expects unpremultiplied network-byte-order ARGB32.
     // Tint the symbolic silhouette to light monochrome (#EBEBEB) so fallback pixmaps remain
     // legible on dark top bars/trays when a host doesn't recolor the theme SVG itself.
     const SYMBOLIC_FALLBACK_RGB: u8 = 0xEB;
     let mut argb = Vec::with_capacity((size * size * 4) as usize);
-    for px in pixmap.data().chunks_exact(4) {
+    for px in pixmap.data().as_chunks::<4>().0 {
         let a = px[3];
         if a == 0 {
             argb.extend_from_slice(&[0, 0, 0, 0]);

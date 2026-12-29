@@ -357,12 +357,7 @@ impl WaylandPetWindow {
                     if let Ok((buffer, canvas)) =
                         pool.create_buffer(*w as i32, *h as i32, stride, wl_shm::Format::Argb8888)
                     {
-                        for (dst, src) in canvas.chunks_exact_mut(4).zip(rgba.chunks_exact(4)) {
-                            dst[0] = src[2];
-                            dst[1] = src[1];
-                            dst[2] = src[0];
-                            dst[3] = src[3];
-                        }
+                        crate::rgba_to_bgra_into(rgba, canvas);
                         icon.add_buffer(buffer.wl_buffer(), 1);
                         buffer_guard = Some(buffer);
                         pool_guard = Some(pool);
@@ -525,18 +520,7 @@ impl PetWindow for WaylandPetWindow {
     }
 
     fn set_preferred_monitor(&mut self, monitor_id: Option<&str>) -> bool {
-        let normalized = monitor_id.and_then(|raw| {
-            let trimmed = raw.trim();
-            if trimmed.is_empty()
-                || trimmed.eq_ignore_ascii_case("primary")
-                || trimmed.eq_ignore_ascii_case("auto")
-            {
-                None
-            } else {
-                Some(trimmed.to_string())
-            }
-        });
-        self.state.preferred_monitor = normalized;
+        self.state.preferred_monitor = crate::normalize_monitor_id(monitor_id);
         self.state.session_monitor_override = None;
         self.state.refresh_monitors();
         self.apply_selected_monitor(false)
@@ -655,38 +639,6 @@ impl PetWindow for WaylandPetWindow {
             }
         }
 
-        let px_w = buffer_width.max(1);
-        let px_h = buffer_height.max(1);
-        let pixel_bytes = (px_w * px_h * 4) as usize;
-        if rgba_premultiplied.len() < pixel_bytes {
-            return;
-        }
-        let needed = pixel_bytes * 3;
-        if self.state.pool.len() < needed {
-            let _ = self.state.pool.resize(needed);
-        }
-
-        let stride = (px_w * 4) as i32;
-        let Ok((buffer, canvas)) = self.state.pool.create_buffer(
-            px_w as i32,
-            px_h as i32,
-            stride,
-            wl_shm::Format::Argb8888,
-        ) else {
-            return;
-        };
-
-        let dst = &mut canvas[..pixel_bytes];
-        for (src_px, dst_px) in rgba_premultiplied[..pixel_bytes]
-            .chunks_exact(4)
-            .zip(dst.chunks_exact_mut(4))
-        {
-            dst_px[0] = src_px[2]; // B
-            dst_px[1] = src_px[1]; // G
-            dst_px[2] = src_px[0]; // R
-            dst_px[3] = src_px[3]; // A
-        }
-
         if self.state.last_input_rects != input_rects {
             if let Ok(region) = Region::new(&self.state.compositor_state) {
                 for r in input_rects {
@@ -702,21 +654,23 @@ impl PetWindow for WaylandPetWindow {
 
         let qh = self.event_queue.handle();
         let request_frame = !input_rects.is_empty();
-        if let Some(surface) = self.state.wl_surface() {
-            if let Some(viewport) = self.state.main_viewport.as_ref() {
-                surface.set_buffer_scale(1);
-                viewport
-                    .set_destination(logical_width.max(1) as i32, logical_height.max(1) as i32);
-            } else {
-                let int_scale = (px_w / logical_width.max(1)).clamp(1, 4);
-                surface.set_buffer_scale(int_scale as i32);
-            }
-            let _ = buffer.attach_to(surface);
-            surface.damage_buffer(0, 0, px_w as i32, px_h as i32);
-            if request_frame {
-                surface.frame(&qh, surface.clone());
-            }
-            surface.commit();
+        let presented = if let Some(surface) = self.state.wl_surface().cloned() {
+            overlays::present_shm_surface(
+                &mut self.state.pool,
+                3,
+                &surface,
+                self.state.main_viewport.as_ref(),
+                &qh,
+                (logical_width, logical_height),
+                (buffer_width, buffer_height),
+                rgba_premultiplied,
+                request_frame,
+            )
+        } else {
+            false
+        };
+        if !presented {
+            return;
         }
         self.state.frame_callback_pending = request_frame;
         let _ = self.conn.flush();

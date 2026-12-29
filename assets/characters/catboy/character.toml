@@ -1,8 +1,6 @@
 [character]
 id = "catboy"
 name = "Catboy"
-name_pl = "Catboy"
-name_en = "Catboy"
 category = "cats"
 author = "Whiskers"
 version = "0.5.0"
@@ -197,48 +195,33 @@ mischief = [[0, -2], [0, 0], [0, -2], [0, 0]]
 
 [[wardrobe.outfits]]
 id = "hoodie"
-name = "Oversized Hoodie"
-name_pl = "Bluza Oversize"
-name_en = "Oversized Hoodie"
-names = { de = "Oversize-Hoodie", es = "Sudadera Oversize", fr = "Sweat Oversize", it = "Felpa Oversize", ja = "オーバーサイズパーカー", ru = "Худи оверсайз", zh_CN = "宽松连帽卫衣" }
+name = { en = "Oversized Hoodie", pl = "Bluza Oversize", de = "Oversize-Hoodie", es = "Sudadera Oversize", fr = "Sweat Oversize", it = "Felpa Oversize", ja = "オーバーサイズパーカー", ru = "Худи оверсайз", zh_CN = "宽松连帽卫衣" }
 price = 0
 
 [[wardrobe.outfits]]
 id = "sweater"
-name = "Cozy Sweater"
-name_pl = "Ciepły Sweterek"
-name_en = "Cozy Sweater"
-names = { de = "Kuscheliger Pullover", es = "Suéter Acogedor", fr = "Pull Douillet", it = "Maglione Accogliente", ja = "あったかセーター", ru = "Уютный свитер", zh_CN = "温暖毛衣" }
+name = { en = "Cozy Sweater", pl = "Ciepły Sweterek", de = "Kuscheliger Pullover", es = "Suéter Acogedor", fr = "Pull Douillet", it = "Maglione Accogliente", ja = "あったかセーター", ru = "Уютный свитер", zh_CN = "温暖毛衣" }
 price = 300
 mode = "replace"
 dir = "wardrobe/outfits/sweater"
 
 [[wardrobe.outfits]]
 id = "pajamas"
-name = "Starry Pajamas"
-name_pl = "Gwiezdna Piżamka"
-name_en = "Starry Pajamas"
-names = { de = "Sternenpyjama", es = "Pijama Estrellado", fr = "Pyjama Étoilé", it = "Pigiama Stellato", ja = "星空パジャマ", ru = "Звёздная пижама", zh_CN = "星空睡衣" }
+name = { en = "Starry Pajamas", pl = "Gwiezdna Piżamka", de = "Sternenpyjama", es = "Pijama Estrellado", fr = "Pyjama Étoilé", it = "Pigiama Stellato", ja = "星空パジャマ", ru = "Звёздная пижама", zh_CN = "星空睡衣" }
 price = 550
 mode = "replace"
 dir = "wardrobe/outfits/pajamas"
 
 [[wardrobe.outfits]]
 id = "apron"
-name = "Café Apron"
-name_pl = "Kawiarniany Fartuszek"
-name_en = "Café Apron"
-names = { de = "Café-Schürze", es = "Delantal de Cafetería", fr = "Tablier de Café", it = "Grembiule da Caffetteria", ja = "カフェエプロン", ru = "Фартук бариста", zh_CN = "咖啡馆围裙" }
+name = { en = "Café Apron", pl = "Kawiarniany Fartuszek", de = "Café-Schürze", es = "Delantal de Cafetería", fr = "Tablier de Café", it = "Grembiule da Caffetteria", ja = "カフェエプロン", ru = "Фартук бариста", zh_CN = "咖啡馆围裙" }
 price = 700
 mode = "replace"
 dir = "wardrobe/outfits/apron"
 
 [[wardrobe.outfits]]
 id = "rainbow_hoodie"
-name = "Rainbow Hoodie"
-name_pl = "Tęczowa Bluza"
-name_en = "Rainbow Hoodie"
-names = { de = "Regenbogen-Hoodie", es = "Sudadera Arcoíris", fr = "Sweat Arc-en-ciel", it = "Felpa Arcobaleno", ja = "レインボーパーカー", ru = "Радужное худи", zh_CN = "彩虹卫衣" }
+name = { en = "Rainbow Hoodie", pl = "Tęczowa Bluza", de = "Regenbogen-Hoodie", es = "Sudadera Arcoíris", fr = "Sweat Arc-en-ciel", it = "Felpa Arcobaleno", ja = "レインボーパーカー", ru = "Радужное худи", zh_CN = "彩虹卫衣" }
 price = 1200
 tier = "rainbow"
 mode = "replace"
@@ -246,10 +229,7 @@ dir = "wardrobe/outfits/rainbow_hoodie"
 
 [[wardrobe.outfits]]
 id = "cape"
-name = "Starlight Cape"
-name_pl = "Gwiezdna Pelerynka"
-name_en = "Starlight Cape"
-names = { de = "Sternenlicht-Umhang", es = "Capa Luz de Estrellas", fr = "Cape Étoilée", it = "Mantello Stellare", ja = "星明かりのマント", ru = "Звёздный плащ", zh_CN = "星光斗篷" }
+name = { en = "Starlight Cape", pl = "Gwiezdna Pelerynka", de = "Sternenlicht-Umhang", es = "Capa Luz de Estrellas", fr = "Cape Étoilée", it = "Mantello Stellare", ja = "星明かりのマント", ru = "Звёздный плащ", zh_CN = "星光斗篷" }
 price = 1650
 tier = "shiny"
 mode = "replace"
@@ -257,10 +237,7 @@ dir = "wardrobe/outfits/cape"
 
 [[wardrobe.outfits]]
 id = "royal_cape"
-name = "Royal Gold Cape"
-name_pl = "Królewska Peleryna"
-name_en = "Royal Gold Cape"
-names = { de = "Königlicher Goldumhang", es = "Capa Real Dorada", fr = "Cape Royale Dorée", it = "Mantello Reale Dorato", ja = "ロイヤルゴールドマント", ru = "Королевский золотой плащ", zh_CN = "皇家金丝斗篷" }
+name = { en = "Royal Gold Cape", pl = "Królewska Peleryna", de = "Königlicher Goldumhang", es = "Capa Real Dorada", fr = "Cape Royale Dorée", it = "Mantello Reale Dorato", ja = "ロイヤルゴールドマント", ru = "Королевский золотой плащ", zh_CN = "皇家金丝斗篷" }
 price = 2300
 tier = "shiny"
 mode = "replace"
@@ -268,18 +245,12 @@ dir = "wardrobe/outfits/royal_cape"
 
 [[wardrobe.accessories]]
 id = "none"
-name = "No Accessory"
-name_pl = "Brak akcesorium"
-name_en = "No Accessory"
-names = { de = "Kein Accessoire", es = "Sin accesorio", fr = "Aucun accessoire", it = "Nessun accessorio", ja = "アクセサリーなし", ru = "Без аксессуара", zh_CN = "无配饰" }
+name = { en = "No Accessory", pl = "Brak akcesorium", de = "Kein Accessoire", es = "Sin accesorio", fr = "Aucun accessoire", it = "Nessun accessorio", ja = "アクセサリーなし", ru = "Без аксессуара", zh_CN = "无配饰" }
 price = 0
 
 [[wardrobe.accessories]]
 id = "bell"
-name = "Collar Bell"
-name_pl = "Dzwoneczek na szyję"
-name_en = "Collar Bell"
-names = { de = "Halsband-Glöckchen", es = "Cascabel de Collar", fr = "Grelot de Collier", it = "Campanellino da Collare", ja = "首輪の鈴", ru = "Колокольчик на ошейник", zh_CN = "项圈铃铛" }
+name = { en = "Collar Bell", pl = "Dzwoneczek na szyję", de = "Halsband-Glöckchen", es = "Cascabel de Collar", fr = "Grelot de Collier", it = "Campanellino da Collare", ja = "首輪の鈴", ru = "Колокольчик на ошейник", zh_CN = "项圈铃铛" }
 price = 150
 anchor = "neck"
 sprite = "wardrobe/accessories/bell.svg"
@@ -287,10 +258,7 @@ animation_sprites = { walk = "wardrobe/accessories/bell_side.svg", run = "wardro
 
 [[wardrobe.accessories]]
 id = "glasses"
-name = "Round Glasses"
-name_pl = "Okrągłe Okulary"
-name_en = "Round Glasses"
-names = { de = "Runde Brille", es = "Gafas Redondas", fr = "Lunettes Rondes", it = "Occhiali Rotondi", ja = "丸メガネ", ru = "Круглые очки", zh_CN = "圆框眼镜" }
+name = { en = "Round Glasses", pl = "Okrągłe Okulary", de = "Runde Brille", es = "Gafas Redondas", fr = "Lunettes Rondes", it = "Occhiali Rotondi", ja = "丸メガネ", ru = "Круглые очки", zh_CN = "圆框眼镜" }
 price = 250
 anchor = "head"
 sprite = "wardrobe/accessories/glasses.svg"
@@ -298,10 +266,7 @@ animation_sprites = { walk = "wardrobe/accessories/glasses_side.svg", run = "war
 
 [[wardrobe.accessories]]
 id = "ribbon"
-name = "Ear Ribbon"
-name_pl = "Kokardka przy uszku"
-name_en = "Ear Ribbon"
-names = { de = "Ohr-Schleife", es = "Lazo en la Oreja", fr = "Ruban d'Oreille", it = "Fiocco sull'Orecchio", ja = "耳リボン", ru = "Бантик на ушко", zh_CN = "耳边蝴蝶结" }
+name = { en = "Ear Ribbon", pl = "Kokardka przy uszku", de = "Ohr-Schleife", es = "Lazo en la Oreja", fr = "Ruban d'Oreille", it = "Fiocco sull'Orecchio", ja = "耳リボン", ru = "Бантик на ушко", zh_CN = "耳边蝴蝶结" }
 price = 400
 anchor = "head"
 sprite = "wardrobe/accessories/ribbon.svg"
@@ -309,10 +274,7 @@ animation_sprites = { walk = "wardrobe/accessories/ribbon_side.svg", run = "ward
 
 [[wardrobe.accessories]]
 id = "headphones"
-name = "Cat-Ear Headphones"
-name_pl = "Kocie Słuchawki"
-name_en = "Cat-Ear Headphones"
-names = { de = "Katzenohr-Kopfhörer", es = "Auriculares con Orejas de Gato", fr = "Casque Oreilles de Chat", it = "Cuffie con Orecchie di Gatto", ja = "猫耳ヘッドホン", ru = "Наушники с кошачьими ушками", zh_CN = "猫耳耳机" }
+name = { en = "Cat-Ear Headphones", pl = "Kocie Słuchawki", de = "Katzenohr-Kopfhörer", es = "Auriculares con Orejas de Gato", fr = "Casque Oreilles de Chat", it = "Cuffie con Orecchie di Gatto", ja = "猫耳ヘッドホン", ru = "Наушники с кошачьими ушками", zh_CN = "猫耳耳机" }
 price = 650
 anchor = "head"
 hidden_animations = ["focus"]
@@ -321,10 +283,7 @@ animation_sprites = { walk = "wardrobe/accessories/headphones_side.svg", run = "
 
 [[wardrobe.accessories]]
 id = "rainbow_scarf"
-name = "Rainbow Scarf"
-name_pl = "Tęczowy Szalik"
-name_en = "Rainbow Scarf"
-names = { de = "Regenbogen-Schal", es = "Bufanda Arcoíris", fr = "Écharpe Arc-en-ciel", it = "Sciarpa Arcobaleno", ja = "レインボーマフラー", ru = "Радужный шарф", zh_CN = "彩虹围巾" }
+name = { en = "Rainbow Scarf", pl = "Tęczowy Szalik", de = "Regenbogen-Schal", es = "Bufanda Arcoíris", fr = "Écharpe Arc-en-ciel", it = "Sciarpa Arcobaleno", ja = "レインボーマフラー", ru = "Радужный шарф", zh_CN = "彩虹围巾" }
 price = 1050
 tier = "rainbow"
 anchor = "neck"
@@ -333,187 +292,71 @@ animation_sprites = { walk = "wardrobe/accessories/rainbow_scarf_side.svg", run 
 
 [[wardrobe.accessories]]
 id = "star_halo"
-name = "Starlight Halo"
-name_pl = "Gwiezdna Aureola"
-name_en = "Starlight Halo"
-names = { de = "Sternenlicht-Heiligenschein", es = "Aureola Estelar", fr = "Auréole Étoilée", it = "Aureola Stellare", ja = "星明かりのヘイロー", ru = "Звёздный нимб", zh_CN = "星光光环" }
+name = { en = "Starlight Halo", pl = "Gwiezdna Aureola", de = "Sternenlicht-Heiligenschein", es = "Aureola Estelar", fr = "Auréole Étoilée", it = "Aureola Stellare", ja = "星明かりのヘイロー", ru = "Звёздный нимб", zh_CN = "星光光环" }
 price = 2000
 tier = "shiny"
 anchor = "head"
 sprite = "wardrobe/accessories/star_halo.svg"
 animation_sprites = { walk = "wardrobe/accessories/star_halo_side.svg", run = "wardrobe/accessories/star_halo_side.svg" }
 
+[wardrobe.color_groups]
+hair = ["#7B6B9E", "#9F91CB", "#C2B6E4", "#DDD5F3", "#F3EEFC"]
+eyes = ["#2B3669", "#4273C2", "#66A9F0", "#B6E4FF"]
+
 [[wardrobe.colors]]
 id = "default"
-name = "Default (Skin)"
-name_pl = "Domyślny (ze skórki)"
-name_en = "Default (Skin)"
-names = { de = "Standard (Skin)", es = "Predeterminado (Aspecto)", fr = "Par défaut (Apparence)", it = "Predefinito (Aspetto)", ja = "デフォルト（スキン）", ru = "По умолчанию (скин)", zh_CN = "默认（跟随皮肤）" }
+name = { en = "Default (Skin)", pl = "Domyślny (ze skórki)", de = "Standard (Skin)", es = "Predeterminado (Aspecto)", fr = "Par défaut (Apparence)", it = "Predefinito (Aspetto)", ja = "デフォルト（スキン）", ru = "По умолчанию (скин)", zh_CN = "默认（跟随皮肤）" }
 price = 0
 
 [[wardrobe.colors]]
 id = "midnight"
-name = "Midnight Blue"
-name_pl = "Nocny Granat"
-name_en = "Midnight Blue"
-names = { de = "Mitternachtsblau", es = "Azul Medianoche", fr = "Bleu Minuit", it = "Blu Mezzanotte", ja = "ミッドナイトブルー", ru = "Полуночный синий", zh_CN = "午夜蓝" }
+name = { en = "Midnight Blue", pl = "Nocny Granat", de = "Mitternachtsblau", es = "Azul Medianoche", fr = "Bleu Minuit", it = "Blu Mezzanotte", ja = "ミッドナイトブルー", ru = "Полуночный синий", zh_CN = "午夜蓝" }
 price = 200
-[wardrobe.colors.remap]
-"#7B6B9E" = "#2A3362"
-"#A96B86" = "#2A3362"
-"#F3EEFC" = "#5668AC"
-"#FFE2EC" = "#5668AC"
-"#DDD5F3" = "#3E4E8C"
-"#F6C0D4" = "#3E4E8C"
-"#C2B6E4" = "#2F3C72"
-"#E59BB8" = "#2F3C72"
-"#9F91CB" = "#242E5A"
-"#C9789B" = "#242E5A"
-"#66A9F0" = "#F4C452"
-"#5CC4A4" = "#F4C452"
-"#B6E4FF" = "#FFE898"
-"#B0F0DA" = "#FFE898"
-"#4273C2" = "#C28624"
-"#38947A" = "#C28624"
-"#2B3669" = "#6A4214"
-"#22544A" = "#6A4214"
+[wardrobe.colors.palette]
+hair = ["#2A3362", "#242E5A", "#2F3C72", "#3E4E8C", "#5668AC"]
+eyes = ["#6A4214", "#C28624", "#F4C452", "#FFE898"]
 
 [[wardrobe.colors]]
 id = "honey"
-name = "Honey Blonde"
-name_pl = "Miodowy Blond"
-name_en = "Honey Blonde"
-names = { de = "Honigblond", es = "Rubio Miel", fr = "Blond Miel", it = "Biondo Miele", ja = "ハニーブロンド", ru = "Медовый блонд", zh_CN = "蜂蜜金" }
+name = { en = "Honey Blonde", pl = "Miodowy Blond", de = "Honigblond", es = "Rubio Miel", fr = "Blond Miel", it = "Biondo Miele", ja = "ハニーブロンド", ru = "Медовый блонд", zh_CN = "蜂蜜金" }
 price = 250
-[wardrobe.colors.remap]
-"#7B6B9E" = "#9C7442"
-"#A96B86" = "#9C7442"
-"#F3EEFC" = "#FADC94"
-"#FFE2EC" = "#FADC94"
-"#DDD5F3" = "#E6BC6E"
-"#F6C0D4" = "#E6BC6E"
-"#C2B6E4" = "#CE9C52"
-"#E59BB8" = "#CE9C52"
-"#9F91CB" = "#B07E3C"
-"#C9789B" = "#B07E3C"
-"#66A9F0" = "#5CC48A"
-"#5CC4A4" = "#5CC48A"
-"#B6E4FF" = "#A6ECC2"
-"#B0F0DA" = "#A6ECC2"
-"#4273C2" = "#368E5E"
-"#38947A" = "#368E5E"
-"#2B3669" = "#205438"
-"#22544A" = "#205438"
+[wardrobe.colors.palette]
+hair = ["#9C7442", "#B07E3C", "#CE9C52", "#E6BC6E", "#FADC94"]
+eyes = ["#205438", "#368E5E", "#5CC48A", "#A6ECC2"]
 
 [[wardrobe.colors]]
 id = "matcha"
-name = "Matcha Mint"
-name_pl = "Matcha Mint"
-name_en = "Matcha Mint"
-names = { de = "Matcha-Minze", es = "Menta Matcha", fr = "Menthe Matcha", it = "Menta Matcha", ja = "抹茶ミント", ru = "Матча-мята", zh_CN = "抹茶薄荷" }
+name = { en = "Matcha Mint", pl = "Matcha Mint", de = "Matcha-Minze", es = "Menta Matcha", fr = "Menthe Matcha", it = "Menta Matcha", ja = "抹茶ミント", ru = "Матча-мята", zh_CN = "抹茶薄荷" }
 price = 350
-[wardrobe.colors.remap]
-"#7B6B9E" = "#4C8268"
-"#A96B86" = "#4C8268"
-"#F3EEFC" = "#B8E8CC"
-"#FFE2EC" = "#B8E8CC"
-"#DDD5F3" = "#8ECEAC"
-"#F6C0D4" = "#8ECEAC"
-"#C2B6E4" = "#6CB08E"
-"#E59BB8" = "#6CB08E"
-"#9F91CB" = "#529072"
-"#C9789B" = "#529072"
-"#66A9F0" = "#E86E9A"
-"#5CC4A4" = "#E86E9A"
-"#B6E4FF" = "#FFB4D0"
-"#B0F0DA" = "#FFB4D0"
-"#4273C2" = "#B64472"
-"#38947A" = "#B64472"
-"#2B3669" = "#6E2444"
-"#22544A" = "#6E2444"
+[wardrobe.colors.palette]
+hair = ["#4C8268", "#529072", "#6CB08E", "#8ECEAC", "#B8E8CC"]
+eyes = ["#6E2444", "#B64472", "#E86E9A", "#FFB4D0"]
 
 [[wardrobe.colors]]
 id = "cotton_candy"
-name = "Cotton Candy"
-name_pl = "Wata Cukrowa"
-name_en = "Cotton Candy"
-names = { de = "Zuckerwatte", es = "Algodón de Azúcar", fr = "Barbe à Papa", it = "Zucchero Filato", ja = "わたあめ", ru = "Сладкая вата", zh_CN = "棉花糖" }
+name = { en = "Cotton Candy", pl = "Wata Cukrowa", de = "Zuckerwatte", es = "Algodón de Azúcar", fr = "Barbe à Papa", it = "Zucchero Filato", ja = "わたあめ", ru = "Сладкая вата", zh_CN = "棉花糖" }
 price = 550
-[wardrobe.colors.remap]
-"#7B6B9E" = "#567CB4"
-"#A96B86" = "#567CB4"
-"#F3EEFC" = "#C4E2FF"
-"#FFE2EC" = "#C4E2FF"
-"#DDD5F3" = "#9AC8F6"
-"#F6C0D4" = "#9AC8F6"
-"#C2B6E4" = "#78ACE4"
-"#E59BB8" = "#78ACE4"
-"#9F91CB" = "#5E8EC8"
-"#C9789B" = "#5E8EC8"
-"#66A9F0" = "#E488EA"
-"#5CC4A4" = "#E488EA"
-"#B6E4FF" = "#F8C2FC"
-"#B0F0DA" = "#F8C2FC"
-"#4273C2" = "#AC52B8"
-"#38947A" = "#AC52B8"
-"#2B3669" = "#622C74"
-"#22544A" = "#622C74"
+[wardrobe.colors.palette]
+hair = ["#567CB4", "#5E8EC8", "#78ACE4", "#9AC8F6", "#C4E2FF"]
+eyes = ["#622C74", "#AC52B8", "#E488EA", "#F8C2FC"]
 
 [[wardrobe.colors]]
 id = "prism_rainbow"
-name = "Rainbow Prism"
-name_pl = "Tęczowy Pryzmat"
-name_en = "Rainbow Prism"
-names = { de = "Regenbogenprisma", es = "Prisma Arcoíris", fr = "Prisme Arc-en-ciel", it = "Prisma Arcobaleno", ja = "レインボープリズム", ru = "Радужная призма", zh_CN = "彩虹棱镜" }
+name = { en = "Rainbow Prism", pl = "Tęczowy Pryzmat", de = "Regenbogenprisma", es = "Prisma Arcoíris", fr = "Prisme Arc-en-ciel", it = "Prisma Arcobaleno", ja = "レインボープリズム", ru = "Радужная призма", zh_CN = "彩虹棱镜" }
 price = 950
 tier = "rainbow"
-[wardrobe.colors.remap]
-"#7B6B9E" = "#7848B4"
-"#A96B86" = "#7848B4"
-"#F3EEFC" = "#FFCCEC"
-"#FFE2EC" = "#FFCCEC"
-"#DDD5F3" = "#E4A4FF"
-"#F6C0D4" = "#E4A4FF"
-"#C2B6E4" = "#B486F8"
-"#E59BB8" = "#B486F8"
-"#9F91CB" = "#8864D8"
-"#C9789B" = "#8864D8"
-"#66A9F0" = "#4CE0C8"
-"#5CC4A4" = "#4CE0C8"
-"#B6E4FF" = "#B8FFF0"
-"#B0F0DA" = "#B8FFF0"
-"#4273C2" = "#2CA898"
-"#38947A" = "#2CA898"
-"#2B3669" = "#186464"
-"#22544A" = "#186464"
+[wardrobe.colors.palette]
+hair = ["#7848B4", "#8864D8", "#B486F8", "#E4A4FF", "#FFCCEC"]
+eyes = ["#186464", "#2CA898", "#4CE0C8", "#B8FFF0"]
 
 [[wardrobe.colors]]
 id = "starlight_gold"
-name = "Starlight Gold"
-name_pl = "Błyszczące Złoto"
-name_en = "Starlight Gold"
-names = { de = "Sternenlicht-Gold", es = "Oro Estelar", fr = "Or Étoilé", it = "Oro Stellare", ja = "スターライトゴールド", ru = "Звёздное золото", zh_CN = "星光金" }
+name = { en = "Starlight Gold", pl = "Błyszczące Złoto", de = "Sternenlicht-Gold", es = "Oro Estelar", fr = "Or Étoilé", it = "Oro Stellare", ja = "スターライトゴールド", ru = "Звёздное золото", zh_CN = "星光金" }
 price = 1850
 tier = "shiny"
-[wardrobe.colors.remap]
-"#7B6B9E" = "#966A1E"
-"#A96B86" = "#966A1E"
-"#F3EEFC" = "#FFF6C4"
-"#FFE2EC" = "#FFF6C4"
-"#DDD5F3" = "#FFE278"
-"#F6C0D4" = "#FFE278"
-"#C2B6E4" = "#F0BE42"
-"#E59BB8" = "#F0BE42"
-"#9F91CB" = "#C89224"
-"#C9789B" = "#C89224"
-"#66A9F0" = "#64D4FF"
-"#5CC4A4" = "#64D4FF"
-"#B6E4FF" = "#E0F8FF"
-"#B0F0DA" = "#E0F8FF"
-"#4273C2" = "#3494DA"
-"#38947A" = "#3494DA"
-"#2B3669" = "#1A4C86"
-"#22544A" = "#1A4C86"
+[wardrobe.colors.palette]
+hair = ["#966A1E", "#C89224", "#F0BE42", "#FFE278", "#FFF6C4"]
+eyes = ["#1A4C86", "#3494DA", "#64D4FF", "#E0F8FF"]
 
 # --- Declarative Care Needs, Named Action Groups & Hooks ---
 

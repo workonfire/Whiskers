@@ -57,12 +57,8 @@ pub(crate) fn parse_args() -> CliArgs {
             "--monitor" => {
                 if let Some(val) = args.next() {
                     let trimmed = val.trim();
-                    if trimmed.eq_ignore_ascii_case("primary")
-                        || trimmed.eq_ignore_ascii_case("auto")
-                    {
-                        monitor = Some(None);
-                    } else if !trimmed.is_empty() {
-                        monitor = Some(Some(trimmed.to_string()));
+                    if !trimmed.is_empty() {
+                        monitor = Some(whiskers_platform::normalize_monitor_id(Some(trimmed)));
                     }
                 }
             }

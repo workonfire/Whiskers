@@ -1,19 +1,6 @@
 use super::*;
 
 #[test]
-fn formats_character_subtitle_with_and_without_custom_name() {
-    assert_eq!(
-        format_character_subtitle("Kotek", "Kotek", "Domyślna"),
-        "Domyślna"
-    );
-    assert_eq!(
-        format_character_subtitle("Kotek", "Mruczek", "Domyślna"),
-        "Kotek · Domyślna"
-    );
-    assert_eq!(format_character_subtitle("Kotek", "Mruczek", ""), "Kotek");
-}
-
-#[test]
 fn formats_declarative_hints_tooltips_and_need_statuses() {
     let pl = Language::from_code("pl").unwrap();
     let schema = whiskers_assets::CharacterManifest::builtin_catboy().resolved_care_schema();

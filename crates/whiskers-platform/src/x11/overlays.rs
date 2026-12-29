@@ -50,23 +50,7 @@ impl X11PetWindow {
             return false;
         };
 
-        let anchor_cx = self.position.0 + config.anchor_x + config.anchor_width / 2;
-        let anchor_top = self.position.1 + config.anchor_y;
-        let anchor_bottom = anchor_top + config.anchor_height;
-
-        let min_x = self.bounds.x + 6;
-        let max_x = (self.bounds.x + self.bounds.width - config.width as i32 - 6).max(min_x);
-        let gx = (anchor_cx - (config.width as i32) / 2).clamp(min_x, max_x);
-
-        let above_y = anchor_top - config.height as i32 + 4;
-        let below_y = anchor_bottom - 4;
-        let gy = if above_y >= self.bounds.y + 6 {
-            above_y
-        } else {
-            let max_y = (self.bounds.y + self.bounds.height - config.height as i32 - 6)
-                .max(self.bounds.y + 6);
-            below_y.clamp(self.bounds.y + 6, max_y)
-        };
+        let (gx, gy) = crate::compute_popup_position(self.bounds, self.position, config);
 
         let event_mask = EventMask::EXPOSURE
             | EventMask::BUTTON_PRESS
@@ -254,15 +238,7 @@ impl X11PetWindow {
         if p.scratch_bgra.len() != pixel_bytes {
             p.scratch_bgra.resize(pixel_bytes, 0);
         }
-        for (src, dst) in rgba_premultiplied[..pixel_bytes]
-            .chunks_exact(4)
-            .zip(p.scratch_bgra.chunks_exact_mut(4))
-        {
-            dst[0] = src[2];
-            dst[1] = src[1];
-            dst[2] = src[0];
-            dst[3] = src[3];
-        }
+        crate::rgba_to_bgra_into(&rgba_premultiplied[..pixel_bytes], &mut p.scratch_bgra);
         let _ = self.conn.put_image(
             ImageFormat::Z_PIXMAP,
             p.window,

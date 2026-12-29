@@ -150,53 +150,28 @@ impl X11PetWindow {
         y: i32,
         pet_height: u32,
     ) -> Option<ScreenBounds> {
-        if self.net_client_list_stacking != 0 {
-            if let Ok(cookie) = self.conn.get_property(
+        if self.net_client_list_stacking != 0
+            && let Ok(cookie) = self.conn.get_property(
                 false,
                 self.root,
                 self.net_client_list_stacking,
                 AtomEnum::WINDOW,
                 0,
                 256,
-            ) && let Ok(reply) = cookie.reply()
-                && let Some(vals) = reply.value32()
+            )
+            && let Ok(reply) = cookie.reply()
+            && let Some(vals) = reply.value32()
+        {
+            let windows: Vec<u32> = vals.collect();
+            let candidates = windows
+                .into_iter()
+                .rev()
+                .filter_map(|win| self.query_window_rect(win).map(|rect| (win, rect)));
+            if let Some((win, rect)) =
+                crate::find_perch_candidate(candidates, x, y, pet_height, self.bounds, false)
             {
-                let windows: Vec<u32> = vals.collect();
-                let pet_h = pet_height.max(1) as f32;
-                let above_margin = (pet_h * 0.30).clamp(32.0, 72.0) as i32;
-                let below_margin = (pet_h * 0.42).clamp(44.0, 96.0) as i32;
-                let min_top = self.bounds.y + (pet_h * 0.45) as i32;
-                let max_top = self.bounds.y + self.bounds.height - 40;
-                let mut fallback_below: Option<(u32, ScreenBounds, i32)> = None;
-
-                for &win in windows.iter().rev() {
-                    let Some(rect) = self.query_window_rect(win) else {
-                        continue;
-                    };
-                    if rect.width < 180 || rect.height < 120 {
-                        continue;
-                    }
-                    if rect.y < min_top || rect.y >= max_top {
-                        continue;
-                    }
-                    if x < rect.x + 16 || x > rect.x + rect.width - 16 {
-                        continue;
-                    }
-                    if y >= rect.y - above_margin && y <= rect.y + below_margin {
-                        self.candidate_perch_window = Some((win, rect));
-                        return Some(rect);
-                    }
-                    if rect.y >= y - 16 {
-                        let dist = rect.y - y;
-                        if fallback_below.map(|(_, _, d)| dist < d).unwrap_or(true) {
-                            fallback_below = Some((win, rect, dist));
-                        }
-                    }
-                }
-                if let Some((win, rect, _)) = fallback_below {
-                    self.candidate_perch_window = Some((win, rect));
-                    return Some(rect);
-                }
+                self.candidate_perch_window = Some((win, rect));
+                return Some(rect);
             }
         }
         self.candidate_perch_window = None;
@@ -215,10 +190,7 @@ impl X11PetWindow {
         }
         let target = anchor.target_rect;
         if let Some((win, rect)) = self.candidate_perch_window
-            && (rect.x - target.x).abs() <= 4
-            && (rect.y - target.y).abs() <= 4
-            && (rect.width - target.width).abs() <= 4
-            && (rect.height - target.height).abs() <= 4
+            && crate::rects_nearly_equal(rect, target)
         {
             self.latched_window = Some(win);
             return;

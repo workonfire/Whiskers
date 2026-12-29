@@ -384,13 +384,7 @@ impl PointerHandler for WaylandAppState {
                         self.pending_events.push(PlatformEvent::PopupPointerLeave);
                     }
                     PointerEventKind::Press { button, .. } => {
-                        let mapped = match button {
-                            BTN_LEFT => Some(MouseButton::Left),
-                            BTN_RIGHT => Some(MouseButton::Right),
-                            BTN_MIDDLE => Some(MouseButton::Middle),
-                            _ => None,
-                        };
-                        if let Some(btn) = mapped {
+                        if let Some(btn) = map_linux_button(button) {
                             self.pending_events.push(PlatformEvent::PopupPointerDown {
                                 local_x,
                                 local_y,
@@ -399,13 +393,7 @@ impl PointerHandler for WaylandAppState {
                         }
                     }
                     PointerEventKind::Release { button, .. } => {
-                        let mapped = match button {
-                            BTN_LEFT => Some(MouseButton::Left),
-                            BTN_RIGHT => Some(MouseButton::Right),
-                            BTN_MIDDLE => Some(MouseButton::Middle),
-                            _ => None,
-                        };
-                        if let Some(btn) = mapped {
+                        if let Some(btn) = map_linux_button(button) {
                             self.pending_events.push(PlatformEvent::PopupPointerUp {
                                 local_x,
                                 local_y,
@@ -434,13 +422,7 @@ impl PointerHandler for WaylandAppState {
                     });
                 }
                 PointerEventKind::Press { button, serial, .. } => {
-                    let mapped = match button {
-                        BTN_LEFT => Some(MouseButton::Left),
-                        BTN_RIGHT => Some(MouseButton::Right),
-                        BTN_MIDDLE => Some(MouseButton::Middle),
-                        _ => None,
-                    };
-                    if let Some(btn) = mapped {
+                    if let Some(btn) = map_linux_button(button) {
                         if btn == MouseButton::Right {
                             self.last_right_press_serial = Some((serial, Instant::now()));
                         }
@@ -472,13 +454,7 @@ impl PointerHandler for WaylandAppState {
                     }
                 }
                 PointerEventKind::Release { button, .. } => {
-                    let mapped = match button {
-                        BTN_LEFT => Some(MouseButton::Left),
-                        BTN_RIGHT => Some(MouseButton::Right),
-                        BTN_MIDDLE => Some(MouseButton::Middle),
-                        _ => None,
-                    };
-                    if let Some(btn) = mapped {
+                    if let Some(btn) = map_linux_button(button) {
                         self.pending_events
                             .push(PlatformEvent::PointerUp { button: btn });
                     }
@@ -579,6 +555,15 @@ impl Dispatch<WpFractionalScaleV1, FractionalScaleTarget> for WaylandAppState {
                 }
             }
         }
+    }
+}
+
+fn map_linux_button(button: u32) -> Option<MouseButton> {
+    match button {
+        BTN_LEFT => Some(MouseButton::Left),
+        BTN_RIGHT => Some(MouseButton::Right),
+        BTN_MIDDLE => Some(MouseButton::Middle),
+        _ => None,
     }
 }
 

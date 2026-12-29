@@ -1,20 +1,10 @@
 [skin]
 id = "default"
-name = "Ginger & Cream Tabby"
-name_pl = "Rudy Pręgowany (Domyślny)"
-name_en = "Ginger & Cream Tabby (Default)"
-names = { de = "Rot-Creme getigert (Standard)", es = "Atigrado Naranja y Crema (Predeterminado)", fr = "Tigré Roux et Crème (Par défaut)", it = "Tigrato Rosso e Crema (Predefinito)", ja = "茶トラ＆クリーム（デフォルト）", ru = "Рыже-кремовый полосатый (По умолчанию)", zh_CN = "橘白虎斑（默认）" }
+name = { en = "Ginger & Cream Tabby (Default)", pl = "Rudy Pręgowany (Domyślny)", de = "Rot-Creme getigert (Standard)", es = "Atigrado Naranja y Crema (Predeterminado)", fr = "Tigré Roux et Crème (Par défaut)", it = "Tigrato Rosso e Crema (Predefinito)", ja = "茶トラ＆クリーム（デフォルト）", ru = "Рыже-кремовый полосатый (По умолчанию)", zh_CN = "橘白虎斑（默认）" }
 author = "Whiskers"
 version = "0.1.0"
 
 [palette]
 outline = [74, 48, 42, 255]
-hair_main = [244, 168, 92, 255]
-hair_shade = [214, 128, 60, 255]
-ear_inner = [246, 166, 182, 255]
 skin = [255, 242, 218, 255]
 hoodie = [244, 168, 92, 255]
-hoodie_accent = [254, 204, 134, 255]
-shorts = [182, 96, 42, 255]
-eye_iris = [244, 188, 92, 255]
-eye_dark = [44, 30, 28, 255]

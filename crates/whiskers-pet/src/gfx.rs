@@ -95,3 +95,150 @@ pub(crate) fn heart_path(cx: f32, cy: f32, size: f32) -> Option<Path> {
     pb.close();
     pb.finish()
 }
+
+/// 4-point curved sparkle star centered at `(cx, cy)`.
+pub(crate) fn sparkle_star_path(cx: f32, cy: f32, radius: f32, inner_ratio: f32) -> Option<Path> {
+    let mut pb = PathBuilder::new();
+    let d = radius * inner_ratio;
+    pb.move_to(cx, cy - radius);
+    pb.quad_to(cx + d, cy - d, cx + radius, cy);
+    pb.quad_to(cx + d, cy + d, cx, cy + radius);
+    pb.quad_to(cx - d, cy + d, cx - radius, cy);
+    pb.quad_to(cx - d, cy - d, cx, cy - radius);
+    pb.close();
+    pb.finish()
+}
+
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct FishIconStyle {
+    pub body_cx: f32,
+    pub cy: f32,
+    pub rx: f32,
+    pub ry: f32,
+    pub body_col: Color,
+    pub tail_col: Color,
+    pub eye_col: Color,
+    pub stroke: Option<(Color, f32)>,
+}
+
+/// Draws a stylized fish icon (oval body, triangular tail, eye) centered around `(body_cx, cy)`.
+pub(crate) fn draw_fish_icon(pm: &mut Pixmap, style: FishIconStyle, xf: Transform) {
+    let draw_shape = |pm: &mut Pixmap, path: &Path, fill: Color| {
+        if let Some((sc, sw)) = style.stroke {
+            fill_and_stroke(pm, path, fill, sc, sw, xf);
+        } else {
+            fill_path(pm, path, fill, xf);
+        }
+    };
+    if let Some(body) = ellipse_path(style.body_cx, style.cy, style.rx, style.ry) {
+        draw_shape(pm, &body, style.body_col);
+    }
+    let mut tail = PathBuilder::new();
+    tail.move_to(style.body_cx + style.rx * 0.85, style.cy);
+    tail.line_to(style.body_cx + style.rx * 1.60, style.cy - style.ry);
+    tail.line_to(style.body_cx + style.rx * 1.60, style.cy + style.ry);
+    tail.close();
+    if let Some(path) = tail.finish() {
+        draw_shape(pm, &path, style.tail_col);
+    }
+    if let Some(eye) = ellipse_path(
+        style.body_cx - style.rx * 0.44,
+        style.cy - style.ry * 0.20,
+        style.rx * 0.17,
+        style.rx * 0.17,
+    ) {
+        fill_path(pm, &eye, style.eye_col, xf);
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum BubbleTailSide {
+    Top,
+    Right,
+    Bottom,
+    Left,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct SpeechBubbleSpec {
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+    pub radius: f32,
+    pub tail_side: BubbleTailSide,
+    pub tail_pos: f32,
+    pub tail_h: f32,
+    pub tail_half_w: f32,
+}
+
+/// Rounded speech-bubble / popover path with a seamless curved beak on any side.
+pub(crate) fn speech_bubble_path(spec: SpeechBubbleSpec) -> Option<Path> {
+    let x0 = spec.x;
+    let y0 = spec.y;
+    let x1 = spec.x + spec.w;
+    let y1 = spec.y + spec.h;
+    let r = spec.radius.min(spec.w * 0.5).min(spec.h * 0.5);
+    let curve_w = spec.tail_half_w * 0.45;
+
+    let mut pb = PathBuilder::new();
+    pb.move_to(x0 + r, y0);
+
+    // Top edge
+    if spec.tail_side == BubbleTailSide::Top {
+        let tx = spec.tail_pos;
+        let tx_left = (tx - spec.tail_half_w).max(x0 + r);
+        let tx_right = (tx + spec.tail_half_w).min(x1 - r);
+        if tx_right > tx_left + 1.0 {
+            pb.line_to(tx_left, y0);
+            pb.quad_to(tx - curve_w, y0, tx, y0 - spec.tail_h);
+            pb.quad_to(tx + curve_w, y0, tx_right, y0);
+        }
+    }
+    pb.line_to(x1 - r, y0);
+    pb.quad_to(x1, y0, x1, y0 + r);
+
+    // Right edge
+    if spec.tail_side == BubbleTailSide::Right {
+        let ty = spec.tail_pos;
+        let ty_top = (ty - spec.tail_half_w).max(y0 + r);
+        let ty_bottom = (ty + spec.tail_half_w).min(y1 - r);
+        if ty_bottom > ty_top + 1.0 {
+            pb.line_to(x1, ty_top);
+            pb.quad_to(x1, ty - curve_w, x1 + spec.tail_h, ty);
+            pb.quad_to(x1, ty + curve_w, x1, ty_bottom);
+        }
+    }
+    pb.line_to(x1, y1 - r);
+    pb.quad_to(x1, y1, x1 - r, y1);
+
+    // Bottom edge
+    if spec.tail_side == BubbleTailSide::Bottom {
+        let tx = spec.tail_pos;
+        let tx_right = (tx + spec.tail_half_w).min(x1 - r);
+        let tx_left = (tx - spec.tail_half_w).max(x0 + r);
+        if tx_right > tx_left + 1.0 {
+            pb.line_to(tx_right, y1);
+            pb.quad_to(tx + curve_w, y1, tx, y1 + spec.tail_h);
+            pb.quad_to(tx - curve_w, y1, tx_left, y1);
+        }
+    }
+    pb.line_to(x0 + r, y1);
+    pb.quad_to(x0, y1, x0, y1 - r);
+
+    // Left edge
+    if spec.tail_side == BubbleTailSide::Left {
+        let ty = spec.tail_pos;
+        let ty_bottom = (ty + spec.tail_half_w).min(y1 - r);
+        let ty_top = (ty - spec.tail_half_w).max(y0 + r);
+        if ty_bottom > ty_top + 1.0 {
+            pb.line_to(x0, ty_bottom);
+            pb.quad_to(x0, ty + curve_w, x0 - spec.tail_h, ty);
+            pb.quad_to(x0, ty - curve_w, x0, ty_top);
+        }
+    }
+    pb.line_to(x0, y0 + r);
+    pb.quad_to(x0, y0, x0 + r, y0);
+    pb.close();
+    pb.finish()
+}

@@ -1,23 +1,246 @@
 use std::cell::{Cell, RefCell};
+use std::ops::Deref;
 use std::process::Command;
 use std::rc::Rc;
-use std::sync::mpsc::{self, TryRecvError};
 use std::time::Duration;
 
 use gtk4::prelude::*;
 use gtk4::{gio, glib};
 use libadwaita as adw;
-use whiskers_core::{Language, TextKey, load_state, tr};
+use whiskers_core::{Language, PetSettings, TextKey, load_state, tr};
 use whiskers_ipc::{IpcRequest, IpcResponse, PetSnapshot};
+#[cfg(target_os = "linux")]
+use whiskers_platform::gnome_dbus::{GnomeExtensionStatus, detect_gnome_extension_status};
 use whiskers_platform::{is_gnome_wayland_session, resolve_sibling_binary};
 
 use crate::care_tab::CareTab;
 use crate::focus_tab::FocusTab;
+use crate::gtk_util::{APP_ID, spawn_for_ui};
+use crate::preview_loader::PreviewAssetLoader;
 use crate::settings_tab::SettingsTab;
 use crate::shop_tab::ShopTab;
 use crate::updater::UpdateController;
 
 type CallbackSlot = Rc<RefCell<Option<Rc<dyn Fn()>>>>;
+
+struct SnapshotPoll {
+    snapshot: Option<PetSnapshot>,
+    #[cfg(target_os = "linux")]
+    gnome_ext_status: Option<GnomeExtensionStatus>,
+}
+
+#[derive(Clone)]
+struct MainPanel {
+    inner: Rc<MainPanelInner>,
+}
+
+struct MainPanelInner {
+    window: adw::ApplicationWindow,
+    settings_state: Rc<RefCell<PetSettings>>,
+    last_chrome_lang: Cell<Language>,
+    last_win_title: RefCell<String>,
+    last_menu_state: Cell<(Language, bool)>,
+    status_banner: adw::Banner,
+    gnome_banner: adw::Banner,
+    gnome_wayland_session: bool,
+    gnome_ext_missing: Cell<bool>,
+    stack: adw::ViewStack,
+    menu_btn: gtk4::MenuButton,
+    action_toggle_hidden: gio::SimpleAction,
+    action_shutdown_pet: gio::SimpleAction,
+    care_page: adw::ViewStackPage,
+    shop_page: adw::ViewStackPage,
+    focus_page: adw::ViewStackPage,
+    settings_page: adw::ViewStackPage,
+    care_tab: CareTab,
+    shop_tab: ShopTab,
+    focus_tab: FocusTab,
+    settings_tab: SettingsTab,
+    updater: UpdateController,
+}
+
+impl Deref for MainPanel {
+    type Target = MainPanelInner;
+
+    fn deref(&self) -> &Self::Target {
+        &self.inner
+    }
+}
+
+impl MainPanel {
+    fn apply_snapshot(&self, poll: SnapshotPoll) {
+        let snap = poll.snapshot;
+        if let Some(s) = &snap {
+            let mut next_settings = s.settings.clone();
+            if self.shop_tab.has_pending_selection() {
+                let cur = self.settings_state.borrow();
+                next_settings.character_id = cur.character_id.clone();
+                next_settings.skin_id = cur.skin_id.clone();
+                next_settings.character_skins = cur.character_skins.clone();
+                next_settings.character_names = cur.character_names.clone();
+            }
+            *self.settings_state.borrow_mut() = next_settings;
+        }
+        let cur_settings = self.settings_state.borrow().clone();
+        let l = cur_settings.resolved_language();
+        crate::locale::apply_gtk_language(l);
+
+        let win_title = match cur_settings.custom_name(&cur_settings.character_id) {
+            Some(name) => format!("{name} — {}", tr(l, TextKey::AppTitle)),
+            None => tr(l, TextKey::AppTitle).to_string(),
+        };
+        if *self.last_win_title.borrow() != win_title {
+            self.window.set_title(Some(&win_title));
+            *self.last_win_title.borrow_mut() = win_title;
+        }
+
+        if self.last_chrome_lang.get() != l {
+            self.last_chrome_lang.set(l);
+            self.care_page.set_title(Some(tr(l, TextKey::TabCare)));
+            self.shop_page.set_title(Some(tr(l, TextKey::TabShop)));
+            self.focus_page.set_title(Some(tr(l, TextKey::TabFocus)));
+            self.settings_page
+                .set_title(Some(tr(l, TextKey::TabSettings)));
+            self.status_banner
+                .set_title(tr(l, TextKey::StatusDisconnected));
+            self.status_banner
+                .set_button_label(Some(tr(l, TextKey::ActionStartDaemon)));
+            self.gnome_banner
+                .set_title(tr(l, TextKey::GnomeBannerMissing));
+            self.gnome_banner
+                .set_button_label(Some(tr(l, TextKey::ActionOpenSettings)));
+            self.menu_btn
+                .set_tooltip_text(Some(tr(l, TextKey::MenuMainTooltip)));
+            self.updater.sync_language(l);
+        }
+
+        self.status_banner.set_revealed(snap.is_none());
+
+        let missing_gnome_ext = match snap.as_ref() {
+            Some(s) => s.backend == "gnome-wayland" && !s.gnome_helper_active,
+            None => {
+                #[cfg(target_os = "linux")]
+                {
+                    self.gnome_wayland_session
+                        && poll.gnome_ext_status != Some(GnomeExtensionStatus::Active)
+                }
+                #[cfg(not(target_os = "linux"))]
+                {
+                    let _ = self.gnome_wayland_session;
+                    false
+                }
+            }
+        };
+        self.gnome_ext_missing.set(missing_gnome_ext);
+        let on_settings_tab = self.stack.visible_child_name().as_deref() == Some("settings");
+        self.gnome_banner
+            .set_revealed(missing_gnome_ext && !on_settings_tab);
+
+        let hidden = snap.as_ref().map(|s| s.hidden).unwrap_or(false);
+        if self.last_menu_state.get() != (l, hidden) {
+            self.last_menu_state.set((l, hidden));
+            self.menu_btn.set_menu_model(Some(&build_primary_menu(
+                l,
+                hidden,
+                self.updater.supported(),
+            )));
+        }
+        self.action_toggle_hidden.set_enabled(snap.is_some());
+        self.action_shutdown_pet.set_enabled(snap.is_some());
+
+        self.care_tab.sync(l, &cur_settings, snap.as_ref());
+        self.shop_tab.sync(
+            l,
+            &cur_settings,
+            snap.as_ref().map(|s| &s.economy),
+            snap.as_ref().map(|s| s.shop_catalog.as_slice()),
+            snap.is_some(),
+        );
+        self.focus_tab.sync(l, snap.as_ref());
+        #[cfg(target_os = "linux")]
+        self.settings_tab
+            .sync(l, &cur_settings, snap.as_ref(), poll.gnome_ext_status);
+        #[cfg(not(target_os = "linux"))]
+        self.settings_tab.sync(l, &cur_settings, snap.as_ref());
+    }
+
+    fn wire_actions(&self, app: &adw::Application, refresh_ui: &Rc<dyn Fn()>) {
+        let action_refresh = gio::SimpleAction::new("refresh", None);
+        let action_open_settings = gio::SimpleAction::new("open-settings", None);
+        let action_about = gio::SimpleAction::new("about", None);
+
+        self.window.add_action(&self.action_toggle_hidden);
+        self.window.add_action(&action_refresh);
+        self.window.add_action(&self.action_shutdown_pet);
+        self.window.add_action(&action_open_settings);
+        self.window.add_action(&action_about);
+
+        {
+            let stack = self.stack.clone();
+            action_open_settings.connect_activate(move |_, _| {
+                stack.set_visible_child_name("settings");
+            });
+        }
+        {
+            let panel = self.clone();
+            action_about.connect_activate(move |_, _| {
+                let cur_lang = panel.settings_state.borrow().resolved_language();
+                crate::about::present_about_dialog(&panel.window, cur_lang);
+            });
+        }
+        {
+            let refresh = Rc::clone(refresh_ui);
+            self.action_toggle_hidden.connect_activate(move |_, _| {
+                let _ = whiskers_ipc::send_request(&IpcRequest::ToggleHidden);
+                refresh();
+            });
+        }
+        {
+            let refresh = Rc::clone(refresh_ui);
+            action_refresh.connect_activate(move |_, _| {
+                refresh();
+            });
+        }
+        {
+            let refresh = Rc::clone(refresh_ui);
+            self.action_shutdown_pet.connect_activate(move |_, _| {
+                let _ = whiskers_ipc::send_request(&IpcRequest::Shutdown);
+                refresh();
+            });
+        }
+
+        if self.updater.supported() {
+            let action_check_updates = gio::SimpleAction::new("check-updates", None);
+            let updater = self.updater.clone();
+            action_check_updates.connect_activate(move |_, _| {
+                updater.check_for_updates(true);
+            });
+            self.window.add_action(&action_check_updates);
+            self.updater.bind_check_action(&action_check_updates);
+        }
+
+        {
+            let updater = self.updater.clone();
+            let app_for_install = app.clone();
+            self.updater.bind_window(
+                &self.window,
+                Rc::new(move || {
+                    updater.shutdown();
+                    let _ = whiskers_ipc::send_request(&IpcRequest::Shutdown);
+                    app_for_install.quit();
+                }),
+            );
+        }
+
+        {
+            let updater = self.updater.clone();
+            self.window.connect_close_request(move |_| {
+                updater.shutdown();
+                glib::Propagation::Proceed
+            });
+        }
+    }
+}
 
 pub fn build_main_window(app: &adw::Application, open_settings: bool) {
     if let Some(window) = app
@@ -39,7 +262,6 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
     let lang = initial_settings.resolved_language();
     crate::locale::apply_gtk_language(lang);
     let settings_state = Rc::new(RefCell::new(initial_settings));
-    let last_menu_state = Rc::new(Cell::new((lang, false)));
     let updater = UpdateController::new(lang);
 
     // --- HeaderBar + ViewStack + ViewSwitcher + Primary Menu ---
@@ -62,7 +284,6 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
         .button_label(tr(lang, TextKey::ActionStartDaemon))
         .revealed(false)
         .build();
-
     status_banner.connect_button_clicked(|_| {
         let bin = resolve_sibling_binary("whiskers-pet");
         let mut cmd = Command::new(bin);
@@ -70,8 +291,6 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
         let _ = cmd.spawn();
     });
 
-    let gnome_wayland_session = is_gnome_wayland_session();
-    let gnome_ext_missing = Rc::new(Cell::new(false));
     let gnome_banner = adw::Banner::builder()
         .title(tr(lang, TextKey::GnomeBannerMissing))
         .button_label(tr(lang, TextKey::ActionOpenSettings))
@@ -97,10 +316,15 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
     };
 
     // --- Tabs ---
+    let shared_preview_loader = {
+        let st = settings_state.borrow();
+        PreviewAssetLoader::new(st.character_id.clone(), st.skin_id.clone())
+    };
     let care_tab = CareTab::build(
         lang,
         Rc::clone(&settings_state),
         toast_overlay.clone(),
+        shared_preview_loader.clone(),
         Rc::clone(&tab_on_changed),
     );
     let care_page = stack.add_titled_with_icon(
@@ -114,6 +338,7 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
         lang,
         Rc::clone(&settings_state),
         toast_overlay.clone(),
+        shared_preview_loader,
         Rc::clone(&tab_on_changed),
     );
     let shop_page = stack.add_titled_with_icon(
@@ -122,21 +347,6 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
         tr(lang, TextKey::TabShop),
         "applications-graphics-symbolic",
     );
-    {
-        let care_tab = care_tab.clone();
-        let shop_tab = shop_tab.clone();
-        let gnome_banner = gnome_banner.clone();
-        let gnome_ext_missing = Rc::clone(&gnome_ext_missing);
-        stack.connect_visible_child_name_notify(move |s| {
-            let tab = s.visible_child_name();
-            match tab.as_deref() {
-                Some("shop") => shop_tab.refresh_characters(),
-                Some("care") => care_tab.refresh_characters(),
-                _ => {}
-            }
-            gnome_banner.set_revealed(gnome_ext_missing.get() && tab.as_deref() != Some("settings"));
-        });
-    }
 
     let focus_tab = FocusTab::build(lang, Rc::clone(&tab_on_changed));
     let focus_page = stack.add_titled_with_icon(
@@ -169,195 +379,67 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
     toolbar_view.set_content(Some(&stack));
     toast_overlay.set_child(Some(&toolbar_view));
 
+    let initial_title = tr(lang, TextKey::AppTitle).to_string();
     let window = adw::ApplicationWindow::builder()
         .application(app)
-        .title(tr(lang, TextKey::AppTitle))
-        .icon_name("eu.wzium.Whiskers")
+        .title(&initial_title)
+        .icon_name(APP_ID)
         .default_width(680)
         .default_height(760)
         .content(&toast_overlay)
         .build();
 
-    let action_toggle_hidden = gio::SimpleAction::new("toggle-hidden", None);
-    let action_refresh = gio::SimpleAction::new("refresh", None);
-    let action_shutdown_pet = gio::SimpleAction::new("shutdown-pet", None);
-    let action_open_settings = gio::SimpleAction::new("open-settings", None);
-    let action_about = gio::SimpleAction::new("about", None);
-    window.add_action(&action_toggle_hidden);
-    window.add_action(&action_refresh);
-    window.add_action(&action_shutdown_pet);
-    window.add_action(&action_open_settings);
-    window.add_action(&action_about);
-    {
-        let stack = stack.clone();
-        action_open_settings.connect_activate(move |_, _| {
-            stack.set_visible_child_name("settings");
-        });
-    }
-    {
-        let window = window.clone();
-        let settings_state = Rc::clone(&settings_state);
-        action_about.connect_activate(move |_, _| {
-            let cur_lang = settings_state.borrow().resolved_language();
-            crate::about::present_about_dialog(&window, cur_lang);
-        });
-    }
-
-    if updater.supported() {
-        let action_check_updates = gio::SimpleAction::new("check-updates", None);
-        {
-            let updater = updater.clone();
-            action_check_updates.connect_activate(move |_, _| {
-                updater.check_for_updates(true);
-            });
-        }
-        window.add_action(&action_check_updates);
-        updater.bind_check_action(&action_check_updates);
-    }
-
-    {
-        let updater_for_install = updater.clone();
-        let app_for_install = app.clone();
-        updater.bind_window(
-            &window,
-            Rc::new(move || {
-                updater_for_install.shutdown();
-                let _ = whiskers_ipc::send_request(&IpcRequest::Shutdown);
-                app_for_install.quit();
-            }),
-        );
-    }
-
-    {
-        let updater = updater.clone();
-        window.connect_close_request(move |_| {
-            updater.shutdown();
-            glib::Propagation::Proceed
-        });
-    }
-
-    // --- Apply fetched PetSnapshot to chrome and all tabs ---
-    let apply_snapshot: Rc<dyn Fn(Option<PetSnapshot>)> = {
-        let window = window.clone();
-        let settings_state = Rc::clone(&settings_state);
-        let last_menu_state = Rc::clone(&last_menu_state);
-        let status_banner = status_banner.clone();
-        let gnome_banner = gnome_banner.clone();
-        let gnome_ext_missing = Rc::clone(&gnome_ext_missing);
-        let stack = stack.clone();
-        let menu_btn = menu_btn.clone();
-        let action_toggle_hidden = action_toggle_hidden.clone();
-        let action_shutdown_pet = action_shutdown_pet.clone();
-        let care_page = care_page.clone();
-        let shop_page = shop_page.clone();
-        let focus_page = focus_page.clone();
-        let settings_page = settings_page.clone();
-        let care_tab = care_tab.clone();
-        let shop_tab = shop_tab.clone();
-        let focus_tab = focus_tab.clone();
-        let settings_tab = settings_tab.clone();
-        let updater = updater.clone();
-
-        Rc::new(move |snap: Option<PetSnapshot>| {
-            if let Some(s) = &snap {
-                let mut next_settings = s.settings.clone();
-                if shop_tab.has_pending_selection() {
-                    let cur = settings_state.borrow();
-                    next_settings.character_id = cur.character_id.clone();
-                    next_settings.skin_id = cur.skin_id.clone();
-                    next_settings.character_skins = cur.character_skins.clone();
-                    next_settings.character_names = cur.character_names.clone();
-                }
-                *settings_state.borrow_mut() = next_settings;
-            }
-            let cur_settings = settings_state.borrow().clone();
-            let l = cur_settings.resolved_language();
-            crate::locale::apply_gtk_language(l);
-
-            let win_title = match cur_settings.custom_name(&cur_settings.character_id) {
-                Some(name) => format!("{name} — {}", tr(l, TextKey::AppTitle)),
-                None => tr(l, TextKey::AppTitle).to_string(),
-            };
-            window.set_title(Some(&win_title));
-
-            care_page.set_title(Some(tr(l, TextKey::TabCare)));
-            shop_page.set_title(Some(tr(l, TextKey::TabShop)));
-            focus_page.set_title(Some(tr(l, TextKey::TabFocus)));
-            settings_page.set_title(Some(tr(l, TextKey::TabSettings)));
-            status_banner.set_title(tr(l, TextKey::StatusDisconnected));
-            status_banner.set_button_label(Some(tr(l, TextKey::ActionStartDaemon)));
-            status_banner.set_revealed(snap.is_none());
-
-            let missing_gnome_ext = match snap.as_ref() {
-                Some(s) => s.backend == "gnome-wayland" && !s.gnome_helper_active,
-                None => {
-                    #[cfg(target_os = "linux")]
-                    {
-                        gnome_wayland_session
-                            && !whiskers_platform::gnome_dbus::GnomeHelperClient::ping_once()
-                    }
-                    #[cfg(not(target_os = "linux"))]
-                    {
-                        let _ = gnome_wayland_session;
-                        false
-                    }
-                }
-            };
-            gnome_ext_missing.set(missing_gnome_ext);
-            gnome_banner.set_title(tr(l, TextKey::GnomeBannerMissing));
-            gnome_banner.set_button_label(Some(tr(l, TextKey::ActionOpenSettings)));
-            let on_settings_tab = stack.visible_child_name().as_deref() == Some("settings");
-            gnome_banner.set_revealed(missing_gnome_ext && !on_settings_tab);
-
-            menu_btn.set_tooltip_text(Some(tr(l, TextKey::MenuMainTooltip)));
-            updater.sync_language(l);
-
-            let hidden = snap.as_ref().map(|s| s.hidden).unwrap_or(false);
-            if last_menu_state.get() != (l, hidden) {
-                last_menu_state.set((l, hidden));
-                menu_btn.set_menu_model(Some(&build_primary_menu(l, hidden, updater.supported())));
-            }
-            action_toggle_hidden.set_enabled(snap.is_some());
-            action_shutdown_pet.set_enabled(snap.is_some());
-
-            care_tab.sync(l, &cur_settings, snap.as_ref());
-            shop_tab.sync(
-                l,
-                &cur_settings,
-                snap.as_ref().map(|s| &s.economy),
-                snap.as_ref().map(|s| s.shop_catalog.as_slice()),
-                snap.is_some(),
-            );
-            focus_tab.sync(l, snap.as_ref());
-            settings_tab.sync(l, &cur_settings, snap.as_ref());
-        })
+    let gnome_wayland_session = is_gnome_wayland_session();
+    let panel = MainPanel {
+        inner: Rc::new(MainPanelInner {
+            window,
+            settings_state,
+            last_chrome_lang: Cell::new(lang),
+            last_win_title: RefCell::new(initial_title),
+            last_menu_state: Cell::new((lang, false)),
+            status_banner,
+            gnome_banner,
+            gnome_wayland_session,
+            gnome_ext_missing: Cell::new(false),
+            stack,
+            menu_btn,
+            action_toggle_hidden: gio::SimpleAction::new("toggle-hidden", None),
+            action_shutdown_pet: gio::SimpleAction::new("shutdown-pet", None),
+            care_page,
+            shop_page,
+            focus_page,
+            settings_page,
+            care_tab,
+            shop_tab,
+            focus_tab,
+            settings_tab,
+            updater,
+        }),
     };
 
-    // Non-blocking snapshot fetcher: runs GetSnapshot IPC on a background thread and coalesces
-    // overlapping refresh requests so the GTK UI never freezes while the daemon is busy.
-    let refresh_ui = make_async_snapshot_refresher(apply_snapshot);
+    {
+        let panel_ref = panel.clone();
+        panel.stack.connect_visible_child_name_notify(move |s| {
+            let tab = s.visible_child_name();
+            match tab.as_deref() {
+                Some("shop") => panel_ref.shop_tab.refresh_characters(),
+                Some("care") => panel_ref.care_tab.refresh_characters(),
+                _ => {}
+            }
+            panel_ref
+                .gnome_banner
+                .set_revealed(panel_ref.gnome_ext_missing.get() && tab.as_deref() != Some("settings"));
+        });
+    }
 
-    // --- Wire HeaderBar Primary Menu Actions ---
-    {
-        let refresh = Rc::clone(&refresh_ui);
-        action_toggle_hidden.connect_activate(move |_, _| {
-            let _ = whiskers_ipc::send_request(&IpcRequest::ToggleHidden);
-            refresh();
-        });
-    }
-    {
-        let refresh = Rc::clone(&refresh_ui);
-        action_refresh.connect_activate(move |_, _| {
-            refresh();
-        });
-    }
-    {
-        let refresh = Rc::clone(&refresh_ui);
-        action_shutdown_pet.connect_activate(move |_, _| {
-            let _ = whiskers_ipc::send_request(&IpcRequest::Shutdown);
-            refresh();
-        });
-    }
+    // Non-blocking snapshot fetcher: runs GetSnapshot IPC (and GNOME helper probe on Linux) on a
+    // background thread and coalesces overlapping refresh requests so GTK never blocks.
+    let apply_snapshot: Rc<dyn Fn(SnapshotPoll)> = {
+        let panel_ref = panel.clone();
+        Rc::new(move |poll| panel_ref.apply_snapshot(poll))
+    };
+    let refresh_ui = make_async_snapshot_refresher(gnome_wayland_session, apply_snapshot);
+    panel.wire_actions(app, &refresh_ui);
 
     *tab_refresh_slot.borrow_mut() = Some(Rc::clone(&refresh_ui));
     refresh_ui();
@@ -371,13 +453,16 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
     }
 
     if open_settings {
-        stack.set_visible_child_name("settings");
+        panel.stack.set_visible_child_name("settings");
     }
-    updater.start();
-    window.present();
+    panel.updater.start();
+    panel.window.present();
 }
 
-fn make_async_snapshot_refresher(apply_snapshot: Rc<dyn Fn(Option<PetSnapshot>)>) -> Rc<dyn Fn()> {
+fn make_async_snapshot_refresher(
+    #[cfg_attr(not(target_os = "linux"), allow(unused_variables))] gnome_wayland_session: bool,
+    apply_snapshot: Rc<dyn Fn(SnapshotPoll)>,
+) -> Rc<dyn Fn()> {
     let in_flight = Rc::new(Cell::new(false));
     let rerun_pending = Rc::new(Cell::new(false));
     let self_slot: CallbackSlot = Rc::new(RefCell::new(None));
@@ -395,36 +480,46 @@ fn make_async_snapshot_refresher(apply_snapshot: Rc<dyn Fn(Option<PetSnapshot>)>
             in_flight.set(true);
             rerun_pending.set(false);
 
-            let (tx, rx) = mpsc::channel::<Option<PetSnapshot>>();
-            std::thread::spawn(move || {
-                let snap = match whiskers_ipc::send_request(&IpcRequest::GetSnapshot) {
-                    Ok(IpcResponse::Snapshot(s)) => Some(s),
-                    _ => None,
-                };
-                let _ = tx.send(snap);
-            });
-
             let in_flight = Rc::clone(&in_flight);
             let rerun_pending = Rc::clone(&rerun_pending);
             let apply = Rc::clone(&apply);
             let self_slot = Rc::clone(&self_slot);
-            glib::timeout_add_local(Duration::from_millis(16), move || match rx.try_recv() {
-                Ok(snap) => {
-                    in_flight.set(false);
-                    apply(snap);
-                    if rerun_pending.replace(false)
-                        && let Some(cb) = self_slot.borrow().as_ref()
-                    {
-                        cb();
+            spawn_for_ui(
+                16,
+                move || {
+                    let snapshot = match whiskers_ipc::send_request(&IpcRequest::GetSnapshot) {
+                        Ok(IpcResponse::Snapshot(s)) => Some(s),
+                        _ => None,
+                    };
+                    #[cfg(target_os = "linux")]
+                    let gnome_ext_status = match snapshot.as_ref() {
+                        Some(s) if s.gnome_helper_active => Some(GnomeExtensionStatus::Active),
+                        Some(s)
+                            if gnome_wayland_session && s.backend == "gnome-wayland" =>
+                        {
+                            Some(detect_gnome_extension_status())
+                        }
+                        None if gnome_wayland_session => Some(detect_gnome_extension_status()),
+                        _ => None,
+                    };
+                    SnapshotPoll {
+                        snapshot,
+                        #[cfg(target_os = "linux")]
+                        gnome_ext_status,
                     }
-                    glib::ControlFlow::Break
-                }
-                Err(TryRecvError::Empty) => glib::ControlFlow::Continue,
-                Err(TryRecvError::Disconnected) => {
+                },
+                move |res| {
                     in_flight.set(false);
-                    glib::ControlFlow::Break
-                }
-            });
+                    if let Some(poll) = res {
+                        apply(poll);
+                        if rerun_pending.replace(false)
+                            && let Some(cb) = self_slot.borrow().as_ref()
+                        {
+                            cb();
+                        }
+                    }
+                },
+            );
         })
     };
     *self_slot.borrow_mut() = Some(Rc::clone(&trigger));

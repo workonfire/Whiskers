@@ -20,6 +20,7 @@ pub(crate) struct FocusTab {
     work_spin: adw::SpinRow,
     break_spin: adw::SpinRow,
     sessions_row: adw::ActionRow,
+    last_lang: Rc<Cell<Language>>,
     last_phase: Rc<Cell<PomodoroPhase>>,
 }
 
@@ -153,27 +154,31 @@ impl FocusTab {
             work_spin,
             break_spin,
             sessions_row,
+            last_lang: Rc::new(Cell::new(initial_lang)),
             last_phase,
         }
     }
 
     pub(crate) fn sync(&self, lang: Language, snap: Option<&PetSnapshot>) {
-        self.hero_group.set_title(&glib::markup_escape_text(tr(
-            lang,
-            TextKey::SectionPomodoro,
-        )));
-        self.cfg_group.set_title(&glib::markup_escape_text(tr(
-            lang,
-            TextKey::SectionPomodoroConfig,
-        )));
-        self.work_spin
-            .set_title(tr(lang, TextKey::LabelWorkMinutes));
-        self.break_spin
-            .set_title(tr(lang, TextKey::LabelBreakMinutes));
-        self.sessions_row
-            .set_title(tr(lang, TextKey::LabelCompletedSessions));
-        self.reset_btn
-            .set_label(tr(lang, TextKey::ActionFocusReset));
+        if self.last_lang.get() != lang {
+            self.last_lang.set(lang);
+            self.hero_group.set_title(&glib::markup_escape_text(tr(
+                lang,
+                TextKey::SectionPomodoro,
+            )));
+            self.cfg_group.set_title(&glib::markup_escape_text(tr(
+                lang,
+                TextKey::SectionPomodoroConfig,
+            )));
+            self.work_spin
+                .set_title(tr(lang, TextKey::LabelWorkMinutes));
+            self.break_spin
+                .set_title(tr(lang, TextKey::LabelBreakMinutes));
+            self.sessions_row
+                .set_title(tr(lang, TextKey::LabelCompletedSessions));
+            self.reset_btn
+                .set_label(tr(lang, TextKey::ActionFocusReset));
+        }
 
         if let Some(s) = snap {
             self.last_phase.set(s.pomodoro.phase);

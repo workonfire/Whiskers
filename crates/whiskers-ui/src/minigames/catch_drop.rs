@@ -134,12 +134,9 @@ impl CatchDropState {
     }
 
     fn spawn_drop(&mut self) {
-        let spawn_bad = !self.bad_items.is_empty() && self.rng.next_f32() < 0.28;
-        let item = if spawn_bad {
-            &self.bad_items[self.rng.index(self.bad_items.len())]
-        } else {
-            &self.good_items[self.rng.index(self.good_items.len())]
-        };
+        let (is_good, item) = self
+            .rng
+            .pick_weighted_item(&self.good_items, &self.bad_items, 0.28);
         let label = item.label.resolve(self.lang).to_string();
         let x = self.rng.range(28.0, PLAYFIELD_W - 28.0);
         let speed = self.fall_speed * self.rng.range(0.85, 1.2);
@@ -147,7 +144,7 @@ impl CatchDropState {
             x,
             y: -12.0,
             speed,
-            is_good: !spawn_bad,
+            is_good,
             label,
         });
     }
@@ -322,7 +319,6 @@ pub(super) fn build_catch_drop_view(
         root.add_controller(key_ctrl);
     }
 
-    let finished_notified = Rc::new(Cell::new(false));
     {
         let st = Rc::clone(&state);
         let area = area.clone();
@@ -331,7 +327,6 @@ pub(super) fn build_catch_drop_view(
         let time_bar = time_bar.clone();
         let cancelled = Rc::clone(&cancelled);
         let on_finish = Rc::clone(&on_finish);
-        let finished_notified = Rc::clone(&finished_notified);
         glib::timeout_add_local(Duration::from_millis(16), move || {
             if cancelled.get() {
                 return glib::ControlFlow::Break;
@@ -353,9 +348,7 @@ pub(super) fn build_catch_drop_view(
             };
             area.queue_draw();
             if let Some(score) = done_score {
-                if !finished_notified.replace(true) {
-                    on_finish(score);
-                }
+                on_finish(score);
                 return glib::ControlFlow::Break;
             }
             glib::ControlFlow::Continue

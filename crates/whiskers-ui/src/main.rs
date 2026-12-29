@@ -1,6 +1,7 @@
 mod about;
 mod care_tab;
 mod focus_tab;
+mod gtk_util;
 mod locale;
 mod minigames;
 mod panel;
@@ -15,7 +16,8 @@ use libadwaita as adw;
 use whiskers_core::{Language, load_state};
 use whiskers_ipc::{IpcRequest, IpcResponse};
 
-const APP_ID: &str = "eu.wzium.Whiskers";
+use crate::gtk_util::APP_ID;
+
 const MINIGAME_APP_ID: &str = "eu.wzium.Whiskers.Minigame";
 
 fn configure_app_icon() {

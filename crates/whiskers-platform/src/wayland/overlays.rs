@@ -9,7 +9,8 @@ use smithay_client_toolkit::{
     },
     shm::slot::SlotPool,
 };
-use smithay_client_toolkit::reexports::client::protocol::wl_shm;
+use smithay_client_toolkit::reexports::client::QueueHandle;
+use smithay_client_toolkit::reexports::client::protocol::{wl_shm, wl_surface::WlSurface};
 use smithay_client_toolkit::reexports::protocols::wp::{
     fractional_scale::v1::client::wp_fractional_scale_v1::WpFractionalScaleV1,
     viewporter::client::wp_viewport::WpViewport,
@@ -22,7 +23,54 @@ use whiskers_core::{ScreenBounds, monitor_at_point, select_monitor};
 use crate::{LASER_OVERLAY_SIZE, PopupConfig, laser_dot_bgra_premultiplied};
 
 use super::WaylandPetWindow;
-use super::state::{FractionalScaleTarget, WaylandSurfaceMode};
+use super::state::{FractionalScaleTarget, WaylandAppState, WaylandSurfaceMode};
+
+pub(super) fn present_shm_surface(
+    pool: &mut SlotPool,
+    pool_multiplier: usize,
+    surface: &WlSurface,
+    viewport: Option<&WpViewport>,
+    qh: &QueueHandle<WaylandAppState>,
+    logical_size: (u32, u32),
+    buffer_size: (u32, u32),
+    rgba_premultiplied: &[u8],
+    request_frame: bool,
+) -> bool {
+    let px_w = buffer_size.0.max(1);
+    let px_h = buffer_size.1.max(1);
+    let pixel_bytes = (px_w * px_h * 4) as usize;
+    if rgba_premultiplied.len() < pixel_bytes {
+        return false;
+    }
+    let needed = pixel_bytes * pool_multiplier;
+    if pool.len() < needed {
+        let _ = pool.resize(needed);
+    }
+
+    let stride = (px_w * 4) as i32;
+    let Ok((buffer, canvas)) =
+        pool.create_buffer(px_w as i32, px_h as i32, stride, wl_shm::Format::Argb8888)
+    else {
+        return false;
+    };
+
+    crate::rgba_to_bgra_into(&rgba_premultiplied[..pixel_bytes], &mut canvas[..pixel_bytes]);
+
+    if let Some(vp) = viewport {
+        surface.set_buffer_scale(1);
+        vp.set_destination(logical_size.0.max(1) as i32, logical_size.1.max(1) as i32);
+    } else {
+        let int_scale = (px_w / logical_size.0.max(1)).clamp(1, 4);
+        surface.set_buffer_scale(int_scale as i32);
+    }
+    let _ = buffer.attach_to(surface);
+    surface.damage_buffer(0, 0, px_w as i32, px_h as i32);
+    if request_frame {
+        surface.frame(qh, surface.clone());
+    }
+    surface.commit();
+    true
+}
 
 pub(super) struct ActiveWaylandPopup {
     pub(super) fractional_scale_obj: Option<WpFractionalScaleV1>,
@@ -333,51 +381,21 @@ impl WaylandPetWindow {
         if !popup_state.configured {
             return;
         }
-        let px_w = buffer_width.max(1);
-        let px_h = buffer_height.max(1);
-        let pixel_bytes = (px_w * px_h * 4) as usize;
-        if rgba_premultiplied.len() < pixel_bytes {
-            return;
-        }
-        let needed = pixel_bytes * 2;
-        if popup_state.pool.len() < needed {
-            let _ = popup_state.pool.resize(needed);
-        }
-
-        let stride = (px_w * 4) as i32;
-        let Ok((buffer, canvas)) = popup_state.pool.create_buffer(
-            px_w as i32,
-            px_h as i32,
-            stride,
-            wl_shm::Format::Argb8888,
-        ) else {
-            return;
-        };
-
-        let dst = &mut canvas[..pixel_bytes];
-        for (src_px, dst_px) in rgba_premultiplied[..pixel_bytes]
-            .chunks_exact(4)
-            .zip(dst.chunks_exact_mut(4))
-        {
-            dst_px[0] = src_px[2]; // B
-            dst_px[1] = src_px[1]; // G
-            dst_px[2] = src_px[0]; // R
-            dst_px[3] = src_px[3]; // A
-        }
-
         let qh = self.event_queue.handle();
         let surface = popup_state.popup.wl_surface();
-        if let Some(viewport) = popup_state.viewport.as_ref() {
-            surface.set_buffer_scale(1);
-            viewport.set_destination(logical_width.max(1) as i32, logical_height.max(1) as i32);
-        } else {
-            let int_scale = (px_w / logical_width.max(1)).clamp(1, 4);
-            surface.set_buffer_scale(int_scale as i32);
+        if !present_shm_surface(
+            &mut popup_state.pool,
+            2,
+            surface,
+            popup_state.viewport.as_ref(),
+            &qh,
+            (logical_width, logical_height),
+            (buffer_width, buffer_height),
+            rgba_premultiplied,
+            true,
+        ) {
+            return;
         }
-        let _ = buffer.attach_to(surface);
-        surface.damage_buffer(0, 0, px_w as i32, px_h as i32);
-        surface.frame(&qh, surface.clone());
-        surface.commit();
         popup_state.frame_callback_pending = true;
         popup_state.width = logical_width;
         popup_state.height = logical_height;

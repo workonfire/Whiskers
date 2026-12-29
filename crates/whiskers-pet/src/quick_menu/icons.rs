@@ -1,7 +1,12 @@
-use tiny_skia::{Color, Path, PathBuilder, Pixmap, Transform};
+use tiny_skia::{
+    Color, FilterQuality, Path, PathBuilder, Pixmap, PixmapPaint, PixmapRef, Transform,
+};
 use whiskers_assets::{CharacterIcons, LoadedIcon};
 
-use crate::gfx::{ellipse_path, fill_path, rounded_rect_path, stroke_path};
+use crate::gfx::{
+    BubbleTailSide, FishIconStyle, SpeechBubbleSpec, draw_fish_icon, ellipse_path, fill_path,
+    rounded_rect_path, sparkle_star_path, speech_bubble_path, stroke_path,
+};
 
 use super::model::{Rect, TAIL_H, TAIL_HALF_W, TailSide};
 
@@ -62,56 +67,23 @@ pub(super) fn bubble_card_path(
     tail_side: TailSide,
     tail_pos: f32,
 ) -> Option<Path> {
-    let x0 = card.x;
-    let y0 = card.y;
-    let x1 = card.x + card.w;
-    let y1 = card.y + card.h;
-    let r = radius.min(card.w * 0.5).min(card.h * 0.5);
-
-    let mut pb = PathBuilder::new();
-    pb.move_to(x0 + r, y0);
-
-    // Top edge
-    if tail_side == TailSide::Top {
-        let tx = tail_pos;
-        pb.line_to(tx - TAIL_HALF_W, y0);
-        pb.quad_to(tx - 4.5, y0, tx, y0 - TAIL_H);
-        pb.quad_to(tx + 4.5, y0, tx + TAIL_HALF_W, y0);
-    }
-    pb.line_to(x1 - r, y0);
-    pb.quad_to(x1, y0, x1, y0 + r);
-
-    // Right edge
-    if tail_side == TailSide::Right {
-        let ty = tail_pos;
-        pb.line_to(x1, ty - TAIL_HALF_W);
-        pb.quad_to(x1, ty - 4.5, x1 + TAIL_H, ty);
-        pb.quad_to(x1, ty + 4.5, x1, ty + TAIL_HALF_W);
-    }
-    pb.line_to(x1, y1 - r);
-    pb.quad_to(x1, y1, x1 - r, y1);
-
-    // Bottom edge
-    if tail_side == TailSide::Bottom {
-        let tx = tail_pos;
-        pb.line_to(tx + TAIL_HALF_W, y1);
-        pb.quad_to(tx + 4.5, y1, tx, y1 + TAIL_H);
-        pb.quad_to(tx - 4.5, y1, tx - TAIL_HALF_W, y1);
-    }
-    pb.line_to(x0 + r, y1);
-    pb.quad_to(x0, y1, x0, y1 - r);
-
-    // Left edge
-    if tail_side == TailSide::Left {
-        let ty = tail_pos;
-        pb.line_to(x0, ty + TAIL_HALF_W);
-        pb.quad_to(x0, ty + 4.5, x0 - TAIL_H, ty);
-        pb.quad_to(x0, ty - 4.5, x0, ty - TAIL_HALF_W);
-    }
-    pb.line_to(x0, y0 + r);
-    pb.quad_to(x0, y0, x0 + r, y0);
-    pb.close();
-    pb.finish()
+    let side = match tail_side {
+        TailSide::Top => BubbleTailSide::Top,
+        TailSide::Right => BubbleTailSide::Right,
+        TailSide::Bottom => BubbleTailSide::Bottom,
+        TailSide::Left => BubbleTailSide::Left,
+    };
+    speech_bubble_path(SpeechBubbleSpec {
+        x: card.x,
+        y: card.y,
+        w: card.w,
+        h: card.h,
+        radius,
+        tail_side: side,
+        tail_pos,
+        tail_h: TAIL_H,
+        tail_half_w: TAIL_HALF_W,
+    })
 }
 
 pub(super) fn draw_need_icon(
@@ -156,15 +128,7 @@ pub(super) fn draw_need_icon(
             }
         }
         NeedIcon::Hygiene => {
-            let mut pb = PathBuilder::new();
-            let s = 4.6;
-            pb.move_to(cx, cy - s);
-            pb.quad_to(cx + 0.5, cy - 0.5, cx + s, cy);
-            pb.quad_to(cx + 0.5, cy + 0.5, cx, cy + s);
-            pb.quad_to(cx - 0.5, cy + 0.5, cx - s, cy);
-            pb.quad_to(cx - 0.5, cy - 0.5, cx, cy - s);
-            pb.close();
-            if let Some(p) = pb.finish() {
+            if let Some(p) = sparkle_star_path(cx, cy, 4.6, 0.11) {
                 fill_path(pm, &p, color, xf);
             }
         }
@@ -172,20 +136,20 @@ pub(super) fn draw_need_icon(
 }
 
 pub(super) fn draw_mini_fish_icon(pm: &mut Pixmap, cx: f32, cy: f32, color: Color, xf: Transform) {
-    if let Some(body) = ellipse_path(cx - 1.2, cy, 4.6, 3.0) {
-        fill_path(pm, &body, color, xf);
-    }
-    let mut tail = PathBuilder::new();
-    tail.move_to(cx + 2.6, cy);
-    tail.line_to(cx + 6.0, cy - 3.0);
-    tail.line_to(cx + 6.0, cy + 3.0);
-    tail.close();
-    if let Some(p) = tail.finish() {
-        fill_path(pm, &p, color, xf);
-    }
-    if let Some(eye) = ellipse_path(cx - 3.2, cy - 0.6, 0.9, 0.9) {
-        fill_path(pm, &eye, Color::from_rgba8(24, 30, 42, 255), xf);
-    }
+    draw_fish_icon(
+        pm,
+        FishIconStyle {
+            body_cx: cx - 1.2,
+            cy,
+            rx: 4.6,
+            ry: 3.0,
+            body_col: color,
+            tail_col: color,
+            eye_col: Color::from_rgba8(24, 30, 42, 255),
+            stroke: None,
+        },
+        xf,
+    );
 }
 
 pub(super) fn draw_food_icon(pm: &mut Pixmap, food_key: &str, cx: f32, cy: f32, xf: Transform) {
@@ -205,21 +169,20 @@ pub(super) fn draw_food_icon(pm: &mut Pixmap, food_key: &str, cx: f32, cy: f32, 
             }
         }
         "fish" => {
-            let col = Color::from_rgba8(116, 194, 248, 255);
-            if let Some(body) = ellipse_path(cx - 2.0, cy, 7.2, 4.6) {
-                fill_path(pm, &body, col, xf);
-            }
-            let mut tail = PathBuilder::new();
-            tail.move_to(cx + 4.0, cy);
-            tail.line_to(cx + 9.2, cy - 4.6);
-            tail.line_to(cx + 9.2, cy + 4.6);
-            tail.close();
-            if let Some(p) = tail.finish() {
-                fill_path(pm, &p, Color::from_rgba8(82, 162, 224, 255), xf);
-            }
-            if let Some(eye) = ellipse_path(cx - 5.2, cy - 1.0, 1.3, 1.3) {
-                fill_path(pm, &eye, Color::from_rgba8(24, 30, 42, 255), xf);
-            }
+            draw_fish_icon(
+                pm,
+                FishIconStyle {
+                    body_cx: cx - 2.0,
+                    cy,
+                    rx: 7.2,
+                    ry: 4.6,
+                    body_col: Color::from_rgba8(116, 194, 248, 255),
+                    tail_col: Color::from_rgba8(82, 162, 224, 255),
+                    eye_col: Color::from_rgba8(24, 30, 42, 255),
+                    stroke: None,
+                },
+                xf,
+            );
         }
         "ramen" => {
             let mut bowl = PathBuilder::new();
@@ -330,16 +293,7 @@ pub(super) fn draw_tile_icon(
         TileIcon::Brush => {
             let col = Color::from_rgba8(116, 212, 248, 255);
             draw_need_icon(pm, NeedIcon::Hygiene, cx - 2.2, cy + 1.0, col, xf);
-            let s = 3.2;
-            let (sx, sy) = (cx + 5.4, cy - 4.4);
-            let mut pb = PathBuilder::new();
-            pb.move_to(sx, sy - s);
-            pb.quad_to(sx + 0.3, sy - 0.3, sx + s, sy);
-            pb.quad_to(sx + 0.3, sy + 0.3, sx, sy + s);
-            pb.quad_to(sx - 0.3, sy + 0.3, sx - s, sy);
-            pb.quad_to(sx - 0.3, sy - 0.3, sx, sy - s);
-            pb.close();
-            if let Some(p) = pb.finish() {
+            if let Some(p) = sparkle_star_path(cx + 5.4, cy - 4.4, 3.2, 0.10) {
                 fill_path(pm, &p, Color::from_rgba8(210, 242, 255, 255), xf);
             }
         }
@@ -578,55 +532,21 @@ pub(super) fn blit_custom_icon(
     target_logical_px: f32,
     xf: Transform,
 ) {
-    if icon.width == 0 || icon.height == 0 {
+    let Some(src_pm) = PixmapRef::from_bytes(&icon.rgba_premultiplied, icon.width, icon.height)
+    else {
         return;
-    }
-    let dst_w = pm.width() as i32;
-    let dst_h = pm.height() as i32;
-    let phys_cx = cx * xf.sx + xf.tx;
-    let phys_cy = cy * xf.sy + xf.ty;
-    let phys_w = (target_logical_px * xf.sx).round().max(1.0) as i32;
-    let phys_h = (target_logical_px * xf.sy).round().max(1.0) as i32;
-    let x0 = (phys_cx - phys_w as f32 * 0.5).round() as i32;
-    let y0 = (phys_cy - phys_h as f32 * 0.5).round() as i32;
-
-    let src = &icon.rgba_premultiplied;
-    let sw = icon.width as usize;
-    let sh = icon.height as usize;
-    let dst = pm.data_mut();
-    let dw = dst_w as usize;
-
-    for dy in 0..phys_h {
-        let py = y0 + dy;
-        if py < 0 || py >= dst_h {
-            continue;
-        }
-        let sy = ((dy as usize) * sh / (phys_h as usize)).min(sh - 1);
-        for dx in 0..phys_w {
-            let px = x0 + dx;
-            if px < 0 || px >= dst_w {
-                continue;
-            }
-            let sx = ((dx as usize) * sw / (phys_w as usize)).min(sw - 1);
-            let si = (sy * sw + sx) * 4;
-            let sa = src[si + 3];
-            if sa == 0 {
-                continue;
-            }
-            let di = (py as usize * dw + px as usize) * 4;
-            if sa == 255 {
-                dst[di..di + 4].copy_from_slice(&src[si..si + 4]);
-            } else {
-                let inv_a = 255 - sa as u16;
-                dst[di] = src[si].saturating_add(((dst[di] as u16 * inv_a + 127) / 255) as u8);
-                dst[di + 1] =
-                    src[si + 1].saturating_add(((dst[di + 1] as u16 * inv_a + 127) / 255) as u8);
-                dst[di + 2] =
-                    src[si + 2].saturating_add(((dst[di + 2] as u16 * inv_a + 127) / 255) as u8);
-                dst[di + 3] = sa.saturating_add(((dst[di + 3] as u16 * inv_a + 127) / 255) as u8);
-            }
-        }
-    }
+    };
+    let sx = target_logical_px / icon.width as f32;
+    let sy = target_logical_px / icon.height as f32;
+    let draw_xf = xf
+        .pre_translate(cx - target_logical_px * 0.5, cy - target_logical_px * 0.5)
+        .pre_scale(sx, sy);
+    let paint = PixmapPaint {
+        opacity: 1.0,
+        blend_mode: tiny_skia::BlendMode::SourceOver,
+        quality: FilterQuality::Bilinear,
+    };
+    pm.draw_pixmap(0, 0, src_pm, &paint, draw_xf, None);
 }
 
 /// Draws a mini need icon (for the top HUD row), preferring a custom SVG/PNG from `custom_icons`
@@ -671,19 +591,29 @@ pub(super) fn draw_declarative_need_icon(
     draw_need_icon(pm, NeedIcon::Hygiene, cx, cy, color, xf);
 }
 
+#[derive(Debug, Clone, Copy)]
+pub(super) struct ActionIconTarget {
+    pub cx: f32,
+    pub cy: f32,
+    pub size_px: f32,
+    pub active: bool,
+}
+
 /// Draws an action icon (for both compact `Strip` buttons and `Tiles`), preferring a custom
 /// SVG/PNG icon from `custom_icons` and falling back to the built-in vector icon library.
-#[allow(clippy::too_many_arguments)]
 pub(super) fn draw_declarative_action_icon(
     pm: &mut Pixmap,
     custom_icons: &CharacterIcons,
     icon_key: Option<&str>,
-    cx: f32,
-    cy: f32,
-    size_px: f32,
-    active: bool,
+    target: ActionIconTarget,
     xf: Transform,
 ) {
+    let ActionIconTarget {
+        cx,
+        cy,
+        size_px,
+        active,
+    } = target;
     if let Some(key) = icon_key {
         if let Some(loaded) = custom_icons.get(key) {
             blit_custom_icon(pm, loaded, cx, cy, size_px, xf);
@@ -765,7 +695,11 @@ fn draw_extra_vector_icon(
 
     match name {
         "update" | "refresh" | "sync" => {
-            draw_reset_icon(pm, cx, cy, color, icon_xf.pre_scale(1.45, 1.45).pre_translate(cx * (1.0 / 1.45 - 1.0), cy * (1.0 / 1.45 - 1.0)));
+            let scaled = icon_xf
+                .pre_translate(cx, cy)
+                .pre_scale(1.45, 1.45)
+                .pre_translate(-cx, -cy);
+            draw_reset_icon(pm, cx, cy, color, scaled);
         }
         "terminal" | "shell" | "code" => {
             if let Some(frame) = rounded_rect_path(cx - 8.2, cy - 6.6, 16.4, 13.2, 2.6) {

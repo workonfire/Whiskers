@@ -188,6 +188,154 @@ pub struct WindowPerchAnchor {
     pub target_rect: ScreenBounds,
 }
 
+/// Normalizes a user/CLI monitor selector (`"primary"`, `"auto"`, or blank -> `None`).
+pub fn normalize_monitor_id(monitor_id: Option<&str>) -> Option<String> {
+    monitor_id.and_then(|raw| {
+        let trimmed = raw.trim();
+        if trimmed.is_empty()
+            || trimmed.eq_ignore_ascii_case("primary")
+            || trimmed.eq_ignore_ascii_case("auto")
+        {
+            None
+        } else {
+            Some(trimmed.to_string())
+        }
+    })
+}
+
+#[cfg(any(target_os = "linux", target_os = "windows", test))]
+pub(crate) fn sort_monitors(monitors: &mut [MonitorInfo]) {
+    monitors.sort_by(|a, b| {
+        b.is_primary
+            .cmp(&a.is_primary)
+            .then_with(|| a.bounds.x.cmp(&b.bounds.x))
+            .then_with(|| a.bounds.y.cmp(&b.bounds.y))
+            .then_with(|| a.id.cmp(&b.id))
+    });
+}
+
+/// Copies premultiplied RGBA8 pixels into a BGRA8 / ARGB8888 destination buffer by swapping R and B.
+#[cfg(any(target_os = "linux", target_os = "windows", test))]
+pub(crate) fn rgba_to_bgra_into(src_rgba: &[u8], dst_bgra: &mut [u8]) {
+    for (src, dst) in src_rgba
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .zip(dst_bgra.as_chunks_mut::<4>().0.iter_mut())
+    {
+        dst[0] = src[2];
+        dst[1] = src[1];
+        dst[2] = src[0];
+        dst[3] = src[3];
+    }
+}
+
+/// Computes the clamped global `(x, y)` origin for a popup anchored near the pet window.
+#[cfg(any(target_os = "linux", target_os = "windows", test))]
+pub(crate) fn compute_popup_position(
+    bounds: ScreenBounds,
+    pet_pos: (i32, i32),
+    config: PopupConfig,
+) -> (i32, i32) {
+    let anchor_cx = pet_pos.0 + config.anchor_x + config.anchor_width / 2;
+    let anchor_top = pet_pos.1 + config.anchor_y;
+    let anchor_bottom = anchor_top + config.anchor_height;
+
+    let min_x = bounds.x + 6;
+    let max_x = (bounds.x + bounds.width - config.width as i32 - 6).max(min_x);
+    let gx = (anchor_cx - (config.width as i32) / 2).clamp(min_x, max_x);
+
+    let above_y = anchor_top - config.height as i32 + 4;
+    let below_y = anchor_bottom - 4;
+    let gy = if above_y >= bounds.y + 6 {
+        above_y
+    } else {
+        let max_y = (bounds.y + bounds.height - config.height as i32 - 6).max(bounds.y + 6);
+        below_y.clamp(bounds.y + 6, max_y)
+    };
+    (gx, gy)
+}
+
+#[cfg(any(target_os = "linux", target_os = "windows", test))]
+pub(crate) fn rects_nearly_equal(a: ScreenBounds, b: ScreenBounds) -> bool {
+    (a.x - b.x).abs() <= 4
+        && (a.y - b.y).abs() <= 4
+        && (a.width - b.width).abs() <= 4
+        && (a.height - b.height).abs() <= 4
+}
+
+#[cfg(any(target_os = "linux", target_os = "windows", test))]
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct PerchBand {
+    pub above_margin: i32,
+    pub below_margin: i32,
+    pub min_top: i32,
+    pub max_top: i32,
+}
+
+#[cfg(any(target_os = "linux", target_os = "windows", test))]
+impl PerchBand {
+    pub(crate) fn for_pet(pet_height: u32, monitor_bounds: ScreenBounds) -> Self {
+        let pet_h = pet_height.max(1) as f32;
+        Self {
+            above_margin: (pet_h * 0.30).clamp(32.0, 72.0) as i32,
+            below_margin: (pet_h * 0.42).clamp(44.0, 96.0) as i32,
+            min_top: monitor_bounds.y + (pet_h * 0.45) as i32,
+            max_top: monitor_bounds.y + monitor_bounds.height - 40,
+        }
+    }
+
+    pub(crate) fn accepts_window(self, rect: ScreenBounds, x: i32) -> bool {
+        rect.width >= 180
+            && rect.height >= 120
+            && rect.y >= self.min_top
+            && rect.y < self.max_top
+            && x >= rect.x + 16
+            && x <= rect.x + rect.width - 16
+    }
+
+    pub(crate) fn is_direct_match(self, rect: ScreenBounds, y: i32) -> bool {
+        y >= rect.y - self.above_margin && y <= rect.y + self.below_margin
+    }
+}
+
+/// Scans front-to-back window candidates and selects the best perch target near `(x, y)`.
+#[cfg(any(target_os = "linux", target_os = "windows", test))]
+pub(crate) fn find_perch_candidate<Id, I>(
+    windows: I,
+    x: i32,
+    y: i32,
+    pet_height: u32,
+    monitor_bounds: ScreenBounds,
+    require_monitor_intersect: bool,
+) -> Option<(Id, ScreenBounds)>
+where
+    I: IntoIterator<Item = (Id, ScreenBounds)>,
+{
+    let band = PerchBand::for_pet(pet_height, monitor_bounds);
+    let mut fallback_below: Option<(Id, ScreenBounds, i32)> = None;
+
+    for (id, rect) in windows {
+        if require_monitor_intersect && !rect.intersects(monitor_bounds) {
+            continue;
+        }
+        if !band.accepts_window(rect, x) {
+            continue;
+        }
+        if band.is_direct_match(rect, y) {
+            return Some((id, rect));
+        }
+        if rect.y >= y - 16 {
+            let dist = rect.y - y;
+            if fallback_below.as_ref().map(|(_, _, d)| dist < *d).unwrap_or(true) {
+                fallback_below = Some((id, rect, dist));
+            }
+        }
+    }
+
+    fallback_below.map(|(id, rect, _)| (id, rect))
+}
+
 /// Returns `true` when `covering` (a visible normal window stacked above `perch_win`)
 /// occludes the character's perch spot on `perch_win`'s top edge or covers at least half
 /// of `perch_win`'s area.
@@ -445,9 +593,7 @@ pub fn create_pet_window(config: WindowConfig) -> Result<Box<dyn PetWindow>, Pla
             }
             None => {
                 if std::env::var_os("WAYLAND_DISPLAY").is_some() {
-                    let is_gnome = std::env::var("XDG_CURRENT_DESKTOP")
-                        .map(|d| d.to_ascii_uppercase().contains("GNOME"))
-                        .unwrap_or(false);
+                    let is_gnome = is_gnome_wayland_session();
                     match wayland::WaylandPetWindow::new(
                         config.width,
                         config.height,

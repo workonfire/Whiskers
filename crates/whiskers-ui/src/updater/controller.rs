@@ -1,7 +1,5 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
-use std::sync::mpsc::{self, TryRecvError};
-use std::time::Duration;
 
 use gtk4::{gio, glib};
 use libadwaita as adw;
@@ -162,24 +160,15 @@ impl UpdateController {
         }
         self.set_check_in_progress(true);
 
-        let (tx, rx) = mpsc::channel::<UpdateCheckResult>();
-        std::thread::spawn(move || {
-            let result = check_for_updates(APP_VERSION);
-            let _ = tx.send(result);
-        });
-
         let ctrl = self.clone();
-        glib::timeout_add_local(Duration::from_millis(25), move || match rx.try_recv() {
-            Ok(result) => {
-                ctrl.on_check_finished(result, manual);
-                glib::ControlFlow::Break
-            }
-            Err(TryRecvError::Empty) => glib::ControlFlow::Continue,
-            Err(TryRecvError::Disconnected) => {
-                ctrl.set_check_in_progress(false);
-                glib::ControlFlow::Break
-            }
-        });
+        crate::gtk_util::spawn_for_ui(
+            25,
+            || check_for_updates(APP_VERSION),
+            move |res| match res {
+                Some(result) => ctrl.on_check_finished(result, manual),
+                None => ctrl.set_check_in_progress(false),
+            },
+        );
     }
 
     fn set_check_in_progress(&self, in_progress: bool) {

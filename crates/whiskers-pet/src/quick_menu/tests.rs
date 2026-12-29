@@ -362,7 +362,7 @@ fn renders_custom_distro_named_action_groups_and_custom_svg_icons() {
     assert!(bubble.hit_zones.iter().any(|z| z.action == QuickMenuAction::TriggerAction("pacman_syu".into())));
     assert!(bubble.hit_zones.iter().any(|z| z.action == QuickMenuAction::TriggerAction("reflector".into())));
     assert!(bubble.hit_zones.iter().any(|z| z.action == QuickMenuAction::ToggleLaser));
-    assert!(bubble.hit_zones.iter().any(|z| z.action == QuickMenuAction::SpawnBall));
+    assert!(bubble.hit_zones.iter().any(|z| z.action == QuickMenuAction::ToggleBall));
     assert!(bubble.hit_zones.iter().any(|z| z.action == QuickMenuAction::ToggleBox));
 
     // TraySharedView includes ALL 3 action groups (including panel_only).

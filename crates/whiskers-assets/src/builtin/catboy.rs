@@ -12,19 +12,6 @@ const CATBOY_SKIN_DEFAULT_TOML: &str =
 const CATBOY_SKIN_SAKURA_TOML: &str =
     include_str!("../../../../assets/characters/catboy/skins/sakura/manifest.toml");
 
-macro_rules! embed_svg_anim_sheets {
-    ($prefix:literal, $( ($name:literal, $frames:expr) ),* $(,)?) => {{
-        let mut map = HashMap::new();
-        $(
-            let bytes: &[u8] = include_bytes!(concat!("../../../../assets/characters/", $prefix, "/", $name, ".svg"));
-            if let Ok(sheet) = SpriteSheet::load_svg_bytes(bytes, 80, 80, $frames) {
-                map.insert($name.to_string(), sheet);
-            }
-        )*
-        map
-    }};
-}
-
 macro_rules! embed_catboy_full_anim_set {
     ($prefix:literal) => {
         embed_svg_anim_sheets!(

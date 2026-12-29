@@ -406,7 +406,7 @@ fn toggle_ball_turns_yarn_ball_on_and_off_cleanly() {
     assert!(!sim.toys.laser_active);
     assert!(trigger_ok(&mut sim, "sleep"));
     assert!(sim.toys.ball.is_none());
-    assert!(sim.is_sleeping());
+    assert!(sim.is_in_sustained_action());
     assert_eq!(sim.active_sustained_action(), Some("sleep"));
 }
 
@@ -692,13 +692,13 @@ fn care_actions_have_independent_30s_cooldowns_and_wake_stays_available() {
 
     // 4. Sleep starts its own 30s cooldown, Wake is immediately available, and re-sleeping is blocked until 30s pass.
     assert!(trigger_ok(&mut sim, "sleep"));
-    assert!(sim.is_sleeping());
+    assert!(sim.is_in_sustained_action());
     assert_eq!(sim.active_sustained_action(), Some("sleep"));
     assert_eq!(sim.action_cooldowns.remaining_secs("sleep"), 30);
     assert!(sim.stop_sustained_action());
     assert_eq!(sim.state, PetState::Stretching);
     assert!(!trigger_ok(&mut sim, "sleep"));
-    assert!(!sim.is_sleeping());
+    assert!(!sim.is_in_sustained_action());
 
     // 5. After 29.5s, used foods and all four care actions are still cooling down; unused foods stay ready.
     for _ in 0..590 {
@@ -760,9 +760,6 @@ fn restore_from_save_before_catalog_load_preserves_all_character_loadouts() {
             id: "hoodie".into(),
             category: ShopCategory::Outfit,
             name: "Hoodie".into(),
-            name_pl: None,
-            name_en: None,
-            names: Default::default(),
             price: 0,
             tier: None,
         },
@@ -770,9 +767,6 @@ fn restore_from_save_before_catalog_load_preserves_all_character_loadouts() {
             id: "royal_cape".into(),
             category: ShopCategory::Outfit,
             name: "Royal Cape".into(),
-            name_pl: None,
-            name_en: None,
-            names: Default::default(),
             price: 2300,
             tier: None,
         },
@@ -780,9 +774,6 @@ fn restore_from_save_before_catalog_load_preserves_all_character_loadouts() {
             id: "none".into(),
             category: ShopCategory::Accessory,
             name: "None".into(),
-            name_pl: None,
-            name_en: None,
-            names: Default::default(),
             price: 0,
             tier: None,
         },
@@ -790,9 +781,6 @@ fn restore_from_save_before_catalog_load_preserves_all_character_loadouts() {
             id: "star_halo".into(),
             category: ShopCategory::Accessory,
             name: "Star Halo".into(),
-            name_pl: None,
-            name_en: None,
-            names: Default::default(),
             price: 2000,
             tier: None,
         },
@@ -800,9 +788,6 @@ fn restore_from_save_before_catalog_load_preserves_all_character_loadouts() {
             id: "default".into(),
             category: ShopCategory::Color,
             name: "Default".into(),
-            name_pl: None,
-            name_en: None,
-            names: Default::default(),
             price: 0,
             tier: None,
         },
@@ -810,9 +795,6 @@ fn restore_from_save_before_catalog_load_preserves_all_character_loadouts() {
             id: "prism_rainbow".into(),
             category: ShopCategory::Color,
             name: "Prism".into(),
-            name_pl: None,
-            name_en: None,
-            names: Default::default(),
             price: 950,
             tier: None,
         },
@@ -822,9 +804,6 @@ fn restore_from_save_before_catalog_load_preserves_all_character_loadouts() {
             id: "none".into(),
             category: ShopCategory::Outfit,
             name: "None".into(),
-            name_pl: None,
-            name_en: None,
-            names: Default::default(),
             price: 0,
             tier: None,
         },
@@ -832,9 +811,6 @@ fn restore_from_save_before_catalog_load_preserves_all_character_loadouts() {
             id: "sweater".into(),
             category: ShopCategory::Outfit,
             name: "Sweater".into(),
-            name_pl: None,
-            name_en: None,
-            names: Default::default(),
             price: 300,
             tier: None,
         },
@@ -842,9 +818,6 @@ fn restore_from_save_before_catalog_load_preserves_all_character_loadouts() {
             id: "none".into(),
             category: ShopCategory::Accessory,
             name: "None".into(),
-            name_pl: None,
-            name_en: None,
-            names: Default::default(),
             price: 0,
             tier: None,
         },
@@ -852,9 +825,6 @@ fn restore_from_save_before_catalog_load_preserves_all_character_loadouts() {
             id: "rainbow_scarf".into(),
             category: ShopCategory::Accessory,
             name: "Scarf".into(),
-            name_pl: None,
-            name_en: None,
-            names: Default::default(),
             price: 1050,
             tier: None,
         },
@@ -1556,4 +1526,38 @@ fn actions_are_blocked_when_target_need_is_at_100_percent() {
         }
     );
     assert_eq!(sim.action_cooldowns.remaining_secs("reflector"), 0);
+}
+
+#[test]
+fn character_catalog_before_care_schema_still_freezes_and_restores_needs() {
+    let bounds = ScreenBounds::new(0, 0, 1920, 1080);
+    let mut sim = classic_sim(bounds, (80, 80));
+    sim.pos = Vec2::new(400.0, bounds.floor_y(80.0));
+    sim.enter_state(PetState::Idle, 10.0);
+
+    sim.set_need_value("hunger", 42.0);
+    let arch_schema = sample_arch_care_schema();
+
+    // Even if `set_character_catalog` runs before `set_character_care_schema`,
+    // outgoing catboy needs must still be frozen under "catboy" and Arch initialized fresh.
+    sim.set_character_catalog("arch", Vec::new());
+    let mid_save = sim.to_save_data(&PetSettings::default());
+    assert!(
+        (mid_save.character_needs["catboy"].get("hunger") - 42.0).abs() < 1e-4,
+        "to_save_data must save current needs under their owning character"
+    );
+
+    sim.set_character_care_schema("arch", arch_schema.clone());
+    assert_eq!(sim.active_character_id(), "arch");
+    assert!((sim.need_value("freshness") - 85.0).abs() < 1e-4);
+
+    // Modify Arch's freshness, then switch back atomically via `switch_character`.
+    sim.set_need_value("freshness", 33.0);
+    sim.switch_character("catboy", CareSchema::classic_pet_default(), Vec::new());
+    assert_eq!(sim.active_character_id(), "catboy");
+    assert!((sim.need_value("hunger") - 42.0).abs() < 1e-4);
+
+    // Switching back to Arch restores Arch's frozen freshness.
+    sim.switch_character("arch", arch_schema, Vec::new());
+    assert!((sim.need_value("freshness") - 33.0).abs() < 1e-4);
 }

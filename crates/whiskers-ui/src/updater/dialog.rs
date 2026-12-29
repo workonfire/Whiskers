@@ -269,145 +269,21 @@ impl UpdateDialog {
 
         // --- Wire Primary Button ---
         if update.can_auto_install {
-            let downloading = Rc::clone(&downloading);
-            let closed = Rc::clone(&closed);
-            let cancel_flag = Arc::clone(&cancel_flag);
-            let update_clone = update.clone();
-            let skip_btn = skip_btn.clone();
-            let cancel_btn = cancel_btn.clone();
-            let progress_bar = progress_bar.clone();
-            let set_status = Rc::clone(&set_status);
-            let dialog = dialog.clone();
-            let on_install_started = Rc::clone(&on_install_started);
-
-            primary_btn.connect_clicked(move |primary_btn| {
-                if downloading.get() {
-                    return;
-                }
-                downloading.set(true);
-                cancel_flag.store(false, Ordering::Relaxed);
-
-                primary_btn.set_sensitive(false);
-                skip_btn.set_sensitive(false);
-                cancel_btn.set_label(tr(lang, TextKey::ActionCancel));
-                cancel_btn.set_sensitive(true);
-                progress_bar.set_fraction(0.0);
-                progress_bar.set_text(Some("0%"));
-                progress_bar.set_visible(true);
-                set_status(tr(lang, TextKey::UpdateDownloading), false);
-
-                let pending_progress: ProgressSlot = Arc::new(Mutex::new(None));
-                let (tx, rx) = mpsc::channel::<DownloadOutcome>();
-
-                let thread_update = update_clone.clone();
-                let thread_cancel = Arc::clone(&cancel_flag);
-                let thread_progress = Arc::clone(&pending_progress);
-
-                std::thread::spawn(move || {
-                    let mut on_progress = |downloaded: u64, total: Option<u64>| {
-                        if let Ok(mut slot) = thread_progress.lock() {
-                            *slot = Some((downloaded, total));
-                        }
-                    };
-                    let outcome =
-                        match download_installer(&thread_update, &mut on_progress, &thread_cancel) {
-                            Ok(path) => DownloadOutcome::Succeeded(path),
-                            Err(UpdateError::Cancelled) => DownloadOutcome::Cancelled,
-                            Err(err) => DownloadOutcome::Failed(err),
-                        };
-                    let _ = tx.send(outcome);
-                });
-
-                let downloading = Rc::clone(&downloading);
-                let closed = Rc::clone(&closed);
-                let primary_btn = primary_btn.clone();
-                let skip_btn = skip_btn.clone();
-                let cancel_btn = cancel_btn.clone();
-                let progress_bar = progress_bar.clone();
-                let set_status = Rc::clone(&set_status);
-                let dialog = dialog.clone();
-                let on_install_started = Rc::clone(&on_install_started);
-
-                glib::timeout_add_local(Duration::from_millis(30), move || {
-                    if let Ok(mut slot) = pending_progress.lock()
-                        && let Some((downloaded, total)) = slot.take()
-                        && !closed.get()
-                        && downloading.get()
-                    {
-                        if let Some(total) = total.filter(|&t| t > 0) {
-                            let fraction = (downloaded as f64 / total as f64).min(1.0);
-                            progress_bar.set_fraction(fraction);
-                            progress_bar.set_text(Some(&format!("{}%", (fraction * 100.0) as u32)));
-                            let msg = tr(lang, TextKey::UpdateDownloadingProgress)
-                                .replace("{downloaded}", &format_size(downloaded))
-                                .replace("{total}", &format_size(total));
-                            set_status(&msg, false);
-                        } else {
-                            progress_bar.pulse();
-                            progress_bar.set_text(Some(&format_size(downloaded)));
-                            set_status(tr(lang, TextKey::UpdateDownloading), false);
-                        }
-                    }
-
-                    match rx.try_recv() {
-                        Ok(outcome) => {
-                            downloading.set(false);
-                            if closed.get() {
-                                return glib::ControlFlow::Break;
-                            }
-                            match outcome {
-                                DownloadOutcome::Cancelled => {
-                                    progress_bar.set_visible(false);
-                                    primary_btn.set_sensitive(true);
-                                    skip_btn.set_sensitive(true);
-                                    cancel_btn.set_label(tr(lang, TextKey::ActionLater));
-                                    cancel_btn.set_sensitive(true);
-                                    set_status(tr(lang, TextKey::UpdateDownloadCancelled), false);
-                                }
-                                DownloadOutcome::Failed(err) => {
-                                    progress_bar.set_visible(false);
-                                    primary_btn.set_sensitive(true);
-                                    skip_btn.set_sensitive(true);
-                                    cancel_btn.set_label(tr(lang, TextKey::ActionLater));
-                                    cancel_btn.set_sensitive(true);
-                                    set_status(&err.localized(lang), true);
-                                }
-                                DownloadOutcome::Succeeded(installer_path) => {
-                                    progress_bar.set_fraction(1.0);
-                                    progress_bar.set_text(Some("100%"));
-                                    set_status(tr(lang, TextKey::UpdateStartingInstaller), false);
-                                    match launch_installer(&installer_path) {
-                                        Ok(()) => {
-                                            dialog.close();
-                                            on_install_started();
-                                        }
-                                        Err(err) => {
-                                            progress_bar.set_visible(false);
-                                            primary_btn.set_sensitive(true);
-                                            skip_btn.set_sensitive(true);
-                                            cancel_btn.set_label(tr(lang, TextKey::ActionLater));
-                                            cancel_btn.set_sensitive(true);
-                                            set_status(&err.localized(lang), true);
-                                        }
-                                    }
-                                }
-                            }
-                            glib::ControlFlow::Break
-                        }
-                        Err(TryRecvError::Empty) => {
-                            if closed.get() {
-                                glib::ControlFlow::Break
-                            } else {
-                                glib::ControlFlow::Continue
-                            }
-                        }
-                        Err(TryRecvError::Disconnected) => {
-                            downloading.set(false);
-                            glib::ControlFlow::Break
-                        }
-                    }
-                });
-            });
+            let ctx = DownloadUiCtx {
+                lang,
+                update: update.clone(),
+                downloading: Rc::clone(&downloading),
+                closed: Rc::clone(&closed),
+                cancel_flag: Arc::clone(&cancel_flag),
+                primary_btn: primary_btn.clone(),
+                skip_btn: skip_btn.clone(),
+                cancel_btn: cancel_btn.clone(),
+                progress_bar: progress_bar.clone(),
+                set_status: Rc::clone(&set_status),
+                dialog: dialog.clone(),
+                on_install_started: Rc::clone(&on_install_started),
+            };
+            primary_btn.connect_clicked(move |_| ctx.start_download());
         } else {
             let release_url = update.release_url.clone();
             let parent_weak = parent.downgrade();
@@ -448,5 +324,147 @@ impl UpdateDialog {
 
     pub(crate) fn close(&self) {
         self.dialog.close();
+    }
+}
+
+#[derive(Clone)]
+struct DownloadUiCtx {
+    lang: Language,
+    update: UpdateInfo,
+    downloading: Rc<Cell<bool>>,
+    closed: Rc<Cell<bool>>,
+    cancel_flag: Arc<AtomicBool>,
+    primary_btn: gtk4::Button,
+    skip_btn: gtk4::Button,
+    cancel_btn: gtk4::Button,
+    progress_bar: gtk4::ProgressBar,
+    set_status: StatusSetter,
+    dialog: adw::Dialog,
+    on_install_started: Rc<dyn Fn()>,
+}
+
+impl DownloadUiCtx {
+    fn start_download(&self) {
+        if self.downloading.get() {
+            return;
+        }
+        self.downloading.set(true);
+        self.cancel_flag.store(false, Ordering::Relaxed);
+
+        self.primary_btn.set_sensitive(false);
+        self.skip_btn.set_sensitive(false);
+        self.cancel_btn
+            .set_label(tr(self.lang, TextKey::ActionCancel));
+        self.cancel_btn.set_sensitive(true);
+        self.progress_bar.set_fraction(0.0);
+        self.progress_bar.set_text(Some("0%"));
+        self.progress_bar.set_visible(true);
+        (self.set_status)(tr(self.lang, TextKey::UpdateDownloading), false);
+
+        let pending_progress: ProgressSlot = Arc::new(Mutex::new(None));
+        let (tx, rx) = mpsc::channel::<DownloadOutcome>();
+
+        let thread_update = self.update.clone();
+        let thread_cancel = Arc::clone(&self.cancel_flag);
+        let thread_progress = Arc::clone(&pending_progress);
+
+        std::thread::spawn(move || {
+            let mut on_progress = |downloaded: u64, total: Option<u64>| {
+                if let Ok(mut slot) = thread_progress.lock() {
+                    *slot = Some((downloaded, total));
+                }
+            };
+            let outcome = match download_installer(&thread_update, &mut on_progress, &thread_cancel)
+            {
+                Ok(path) => DownloadOutcome::Succeeded(path),
+                Err(UpdateError::Cancelled) => DownloadOutcome::Cancelled,
+                Err(err) => DownloadOutcome::Failed(err),
+            };
+            let _ = tx.send(outcome);
+        });
+
+        let ctx = self.clone();
+        glib::timeout_add_local(Duration::from_millis(30), move || {
+            if let Ok(mut slot) = pending_progress.lock()
+                && let Some((downloaded, total)) = slot.take()
+                && !ctx.closed.get()
+                && ctx.downloading.get()
+            {
+                ctx.update_progress(downloaded, total);
+            }
+
+            match rx.try_recv() {
+                Ok(outcome) => {
+                    ctx.downloading.set(false);
+                    if !ctx.closed.get() {
+                        ctx.handle_outcome(outcome);
+                    }
+                    glib::ControlFlow::Break
+                }
+                Err(TryRecvError::Empty) => {
+                    if ctx.closed.get() {
+                        glib::ControlFlow::Break
+                    } else {
+                        glib::ControlFlow::Continue
+                    }
+                }
+                Err(TryRecvError::Disconnected) => {
+                    ctx.downloading.set(false);
+                    glib::ControlFlow::Break
+                }
+            }
+        });
+    }
+
+    fn update_progress(&self, downloaded: u64, total: Option<u64>) {
+        if let Some(total) = total.filter(|&t| t > 0) {
+            let fraction = (downloaded as f64 / total as f64).min(1.0);
+            self.progress_bar.set_fraction(fraction);
+            self.progress_bar
+                .set_text(Some(&format!("{}%", (fraction * 100.0) as u32)));
+            let msg = tr(self.lang, TextKey::UpdateDownloadingProgress)
+                .replace("{downloaded}", &format_size(downloaded))
+                .replace("{total}", &format_size(total));
+            (self.set_status)(&msg, false);
+        } else {
+            self.progress_bar.pulse();
+            self.progress_bar.set_text(Some(&format_size(downloaded)));
+            (self.set_status)(tr(self.lang, TextKey::UpdateDownloading), false);
+        }
+    }
+
+    fn handle_outcome(&self, outcome: DownloadOutcome) {
+        match outcome {
+            DownloadOutcome::Cancelled => {
+                self.reset_ui(tr(self.lang, TextKey::UpdateDownloadCancelled), false);
+            }
+            DownloadOutcome::Failed(err) => {
+                self.reset_ui(&err.localized(self.lang), true);
+            }
+            DownloadOutcome::Succeeded(installer_path) => {
+                self.progress_bar.set_fraction(1.0);
+                self.progress_bar.set_text(Some("100%"));
+                (self.set_status)(tr(self.lang, TextKey::UpdateStartingInstaller), false);
+                match launch_installer(&installer_path) {
+                    Ok(()) => {
+                        self.dialog.close();
+                        (self.on_install_started)();
+                    }
+                    Err(err) => {
+                        self.reset_ui(&err.localized(self.lang), true);
+                    }
+                }
+            }
+        }
+    }
+
+    fn reset_ui(&self, status: &str, is_error: bool) {
+        self.progress_bar.set_visible(false);
+        self.primary_btn.set_sensitive(true);
+        self.skip_btn.set_sensitive(true);
+        self.cancel_btn
+            .set_label(tr(self.lang, TextKey::ActionLater));
+        self.cancel_btn.set_sensitive(true);
+        (self.set_status)(status, is_error);
     }
 }

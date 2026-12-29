@@ -29,7 +29,7 @@ pub(crate) const POPUP_LOGICAL_H: u32 = (DEFAULT_CARD_H + SHADOW_PAD_Y * 2.0) as
 pub enum QuickMenuAction {
     TriggerAction(String),
     ToggleLaser,
-    SpawnBall,
+    ToggleBall,
     ToggleBox,
     StartPomodoro,
     PausePomodoro,

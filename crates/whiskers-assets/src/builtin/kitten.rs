@@ -14,19 +14,6 @@ const KITTEN_SKIN_CALICO_TOML: &str =
 const KITTEN_SKIN_TUXEDO_TOML: &str =
     include_str!("../../../../assets/characters/kitten/skins/tuxedo/manifest.toml");
 
-macro_rules! embed_svg_anim_sheets {
-    ($prefix:literal, $( ($name:literal, $frames:expr) ),* $(,)?) => {{
-        let mut map = HashMap::new();
-        $(
-            let bytes: &[u8] = include_bytes!(concat!("../../../../assets/characters/", $prefix, "/", $name, ".svg"));
-            if let Ok(sheet) = SpriteSheet::load_svg_bytes(bytes, 80, 80, $frames) {
-                map.insert($name.to_string(), sheet);
-            }
-        )*
-        map
-    }};
-}
-
 macro_rules! embed_kitten_full_anim_set {
     ($prefix:literal) => {
         embed_svg_anim_sheets!(

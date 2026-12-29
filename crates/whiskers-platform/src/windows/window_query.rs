@@ -216,19 +216,18 @@ impl WindowsPetWindow {
         struct EnumCtx {
             pet_hwnd: HWND,
             popup_hwnd: Option<HWND>,
+            laser_hwnd: Option<HWND>,
             x: i32,
             y: i32,
-            above_margin: i32,
-            below_margin: i32,
-            min_top: i32,
-            max_top: i32,
+            band: crate::PerchBand,
             direct: Option<(HWND, ScreenBounds)>,
             fallback_below: Option<(HWND, ScreenBounds, i32)>,
         }
 
         unsafe extern "system" fn enum_cb(hwnd: HWND, lparam: LPARAM) -> BOOL {
             let ctx = unsafe { &mut *(lparam.0 as *mut EnumCtx) };
-            if hwnd == ctx.pet_hwnd || ctx.popup_hwnd == Some(hwnd) {
+            if hwnd == ctx.pet_hwnd || ctx.popup_hwnd == Some(hwnd) || ctx.laser_hwnd == Some(hwnd)
+            {
                 return BOOL(1);
             }
             unsafe {
@@ -246,24 +245,17 @@ impl WindowsPetWindow {
                 if GetWindowRect(hwnd, &mut rect).is_err() {
                     return BOOL(1);
                 }
-                let w = rect.right - rect.left;
-                let h = rect.bottom - rect.top;
-                if w < 180 || h < 120 {
+                let bounds =
+                    ScreenBounds::new(rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top);
+                if !ctx.band.accepts_window(bounds, ctx.x) {
                     return BOOL(1);
                 }
-                if rect.top < ctx.min_top || rect.top >= ctx.max_top {
-                    return BOOL(1);
-                }
-                if ctx.x < rect.left + 16 || ctx.x > rect.right - 16 {
-                    return BOOL(1);
-                }
-                let bounds = ScreenBounds::new(rect.left, rect.top, w, h);
-                if ctx.y >= rect.top - ctx.above_margin && ctx.y <= rect.top + ctx.below_margin {
+                if ctx.band.is_direct_match(bounds, ctx.y) {
                     ctx.direct = Some((hwnd, bounds));
                     return BOOL(0); // Stop enumeration; frontmost match found.
                 }
-                if rect.top >= ctx.y - 16 {
-                    let dist = rect.top - ctx.y;
+                if bounds.y >= ctx.y - 16 {
+                    let dist = bounds.y - ctx.y;
                     if ctx
                         .fallback_below
                         .map(|(_, _, d)| dist < d)
@@ -276,16 +268,13 @@ impl WindowsPetWindow {
             BOOL(1)
         }
 
-        let pet_h = pet_height.max(1) as f32;
         let mut ctx = EnumCtx {
             pet_hwnd: self.hwnd,
             popup_hwnd: self.popup.as_ref().map(|p| p.hwnd),
+            laser_hwnd: self.laser.as_ref().map(|l| l.hwnd),
             x,
             y,
-            above_margin: (pet_h * 0.30).clamp(32.0, 72.0) as i32,
-            below_margin: (pet_h * 0.42).clamp(44.0, 96.0) as i32,
-            min_top: self.bounds.y + (pet_h * 0.45) as i32,
-            max_top: self.bounds.y + self.bounds.height - 40,
+            band: crate::PerchBand::for_pet(pet_height, self.bounds),
             direct: None,
             fallback_below: None,
         };
@@ -316,10 +305,7 @@ impl WindowsPetWindow {
         }
         let target = anchor.target_rect;
         if let Some((hwnd, rect)) = self.candidate_perch_hwnd
-            && (rect.x - target.x).abs() <= 4
-            && (rect.y - target.y).abs() <= 4
-            && (rect.width - target.width).abs() <= 4
-            && (rect.height - target.height).abs() <= 4
+            && crate::rects_nearly_equal(rect, target)
         {
             self.latched_hwnd = Some(hwnd);
             return;

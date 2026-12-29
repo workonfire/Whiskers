@@ -528,8 +528,8 @@ pub fn parse_sha256sums(content: &str, target_filename: &str) -> Option<String> 
 
 pub fn format_size(num_bytes: u64) -> String {
     let mut value = num_bytes as f64;
-    for unit in ["B", "KB", "MB", "GB"] {
-        if value < 1024.0 || unit == "GB" {
+    for unit in ["B", "KB", "MB"] {
+        if value < 1024.0 {
             if unit == "B" {
                 return format!("{} {unit}", value as u64);
             }

@@ -65,15 +65,7 @@ pub(super) fn upload_layered_window(
             if !bits.is_null() {
                 let dst = std::slice::from_raw_parts_mut(bits as *mut u8, pixel_bytes);
                 if swap_rb {
-                    for (src_px, dst_px) in pixels[..pixel_bytes]
-                        .chunks_exact(4)
-                        .zip(dst.chunks_exact_mut(4))
-                    {
-                        dst_px[0] = src_px[2];
-                        dst_px[1] = src_px[1];
-                        dst_px[2] = src_px[0];
-                        dst_px[3] = src_px[3];
-                    }
+                    crate::rgba_to_bgra_into(&pixels[..pixel_bytes], dst);
                 } else {
                     dst.copy_from_slice(&pixels[..pixel_bytes]);
                 }
@@ -138,23 +130,7 @@ impl WindowsPetWindow {
             return false;
         };
 
-        let anchor_cx = self.position.0 + config.anchor_x + config.anchor_width / 2;
-        let anchor_top = self.position.1 + config.anchor_y;
-        let anchor_bottom = anchor_top + config.anchor_height;
-
-        let min_x = self.bounds.x + 6;
-        let max_x = (self.bounds.x + self.bounds.width - config.width as i32 - 6).max(min_x);
-        let gx = (anchor_cx - (config.width as i32) / 2).clamp(min_x, max_x);
-
-        let above_y = anchor_top - config.height as i32 + 4;
-        let below_y = anchor_bottom - 4;
-        let gy = if above_y >= self.bounds.y + 6 {
-            above_y
-        } else {
-            let max_y = (self.bounds.y + self.bounds.height - config.height as i32 - 6)
-                .max(self.bounds.y + 6);
-            below_y.clamp(self.bounds.y + 6, max_y)
-        };
+        let (gx, gy) = crate::compute_popup_position(self.bounds, self.position, config);
 
         let Ok(hwnd) = (unsafe {
             CreateWindowExW(

@@ -53,15 +53,13 @@ impl LoadedSkin {
         let manifest = SkinManifest {
             skin: SkinMeta {
                 id: char_manifest.character.default_skin.clone(),
-                name: "Default".to_string(),
-                name_pl: Some("Domyślna".to_string()),
-                name_en: Some("Default".to_string()),
-                names: crate::manifest::default_skin_localized_names(),
+                name: crate::manifest::default_skin_localized_name(),
                 author: char_manifest.character.author.clone(),
                 version: char_manifest.character.version.clone(),
             },
             palette: char_manifest.palette,
             animations: char_manifest.animations.clone(),
+            color_groups: Default::default(),
             outfit_remap: HashMap::new(),
         };
         let sheets = decode_animation_sheets(
@@ -81,9 +79,6 @@ impl LoadedSkin {
         SkinSummary {
             id: self.manifest.skin.id.clone(),
             name: self.manifest.skin.name.clone(),
-            name_pl: self.manifest.skin.name_pl.clone(),
-            name_en: self.manifest.skin.name_en.clone(),
-            names: self.manifest.skin.names.clone(),
             author: self.manifest.skin.author.clone(),
             has_sprites: !self.sheets.is_empty(),
         }
@@ -318,12 +313,8 @@ impl LoadedCharacter {
         CharacterSummary {
             id: self.manifest.character.id.clone(),
             name: self.manifest.character.name.clone(),
-            name_pl: self.manifest.character.name_pl.clone(),
-            name_en: self.manifest.character.name_en.clone(),
-            names: self.manifest.character.names.clone(),
             category: self.manifest.character.category.clone(),
-            category_pl: self.manifest.character.category_pl.clone(),
-            category_en: self.manifest.character.category_en.clone(),
+            category_label: self.manifest.character.category_label.clone(),
             author: self.manifest.character.author.clone(),
             default_skin: self.manifest.character.default_skin.clone(),
             skins: self.skins.iter().map(|s| s.summary()).collect(),
@@ -394,26 +385,14 @@ impl ResolvedCharacter {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SkinSummary {
     pub id: String,
-    pub name: String,
-    #[serde(default)]
-    pub name_pl: Option<String>,
-    #[serde(default)]
-    pub name_en: Option<String>,
-    #[serde(default)]
-    pub names: std::collections::BTreeMap<String, String>,
+    pub name: whiskers_core::LocalizedText,
     pub author: String,
     pub has_sprites: bool,
 }
 
 impl SkinSummary {
     pub fn display_name(&self, lang_code: &str) -> &str {
-        whiskers_core::resolve_localized_name(
-            lang_code,
-            &self.name,
-            self.name_en.as_deref(),
-            self.name_pl.as_deref(),
-            &self.names,
-        )
+        self.name.resolve_code(lang_code)
     }
 }
 
@@ -421,19 +400,11 @@ impl SkinSummary {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CharacterSummary {
     pub id: String,
-    pub name: String,
-    #[serde(default)]
-    pub name_pl: Option<String>,
-    #[serde(default)]
-    pub name_en: Option<String>,
-    #[serde(default)]
-    pub names: std::collections::BTreeMap<String, String>,
+    pub name: whiskers_core::LocalizedText,
     #[serde(default)]
     pub category: Option<String>,
     #[serde(default)]
-    pub category_pl: Option<String>,
-    #[serde(default)]
-    pub category_en: Option<String>,
+    pub category_label: Option<whiskers_core::LocalizedText>,
     pub author: String,
     pub default_skin: String,
     pub skins: Vec<SkinSummary>,
@@ -447,13 +418,7 @@ pub struct CharacterSummary {
 
 impl CharacterSummary {
     pub fn display_name(&self, lang_code: &str) -> &str {
-        whiskers_core::resolve_localized_name(
-            lang_code,
-            &self.name,
-            self.name_en.as_deref(),
-            self.name_pl.as_deref(),
-            &self.names,
-        )
+        self.name.resolve_code(lang_code)
     }
 
     pub fn category_id(&self) -> &str {
@@ -465,12 +430,7 @@ impl CharacterSummary {
     }
 
     pub fn display_category(&self, lang_code: &str) -> String {
-        resolve_category_display_name(
-            self.category_id(),
-            self.category_pl.as_deref(),
-            self.category_en.as_deref(),
-            lang_code,
-        )
+        resolve_category_display_name(self.category_id(), self.category_label.as_ref(), lang_code)
     }
 }
 
@@ -480,7 +440,7 @@ pub(crate) fn sort_skins(skins: &mut [LoadedSkin], default_skin_id: &str) {
         let b_def = b.manifest.skin.id == default_skin_id;
         b_def
             .cmp(&a_def)
-            .then_with(|| a.manifest.skin.name.cmp(&b.manifest.skin.name))
+            .then_with(|| a.manifest.skin.name.canonical().cmp(b.manifest.skin.name.canonical()))
     });
 }
 

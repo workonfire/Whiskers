@@ -14,7 +14,7 @@ use libadwaita::prelude::*;
 use whiskers_core::{CareSchema, Language, MinigameConfig, MinigameSpec, TextKey, tr};
 use whiskers_ipc::{IpcRequest, IpcResponse};
 
-use crate::preview_loader::install_css_provider;
+use crate::gtk_util::{APP_ID, clear_box_children, install_css_provider};
 
 const MINIGAME_CSS: &str = include_str!("../styles/minigame.css");
 static CSS_INIT: Once = Once::new();
@@ -56,6 +56,71 @@ impl SimpleRng {
             (self.next_u64() as usize) % len
         }
     }
+
+    pub(crate) fn shuffle<T>(&mut self, items: &mut [T]) {
+        for i in (1..items.len()).rev() {
+            let j = self.index(i + 1);
+            items.swap(i, j);
+        }
+    }
+
+    /// Picks a random item from `bad_items` with probability `bad_chance` (when non-empty),
+    /// otherwise picks from `good_items`. Returns `(is_good, item)`.
+    pub(crate) fn pick_weighted_item<'a, T>(
+        &mut self,
+        good_items: &'a [T],
+        bad_items: &'a [T],
+        bad_chance: f32,
+    ) -> (bool, &'a T) {
+        let spawn_bad = !bad_items.is_empty() && self.next_f32() < bad_chance;
+        if spawn_bad {
+            let idx = self.index(bad_items.len());
+            (false, &bad_items[idx])
+        } else {
+            let idx = self.index(good_items.len());
+            (true, &good_items[idx])
+        }
+    }
+}
+
+struct MinigameSession {
+    window: gtk4::Window,
+    cancelled: Rc<Cell<bool>>,
+    session_token: u64,
+    action_id: String,
+    minigame: MinigameSpec,
+    schema: CareSchema,
+    lang: Language,
+    on_completed: Rc<dyn Fn()>,
+}
+
+fn wire_minigame_content(
+    window: gtk4::Window,
+    session_token: u64,
+    action_id: String,
+    minigame: MinigameSpec,
+    schema: CareSchema,
+    lang: Language,
+    on_completed: Rc<dyn Fn()>,
+) -> adw::ToolbarView {
+    let cancelled = Rc::new(Cell::new(false));
+    {
+        let cancelled = Rc::clone(&cancelled);
+        window.connect_close_request(move |_| {
+            cancelled.set(true);
+            gtk4::glib::Propagation::Proceed
+        });
+    }
+    build_minigame_content(MinigameSession {
+        window,
+        cancelled,
+        session_token,
+        action_id,
+        minigame,
+        schema,
+        lang,
+        on_completed,
+    })
 }
 
 /// Opens a mini-game window directly from `CareTab` (no extra process spawned).
@@ -81,19 +146,8 @@ pub fn open_minigame_window(
         window.set_transient_for(Some(p));
     }
 
-    let close_win = window.clone().upcast::<gtk4::Window>();
-    let cancelled = Rc::new(Cell::new(false));
-    {
-        let cancelled = Rc::clone(&cancelled);
-        window.connect_close_request(move |_| {
-            cancelled.set(true);
-            gtk4::glib::Propagation::Proceed
-        });
-    }
-
-    let toolbar = build_minigame_content(
-        close_win,
-        cancelled,
+    let toolbar = wire_minigame_content(
+        window.clone().upcast::<gtk4::Window>(),
         session_token,
         action_id,
         minigame,
@@ -135,24 +189,13 @@ pub fn build_standalone_minigame_window(
     let window = adw::ApplicationWindow::builder()
         .application(app)
         .title(&title)
-        .icon_name("eu.wzium.Whiskers")
+        .icon_name(APP_ID)
         .default_width(420)
         .resizable(false)
         .build();
 
-    let close_win = window.clone().upcast::<gtk4::Window>();
-    let cancelled = Rc::new(Cell::new(false));
-    {
-        let cancelled = Rc::clone(&cancelled);
-        window.connect_close_request(move |_| {
-            cancelled.set(true);
-            gtk4::glib::Propagation::Proceed
-        });
-    }
-
-    let toolbar = build_minigame_content(
-        close_win,
-        cancelled,
+    let toolbar = wire_minigame_content(
+        window.clone().upcast::<gtk4::Window>(),
         session_token,
         action_id,
         minigame,
@@ -164,17 +207,17 @@ pub fn build_standalone_minigame_window(
     window.present();
 }
 
-#[allow(clippy::too_many_arguments)]
-fn build_minigame_content(
-    window: gtk4::Window,
-    cancelled: Rc<Cell<bool>>,
-    session_token: u64,
-    action_id: String,
-    minigame: MinigameSpec,
-    schema: CareSchema,
-    lang: Language,
-    on_completed: Rc<dyn Fn()>,
-) -> adw::ToolbarView {
+fn build_minigame_content(session: MinigameSession) -> adw::ToolbarView {
+    let MinigameSession {
+        window,
+        cancelled,
+        session_token,
+        action_id,
+        minigame,
+        schema,
+        lang,
+        on_completed,
+    } = session;
     let header = adw::HeaderBar::builder()
         .show_start_title_buttons(false)
         .show_end_title_buttons(true)
@@ -233,9 +276,7 @@ fn build_minigame_content(
             };
             on_completed();
 
-            while let Some(child) = body_slot.first_child() {
-                body_slot.remove(&child);
-            }
+            clear_box_children(&body_slot);
             let summary = build_result_summary(
                 score,
                 coins_earned,

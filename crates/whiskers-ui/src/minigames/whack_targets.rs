@@ -107,15 +107,12 @@ impl WhackTargetsState {
             return;
         }
         let idx = empty[self.rng.index(empty.len())];
-        let spawn_bad = !self.bad_items.is_empty() && self.rng.next_f32() < 0.25;
-        let item = if spawn_bad {
-            &self.bad_items[self.rng.index(self.bad_items.len())]
-        } else {
-            &self.good_items[self.rng.index(self.good_items.len())]
-        };
+        let (is_good, item) = self
+            .rng
+            .pick_weighted_item(&self.good_items, &self.bad_items, 0.25);
         let label = format_item_label(item, self.lang);
         self.cells[idx] = Some(ActiveWhackCell {
-            is_good: !spawn_bad,
+            is_good,
             label,
             remaining_secs: self.target_ttl_secs,
         });
@@ -253,13 +250,11 @@ pub(super) fn build_whack_targets_view(
         .build();
     root.append(&stage_card);
 
-    let finished_notified = Rc::new(Cell::new(false));
     {
         let st = Rc::clone(&state);
         let sync_ui = Rc::clone(&sync_ui);
         let cancelled = Rc::clone(&cancelled);
         let on_finish = Rc::clone(&on_finish);
-        let finished_notified = Rc::clone(&finished_notified);
         glib::timeout_add_local(Duration::from_millis(50), move || {
             if cancelled.get() {
                 return glib::ControlFlow::Break;
@@ -275,9 +270,7 @@ pub(super) fn build_whack_targets_view(
                 }
             };
             if let Some(score) = done_score {
-                if !finished_notified.replace(true) {
-                    on_finish(score);
-                }
+                on_finish(score);
                 return glib::ControlFlow::Break;
             }
             glib::ControlFlow::Continue

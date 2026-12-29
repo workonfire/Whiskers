@@ -151,8 +151,9 @@ fn emit_rust(catalogs: &[PoCatalog]) -> String {
     out
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
 enum ActiveField {
+    #[default]
     None,
     Context,
     MsgId,
@@ -160,49 +161,41 @@ enum ActiveField {
     Other,
 }
 
-fn parse_po_file(file_stem: &str, content: &str) -> PoCatalog {
-    let mut entries: BTreeMap<(Option<String>, String), String> = BTreeMap::new();
-    let mut header_raw = String::new();
+#[derive(Default)]
+struct PoParserState {
+    entries: BTreeMap<(Option<String>, String), String>,
+    header_raw: String,
+    msgctxt: Option<String>,
+    msgid: Option<String>,
+    msgstr: Option<String>,
+    is_fuzzy: bool,
+    active: ActiveField,
+}
 
-    let mut msgctxt: Option<String> = None;
-    let mut msgid: Option<String> = None;
-    let mut msgstr: Option<String> = None;
-    let mut is_fuzzy = false;
-    let mut active = ActiveField::None;
-
-    let flush = |msgctxt: &mut Option<String>,
-                 msgid: &mut Option<String>,
-                 msgstr: &mut Option<String>,
-                 is_fuzzy: &mut bool,
-                 active: &mut ActiveField,
-                 entries: &mut BTreeMap<(Option<String>, String), String>,
-                 header_raw: &mut String| {
-        if let (Some(id), Some(tr)) = (msgid.take(), msgstr.take()) {
-            let ctx = msgctxt.take();
+impl PoParserState {
+    fn flush(&mut self) {
+        if let (Some(id), Some(tr)) = (self.msgid.take(), self.msgstr.take()) {
+            let ctx = self.msgctxt.take();
             if ctx.is_none() && id.is_empty() {
-                *header_raw = tr;
-            } else if !*is_fuzzy && !tr.is_empty() {
-                entries.insert((ctx, id), tr);
+                self.header_raw = tr;
+            } else if !self.is_fuzzy && !tr.is_empty() {
+                self.entries.insert((ctx, id), tr);
             }
         } else {
-            *msgctxt = None;
+            self.msgctxt = None;
         }
-        *is_fuzzy = false;
-        *active = ActiveField::None;
-    };
+        self.is_fuzzy = false;
+        self.active = ActiveField::None;
+    }
+}
+
+fn parse_po_file(file_stem: &str, content: &str) -> PoCatalog {
+    let mut state = PoParserState::default();
 
     for raw_line in content.lines() {
         let line = raw_line.trim();
         if line.is_empty() {
-            flush(
-                &mut msgctxt,
-                &mut msgid,
-                &mut msgstr,
-                &mut is_fuzzy,
-                &mut active,
-                &mut entries,
-                &mut header_raw,
-            );
+            state.flush();
             continue;
         }
         if line.starts_with("#~") {
@@ -211,7 +204,7 @@ fn parse_po_file(file_stem: &str, content: &str) -> PoCatalog {
         }
         if let Some(flags) = line.strip_prefix("#,") {
             if flags.split(',').any(|f| f.trim() == "fuzzy") {
-                is_fuzzy = true;
+                state.is_fuzzy = true;
             }
             continue;
         }
@@ -220,63 +213,44 @@ fn parse_po_file(file_stem: &str, content: &str) -> PoCatalog {
         }
 
         if let Some(rest) = line.strip_prefix("msgctxt ") {
-            if msgid.is_some() || msgstr.is_some() {
-                flush(
-                    &mut msgctxt,
-                    &mut msgid,
-                    &mut msgstr,
-                    &mut is_fuzzy,
-                    &mut active,
-                    &mut entries,
-                    &mut header_raw,
-                );
+            if state.msgid.is_some() || state.msgstr.is_some() {
+                state.flush();
             }
             if let Some(val) = parse_po_quoted(rest.trim()) {
-                msgctxt = Some(val);
-                active = ActiveField::Context;
+                state.msgctxt = Some(val);
+                state.active = ActiveField::Context;
             }
-        } else if let Some(rest) = line.strip_prefix("msgid_plural ") {
-            let _ = rest;
-            active = ActiveField::Other;
+        } else if line.starts_with("msgid_plural ") || line.starts_with("msgstr[") {
+            state.active = ActiveField::Other;
         } else if let Some(rest) = line.strip_prefix("msgid ") {
-            if msgstr.is_some() {
-                flush(
-                    &mut msgctxt,
-                    &mut msgid,
-                    &mut msgstr,
-                    &mut is_fuzzy,
-                    &mut active,
-                    &mut entries,
-                    &mut header_raw,
-                );
+            if state.msgstr.is_some() {
+                state.flush();
             }
             if let Some(val) = parse_po_quoted(rest.trim()) {
-                msgid = Some(val);
-                active = ActiveField::MsgId;
+                state.msgid = Some(val);
+                state.active = ActiveField::MsgId;
             }
         } else if let Some(rest) = line.strip_prefix("msgstr ") {
             if let Some(val) = parse_po_quoted(rest.trim()) {
-                msgstr = Some(val);
-                active = ActiveField::MsgStr;
+                state.msgstr = Some(val);
+                state.active = ActiveField::MsgStr;
             }
-        } else if line.starts_with("msgstr[") {
-            active = ActiveField::Other;
         } else if line.starts_with('"')
             && let Some(val) = parse_po_quoted(line)
         {
-            match active {
+            match state.active {
                 ActiveField::Context => {
-                    if let Some(buf) = msgctxt.as_mut() {
+                    if let Some(buf) = state.msgctxt.as_mut() {
                         buf.push_str(&val);
                     }
                 }
                 ActiveField::MsgId => {
-                    if let Some(buf) = msgid.as_mut() {
+                    if let Some(buf) = state.msgid.as_mut() {
                         buf.push_str(&val);
                     }
                 }
                 ActiveField::MsgStr => {
-                    if let Some(buf) = msgstr.as_mut() {
+                    if let Some(buf) = state.msgstr.as_mut() {
                         buf.push_str(&val);
                     }
                 }
@@ -285,15 +259,10 @@ fn parse_po_file(file_stem: &str, content: &str) -> PoCatalog {
         }
     }
 
-    flush(
-        &mut msgctxt,
-        &mut msgid,
-        &mut msgstr,
-        &mut is_fuzzy,
-        &mut active,
-        &mut entries,
-        &mut header_raw,
-    );
+    state.flush();
+
+    let header_raw = state.header_raw;
+    let entries = state.entries;
 
     let headers = parse_po_headers(&header_raw);
     let code = normalize_lang_code(

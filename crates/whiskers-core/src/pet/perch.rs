@@ -121,22 +121,34 @@ impl PetSimulation {
         vel.y > -420.0 && vel.length() < 750.0 && self.can_latch_window(win)
     }
 
+    pub(super) fn perch_x_range(&self, win: ScreenBounds) -> (f32, f32) {
+        let pet_w = self.size.0 as f32;
+        let min_wx = (win.left() + 10.0).max(self.bounds.left());
+        let max_wx = (win.right() - pet_w - 10.0).min(self.bounds.max_pet_x(pet_w));
+        (min_wx, max_wx)
+    }
+
+    pub(super) fn perch_target_y(&self, win: ScreenBounds) -> f32 {
+        let pet_h = self.size.1 as f32;
+        (win.top() + self.scaled_perch_offset() - pet_h).max(self.bounds.top())
+    }
+
+    pub(super) fn has_perch_clearance(&self, win: ScreenBounds) -> bool {
+        let pet_h = self.size.1 as f32;
+        let perch_line = win.top() + self.scaled_perch_offset();
+        let (min_wx, max_wx) = self.perch_x_range(win);
+        (win.top() - self.bounds.top()) >= pet_h * 0.45
+            && perch_line < self.bounds.bottom() - 40.0
+            && max_wx >= min_wx
+    }
+
     pub(super) fn can_latch_window(&self, win: ScreenBounds) -> bool {
-        if !self.sit_on_windows {
+        if !self.sit_on_windows || !self.has_perch_clearance(win) {
             return false;
         }
         let pet_w = self.size.0 as f32;
         let pet_h = self.size.1 as f32;
-        let perch_off = self.scaled_perch_offset();
-        let perch_line = win.top() + perch_off;
-        let has_headroom = win.top() - self.bounds.top() >= pet_h * 0.45;
-        let above_floor = perch_line < self.bounds.bottom() - 40.0;
-        let min_wx = (win.left() + 10.0).max(self.bounds.left());
-        let max_wx = (win.right() - pet_w - 10.0).min(self.bounds.max_pet_x(pet_w));
-        if !has_headroom || !above_floor || max_wx < min_wx {
-            return false;
-        }
-
+        let perch_line = win.top() + self.scaled_perch_offset();
         let center_x = self.pos.x + pet_w * 0.5;
         let bottom = self.pos.y + pet_h;
         let above_margin = (pet_h * 0.30).clamp(32.0, 72.0);
@@ -148,17 +160,11 @@ impl PetSimulation {
     }
 
     pub(super) fn latch_onto_window(&mut self, win: ScreenBounds, placed_by_user: bool, duration: f32) {
-        let pet_w = self.size.0 as f32;
-        let pet_h = self.size.1 as f32;
-        let perch_line = win.top() + self.scaled_perch_offset();
-        let min_win_x = win.left() + 10.0;
-        let max_win_x = win.right() - pet_w - 10.0;
-        let min_wx = min_win_x.max(self.bounds.left());
-        let max_wx = max_win_x.min(self.bounds.max_pet_x(pet_w));
+        let (min_wx, max_wx) = self.perch_x_range(win);
         if max_wx >= min_wx {
             self.pos.x = self.pos.x.clamp(min_wx, max_wx);
         }
-        self.pos.y = (perch_line - pet_h).max(self.bounds.top());
+        self.pos.y = self.perch_target_y(win);
         self.perch_rel_x = self.pos.x - win.left();
         self.last_perch_win_origin = Some((win.left(), win.top()));
         self.perch_placed_by_user = placed_by_user;
@@ -181,16 +187,8 @@ impl PetSimulation {
     }
 
     pub(super) fn valid_perch_window(&self) -> Option<ScreenBounds> {
-        let pet_w = self.size.0 as f32;
-        let pet_h = self.size.1 as f32;
-        let perch_off = self.scaled_perch_offset();
-        self.active_window.filter(|w| {
-            self.sit_on_windows
-                && (w.top() - self.bounds.top()) >= pet_h * 0.45
-                && (w.top() + perch_off) < self.bounds.bottom() - 40.0
-                && (w.right() - pet_w - 10.0).min(self.bounds.max_pet_x(pet_w))
-                    >= (w.left() + 10.0).max(self.bounds.left())
-        })
+        self.active_window
+            .filter(|&w| self.sit_on_windows && self.has_perch_clearance(w))
     }
 
     pub(super) fn window_ball_bounds(&self, win: ScreenBounds) -> ScreenBounds {

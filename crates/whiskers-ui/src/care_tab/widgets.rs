@@ -7,7 +7,7 @@ use whiskers_core::{
     TextKey, tr,
 };
 
-use crate::preview_loader::rgba_to_texture;
+use crate::gtk_util::{format_character_subtitle, rgba_to_texture};
 
 /// Maps built-in declarative icon keys to crisp Adwaita symbolic icon names.
 pub(super) fn fallback_gtk_icon_name(icon_key: Option<&str>) -> &'static str {
@@ -209,6 +209,73 @@ pub(super) struct StripTile {
 }
 
 impl StripTile {
+    pub(super) fn build_for_action(
+        action: &ActionSpec,
+        schema: &CareSchema,
+        lang: Language,
+        char_root: Option<&Path>,
+    ) -> Self {
+        let normal_hint = format_action_primary_hint(action, schema);
+        let tile_content = gtk4::Box::builder()
+            .orientation(gtk4::Orientation::Vertical)
+            .spacing(3)
+            .halign(gtk4::Align::Center)
+            .valign(gtk4::Align::Center)
+            .build();
+
+        if let Some(emoji) = action.emoji.as_deref() {
+            let emoji_lbl = gtk4::Label::new(Some(emoji));
+            emoji_lbl.add_css_class("care-food-emoji");
+            tile_content.append(&emoji_lbl);
+        } else {
+            let img = gtk4::Image::builder()
+                .pixel_size(22)
+                .halign(gtk4::Align::Center)
+                .build();
+            apply_declarative_icon(
+                &img,
+                action.gtk_icon.as_deref(),
+                action.icon.as_deref(),
+                char_root,
+                22,
+            );
+            tile_content.append(&img);
+        }
+
+        let name_label = gtk4::Label::builder()
+            .label(action.name.resolve(lang))
+            .ellipsize(gtk4::pango::EllipsizeMode::End)
+            .build();
+        name_label.add_css_class("care-tile-title");
+        tile_content.append(&name_label);
+
+        let hint_label = gtk4::Label::builder()
+            .label(&normal_hint)
+            .ellipsize(gtk4::pango::EllipsizeMode::End)
+            .build();
+        hint_label.add_css_class("care-tile-sub");
+        hint_label.add_css_class("dim-label");
+        hint_label.add_css_class("numeric");
+        tile_content.append(&hint_label);
+
+        let normal_tooltip = format_action_tooltip(action, schema, lang);
+        let button = gtk4::Button::builder()
+            .child(&tile_content)
+            .tooltip_text(&normal_tooltip)
+            .hexpand(true)
+            .build();
+        button.add_css_class("card");
+        button.add_css_class("care-food-tile");
+
+        Self {
+            action_id: action.id.clone(),
+            normal_hint,
+            normal_tooltip,
+            button,
+            hint_label,
+        }
+    }
+
     pub(super) fn set_availability(&self, remaining_secs: u32, full_reason: Option<&str>) {
         if remaining_secs > 0 {
             self.hint_label.set_label(&format!("⏳ {remaining_secs} s"));
@@ -374,24 +441,19 @@ pub(super) struct ResolvedCharacterMeta {
     pub(super) display_name: String,
     pub(super) custom_name: Option<String>,
     pub(super) subtitle: String,
-    pub(super) care_schema: CareSchema,
     pub(super) root_dir: Option<std::path::PathBuf>,
 }
 
-pub(crate) fn format_character_subtitle(
-    default_name: &str,
-    display_name: &str,
-    skin_name: &str,
-) -> String {
-    if display_name != default_name {
-        if skin_name.is_empty() {
-            default_name.to_string()
-        } else {
-            format!("{default_name} · {skin_name}")
-        }
-    } else {
-        skin_name.to_string()
-    }
+pub(super) fn find_character_care_schema<'a>(
+    chars: &'a [CharacterSummary],
+    char_id: &str,
+) -> Option<&'a CareSchema> {
+    chars
+        .iter()
+        .find(|c| c.id == char_id)
+        .or_else(|| chars.iter().find(|c| c.id == DEFAULT_CHARACTER_ID))
+        .or_else(|| chars.first())
+        .map(|c| &c.care_schema)
 }
 
 pub(super) fn resolve_character_meta(
@@ -419,7 +481,6 @@ pub(super) fn resolve_character_meta(
             display_name,
             custom_name,
             subtitle,
-            care_schema: CareSchema::default(),
             root_dir: None,
         };
     };
@@ -443,7 +504,6 @@ pub(super) fn resolve_character_meta(
     let custom_name = settings.custom_name(&c.id).map(str::to_string);
     let display_name = custom_name.clone().unwrap_or_else(|| default_name.clone());
     let subtitle = format_character_subtitle(&default_name, &display_name, &skin_name);
-    let care_schema = c.care_schema.clone();
 
     ResolvedCharacterMeta {
         char_id: c.id.clone(),
@@ -452,7 +512,6 @@ pub(super) fn resolve_character_meta(
         display_name,
         custom_name,
         subtitle,
-        care_schema,
         root_dir: c.root_dir.clone(),
     }
 }

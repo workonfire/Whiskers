@@ -11,8 +11,8 @@ use interprocess::local_socket::{Listener, ListenerOptions, Stream, prelude::*};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use whiskers_core::{
-    CareSchema, EconomyState, Facing, LanguagePreference, MinigameSpec, MonitorInfo, PetSettings,
-    PetState, PomodoroSnapshot, ShopCategory, ShopItemInfo, ToySnapshot,
+    CareSchema, EconomyState, Facing, MinigameSpec, MonitorInfo, PetSettings, PetState,
+    PomodoroSnapshot, ShopCategory, ShopItemInfo, ToySnapshot,
 };
 
 #[derive(Debug, Error)]
@@ -28,12 +28,9 @@ pub enum IpcError {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum IpcRequest {
-    Ping,
     GetSnapshot,
     /// Triggers any declarative care action (`Instant`, `ToggleState`, or `Minigame`) by ID.
     TriggerAction { action_id: String },
-    /// Exits any currently active `ToggleState` action (e.g. waking up).
-    StopSustainedAction,
     /// Submits a completed mini-game session result (one-shot `session_token`, `score` in `0.0..=1.0`).
     CompleteMinigame {
         session_token: u64,
@@ -41,7 +38,7 @@ pub enum IpcRequest {
         score: f32,
     },
     ToggleLaser,
-    SpawnBall,
+    ToggleBall,
     ToggleBox,
     StartPomodoro { work_minutes: u32, break_minutes: u32 },
     PausePomodoro,
@@ -61,17 +58,8 @@ pub enum IpcRequest {
         category: Option<ShopCategory>,
         item_id: String,
     },
-    EquipItem {
-        #[serde(default)]
-        category: Option<ShopCategory>,
-        item_id: String,
-    },
-    SetHidden { hidden: bool },
     ToggleHidden,
-    SetLanguage { language: LanguagePreference },
-    SelectMonitor { monitor: Option<String> },
     UpdateSettings { settings: PetSettings },
-    MoveTo { x: i32, y: i32 },
     Shutdown,
 }
 
@@ -113,7 +101,6 @@ pub struct PetSnapshot {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum IpcResponse {
-    Pong { version: String },
     Snapshot(PetSnapshot),
     MinigameStarted {
         session_token: u64,

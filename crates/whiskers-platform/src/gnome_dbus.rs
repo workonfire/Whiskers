@@ -175,10 +175,6 @@ impl GnomeHelperClient {
         self.active
     }
 
-    pub fn ping(&mut self) -> bool {
-        self.ping_version().is_some_and(|v| v == HELPER_VERSION)
-    }
-
     fn ping_version(&mut self) -> Option<String> {
         let msg = self
             .conn

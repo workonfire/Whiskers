@@ -1,8 +1,6 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use directories::ProjectDirs;
-
 use crate::character::sort_skins;
 use crate::{
     AssetError, CharacterIcons, CharacterManifest, CharacterSummary, DEFAULT_CHARACTER_ID,
@@ -11,13 +9,25 @@ use crate::{
 };
 
 pub fn user_characters_dir() -> Option<PathBuf> {
-    let dirs = ProjectDirs::from("eu", "wzium", "Whiskers")?;
-    Some(dirs.data_dir().join("characters"))
+    Some(whiskers_core::storage::project_dirs()?.data_dir().join("characters"))
 }
 
 pub fn user_sounds_dir() -> Option<PathBuf> {
-    let dirs = ProjectDirs::from("eu", "wzium", "Whiskers")?;
-    Some(dirs.data_dir().join("sounds"))
+    Some(whiskers_core::storage::project_dirs()?.data_dir().join("sounds"))
+}
+
+fn asset_subdir_search_dirs(subdir: &str) -> Vec<PathBuf> {
+    let rel = format!("assets/{subdir}");
+    let mut search_dirs = vec![PathBuf::from(&rel)];
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(parent) = exe.parent()
+    {
+        search_dirs.push(parent.join(&rel));
+        search_dirs.push(parent.join(format!("../share/Whiskers/{rel}")));
+    }
+    search_dirs.push(PathBuf::from(format!("/app/share/Whiskers/{rel}")));
+    search_dirs.push(PathBuf::from(format!("/usr/share/Whiskers/{rel}")));
+    search_dirs
 }
 
 /// Ordered global `sounds/` search directories (user overrides first, then repo/installed paths).
@@ -26,29 +36,47 @@ pub fn default_sound_search_dirs() -> Vec<PathBuf> {
     if let Some(user_dir) = user_sounds_dir() {
         search_dirs.push(user_dir);
     }
-    search_dirs.push(PathBuf::from("assets/sounds"));
-    if let Ok(exe) = std::env::current_exe()
-        && let Some(parent) = exe.parent()
-    {
-        search_dirs.push(parent.join("assets/sounds"));
-        search_dirs.push(parent.join("../share/Whiskers/assets/sounds"));
-    }
-    search_dirs.push(PathBuf::from("/app/share/Whiskers/assets/sounds"));
-    search_dirs.push(PathBuf::from("/usr/share/Whiskers/assets/sounds"));
+    search_dirs.extend(asset_subdir_search_dirs("sounds"));
     search_dirs
 }
 
 pub(crate) fn default_character_search_dirs() -> Vec<PathBuf> {
-    let mut search_dirs = vec![PathBuf::from("assets/characters")];
-    if let Ok(exe) = std::env::current_exe() {
-        if let Some(parent) = exe.parent() {
-            search_dirs.push(parent.join("assets/characters"));
-            search_dirs.push(parent.join("../share/Whiskers/assets/characters"));
+    asset_subdir_search_dirs("characters")
+}
+
+/// Scans `search_dirs` for directories containing a matching `character.toml` (`char_dirs`)
+/// and skin-only override directories named `character_id` (`extra_skin_dirs`).
+pub(crate) fn collect_character_dirs(
+    search_dirs: &[PathBuf],
+    character_id: &str,
+) -> (Vec<PathBuf>, Vec<PathBuf>) {
+    let mut char_dirs = Vec::new();
+    let mut extra_skin_dirs = Vec::new();
+    for root in search_dirs {
+        let Ok(entries) = std::fs::read_dir(root) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let dir = entry.path();
+            if !dir.is_dir() {
+                continue;
+            }
+            if dir.join("character.toml").exists() {
+                if let Ok(manifest) = CharacterManifest::load_from_dir(&dir)
+                    && manifest.character.id == character_id
+                {
+                    char_dirs.push(dir);
+                }
+            } else if dir
+                .file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n == character_id)
+            {
+                extra_skin_dirs.push(dir);
+            }
         }
     }
-    search_dirs.push(PathBuf::from("/app/share/Whiskers/assets/characters"));
-    search_dirs.push(PathBuf::from("/usr/share/Whiskers/assets/characters"));
-    search_dirs
+    (char_dirs, extra_skin_dirs)
 }
 
 /// Fast metadata-only discovery for UI selectors (reads manifests without decoding sprite-sheets).
@@ -59,24 +87,12 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
     }
 
     let mut by_id: HashMap<String, CharacterSummary> = HashMap::new();
-    for (manifest, skins_toml) in [
-        (
-            builtin::builtin_catboy_manifest(),
-            builtin::builtin_catboy_skin_manifests(),
-        ),
-        (
-            builtin::builtin_kitten_manifest(),
-            builtin::builtin_kitten_skin_manifests(),
-        ),
-    ] {
+    for (manifest, skins_toml) in builtin::builtin_summary_sources() {
         let skins = skins_toml
             .into_iter()
             .map(|m| SkinSummary {
                 id: m.skin.id,
                 name: m.skin.name,
-                name_pl: m.skin.name_pl,
-                name_en: m.skin.name_en,
-                names: m.skin.names,
                 author: m.skin.author,
                 has_sprites: true,
             })
@@ -89,12 +105,8 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
             CharacterSummary {
                 id: manifest.character.id,
                 name: manifest.character.name,
-                name_pl: manifest.character.name_pl,
-                name_en: manifest.character.name_en,
-                names: manifest.character.names,
                 category: manifest.character.category,
-                category_pl: manifest.character.category_pl,
-                category_en: manifest.character.category_en,
+                category_label: manifest.character.category_label,
                 author: manifest.character.author,
                 default_skin: manifest.character.default_skin,
                 skins,
@@ -127,9 +139,6 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
                                 skin_summaries.push(SkinSummary {
                                     id: sm.skin.id,
                                     name: sm.skin.name,
-                                    name_pl: sm.skin.name_pl,
-                                    name_en: sm.skin.name_en,
-                                    names: sm.skin.names,
                                     author: sm.skin.author,
                                     has_sprites: true,
                                 });
@@ -145,10 +154,7 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
                 {
                     skin_summaries.push(SkinSummary {
                         id: manifest.character.default_skin.clone(),
-                        name: "Default".into(),
-                        name_pl: Some("Domyślna".into()),
-                        name_en: Some("Default".into()),
-                        names: crate::manifest::default_skin_localized_names(),
+                        name: crate::manifest::default_skin_localized_name(),
                         author: manifest.character.author.clone(),
                         has_sprites: true,
                     });
@@ -160,12 +166,8 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
                 let entry_ref = by_id.entry(id.clone()).or_insert_with(|| CharacterSummary {
                     id,
                     name: manifest.character.name.clone(),
-                    name_pl: manifest.character.name_pl.clone(),
-                    name_en: manifest.character.name_en.clone(),
-                    names: manifest.character.names.clone(),
                     category: manifest.character.category.clone(),
-                    category_pl: manifest.character.category_pl.clone(),
-                    category_en: manifest.character.category_en.clone(),
+                    category_label: manifest.character.category_label.clone(),
                     author: manifest.character.author.clone(),
                     default_skin: def_skin.clone(),
                     skins: Vec::new(),
@@ -174,12 +176,8 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
                     root_dir: Some(char_dir.clone()),
                 });
                 entry_ref.name = manifest.character.name.clone();
-                entry_ref.name_pl = manifest.character.name_pl.clone();
-                entry_ref.name_en = manifest.character.name_en.clone();
-                entry_ref.names = manifest.character.names.clone();
                 entry_ref.category = manifest.character.category.clone();
-                entry_ref.category_pl = manifest.character.category_pl.clone();
-                entry_ref.category_en = manifest.character.category_en.clone();
+                entry_ref.category_label = manifest.character.category_label.clone();
                 entry_ref.shop_catalog = shop_catalog;
                 entry_ref.care_schema = care_schema;
                 entry_ref.root_dir = Some(char_dir.clone());
@@ -193,7 +191,9 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
                 entry_ref.skins.sort_by(|a, b| {
                     let a_def = a.id == entry_ref.default_skin;
                     let b_def = b.id == entry_ref.default_skin;
-                    b_def.cmp(&a_def).then_with(|| a.name.cmp(&b.name))
+                    b_def
+                        .cmp(&a_def)
+                        .then_with(|| a.name.canonical().cmp(b.name.canonical()))
                 });
             } else if let Some(dir_name) = char_dir.file_name().and_then(|n| n.to_str()) {
                 if let Some(existing) = by_id.get_mut(dir_name) {
@@ -205,9 +205,6 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
                                     let sk = SkinSummary {
                                         id: sm.skin.id,
                                         name: sm.skin.name,
-                                        name_pl: sm.skin.name_pl,
-                                        name_en: sm.skin.name_en,
-                                        names: sm.skin.names,
                                         author: sm.skin.author,
                                         has_sprites: true,
                                     };
@@ -225,7 +222,9 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
                         existing.skins.sort_by(|a, b| {
                             let a_def = a.id == def_skin;
                             let b_def = b.id == def_skin;
-                            b_def.cmp(&a_def).then_with(|| a.name.cmp(&b.name))
+                            b_def
+                                .cmp(&a_def)
+                                .then_with(|| a.name.canonical().cmp(b.name.canonical()))
                         });
                     }
                 }
@@ -237,7 +236,9 @@ pub fn discover_character_summaries() -> Vec<CharacterSummary> {
     list.sort_by(|a, b| {
         let a_def = a.id == DEFAULT_CHARACTER_ID;
         let b_def = b.id == DEFAULT_CHARACTER_ID;
-        b_def.cmp(&a_def).then_with(|| a.name.cmp(&b.name))
+        b_def
+            .cmp(&a_def)
+            .then_with(|| a.name.canonical().cmp(b.name.canonical()))
     });
     list
 }
@@ -282,14 +283,13 @@ pub fn discover_characters_in(search_dirs: &[PathBuf]) -> Vec<LoadedCharacter> {
         }
     }
 
-    // 2. Fall back to embedded built-in `catboy` and `kitten` only if not already loaded from disk.
-    if !by_id.contains_key(DEFAULT_CHARACTER_ID) {
-        let builtin_catboy = LoadedCharacter::builtin_catboy();
-        by_id.insert(builtin_catboy.manifest.character.id.clone(), builtin_catboy);
-    }
-    if !by_id.contains_key("kitten") {
-        let builtin_kitten = LoadedCharacter::builtin_kitten();
-        by_id.insert(builtin_kitten.manifest.character.id.clone(), builtin_kitten);
+    // 2. Fall back to embedded built-in characters only if not already loaded from disk.
+    for &builtin_id in builtin::BUILTIN_CHARACTER_IDS {
+        if !by_id.contains_key(builtin_id)
+            && let Some(ch) = builtin::builtin_character(builtin_id)
+        {
+            by_id.insert(ch.manifest.character.id.clone(), ch);
+        }
     }
 
     // 3. Apply any skin-only user directories (e.g. `~/.local/share/whiskers/characters/catboy/skins/<custom>/`).
@@ -317,9 +317,13 @@ pub fn discover_characters_in(search_dirs: &[PathBuf]) -> Vec<LoadedCharacter> {
     list.sort_by(|a, b| {
         let a_def = a.manifest.character.id == DEFAULT_CHARACTER_ID;
         let b_def = b.manifest.character.id == DEFAULT_CHARACTER_ID;
-        b_def
-            .cmp(&a_def)
-            .then_with(|| a.manifest.character.name.cmp(&b.manifest.character.name))
+        b_def.cmp(&a_def).then_with(|| {
+            a.manifest
+                .character
+                .name
+                .canonical()
+                .cmp(b.manifest.character.name.canonical())
+        })
     });
     list
 }
@@ -365,11 +369,8 @@ pub fn load_character_and_skin(
         return result;
     }
 
-    if character_id == "kitten" {
-        return builtin::builtin_kitten_resolved(skin_id);
-    }
-    if character_id == DEFAULT_CHARACTER_ID {
-        return builtin::builtin_catboy_resolved(skin_id);
+    if let Some(result) = builtin::builtin_resolved(character_id, skin_id) {
+        return result;
     }
 
     Err(AssetError::CharacterNotFound(character_id.to_string()))
@@ -380,45 +381,13 @@ fn load_single_character_from_dirs(
     character_id: &str,
     skin_id: &str,
 ) -> Option<Result<ResolvedCharacter, AssetError>> {
-    let mut char_dirs: Vec<PathBuf> = Vec::new();
-    let mut extra_skin_dirs: Vec<PathBuf> = Vec::new();
-
-    for root in search_dirs {
-        let Ok(entries) = std::fs::read_dir(root) else {
-            continue;
-        };
-        for entry in entries.flatten() {
-            let dir = entry.path();
-            if !dir.is_dir() {
-                continue;
-            }
-            if dir.join("character.toml").exists() {
-                if let Ok(manifest) = CharacterManifest::load_from_dir(&dir)
-                    && manifest.character.id == character_id
-                {
-                    char_dirs.push(dir);
-                }
-            } else if dir
-                .file_name()
-                .and_then(|n| n.to_str())
-                .map(|n| n == character_id)
-                .unwrap_or(false)
-            {
-                extra_skin_dirs.push(dir);
-            }
-        }
-    }
+    let (char_dirs, extra_skin_dirs) = collect_character_dirs(search_dirs, character_id);
 
     // Handle user skin-only overrides when built-in character wasn't on disk.
     if char_dirs.is_empty() {
         if !extra_skin_dirs.is_empty()
-            && (character_id == DEFAULT_CHARACTER_ID || character_id == "kitten")
+            && let Some(builtin_manifest) = builtin::builtin_manifest(character_id)
         {
-            let builtin_manifest = if character_id == "kitten" {
-                builtin::builtin_kitten_manifest()
-            } else {
-                builtin::builtin_catboy_manifest()
-            };
             let mut override_skin = None;
             for extra in &extra_skin_dirs {
                 if let Some(loaded_skin) =
@@ -428,21 +397,16 @@ fn load_single_character_from_dirs(
                 }
             }
             if let Some(loaded_skin) = override_skin {
-                let mut base = if character_id == "kitten" {
-                    builtin::builtin_kitten_resolved(&builtin_manifest.character.default_skin)
-                } else {
-                    builtin::builtin_catboy_resolved(&builtin_manifest.character.default_skin)
-                };
+                let mut base = builtin::builtin_resolved(
+                    character_id,
+                    &builtin_manifest.character.default_skin,
+                )?;
                 if let Ok(ref mut resolved) = base {
                     resolved.skin = loaded_skin;
                 }
                 return Some(base);
             }
-            return Some(if character_id == "kitten" {
-                builtin::builtin_kitten_resolved(skin_id)
-            } else {
-                builtin::builtin_catboy_resolved(skin_id)
-            });
+            return builtin::builtin_resolved(character_id, skin_id);
         }
         return None;
     }

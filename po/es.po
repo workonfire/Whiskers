@@ -131,10 +131,6 @@ msgstr "Enfoque"
 msgid "Settings"
 msgstr "Ajustes"
 
-#. StatusConnected
-msgid "Connected to whiskers-pet daemon"
-msgstr "Conectado al demonio whiskers-pet"
-
 #. StatusDisconnected
 msgid "whiskers-pet daemon is not running"
 msgstr "El demonio whiskers-pet no está en ejecución"
@@ -154,30 +150,6 @@ msgstr "Actualizar"
 #. ActionShutdownPet
 msgid "Quit whiskers-pet"
 msgstr "Salir de whiskers-pet"
-
-#. ActionFeed
-msgid "Feed"
-msgstr "Alimentar"
-
-#. ActionPet
-msgid "Pet"
-msgstr "Acariciar"
-
-#. ActionSleep
-msgid "Sleep"
-msgstr "Dormir"
-
-#. ActionWake
-msgid "Wake up"
-msgstr "Despertar"
-
-#. ActionBrush, QuickTileBrush
-msgid "Brush"
-msgstr "Cepillar"
-
-#. ActionBath, QuickTileBath
-msgid "Bath"
-msgstr "Baño"
 
 #. ActionHide
 msgid "Hide pet"
@@ -267,38 +239,6 @@ msgstr "¡Hora del descanso! ¡Estira las piernas y bebe un poco de agua!"
 msgid "Session paused"
 msgstr "Sesión en pausa"
 
-#. StatHunger
-msgid "Hunger"
-msgstr "Hambre"
-
-#. StatEnergy
-msgid "Energy / Sleep"
-msgstr "Energía / Sueño"
-
-#. StatMood
-msgid "Mood / Attention"
-msgstr "Ánimo / Atención"
-
-#. StatHygiene
-msgid "Cleanliness / Grooming"
-msgstr "Limpieza / Aseo"
-
-#. StatEnergyShort
-msgid "Energy"
-msgstr "Energía"
-
-#. StatMoodShort
-msgid "Mood"
-msgstr "Ánimo"
-
-#. StatHygieneShort
-msgid "Hygiene"
-msgstr "Higiene"
-
-#. SectionFeeding
-msgid "Feeding"
-msgstr "Alimentación"
-
 #. WellbeingGreat
 msgid "Feeling great"
 msgstr "Se siente genial"
@@ -315,73 +255,9 @@ msgstr "Podría estar mejor"
 msgid "Needs care"
 msgstr "Necesita cuidados"
 
-#. NeedStatusFull
-msgid "Full"
-msgstr "Lleno"
-
-#. NeedStatusPeckish
-msgid "Peckish"
-msgstr "Con apetito"
-
-#. NeedStatusHungry
-msgid "Hungry!"
-msgstr "¡Hambriento!"
-
-#. NeedStatusRested
-msgid "Rested"
-msgstr "Descansado"
-
-#. NeedStatusTired
-msgid "Tired"
-msgstr "Cansado"
-
-#. NeedStatusSleepy
-msgid "Sleepy!"
-msgstr "¡Con sueño!"
-
 #. NeedStatusRecharging
 msgid "Recharging…"
 msgstr "Recargando…"
-
-#. NeedStatusHappy
-msgid "Happy"
-msgstr "Feliz"
-
-#. NeedStatusBored
-msgid "Bored"
-msgstr "Aburrido"
-
-#. NeedStatusSulking
-msgid "Sad!"
-msgstr "¡Triste!"
-
-#. NeedStatusClean
-msgid "Sparkling clean"
-msgstr "Impecable"
-
-#. NeedStatusMessy
-msgid "Needs brushing"
-msgstr "Necesita cepillado"
-
-#. NeedStatusDirty
-msgid "Needs a bath!"
-msgstr "¡Necesita un baño!"
-
-#. ShortHunger
-msgid "hunger"
-msgstr "hambre"
-
-#. ShortEnergy
-msgid "energy"
-msgstr "energía"
-
-#. ShortMood
-msgid "mood"
-msgstr "ánimo"
-
-#. ShortHygiene
-msgid "hygiene"
-msgstr "higiene"
 
 #. ToyStatusActive
 msgid "Active"
@@ -399,37 +275,9 @@ msgstr "En el escritorio"
 msgid "Main Menu"
 msgstr "Menú principal"
 
-#. CareActionSubPet
-msgid "+mood"
-msgstr "+ánimo"
-
-#. CareActionSubSleep
-msgid "+energy"
-msgstr "+energía"
-
-#. CareActionSubSleeping
-msgid "Sleeping"
-msgstr "Durmiendo"
-
-#. CareActionSubBrush
-msgid "+hygiene · +mood"
-msgstr "+higiene · +ánimo"
-
-#. CareActionSubBath
-msgid "++hygiene"
-msgstr "++higiene"
-
-#. SectionStatus
-msgid "Current Status"
-msgstr "Estado actual"
-
 #. SectionNeeds
 msgid "Needs"
 msgstr "Necesidades"
-
-#. SectionQuickActions
-msgid "Care & Feeding"
-msgstr "Cuidados y alimentación"
 
 #. SectionAppearance
 msgid "Appearance & Language"
@@ -446,18 +294,6 @@ msgstr "Sistema"
 #. SectionGnomeHelper
 msgid "GNOME Wayland Extension"
 msgstr "Extensión de GNOME Wayland"
-
-#. LabelBackend
-msgid "Display backend"
-msgstr "Motor gráfico"
-
-#. LabelState
-msgid "Pet state"
-msgstr "Estado de la mascota"
-
-#. LabelPosition
-msgid "Screen position"
-msgstr "Posición en pantalla"
 
 #. LabelLanguage
 msgid "Interface language"
@@ -640,10 +476,6 @@ msgstr "¡Descanso! ¡A estirarse!"
 msgid "Playful! :3"
 msgstr "¡Juguetón! :3"
 
-#. GnomeExtensionHint
-msgid "Detected GNOME Wayland without active whiskers-helper@wzium.eu extension. Run ./gnome-extension/install.sh and enable the extension for native positioning and always-on-top."
-msgstr "Se detectó GNOME Wayland sin la extensión whiskers-helper@wzium.eu activa. Ejecuta ./gnome-extension/install.sh y actívala para el posicionamiento nativo y mantener siempre visible."
-
 #. ActionAbout
 msgid "About Whiskers"
 msgstr "Acerca de Whiskers"
@@ -663,20 +495,6 @@ msgstr "Otras aplicaciones del autor"
 #. OtherAppStacksDescription
 msgid "Color-and-number-matching card game"
 msgstr "Juego de cartas de emparejar colores y números"
-
-#. QuickTilePet
-msgctxt "quick_tile"
-msgid "Pet"
-msgstr "Mimos"
-
-#. QuickTileSleep
-msgctxt "quick_tile"
-msgid "Sleep"
-msgstr "Dormir"
-
-#. QuickTileWake
-msgid "Wake"
-msgstr "Despertar"
 
 #. QuickTileLaser
 msgid "Laser"

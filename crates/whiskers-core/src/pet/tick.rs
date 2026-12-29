@@ -519,7 +519,6 @@ impl PetSimulation {
         self.vel = Vec2::ZERO;
         let pet_w = self.size.0 as f32;
         let pet_h = self.size.1 as f32;
-        let perch_off = self.scaled_perch_offset();
 
         // Laser detaches immediately from the window into free 2D laser chase!
         if !self.anchored_for_menu && self.toys.laser_active && !self.pomodoro.is_working() {
@@ -529,69 +528,55 @@ impl PetSimulation {
             return;
         }
 
-        let valid_win = self.active_window.filter(|w| {
-            self.sit_on_windows
-                && (w.top() - self.bounds.top()) >= pet_h * 0.45
-                && (w.top() + perch_off) < self.bounds.bottom() - 40.0
-        });
-        if let Some(win) = valid_win {
-            let target_y = (win.top() + perch_off - pet_h).max(self.bounds.top());
+        if let Some(win) = self.valid_perch_window() {
+            let target_y = self.perch_target_y(win);
             let min_win_x = win.left() + 10.0;
             let max_win_x = win.right() - pet_w - 10.0;
-            let min_wx = min_win_x.max(self.bounds.left());
-            let max_wx = max_win_x.min(self.bounds.max_pet_x(pet_w));
-            if max_wx >= min_wx {
-                if max_win_x >= min_win_x {
-                    let clamped_in_win =
-                        (win.left() + self.perch_rel_x).clamp(min_win_x, max_win_x);
-                    self.perch_rel_x = clamped_in_win - win.left();
-                }
-                self.pos.x = (win.left() + self.perch_rel_x).clamp(min_wx, max_wx);
-                self.pos.y = target_y;
-                self.last_perch_win_origin = Some((win.left(), win.top()));
+            let (min_wx, max_wx) = self.perch_x_range(win);
+            if max_win_x >= min_win_x {
+                let clamped_in_win = (win.left() + self.perch_rel_x).clamp(min_win_x, max_win_x);
+                self.perch_rel_x = clamped_in_win - win.left();
+            }
+            self.pos.x = (win.left() + self.perch_rel_x).clamp(min_wx, max_wx);
+            self.pos.y = target_y;
+            self.last_perch_win_origin = Some((win.left(), win.top()));
 
-                // Yarn ball plays smoothly right on top of the perched window!
-                if !self.anchored_for_menu && self.toys.ball.is_some() && !self.pomodoro.is_working()
-                {
-                    self.ball_on_window = true;
-                    self.enter_state(PetState::ChasingBall, 0.0);
-                    return;
-                }
+            // Yarn ball plays smoothly right on top of the perched window!
+            if !self.anchored_for_menu && self.toys.ball.is_some() && !self.pomodoro.is_working() {
+                self.ball_on_window = true;
+                self.enter_state(PetState::ChasingBall, 0.0);
+                return;
+            }
 
-                if !self.pomodoro.is_working()
-                    && self.ambient_sound_cooldown <= 0.0
-                    && self.state_time > 5.0
-                {
-                    let sfx = if self.rand_f32() < 0.65 {
-                        SoundId::HAPPY
-                    } else {
-                        SoundId::CHIRP
-                    };
-                    self.push_sound(sfx);
-                    self.ambient_sound_cooldown = self.rand_range(30.0, 52.0);
-                }
+            if !self.pomodoro.is_working()
+                && self.ambient_sound_cooldown <= 0.0
+                && self.state_time > 5.0
+            {
+                let sfx = if self.rand_f32() < 0.65 {
+                    SoundId::HAPPY
+                } else {
+                    SoundId::CHIRP
+                };
+                self.push_sound(sfx);
+                self.ambient_sound_cooldown = self.rand_range(30.0, 52.0);
+            }
 
-                let timer_expired = !self.perch_placed_by_user
-                    && self.state_duration > 0.0
-                    && self.state_time >= self.state_duration;
-                let wants_floor = self.pomodoro.is_working() || self.toys.box_active;
-                if !self.anchored_for_menu && (timer_expired || wants_floor) {
-                    // Hop off the window gently back down to the floor without re-latching!
-                    self.perch_placed_by_user = false;
-                    self.window_latch_cooldown = 0.8;
-                    self.vel = Vec2::new(
-                        match self.facing {
-                            Facing::Right => 110.0,
-                            Facing::Left => -110.0,
-                        },
-                        -220.0,
-                    );
-                    self.pos.y = (self.pos.y + 18.0).min(self.bounds.floor_y(pet_h));
-                    self.enter_state(PetState::Falling, 0.0);
-                }
-            } else {
+            let timer_expired = !self.perch_placed_by_user
+                && self.state_duration > 0.0
+                && self.state_time >= self.state_duration;
+            let wants_floor = self.pomodoro.is_working() || self.toys.box_active;
+            if !self.anchored_for_menu && (timer_expired || wants_floor) {
+                // Hop off the window gently back down to the floor without re-latching!
                 self.perch_placed_by_user = false;
-                self.window_latch_cooldown = 0.6;
+                self.window_latch_cooldown = 0.8;
+                self.vel = Vec2::new(
+                    match self.facing {
+                        Facing::Right => 110.0,
+                        Facing::Left => -110.0,
+                    },
+                    -220.0,
+                );
+                self.pos.y = (self.pos.y + 18.0).min(self.bounds.floor_y(pet_h));
                 self.enter_state(PetState::Falling, 0.0);
             }
         } else {
@@ -808,20 +793,14 @@ impl PetSimulation {
                 if has_headroom && above_floor && win.width as f32 > pet_w + 40.0 {
                     let target_x = (win.left() + (win.width as f32 - pet_w) * 0.5)
                         .clamp(self.bounds.left(), self.bounds.max_pet_x(pet_w));
-                    let target_y = (win.top() + perch_off - pet_h).max(self.bounds.top());
                     self.facing = if target_x >= self.pos.x {
                         Facing::Right
                     } else {
                         Facing::Left
                     };
                     self.pos.x = target_x;
-                    self.pos.y = target_y;
-                    self.perch_rel_x = target_x - win.left();
-                    self.perch_placed_by_user = false;
-                    self.squash_y = 0.84;
-                    self.push_sound(SoundId::BOUNCE);
                     let dur = self.rand_range(5.0, 9.0);
-                    self.enter_state(PetState::PerchingOnWindow, dur);
+                    self.latch_onto_window(win, false, dur);
                     return;
                 }
             }

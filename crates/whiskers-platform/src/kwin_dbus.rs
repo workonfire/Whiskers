@@ -308,7 +308,6 @@ fn resolve_active_window_rect(
         .map(|w| w.bounds)
 }
 
-#[allow(clippy::too_many_arguments)]
 fn find_perch_window_in_state(
     state: &CachedKWinDesktopState,
     x: i32,
@@ -320,53 +319,16 @@ fn find_perch_window_in_state(
     latched_window_id: &mut Option<String>,
     latched_anchor: &mut Option<WindowPerchAnchor>,
 ) -> Option<ScreenBounds> {
-    let pet_h = pet_height.max(1) as f32;
-    let above_margin = (pet_h * 0.35).clamp(36.0, 120.0) as i32;
-    let below_margin = (pet_h * 0.55).clamp(52.0, 180.0) as i32;
-    let min_top = monitor_bounds.y + (pet_h * 0.45) as i32;
-    let max_top = monitor_bounds.y + monitor_bounds.height - 40;
-
-    let mut fallback_below: Option<(String, ScreenBounds, i32)> = None;
-
     // `windows` is already ordered front-to-back (topmost visible window first).
-    for win in &state.windows {
-        if win.fullscreen {
-            continue;
-        }
-        let rect = win.bounds;
-        if rect.width < 180 || rect.height < 120 {
-            continue;
-        }
-        if !rect.intersects(monitor_bounds) {
-            continue;
-        }
-        if rect.y < min_top || rect.y >= max_top {
-            continue;
-        }
-        if x < rect.x + 16 || x > rect.x + rect.width - 16 {
-            continue;
-        }
+    let candidates = state
+        .windows
+        .iter()
+        .filter(|w| !w.fullscreen)
+        .map(|w| (w.id.clone(), w.bounds));
 
-        // Direct top-edge / titlebar latch band.
-        if y >= rect.y - above_margin && y <= rect.y + below_margin {
-            *candidate_perch_window = Some((win.id.clone(), rect));
-            return Some(rect);
-        }
-
-        // Secondary match: closest perchable window below the pet for drop-landing.
-        if rect.y >= y - 16 {
-            let dist = rect.y - y;
-            if fallback_below
-                .as_ref()
-                .map(|(_, _, d)| dist < *d)
-                .unwrap_or(true)
-            {
-                fallback_below = Some((win.id.clone(), rect, dist));
-            }
-        }
-    }
-
-    if let Some((id, rect, _)) = fallback_below {
+    if let Some((id, rect)) =
+        crate::find_perch_candidate(candidates, x, y, pet_height, monitor_bounds, true)
+    {
         *candidate_perch_window = Some((id, rect));
         return Some(rect);
     }
@@ -382,7 +344,7 @@ fn latch_window_in_state(
     latched_window_id: &mut Option<String>,
 ) {
     if let Some((id, rect)) = candidate_perch_window
-        && rects_nearly_equal(*rect, target)
+        && crate::rects_nearly_equal(*rect, target)
     {
         *latched_window_id = Some(id.clone());
         return;
@@ -390,7 +352,7 @@ fn latch_window_in_state(
     if let Some(win) = state
         .windows
         .iter()
-        .find(|w| !w.fullscreen && rects_nearly_equal(w.bounds, target))
+        .find(|w| !w.fullscreen && crate::rects_nearly_equal(w.bounds, target))
     {
         *latched_window_id = Some(win.id.clone());
         return;
@@ -479,13 +441,6 @@ fn kwin_script_temp_path(pid: u32) -> PathBuf {
         .filter(|p| p.is_dir())
         .unwrap_or_else(std::env::temp_dir);
     base.join(format!("whiskers-kwin-bridge-{pid}.js"))
-}
-
-fn rects_nearly_equal(a: ScreenBounds, b: ScreenBounds) -> bool {
-    (a.x - b.x).abs() <= 4
-        && (a.y - b.y).abs() <= 4
-        && (a.width - b.width).abs() <= 4
-        && (a.height - b.height).abs() <= 4
 }
 
 fn parse_kwin_state_payload(payload: &str) -> CachedKWinDesktopState {

@@ -172,7 +172,80 @@ impl ksni::Tray for WhiskersTray {
             });
         let lang = view.language;
 
-        let toy_items: Vec<MenuItem<Self>> = vec![
+        let mut items: Vec<MenuItem<Self>> = vec![
+            StandardItem {
+                label: tr(lang, TextKey::ActionOpenPanel).into(),
+                activate: Box::new(|tray: &mut Self| {
+                    let _ = tray.tx.send(DaemonCommand::OpenPanel);
+                }),
+                ..Default::default()
+            }
+            .into(),
+            MenuItem::Separator,
+        ];
+
+        // Submenu-style action groups first (e.g., Feeding / Tools strip).
+        for group in view.action_groups.iter().filter(|g| g.as_submenu) {
+            items.push(
+                SubMenu {
+                    label: group.title.clone(),
+                    enabled: group.items.iter().any(|it| it.enabled),
+                    submenu: group.items.iter().map(Self::build_action_item).collect(),
+                    ..Default::default()
+                }
+                .into(),
+            );
+        }
+
+        items.push(Self::build_toys_submenu(&view));
+        if let Some(mon_menu) = Self::build_monitor_submenu(&view) {
+            items.push(mon_menu);
+        }
+
+        // Flat action groups (e.g. Care / Maintenance / Mini-games).
+        for (idx, group) in view
+            .action_groups
+            .iter()
+            .filter(|g| !g.as_submenu)
+            .enumerate()
+        {
+            if idx > 0 {
+                items.push(MenuItem::Separator);
+            }
+            items.extend(group.items.iter().map(Self::build_action_item));
+        }
+
+        items.extend(Self::build_footer_items(&view));
+        items
+    }
+}
+
+#[cfg(target_os = "linux")]
+impl WhiskersTray {
+    fn build_action_item(act: &TrayActionItem) -> ksni::MenuItem<Self> {
+        use ksni::menu::StandardItem;
+
+        let action_id = act.id.clone();
+        StandardItem {
+            label: act.label.clone(),
+            enabled: act.enabled,
+            activate: Box::new(move |tray: &mut Self| {
+                let _ = tray.tx.send(DaemonCommand::TriggerAction {
+                    action_id: action_id.clone(),
+                    launch_minigame_ui: true,
+                    reply: None,
+                });
+            }),
+            ..Default::default()
+        }
+        .into()
+    }
+
+    fn build_toys_submenu(view: &TraySharedView) -> ksni::MenuItem<Self> {
+        use ksni::menu::{StandardItem, SubMenu};
+
+        let lang = view.language;
+        let toy_items = vec![
             StandardItem {
                 label: tr(
                     lang,
@@ -200,7 +273,7 @@ impl ksni::Tray for WhiskersTray {
                 )
                 .into(),
                 activate: Box::new(|tray: &mut Self| {
-                    let _ = tray.tx.send(DaemonCommand::SpawnBall);
+                    let _ = tray.tx.send(DaemonCommand::ToggleBall);
                 }),
                 ..Default::default()
             }
@@ -223,153 +296,88 @@ impl ksni::Tray for WhiskersTray {
             .into(),
         ];
 
-        let hide_label = if view.hidden {
-            tr(lang, TextKey::ActionShow)
-        } else {
-            tr(lang, TextKey::ActionHide)
-        };
-        let focus_label = if view.focusing {
-            tr(lang, TextKey::ActionFocusReset)
-        } else {
-            tr(lang, TextKey::ActionFocusStart)
-        };
+        SubMenu {
+            label: tr(lang, TextKey::SectionToys).into(),
+            submenu: toy_items,
+            ..Default::default()
+        }
+        .into()
+    }
 
-        let mut items: Vec<MenuItem<Self>> = vec![
+    fn build_monitor_submenu(view: &TraySharedView) -> Option<ksni::MenuItem<Self>> {
+        use ksni::menu::{MenuItem, StandardItem, SubMenu};
+
+        if view.monitors.len() <= 1 {
+            return None;
+        }
+        let lang = view.language;
+        let primary_tag = tr(lang, TextKey::MonitorPrimaryTag);
+        let mut monitor_items: Vec<MenuItem<Self>> = Vec::with_capacity(view.monitors.len() + 1);
+        let auto_prefix = if view.selected_monitor.is_none() {
+            "✓ "
+        } else {
+            ""
+        };
+        monitor_items.push(
             StandardItem {
-                label: tr(lang, TextKey::ActionOpenPanel).into(),
+                label: format!("{auto_prefix}{}", tr(lang, TextKey::MonitorPrimaryAuto)),
                 activate: Box::new(|tray: &mut Self| {
-                    let _ = tray.tx.send(DaemonCommand::OpenPanel);
+                    let _ = tray.tx.send(DaemonCommand::SelectMonitor(None));
                 }),
                 ..Default::default()
             }
             .into(),
-            MenuItem::Separator,
-        ];
-
-        // Submenu-style action groups first (e.g., Feeding / Tools strip).
-        for group in view.action_groups.iter().filter(|g| g.as_submenu) {
-            let sub_items: Vec<MenuItem<Self>> = group
-                .items
-                .iter()
-                .map(|act| {
-                    let action_id = act.id.clone();
-                    StandardItem {
-                        label: act.label.clone(),
-                        enabled: act.enabled,
-                        activate: Box::new(move |tray: &mut Self| {
-                            let _ = tray.tx.send(DaemonCommand::TriggerAction {
-                                action_id: action_id.clone(),
-                                launch_minigame_ui: true,
-                                reply: None,
-                            });
-                        }),
-                        ..Default::default()
-                    }
-                    .into()
-                })
-                .collect();
-            items.push(
-                SubMenu {
-                    label: group.title.clone(),
-                    enabled: group.items.iter().any(|it| it.enabled),
-                    submenu: sub_items,
-                    ..Default::default()
-                }
-                .into(),
-            );
-        }
-
-        // Fixed Desktop Toys submenu (Laser, Yarn Ball, Cardboard Box).
-        items.push(
-            SubMenu {
-                label: tr(lang, TextKey::SectionToys).into(),
-                submenu: toy_items,
-                ..Default::default()
-            }
-            .into(),
         );
-
-        if view.monitors.len() > 1 {
-            let primary_tag = tr(lang, TextKey::MonitorPrimaryTag);
-            let mut monitor_items: Vec<MenuItem<Self>> = Vec::with_capacity(view.monitors.len() + 1);
-            let auto_prefix = if view.selected_monitor.is_none() {
-                "✓ "
-            } else {
-                ""
-            };
+        for mon in &view.monitors {
+            let is_sel = view
+                .selected_monitor
+                .as_deref()
+                .is_some_and(|id| id.eq_ignore_ascii_case(&mon.id));
+            let prefix = if is_sel { "✓ " } else { "" };
+            let mon_id = mon.id.clone();
             monitor_items.push(
                 StandardItem {
-                    label: format!("{auto_prefix}{}", tr(lang, TextKey::MonitorPrimaryAuto)),
-                    activate: Box::new(|tray: &mut Self| {
-                        let _ = tray.tx.send(DaemonCommand::SelectMonitor(None));
+                    label: format!("{prefix}{}", mon.display_label(primary_tag)),
+                    activate: Box::new(move |tray: &mut Self| {
+                        let _ = tray
+                            .tx
+                            .send(DaemonCommand::SelectMonitor(Some(mon_id.clone())));
                     }),
                     ..Default::default()
                 }
                 .into(),
             );
-            for mon in &view.monitors {
-                let is_sel = view
-                    .selected_monitor
-                    .as_deref()
-                    .map(|id| id.eq_ignore_ascii_case(&mon.id))
-                    .unwrap_or(false);
-                let prefix = if is_sel { "✓ " } else { "" };
-                let mon_id = mon.id.clone();
-                monitor_items.push(
-                    StandardItem {
-                        label: format!("{prefix}{}", mon.display_label(primary_tag)),
-                        activate: Box::new(move |tray: &mut Self| {
-                            let _ = tray
-                                .tx
-                                .send(DaemonCommand::SelectMonitor(Some(mon_id.clone())));
-                        }),
-                        ..Default::default()
-                    }
-                    .into(),
-                );
-            }
-            items.push(
-                SubMenu {
-                    label: tr(lang, TextKey::LabelMonitor).into(),
-                    submenu: monitor_items,
-                    ..Default::default()
-                }
-                .into(),
-            );
         }
-
-        // Flat action groups (e.g. Care / Maintenance / Mini-games).
-        let flat_groups: Vec<&TrayActionGroup> =
-            view.action_groups.iter().filter(|g| !g.as_submenu).collect();
-        for (idx, group) in flat_groups.iter().enumerate() {
-            if idx > 0 {
-                items.push(MenuItem::Separator);
+        Some(
+            SubMenu {
+                label: tr(lang, TextKey::LabelMonitor).into(),
+                submenu: monitor_items,
+                ..Default::default()
             }
-            for act in &group.items {
-                let action_id = act.id.clone();
-                items.push(
-                    StandardItem {
-                        label: act.label.clone(),
-                        enabled: act.enabled,
-                        activate: Box::new(move |tray: &mut Self| {
-                            let _ = tray.tx.send(DaemonCommand::TriggerAction {
-                                action_id: action_id.clone(),
-                                launch_minigame_ui: true,
-                                reply: None,
-                            });
-                        }),
-                        ..Default::default()
-                    }
-                    .into(),
-                );
-            }
-        }
+            .into(),
+        )
+    }
 
-        items.extend([
+    fn build_footer_items(view: &TraySharedView) -> [ksni::MenuItem<Self>; 4] {
+        use ksni::menu::{MenuItem, StandardItem};
+
+        let lang = view.language;
+        let focusing = view.focusing;
+        let hide_label = if view.hidden {
+            tr(lang, TextKey::ActionShow)
+        } else {
+            tr(lang, TextKey::ActionHide)
+        };
+        let focus_label = if focusing {
+            tr(lang, TextKey::ActionFocusReset)
+        } else {
+            tr(lang, TextKey::ActionFocusStart)
+        };
+        [
             StandardItem {
                 label: focus_label.into(),
                 activate: Box::new(move |tray: &mut Self| {
-                    if view.focusing {
+                    if focusing {
                         let _ = tray.tx.send(DaemonCommand::ResetPomodoro);
                     } else {
                         let _ = tray.tx.send(DaemonCommand::StartPomodoro {
@@ -398,8 +406,7 @@ impl ksni::Tray for WhiskersTray {
                 ..Default::default()
             }
             .into(),
-        ]);
-        items
+        ]
     }
 }
 
@@ -412,10 +419,7 @@ impl TrayController {
         let icon_theme_path = whiskers_assets::tray_icon_theme_path()
             .map(|p| p.to_string_lossy().into_owned())
             .unwrap_or_default();
-        let mut icon_pixmaps = whiskers_assets::embedded_tray_icons_argb32();
-        if icon_pixmaps.is_empty() {
-            icon_pixmaps.push(crate::renderer::render_tray_icon_argb32());
-        }
+        let icon_pixmaps = whiskers_assets::embedded_tray_icons_argb32();
         let tray = WhiskersTray {
             tx,
             view: Arc::clone(&view),

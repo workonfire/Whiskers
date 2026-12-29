@@ -129,10 +129,6 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#. StatusConnected
-msgid "Connected to whiskers-pet daemon"
-msgstr ""
-
 #. StatusDisconnected
 msgid "whiskers-pet daemon is not running"
 msgstr ""
@@ -151,30 +147,6 @@ msgstr ""
 
 #. ActionShutdownPet
 msgid "Quit whiskers-pet"
-msgstr ""
-
-#. ActionFeed
-msgid "Feed"
-msgstr ""
-
-#. ActionPet
-msgid "Pet"
-msgstr ""
-
-#. ActionSleep
-msgid "Sleep"
-msgstr ""
-
-#. ActionWake
-msgid "Wake up"
-msgstr ""
-
-#. ActionBrush, QuickTileBrush
-msgid "Brush"
-msgstr ""
-
-#. ActionBath, QuickTileBath
-msgid "Bath"
 msgstr ""
 
 #. ActionHide
@@ -265,38 +237,6 @@ msgstr ""
 msgid "Session paused"
 msgstr ""
 
-#. StatHunger
-msgid "Hunger"
-msgstr ""
-
-#. StatEnergy
-msgid "Energy / Sleep"
-msgstr ""
-
-#. StatMood
-msgid "Mood / Attention"
-msgstr ""
-
-#. StatHygiene
-msgid "Cleanliness / Grooming"
-msgstr ""
-
-#. StatEnergyShort
-msgid "Energy"
-msgstr ""
-
-#. StatMoodShort
-msgid "Mood"
-msgstr ""
-
-#. StatHygieneShort
-msgid "Hygiene"
-msgstr ""
-
-#. SectionFeeding
-msgid "Feeding"
-msgstr ""
-
 #. WellbeingGreat
 msgid "Feeling great"
 msgstr ""
@@ -313,72 +253,8 @@ msgstr ""
 msgid "Needs care"
 msgstr ""
 
-#. NeedStatusFull
-msgid "Full"
-msgstr ""
-
-#. NeedStatusPeckish
-msgid "Peckish"
-msgstr ""
-
-#. NeedStatusHungry
-msgid "Hungry!"
-msgstr ""
-
-#. NeedStatusRested
-msgid "Rested"
-msgstr ""
-
-#. NeedStatusTired
-msgid "Tired"
-msgstr ""
-
-#. NeedStatusSleepy
-msgid "Sleepy!"
-msgstr ""
-
 #. NeedStatusRecharging
 msgid "Recharging…"
-msgstr ""
-
-#. NeedStatusHappy
-msgid "Happy"
-msgstr ""
-
-#. NeedStatusBored
-msgid "Bored"
-msgstr ""
-
-#. NeedStatusSulking
-msgid "Sad!"
-msgstr ""
-
-#. NeedStatusClean
-msgid "Sparkling clean"
-msgstr ""
-
-#. NeedStatusMessy
-msgid "Needs brushing"
-msgstr ""
-
-#. NeedStatusDirty
-msgid "Needs a bath!"
-msgstr ""
-
-#. ShortHunger
-msgid "hunger"
-msgstr ""
-
-#. ShortEnergy
-msgid "energy"
-msgstr ""
-
-#. ShortMood
-msgid "mood"
-msgstr ""
-
-#. ShortHygiene
-msgid "hygiene"
 msgstr ""
 
 #. ToyStatusActive
@@ -397,36 +273,8 @@ msgstr ""
 msgid "Main Menu"
 msgstr ""
 
-#. CareActionSubPet
-msgid "+mood"
-msgstr ""
-
-#. CareActionSubSleep
-msgid "+energy"
-msgstr ""
-
-#. CareActionSubSleeping
-msgid "Sleeping"
-msgstr ""
-
-#. CareActionSubBrush
-msgid "+hygiene · +mood"
-msgstr ""
-
-#. CareActionSubBath
-msgid "++hygiene"
-msgstr ""
-
-#. SectionStatus
-msgid "Current Status"
-msgstr ""
-
 #. SectionNeeds
 msgid "Needs"
-msgstr ""
-
-#. SectionQuickActions
-msgid "Care & Feeding"
 msgstr ""
 
 #. SectionAppearance
@@ -443,18 +291,6 @@ msgstr ""
 
 #. SectionGnomeHelper
 msgid "GNOME Wayland Extension"
-msgstr ""
-
-#. LabelBackend
-msgid "Display backend"
-msgstr ""
-
-#. LabelState
-msgid "Pet state"
-msgstr ""
-
-#. LabelPosition
-msgid "Screen position"
 msgstr ""
 
 #. LabelLanguage
@@ -638,10 +474,6 @@ msgstr ""
 msgid "Playful! :3"
 msgstr ""
 
-#. GnomeExtensionHint
-msgid "Detected GNOME Wayland without active whiskers-helper@wzium.eu extension. Run ./gnome-extension/install.sh and enable the extension for native positioning and always-on-top."
-msgstr ""
-
 #. ActionAbout
 msgid "About Whiskers"
 msgstr ""
@@ -660,20 +492,6 @@ msgstr ""
 
 #. OtherAppStacksDescription
 msgid "Color-and-number-matching card game"
-msgstr ""
-
-#. QuickTilePet
-msgctxt "quick_tile"
-msgid "Pet"
-msgstr ""
-
-#. QuickTileSleep
-msgctxt "quick_tile"
-msgid "Sleep"
-msgstr ""
-
-#. QuickTileWake
-msgid "Wake"
 msgstr ""
 
 #. QuickTileLaser

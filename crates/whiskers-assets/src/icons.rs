@@ -6,6 +6,9 @@ use std::path::Path;
 use whiskers_core::{CareSchema, MinigameConfig};
 
 use crate::AssetError;
+use crate::image_decode::{
+    decode_png_premultiplied, is_svg_path, parse_svg_tree, render_svg_to_pixmap,
+};
 
 /// Default rasterization size (in pixels) for character-bundled SVG icons.
 pub const DEFAULT_ICON_PX: u32 = 32;
@@ -21,12 +24,7 @@ pub struct LoadedIcon {
 impl LoadedIcon {
     /// Loads an icon from disk, supporting `.svg` (rasterized to `target_px×target_px`) and `.png`.
     pub fn load_path(path: &Path, target_px: u32) -> Result<Self, AssetError> {
-        let is_svg = path
-            .extension()
-            .and_then(|e| e.to_str())
-            .map(|e| e.eq_ignore_ascii_case("svg"))
-            .unwrap_or(false);
-        if is_svg {
+        if is_svg_path(path) {
             let bytes = std::fs::read(path)?;
             Self::load_svg_bytes(&bytes, target_px)
         } else {
@@ -35,9 +33,7 @@ impl LoadedIcon {
     }
 
     pub fn load_svg_bytes(bytes: &[u8], target_px: u32) -> Result<Self, AssetError> {
-        let opt = resvg::usvg::Options::default();
-        let tree = resvg::usvg::Tree::from_data(bytes, &opt)
-            .map_err(|e| AssetError::Svg(e.to_string()))?;
+        let tree = parse_svg_tree(bytes)?;
 
         let size = target_px.max(8);
         let svg_w = tree.size().width().max(1.0);
@@ -46,10 +42,8 @@ impl LoadedIcon {
         let dx = (size as f32 - svg_w * scale) * 0.5;
         let dy = (size as f32 - svg_h * scale) * 0.5;
 
-        let mut pixmap = resvg::tiny_skia::Pixmap::new(size, size)
-            .ok_or_else(|| AssetError::Svg("invalid icon pixmap dimensions".into()))?;
         let xf = resvg::tiny_skia::Transform::from_scale(scale, scale).post_translate(dx, dy);
-        resvg::render(&tree, xf, &mut pixmap.as_mut());
+        let pixmap = render_svg_to_pixmap(&tree, size, size, xf)?;
 
         Ok(Self {
             width: size,
@@ -60,57 +54,11 @@ impl LoadedIcon {
 
     pub fn load_png(path: &Path) -> Result<Self, AssetError> {
         let file = File::open(path)?;
-        let mut decoder = png::Decoder::new(BufReader::new(file));
-        decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
-        let mut reader = decoder
-            .read_info()
-            .map_err(|e| AssetError::Png(e.to_string()))?;
-        let mut buf = vec![0; reader.output_buffer_size()];
-        let info = reader
-            .next_frame(&mut buf)
-            .map_err(|e| AssetError::Png(e.to_string()))?;
-        let raw = &buf[..info.buffer_size()];
-
-        let pixel_count = (info.width as usize) * (info.height as usize);
-        let mut rgba = Vec::with_capacity(pixel_count * 4);
-        match info.color_type {
-            png::ColorType::Rgba => {
-                for px in raw.chunks_exact(4) {
-                    let a = px[3] as u16;
-                    rgba.push(((px[0] as u16 * a + 127) / 255) as u8);
-                    rgba.push(((px[1] as u16 * a + 127) / 255) as u8);
-                    rgba.push(((px[2] as u16 * a + 127) / 255) as u8);
-                    rgba.push(px[3]);
-                }
-            }
-            png::ColorType::Rgb => {
-                for px in raw.chunks_exact(3) {
-                    rgba.extend_from_slice(&[px[0], px[1], px[2], 255]);
-                }
-            }
-            png::ColorType::GrayscaleAlpha => {
-                for px in raw.chunks_exact(2) {
-                    let a = px[1] as u16;
-                    let g = ((px[0] as u16 * a + 127) / 255) as u8;
-                    rgba.extend_from_slice(&[g, g, g, px[1]]);
-                }
-            }
-            png::ColorType::Grayscale => {
-                for &g in raw {
-                    rgba.extend_from_slice(&[g, g, g, 255]);
-                }
-            }
-            png::ColorType::Indexed => {
-                return Err(AssetError::Png(
-                    "unexpected indexed PNG after EXPAND transformation".into(),
-                ));
-            }
-        }
-
+        let (width, height, rgba_premultiplied) = decode_png_premultiplied(BufReader::new(file))?;
         Ok(Self {
-            width: info.width,
-            height: info.height,
-            rgba_premultiplied: rgba,
+            width,
+            height,
+            rgba_premultiplied,
         })
     }
 }

@@ -1,8 +1,18 @@
 use tiny_skia::Color;
 
-use crate::text::{css_px_to_ab_scale, measure_text_px, rasterize_text_into, select_font};
+use crate::text::{
+    TextRasterStyle, css_px_to_ab_scale, measure_text_px, rasterize_text_into, select_font,
+};
 
 use super::QuickMenuBubble;
+
+#[derive(Debug, Clone, Copy)]
+pub(super) struct LabelStyle {
+    pub size_logical: f32,
+    pub max_w: f32,
+    pub color: Color,
+    pub semi_bold: bool,
+}
 
 impl QuickMenuBubble {
     pub(super) fn measure_text(&self, text: &str, size_logical: f32, semi_bold: bool) -> f32 {
@@ -43,35 +53,32 @@ impl QuickMenuBubble {
         self.rasterize_text(text, x, baseline_y, size_logical, color, semi_bold);
     }
 
-    #[allow(clippy::too_many_arguments)]
     pub(super) fn draw_text_left_fitted(
         &mut self,
         text: &str,
-        x: f32,
-        baseline_y: f32,
-        size_logical: f32,
-        max_w: f32,
-        color: Color,
-        semi_bold: bool,
+        pos: (f32, f32),
+        style: LabelStyle,
     ) {
-        let fitted = self.fit_text_size(text, size_logical, max_w, semi_bold);
-        self.rasterize_text(text, x, baseline_y, fitted, color, semi_bold);
+        let fitted = self.fit_text_size(text, style.size_logical, style.max_w, style.semi_bold);
+        self.rasterize_text(text, pos.0, pos.1, fitted, style.color, style.semi_bold);
     }
 
-    #[allow(clippy::too_many_arguments)]
     pub(super) fn draw_text_centered_fitted(
         &mut self,
         text: &str,
-        cx: f32,
-        baseline_y: f32,
-        size_logical: f32,
-        max_w: f32,
-        color: Color,
-        semi_bold: bool,
+        center: (f32, f32),
+        style: LabelStyle,
     ) {
-        let fitted = self.fit_text_size(text, size_logical, max_w, semi_bold);
-        let w = self.measure_text(text, fitted, semi_bold);
-        self.rasterize_text(text, cx - w * 0.5, baseline_y, fitted, color, semi_bold);
+        let fitted = self.fit_text_size(text, style.size_logical, style.max_w, style.semi_bold);
+        let w = self.measure_text(text, fitted, style.semi_bold);
+        self.rasterize_text(
+            text,
+            center.0 - w * 0.5,
+            center.1,
+            fitted,
+            style.color,
+            style.semi_bold,
+        );
     }
 
     pub(super) fn draw_text_right(
@@ -104,12 +111,14 @@ impl QuickMenuBubble {
             &mut self.pixmap,
             font,
             text,
-            x_logical * s,
-            baseline_y_logical * s,
-            css_px_to_ab_scale(font, size_logical * s),
-            color,
-            faux_bold,
-            0.35 * s,
+            (x_logical * s, baseline_y_logical * s),
+            TextRasterStyle {
+                px_size: css_px_to_ab_scale(font, size_logical * s),
+                color,
+                faux_bold,
+                faux_bold_offset: 0.35 * s,
+                coverage_gamma: 1.0,
+            },
         );
     }
 }

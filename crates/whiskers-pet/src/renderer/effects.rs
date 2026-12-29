@@ -1,14 +1,24 @@
-use tiny_skia::{Color, Path, PathBuilder, Pixmap, Transform};
+use tiny_skia::{Color, PathBuilder, Pixmap, Transform};
 use whiskers_assets::{draw_rainbow_aura_into, draw_shiny_sparkles_into};
 use whiskers_core::{BubbleKind, CoinPopup};
 
 use crate::gfx::{
-    ellipse_path, fill_and_stroke, fill_path, heart_path, rounded_rect_path, stroke_path,
+    BubbleTailSide, FishIconStyle, SpeechBubbleSpec, draw_fish_icon, ellipse_path, fill_and_stroke,
+    fill_path, heart_path, rounded_rect_path, sparkle_star_path, speech_bubble_path, stroke_path,
 };
 use crate::text::{
-    css_px_to_ab_scale, measure_text_ink_bounds_px, measure_text_px, rasterize_text_crisp_into,
-    select_font,
+    TextRasterStyle, css_px_to_ab_scale, measure_text_ink_bounds_px, measure_text_px,
+    rasterize_text_into, select_font,
 };
+
+pub(super) struct BubbleRenderCtx {
+    pub t: f32,
+    pub base_size: (f32, f32),
+    pub anchor: (f32, f32),
+    pub base_xf: Transform,
+    pub xf: Transform,
+    pub outline: Color,
+}
 
 use super::PetRenderer;
 
@@ -63,17 +73,15 @@ impl PetRenderer {
         }
     }
 
-    #[allow(clippy::too_many_arguments)]
-    pub(super) fn draw_bubble_and_particles(
-        &mut self,
-        bubble: &BubbleKind,
-        t: f32,
-        base_size: (f32, f32),
-        anchor: (f32, f32),
-        base_xf: Transform,
-        xf: Transform,
-        outline: Color,
-    ) {
+    pub(super) fn draw_bubble_and_particles(&mut self, bubble: &BubbleKind, ctx: &BubbleRenderCtx) {
+        let BubbleRenderCtx {
+            t,
+            base_size,
+            anchor,
+            base_xf,
+            xf,
+            outline,
+        } = *ctx;
         if bubble.is_need_bubble() {
             self.draw_need_speech_bubble(bubble, t, base_size, anchor, base_xf);
             return;
@@ -114,17 +122,7 @@ impl PetRenderer {
                 let gold = Color::from_rgba8(255, 224, 96, 245);
                 for (sx, sy, ph) in [(44.0, 24.0, 0.0), (118.0, 20.0, 1.5), (124.0, 44.0, 3.0)] {
                     let s = 4.0 + ((t * 6.0 + ph).sin() * 0.5 + 0.5) * 4.5;
-                    let mut pb = PathBuilder::new();
-                    pb.move_to(sx, sy - s);
-                    pb.line_to(sx + s * 0.35, sy - s * 0.35);
-                    pb.line_to(sx + s, sy);
-                    pb.line_to(sx + s * 0.35, sy + s * 0.35);
-                    pb.line_to(sx, sy + s);
-                    pb.line_to(sx - s * 0.35, sy + s * 0.35);
-                    pb.line_to(sx - s, sy);
-                    pb.line_to(sx - s * 0.35, sy - s * 0.35);
-                    pb.close();
-                    if let Some(path) = pb.finish() {
+                    if let Some(path) = sparkle_star_path(sx, sy, s, 0.35) {
                         fill_and_stroke(&mut self.pixmap, &path, gold, outline, 1.2, xf);
                     }
                 }
@@ -373,9 +371,17 @@ impl PetRenderer {
         };
 
         // Soft drop shadow for clean contrast on both dark and light wallpapers.
-        if let Some(shadow) =
-            speech_bubble_bottom_beak_path(x0, y0 + 2.2, w, h, radius, tail_x, th, thw)
-        {
+        if let Some(shadow) = speech_bubble_path(SpeechBubbleSpec {
+            x: x0,
+            y: y0 + 2.2,
+            w,
+            h,
+            radius,
+            tail_side: BubbleTailSide::Bottom,
+            tail_pos: tail_x,
+            tail_h: th,
+            tail_half_w: thw,
+        }) {
             fill_path(
                 &mut self.pixmap,
                 &shadow,
@@ -384,9 +390,17 @@ impl PetRenderer {
             );
         }
 
-        if let Some(bubble_path) =
-            speech_bubble_bottom_beak_path(x0, y0, w, h, radius, tail_x, th, thw)
-        {
+        if let Some(bubble_path) = speech_bubble_path(SpeechBubbleSpec {
+            x: x0,
+            y: y0,
+            w,
+            h,
+            radius,
+            tail_side: BubbleTailSide::Bottom,
+            tail_pos: tail_x,
+            tail_h: th,
+            tail_half_w: thw,
+        }) {
             let stroke_w = (2.4 * fit_scale).max(1.8);
             fill_and_stroke(&mut self.pixmap, &bubble_path, fill, border, stroke_w, xf);
         }
@@ -432,17 +446,18 @@ impl PetRenderer {
                     box_cx_px - adv * 0.5
                 };
                 let baseline_y = first_baseline_y + i as f32 * line_step_px;
-                rasterize_text_crisp_into(
+                rasterize_text_into(
                     &mut self.pixmap,
                     font,
                     line,
-                    origin_x,
-                    baseline_y,
-                    ab_px,
-                    text_col,
-                    faux_bold,
-                    faux_offset,
-                    coverage_gamma,
+                    (origin_x, baseline_y),
+                    TextRasterStyle {
+                        px_size: ab_px,
+                        color: text_col,
+                        faux_bold,
+                        faux_bold_offset: faux_offset,
+                        coverage_gamma,
+                    },
                 );
             }
         }
@@ -488,16 +503,13 @@ impl PetRenderer {
         };
 
         let text = format!("+{}", popup.amount);
-        let glyph_w = 11.5_f32;
-        let glyph_h = 18.5_f32;
-        let char_step = 15.0_f32;
-        let text_w = if text.is_empty() {
-            0.0
-        } else {
-            (text.len() - 1) as f32 * char_step + glyph_w
-        };
+        let font_css = 23.0_f32;
+        let (font_opt, faux_bold) = select_font(true);
+        let text_w = font_opt
+            .map(|font| measure_text_px(font, &text, css_px_to_ab_scale(font, font_css)))
+            .unwrap_or_else(|| text.len() as f32 * 14.0);
         let fish_w = 26.0_f32;
-        let gap_w = 8.0_f32;
+        let gap_w = 7.0_f32;
         let pad_x = 13.0_f32;
         let pill_w = (pad_x * 2.0 + text_w + gap_w + fish_w).max(88.0);
         let pill_h = 40.0_f32;
@@ -548,34 +560,62 @@ impl PetRenderer {
         );
         let text_col = Color::from_rgba8(255, 232, 112, a);
         let content_w = text_w + gap_w + fish_w;
-        let mut cursor_x = cx - content_w * 0.5;
-        let glyph_y = cy - glyph_h * 0.5;
-        for ch in text.chars() {
-            if let Some(path) = vector_digit_glyph_path(ch, cursor_x, glyph_y, glyph_w, glyph_h) {
-                stroke_path(&mut self.pixmap, &path, stroke_col, 5.6, pill_xf);
-                stroke_path(&mut self.pixmap, &path, text_col, 3.0, pill_xf);
-            }
-            cursor_x += char_step;
+        let text_left_base = cx - content_w * 0.5;
+        if let Some(font) = font_opt {
+            let text_px_scale = pill_xf.sx.max(0.1);
+            let ab_px = css_px_to_ab_scale(font, (font_css * text_px_scale).max(6.0));
+            let origin_x_px = text_left_base * pill_xf.sx + pill_xf.tx;
+            let center_y_px = cy * pill_xf.sy + pill_xf.ty;
+            let baseline_y_px = match measure_text_ink_bounds_px(font, &text, ab_px) {
+                Some((_, min_y, _, max_y)) => center_y_px - (min_y + max_y) * 0.5,
+                None => center_y_px + ab_px * 0.32,
+            };
+            let faux_off = (0.35 * text_px_scale).max(0.35);
+            let shadow_off = (1.2 * text_px_scale).max(1.0);
+            rasterize_text_into(
+                &mut self.pixmap,
+                font,
+                &text,
+                (origin_x_px + shadow_off, baseline_y_px + shadow_off),
+                TextRasterStyle {
+                    px_size: ab_px,
+                    color: stroke_col,
+                    faux_bold,
+                    faux_bold_offset: faux_off,
+                    coverage_gamma: 1.0,
+                },
+            );
+            rasterize_text_into(
+                &mut self.pixmap,
+                font,
+                &text,
+                (origin_x_px, baseline_y_px),
+                TextRasterStyle {
+                    px_size: ab_px,
+                    color: text_col,
+                    faux_bold,
+                    faux_bold_offset: faux_off,
+                    coverage_gamma: 1.0,
+                },
+            );
         }
 
-        let fish_left = cx - content_w * 0.5 + text_w + gap_w;
-        let body_cx = fish_left + 9.5;
-        let fy = cy;
+        let fish_left = text_left_base + text_w + gap_w;
         let fish_col = Color::from_rgba8(122, 198, 255, a);
-        if let Some(body) = ellipse_path(body_cx, fy, 9.5, 6.0) {
-            fill_and_stroke(&mut self.pixmap, &body, fish_col, stroke_col, 1.8, pill_xf);
-        }
-        let mut tail = PathBuilder::new();
-        tail.move_to(body_cx + 8.5, fy);
-        tail.line_to(body_cx + 15.8, fy - 6.0);
-        tail.line_to(body_cx + 15.8, fy + 6.0);
-        tail.close();
-        if let Some(path) = tail.finish() {
-            fill_and_stroke(&mut self.pixmap, &path, fish_col, stroke_col, 1.8, pill_xf);
-        }
-        if let Some(eye) = ellipse_path(body_cx - 4.2, fy - 1.2, 1.4, 1.4) {
-            fill_path(&mut self.pixmap, &eye, stroke_col, pill_xf);
-        }
+        draw_fish_icon(
+            &mut self.pixmap,
+            FishIconStyle {
+                body_cx: fish_left + 9.5,
+                cy,
+                rx: 9.5,
+                ry: 6.0,
+                body_col: fish_col,
+                tail_col: fish_col,
+                eye_col: stroke_col,
+                stroke: Some((stroke_col, 1.8)),
+            },
+            pill_xf,
+        );
     }
 }
 
@@ -602,141 +642,6 @@ fn split_balanced_two_lines<'a>(
         }
     }
     best.map(|(l, r, _)| (l, r))
-}
-
-#[allow(clippy::too_many_arguments)]
-fn speech_bubble_bottom_beak_path(
-    x: f32,
-    y: f32,
-    w: f32,
-    h: f32,
-    r: f32,
-    tail_x: f32,
-    tail_h: f32,
-    tail_half_w: f32,
-) -> Option<Path> {
-    let x0 = x;
-    let y0 = y;
-    let x1 = x + w;
-    let y1 = y + h;
-    let r = r.min(w * 0.5).min(h * 0.5);
-    let curve_w = tail_half_w * 0.45;
-
-    let mut pb = PathBuilder::new();
-    pb.move_to(x0 + r, y0);
-    pb.line_to(x1 - r, y0);
-    pb.quad_to(x1, y0, x1, y0 + r);
-    pb.line_to(x1, y1 - r);
-    pb.quad_to(x1, y1, x1 - r, y1);
-
-    // Seamless bottom speech-bubble beak pointing toward the pet's head.
-    let tx_right = (tail_x + tail_half_w).min(x1 - r);
-    let tx_left = (tail_x - tail_half_w).max(x0 + r);
-    if tx_right > tx_left + 1.0 {
-        pb.line_to(tx_right, y1);
-        pb.quad_to(tail_x + curve_w, y1, tail_x, y1 + tail_h);
-        pb.quad_to(tail_x - curve_w, y1, tx_left, y1);
-    }
-
-    pb.line_to(x0 + r, y1);
-    pb.quad_to(x0, y1, x0, y1 - r);
-    pb.line_to(x0, y0 + r);
-    pb.quad_to(x0, y0, x0 + r, y0);
-    pb.close();
-    pb.finish()
-}
-
-fn vector_digit_glyph_path(ch: char, x: f32, y: f32, w: f32, h: f32) -> Option<Path> {
-    let mx = x + w * 0.5;
-    let my = y + h * 0.5;
-    let r = x + w;
-    let b = y + h;
-    let mut pb = PathBuilder::new();
-    match ch {
-        '+' => {
-            pb.move_to(x + w * 0.08, my);
-            pb.line_to(r - w * 0.08, my);
-            pb.move_to(mx, y + h * 0.18);
-            pb.line_to(mx, b - h * 0.18);
-        }
-        '0' => {
-            pb.move_to(x, y);
-            pb.line_to(r, y);
-            pb.line_to(r, b);
-            pb.line_to(x, b);
-            pb.close();
-        }
-        '1' => {
-            pb.move_to(mx - w * 0.28, y + h * 0.18);
-            pb.line_to(mx, y);
-            pb.line_to(mx, b);
-            pb.move_to(x + w * 0.12, b);
-            pb.line_to(r - w * 0.12, b);
-        }
-        '2' => {
-            pb.move_to(x, y);
-            pb.line_to(r, y);
-            pb.line_to(r, my);
-            pb.line_to(x, my);
-            pb.line_to(x, b);
-            pb.line_to(r, b);
-        }
-        '3' => {
-            pb.move_to(x, y);
-            pb.line_to(r, y);
-            pb.line_to(r, b);
-            pb.line_to(x, b);
-            pb.move_to(x + w * 0.15, my);
-            pb.line_to(r, my);
-        }
-        '4' => {
-            pb.move_to(x, y);
-            pb.line_to(x, my);
-            pb.line_to(r, my);
-            pb.move_to(r, y);
-            pb.line_to(r, b);
-        }
-        '5' => {
-            pb.move_to(r, y);
-            pb.line_to(x, y);
-            pb.line_to(x, my);
-            pb.line_to(r, my);
-            pb.line_to(r, b);
-            pb.line_to(x, b);
-        }
-        '6' => {
-            pb.move_to(r, y);
-            pb.line_to(x, y);
-            pb.line_to(x, b);
-            pb.line_to(r, b);
-            pb.line_to(r, my);
-            pb.line_to(x, my);
-        }
-        '7' => {
-            pb.move_to(x, y);
-            pb.line_to(r, y);
-            pb.line_to(mx + w * 0.08, b);
-        }
-        '8' => {
-            pb.move_to(x, y);
-            pb.line_to(r, y);
-            pb.line_to(r, b);
-            pb.line_to(x, b);
-            pb.close();
-            pb.move_to(x, my);
-            pb.line_to(r, my);
-        }
-        '9' => {
-            pb.move_to(r, my);
-            pb.line_to(x, my);
-            pb.line_to(x, y);
-            pb.line_to(r, y);
-            pb.line_to(r, b);
-            pb.line_to(x, b);
-        }
-        _ => return None,
-    }
-    pb.finish()
 }
 
 pub(super) fn draw_cardboard_box_back_into(pm: &mut Pixmap, xf: Transform, outline: Color) {

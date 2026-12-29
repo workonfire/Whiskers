@@ -1,23 +1,13 @@
 [skin]
 id = "sakura"
-name = "Sakura Mochi"
-name_pl = "Sakura Mochi"
-name_en = "Sakura Mochi"
-names = { de = "Sakura-Mochi", es = "Sakura Mochi", fr = "Sakura Mochi", it = "Sakura Mochi", ja = "桜もち", ru = "Сакура Моти", zh_CN = "樱饼" }
+name = { en = "Sakura Mochi", pl = "Sakura Mochi", de = "Sakura-Mochi", es = "Sakura Mochi", fr = "Sakura Mochi", it = "Sakura Mochi", ja = "桜もち", ru = "Сакура Моти", zh_CN = "樱饼" }
 author = "Whiskers"
 version = "0.1.0"
 
 [palette]
 outline = [123, 68, 92, 255]
-hair_main = [255, 226, 236, 255]
-hair_shade = [246, 192, 212, 255]
-ear_inner = [255, 158, 192, 255]
 skin = [255, 233, 220, 255]
 hoodie = [249, 189, 208, 255]
-hoodie_accent = [255, 224, 234, 255]
-shorts = [150, 88, 116, 255]
-eye_iris = [92, 196, 164, 255]
-eye_dark = [34, 84, 74, 255]
 
 # Remap applied when wearing shared `replace`-mode outfits (sweater, pajamas, apron, cape)
 [outfit_remap]
