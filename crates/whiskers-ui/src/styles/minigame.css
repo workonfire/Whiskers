@@ -52,3 +52,89 @@
     padding: 4px 12px;
     font-weight: 700;
 }
+.mg-drop-label {
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 0 4px;
+}
+.mg-mem-card {
+    min-width: 78px;
+    min-height: 64px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+}
+.mg-mem-hidden {
+    font-size: 22px;
+}
+.mg-mem-revealed {
+    background-color: alpha(@accent_bg_color, 0.24);
+    border: 1px solid alpha(@accent_bg_color, 0.70);
+}
+.mg-mem-matched {
+    background-color: alpha(@success_color, 0.22);
+    border: 1px solid alpha(@success_color, 0.65);
+    opacity: 0.82;
+}
+.mg-mem-mismatch {
+    background-color: alpha(@error_color, 0.24);
+    border: 1px solid alpha(@error_color, 0.70);
+}
+.mg-seq-pad {
+    min-width: 148px;
+    min-height: 82px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    border: 2px solid alpha(@card_fg_color, 0.14);
+    transition: background-color 100ms ease, border-color 100ms ease, transform 90ms ease;
+}
+.mg-seq-pad-0 {
+    background-color: alpha(#FF78A8, 0.18);
+    border-color: alpha(#FF78A8, 0.45);
+}
+.mg-seq-pad-1 {
+    background-color: alpha(#62C4F0, 0.18);
+    border-color: alpha(#62C4F0, 0.45);
+}
+.mg-seq-pad-2 {
+    background-color: alpha(#F8C846, 0.18);
+    border-color: alpha(#F8C846, 0.45);
+}
+.mg-seq-pad-3 {
+    background-color: alpha(#9E84E4, 0.18);
+    border-color: alpha(#9E84E4, 0.45);
+}
+.mg-seq-pad-0.mg-seq-lit {
+    background-color: alpha(#FF78A8, 0.72);
+    border-color: #FF78A8;
+}
+.mg-seq-pad-1.mg-seq-lit {
+    background-color: alpha(#62C4F0, 0.72);
+    border-color: #62C4F0;
+}
+.mg-seq-pad-2.mg-seq-lit {
+    background-color: alpha(#F8C846, 0.72);
+    border-color: #F8C846;
+}
+.mg-seq-pad-3.mg-seq-lit {
+    background-color: alpha(#9E84E4, 0.72);
+    border-color: #9E84E4;
+}
+.mg-seq-wrong {
+    background-color: alpha(@error_color, 0.60);
+    border-color: @error_color;
+}
+.mg-canvas-emoji {
+    font-size: 28px;
+}
+.mg-canvas-emoji-sm {
+    font-size: 20px;
+}
+.mg-canvas-caption {
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+}

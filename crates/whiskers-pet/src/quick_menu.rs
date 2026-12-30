@@ -8,7 +8,7 @@ mod tests;
 
 pub use model::{QuickMenuAction, QuickMenuModel};
 #[cfg(test)]
-pub(crate) use model::{POPUP_LOGICAL_H, POPUP_LOGICAL_W, TailSide};
+pub(crate) use model::{POPUP_LOGICAL_W, TailSide};
 
 use tiny_skia::{Color, Pixmap, Transform};
 use whiskers_assets::CharacterIcons;

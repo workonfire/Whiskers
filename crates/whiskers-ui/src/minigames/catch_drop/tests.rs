@@ -29,7 +29,9 @@ fn catch_drop_catches_good_and_penalizes_bad_items() {
         speed: 120.0,
         is_good: true,
         label: "core".into(),
+        emoji: Some("📦".into()),
     });
+    assert_eq!(st.drops[0].display_text(), "📦 core");
     st.tick(0.05);
     assert_eq!(st.caught, 1);
     assert!((st.final_score() - 0.5).abs() < 1e-4);
@@ -40,7 +42,9 @@ fn catch_drop_catches_good_and_penalizes_bad_items() {
         speed: 120.0,
         is_good: false,
         label: "broken".into(),
+        emoji: None,
     });
+    assert_eq!(st.drops[0].display_text(), "broken");
     st.tick(0.05);
     assert_eq!(st.caught, 0);
 }

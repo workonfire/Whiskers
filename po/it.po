@@ -600,6 +600,78 @@ msgstr "Colpi: {hits} / {target}"
 msgid "Type command and press Enter…"
 msgstr "Digita il comando e premi Invio…"
 
+#. MinigameMemoryPairs
+msgid "Pairs: {matched} / {total}"
+msgstr "Coppie: {matched} / {total}"
+
+#. MinigameMemoryMoves
+msgid "Moves: {moves}"
+msgstr "Mosse: {moves}"
+
+#. MinigameSeqWatch
+msgid "👀 Watch & listen…"
+msgstr "👀 Guarda e ascolta…"
+
+#. MinigameSeqRepeat
+msgid "🐾 Your turn! ({done} / {len})"
+msgstr "🐾 Tocca a te! ({done} / {len})"
+
+#. MinigameSeqCorrect
+msgid "✨ Nice!"
+msgstr "✨ Ottimo!"
+
+#. MinigameSeqWrong
+msgid "✗ Oops!"
+msgstr "✗ Ops!"
+
+#. MinigameSeqControls
+msgid "Click pads or press keys 1–4"
+msgstr "Clicca i pulsanti o premi i tasti 1–4"
+
+#. MinigameShuffleWatch
+msgid "👀 Watch carefully…"
+msgstr "👀 Osserva bene…"
+
+#. MinigameShuffleShuffling
+msgid "📦 Shuffling…"
+msgstr "📦 Mescolando…"
+
+#. MinigameShufflePick
+msgid "👆 Pick a box! (1–{cups})"
+msgstr "👆 Scegli una scatola! (1–{cups})"
+
+#. MinigameShuffleFound
+msgid "🎉 Found it!"
+msgstr "🎉 Trovato!"
+
+#. MinigameShuffleEmpty
+msgid "😿 Empty!"
+msgstr "😿 Vuoto!"
+
+#. MinigamePetProgress
+msgid "Purr: {pct}%"
+msgstr "Fusa: {pct}%"
+
+#. MinigamePetSafe
+msgid "💛 Pet gently!"
+msgstr "💛 Accarezza piano!"
+
+#. MinigamePetWarning
+msgid "⚠️ Watch out…"
+msgstr "⚠️ Attenzione…"
+
+#. MinigamePetDanger
+msgid "💢 Don't touch!"
+msgstr "💢 Non toccare!"
+
+#. MinigamePetTooFast
+msgid "🐢 Slower!"
+msgstr "🐢 Più piano!"
+
+#. MinigamePetControls
+msgid "Move mouse gently inside the glowing zone (or arrow / WASD keys)"
+msgstr "Muovi dolcemente il mouse nella zona luminosa (o frecce / WASD)"
+
 #. SectionUpdates
 msgid "Updates"
 msgstr "Aggiornamenti"

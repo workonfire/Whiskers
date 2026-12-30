@@ -524,3 +524,84 @@ fn validate_catches_broken_references_and_colors() {
     assert!(warnings.iter().any(|w| w.contains("unknown need 'ghost_need'")));
     assert!(warnings.iter().any(|w| w.contains("unknown minigame 'nonexistent'")));
 }
+
+#[test]
+fn deserializes_cat_minigame_templates_and_localized_timing_bar_labels() {
+    let raw = r##"{
+  "minigames": [
+    {
+      "id": "timing_loc",
+      "template": "timing_bar",
+      "title": "Timing",
+      "params": {
+        "rounds": 2,
+        "labels": ["plain.label", { "en": "Pounce!", "pl": "Skok!" }]
+      }
+    },
+    {
+      "id": "memo",
+      "template": "memory_match",
+      "title": "Memo",
+      "params": {
+        "pairs": 6,
+        "cover_emoji": "📦",
+        "items": [{ "label": { "en": "Fish", "pl": "Rybka" }, "emoji": "🐟" }]
+      }
+    },
+    {
+      "id": "seq",
+      "template": "sequence_repeat",
+      "title": "Melody",
+      "params": {
+        "rounds": 4,
+        "start_len": 2,
+        "step_ms": 500,
+        "pads": [{ "label": { "en": "Meow", "pl": "Miau" }, "emoji": "🐾", "sound": "chirp" }]
+      }
+    },
+    {
+      "id": "shuffle",
+      "template": "cup_shuffle",
+      "title": "Shuffle",
+      "params": {
+        "rounds": 3,
+        "cups": 3,
+        "cup_emoji": "📦",
+        "target_item": { "label": "Fish", "emoji": "🐟" }
+      }
+    },
+    {
+      "id": "pet",
+      "template": "pet_zone",
+      "title": "Brush",
+      "params": {
+        "duration_secs": 16.0,
+        "zone_emoji": "✨",
+        "danger_emoji": "💢",
+        "safe_label": { "en": "Brush!", "pl": "Czesz!" }
+      }
+    }
+  ]
+}"##;
+
+    #[derive(Deserialize)]
+    struct Wrapper {
+        minigames: Vec<MinigameSpec>,
+    }
+    let parsed: Wrapper = serde_json::from_str(raw).expect("parse minigames");
+    assert_eq!(parsed.minigames.len(), 5);
+
+    let pl = Language::from_code("pl").unwrap();
+    match &parsed.minigames[0].config {
+        MinigameConfig::TimingBar { params } => {
+            assert_eq!(params.labels[0].resolve(pl), "plain.label");
+            assert_eq!(params.labels[1].resolve(Language::EN), "Pounce!");
+            assert_eq!(params.labels[1].resolve(pl), "Skok!");
+        }
+        other => panic!("expected TimingBar, got {other:?}"),
+    }
+    assert!(matches!(parsed.minigames[1].config, MinigameConfig::MemoryMatch { .. }));
+    assert!(matches!(parsed.minigames[2].config, MinigameConfig::SequenceRepeat { .. }));
+    assert!(matches!(parsed.minigames[3].config, MinigameConfig::CupShuffle { .. }));
+    assert!(matches!(parsed.minigames[4].config, MinigameConfig::PetZone { .. }));
+}

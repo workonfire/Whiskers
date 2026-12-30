@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use whiskers_core::{
     CareSchema, EconomyState, Facing, MinigameSpec, MonitorInfo, PetSettings, PetState,
-    PomodoroSnapshot, ShopCategory, ShopItemInfo, ToySnapshot,
+    PomodoroSnapshot, ShopCategory, ShopItemInfo, SoundId, ToySnapshot,
 };
 
 #[derive(Debug, Error)]
@@ -37,6 +37,8 @@ pub enum IpcRequest {
         action_id: String,
         score: f32,
     },
+    /// Plays a one-shot sound cue through the daemon's audio engine (respects mute/volume).
+    PlaySound { sound: SoundId },
     ToggleLaser,
     ToggleBall,
     ToggleBox,

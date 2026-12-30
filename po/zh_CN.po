@@ -600,6 +600,78 @@ msgstr "命中：{hits} / {target}"
 msgid "Type command and press Enter…"
 msgstr "输入命令并按 Enter…"
 
+#. MinigameMemoryPairs
+msgid "Pairs: {matched} / {total}"
+msgstr "配对：{matched} / {total}"
+
+#. MinigameMemoryMoves
+msgid "Moves: {moves}"
+msgstr "步数：{moves}"
+
+#. MinigameSeqWatch
+msgid "👀 Watch & listen…"
+msgstr "👀 仔细看和听…"
+
+#. MinigameSeqRepeat
+msgid "🐾 Your turn! ({done} / {len})"
+msgstr "🐾 轮到你了！({done} / {len})"
+
+#. MinigameSeqCorrect
+msgid "✨ Nice!"
+msgstr "✨ 很棒！"
+
+#. MinigameSeqWrong
+msgid "✗ Oops!"
+msgstr "✗ 哎呀！"
+
+#. MinigameSeqControls
+msgid "Click pads or press keys 1–4"
+msgstr "点击方块或按数字键 1–4"
+
+#. MinigameShuffleWatch
+msgid "👀 Watch carefully…"
+msgstr "👀 仔细看好…"
+
+#. MinigameShuffleShuffling
+msgid "📦 Shuffling…"
+msgstr "📦 洗牌中…"
+
+#. MinigameShufflePick
+msgid "👆 Pick a box! (1–{cups})"
+msgstr "👆 选一个盒子！(1–{cups})"
+
+#. MinigameShuffleFound
+msgid "🎉 Found it!"
+msgstr "🎉 找到了！"
+
+#. MinigameShuffleEmpty
+msgid "😿 Empty!"
+msgstr "😿 空的！"
+
+#. MinigamePetProgress
+msgid "Purr: {pct}%"
+msgstr "呼噜值：{pct}%"
+
+#. MinigamePetSafe
+msgid "💛 Pet gently!"
+msgstr "💛 轻轻抚摸！"
+
+#. MinigamePetWarning
+msgid "⚠️ Watch out…"
+msgstr "⚠️ 小心…"
+
+#. MinigamePetDanger
+msgid "💢 Don't touch!"
+msgstr "💢 别碰！"
+
+#. MinigamePetTooFast
+msgid "🐢 Slower!"
+msgstr "🐢 慢一点！"
+
+#. MinigamePetControls
+msgid "Move mouse gently inside the glowing zone (or arrow / WASD keys)"
+msgstr "在发光区域内轻柔移动鼠标（或使用方向键 / WASD）"
+
 #. SectionUpdates
 msgid "Updates"
 msgstr "更新"

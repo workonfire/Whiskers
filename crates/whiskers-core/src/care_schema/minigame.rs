@@ -64,6 +64,62 @@ fn default_command_time_secs() -> f32 {
     10.0
 }
 
+fn default_memory_pairs() -> u32 {
+    6
+}
+
+fn default_memory_duration() -> f32 {
+    35.0
+}
+
+fn default_sequence_rounds() -> u32 {
+    4
+}
+
+fn default_sequence_start_len() -> u32 {
+    2
+}
+
+fn default_sequence_step_ms() -> u32 {
+    520
+}
+
+fn default_shuffle_rounds() -> u32 {
+    3
+}
+
+fn default_shuffle_cups() -> u32 {
+    3
+}
+
+fn default_shuffle_swaps_base() -> u32 {
+    4
+}
+
+fn default_shuffle_swap_ms() -> u32 {
+    380
+}
+
+fn default_pet_zone_duration() -> f32 {
+    16.0
+}
+
+fn default_pet_zone_radius() -> f32 {
+    46.0
+}
+
+fn default_pet_zone_speed() -> f32 {
+    72.0
+}
+
+fn default_pet_zone_danger_chance() -> f32 {
+    0.28
+}
+
+fn default_pet_zone_target() -> f32 {
+    100.0
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct TimingBarParams {
     #[serde(default = "default_timing_rounds")]
@@ -75,7 +131,7 @@ pub struct TimingBarParams {
     #[serde(default = "default_timing_shrink")]
     pub shrink_per_round: f32,
     #[serde(default)]
-    pub labels: Vec<String>,
+    pub labels: Vec<LocalizedText>,
 }
 
 impl Default for TimingBarParams {
@@ -208,6 +264,130 @@ impl Default for CommandTypeParams {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MemoryMatchParams {
+    #[serde(default = "default_memory_pairs")]
+    pub pairs: u32,
+    #[serde(default = "default_memory_duration")]
+    pub duration_secs: f32,
+    #[serde(default)]
+    pub cover_emoji: Option<String>,
+    #[serde(default)]
+    pub items: Vec<MinigameItemSpec>,
+}
+
+impl Default for MemoryMatchParams {
+    fn default() -> Self {
+        Self {
+            pairs: default_memory_pairs(),
+            duration_secs: default_memory_duration(),
+            cover_emoji: None,
+            items: Vec::new(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SequencePadSpec {
+    pub label: LocalizedText,
+    #[serde(default)]
+    pub emoji: Option<String>,
+    #[serde(default)]
+    pub color: Option<String>,
+    #[serde(default)]
+    pub sound: Option<SoundId>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SequenceRepeatParams {
+    #[serde(default = "default_sequence_rounds")]
+    pub rounds: u32,
+    #[serde(default = "default_sequence_start_len")]
+    pub start_len: u32,
+    #[serde(default = "default_sequence_step_ms")]
+    pub step_ms: u32,
+    #[serde(default)]
+    pub pads: Vec<SequencePadSpec>,
+}
+
+impl Default for SequenceRepeatParams {
+    fn default() -> Self {
+        Self {
+            rounds: default_sequence_rounds(),
+            start_len: default_sequence_start_len(),
+            step_ms: default_sequence_step_ms(),
+            pads: Vec::new(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CupShuffleParams {
+    #[serde(default = "default_shuffle_rounds")]
+    pub rounds: u32,
+    #[serde(default = "default_shuffle_cups")]
+    pub cups: u32,
+    #[serde(default = "default_shuffle_swaps_base")]
+    pub swaps_base: u32,
+    #[serde(default = "default_shuffle_swap_ms")]
+    pub swap_duration_ms: u32,
+    #[serde(default)]
+    pub cup_emoji: Option<String>,
+    #[serde(default)]
+    pub target_item: Option<MinigameItemSpec>,
+}
+
+impl Default for CupShuffleParams {
+    fn default() -> Self {
+        Self {
+            rounds: default_shuffle_rounds(),
+            cups: default_shuffle_cups(),
+            swaps_base: default_shuffle_swaps_base(),
+            swap_duration_ms: default_shuffle_swap_ms(),
+            cup_emoji: None,
+            target_item: None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PetZoneParams {
+    #[serde(default = "default_pet_zone_duration")]
+    pub duration_secs: f32,
+    #[serde(default = "default_pet_zone_radius")]
+    pub zone_radius: f32,
+    #[serde(default = "default_pet_zone_speed")]
+    pub zone_speed: f32,
+    #[serde(default = "default_pet_zone_danger_chance")]
+    pub danger_chance: f32,
+    #[serde(default = "default_pet_zone_target")]
+    pub target_progress: f32,
+    #[serde(default)]
+    pub zone_emoji: Option<String>,
+    #[serde(default)]
+    pub danger_emoji: Option<String>,
+    #[serde(default)]
+    pub safe_label: Option<LocalizedText>,
+    #[serde(default)]
+    pub danger_label: Option<LocalizedText>,
+}
+
+impl Default for PetZoneParams {
+    fn default() -> Self {
+        Self {
+            duration_secs: default_pet_zone_duration(),
+            zone_radius: default_pet_zone_radius(),
+            zone_speed: default_pet_zone_speed(),
+            danger_chance: default_pet_zone_danger_chance(),
+            target_progress: default_pet_zone_target(),
+            zone_emoji: None,
+            danger_emoji: None,
+            safe_label: None,
+            danger_label: None,
+        }
+    }
+}
+
 /// Template selector + strongly-typed parameters for a declarative mini-game.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "template", rename_all = "snake_case")]
@@ -227,6 +407,22 @@ pub enum MinigameConfig {
     CommandType {
         #[serde(default)]
         params: CommandTypeParams,
+    },
+    MemoryMatch {
+        #[serde(default)]
+        params: MemoryMatchParams,
+    },
+    SequenceRepeat {
+        #[serde(default)]
+        params: SequenceRepeatParams,
+    },
+    CupShuffle {
+        #[serde(default)]
+        params: CupShuffleParams,
+    },
+    PetZone {
+        #[serde(default)]
+        params: PetZoneParams,
     },
 }
 

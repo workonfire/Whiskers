@@ -600,6 +600,78 @@ msgstr "ヒット：{hits} / {target}"
 msgid "Type command and press Enter…"
 msgstr "コマンドを入力して Enter を押す…"
 
+#. MinigameMemoryPairs
+msgid "Pairs: {matched} / {total}"
+msgstr "ペア: {matched} / {total}"
+
+#. MinigameMemoryMoves
+msgid "Moves: {moves}"
+msgstr "手数: {moves}"
+
+#. MinigameSeqWatch
+msgid "👀 Watch & listen…"
+msgstr "👀 見て聴いてね…"
+
+#. MinigameSeqRepeat
+msgid "🐾 Your turn! ({done} / {len})"
+msgstr "🐾 あなたの番！ ({done} / {len})"
+
+#. MinigameSeqCorrect
+msgid "✨ Nice!"
+msgstr "✨ いい感じ！"
+
+#. MinigameSeqWrong
+msgid "✗ Oops!"
+msgstr "✗ おっと！"
+
+#. MinigameSeqControls
+msgid "Click pads or press keys 1–4"
+msgstr "パッドをクリック、または 1〜4 キーを押す"
+
+#. MinigameShuffleWatch
+msgid "👀 Watch carefully…"
+msgstr "👀 よく見ててね…"
+
+#. MinigameShuffleShuffling
+msgid "📦 Shuffling…"
+msgstr "📦 シャッフル中…"
+
+#. MinigameShufflePick
+msgid "👆 Pick a box! (1–{cups})"
+msgstr "👆 箱を選ぼう！ (1–{cups})"
+
+#. MinigameShuffleFound
+msgid "🎉 Found it!"
+msgstr "🎉 みつけた！"
+
+#. MinigameShuffleEmpty
+msgid "😿 Empty!"
+msgstr "😿 はずれ！"
+
+#. MinigamePetProgress
+msgid "Purr: {pct}%"
+msgstr "ゴロゴロ: {pct}%"
+
+#. MinigamePetSafe
+msgid "💛 Pet gently!"
+msgstr "💛 やさしくなでて！"
+
+#. MinigamePetWarning
+msgid "⚠️ Watch out…"
+msgstr "⚠️ きをつけて…"
+
+#. MinigamePetDanger
+msgid "💢 Don't touch!"
+msgstr "💢 さわらないで！"
+
+#. MinigamePetTooFast
+msgid "🐢 Slower!"
+msgstr "🐢 もっとゆっくり！"
+
+#. MinigamePetControls
+msgid "Move mouse gently inside the glowing zone (or arrow / WASD keys)"
+msgstr "光るエリアの中でマウスをやさしく動かそう（矢印 / WASD キー可）"
+
 #. SectionUpdates
 msgid "Updates"
 msgstr "アップデート"

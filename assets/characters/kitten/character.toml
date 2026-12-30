@@ -438,6 +438,13 @@ style = "tiles"
 show_in_quick_menu = true
 quick_menu_max_items = 4
 
+[[action_groups]]
+id = "minigames"
+title = { pl = "Mini-gierki", en = "Mini-games", de = "Minispiele", es = "Minijuegos", fr = "Mini-jeux", it = "Minigiochi", ja = "ミニゲーム", ru = "Мини-игры", zh_CN = "小游戏" }
+style = "tiles"
+show_in_quick_menu = true
+quick_menu_max_items = 4
+
 [[actions]]
 id = "milk"
 group = "feeding"
@@ -656,6 +663,155 @@ coins = 4
 cooldown_secs = 60.0
 cooldown_group = "groom"
 if_any_below = { hygiene = 85.0 }
+
+# --- Mini-game Launchers ---
+
+[[actions]]
+id = "mg_fish_shuffle"
+group = "minigames"
+mode = "minigame"
+minigame = "fish_shuffle"
+name = { pl = "Gdzie jest rybka?", en = "Find the Fish!", de = "Wo ist der Fisch?", es = "¿Dónde está el pez?", fr = "Où est le poisson ?", it = "Dov'è il pesce?", ja = "おさかなはどこ？", ru = "Где рыбка?", zh_CN = "小鱼在哪儿？" }
+short_name = { pl = "Rybka", en = "Boxes", de = "Boxen", es = "Cajas", fr = "Boîtes", it = "Scatole", ja = "箱さがし", ru = "Коробки", zh_CN = "猜盒子" }
+subtitle = { pl = "++głód · kartony", en = "++hunger · boxes", de = "++Hunger · Boxen", es = "++hambre · cajas", fr = "++faim · boîtes", it = "++fame · scatole", ja = "++満腹 · 箱あて", ru = "++голод · коробки", zh_CN = "++饱食 · 猜盒子" }
+icon = "fish"
+gtk_icon = "emoji-food-symbolic"
+emoji = "📦"
+cooldown_secs = 40.0
+
+[[actions]]
+id = "mg_box_memo"
+group = "minigames"
+mode = "minigame"
+minigame = "cardboard_memo"
+name = { pl = "Kartonowe Memo", en = "Box Memory", de = "Karton-Memo", es = "Memoria de Cajas", fr = "Mémo Cartons", it = "Memo Scatole", ja = "ダンボール神経衰弱", ru = "Коробочное мемо", zh_CN = "纸箱翻翻乐" }
+short_name = { pl = "Memo", en = "Memo", de = "Memo", es = "Memo", fr = "Mémo", it = "Memo", ja = "メモ", ru = "Мемо", zh_CN = "翻翻乐" }
+subtitle = { pl = "++energia · pary", en = "++energy · pairs", de = "++Energie · Paare", es = "++energía · parejas", fr = "++énergie · paires", it = "++energia · coppie", ja = "++元気 · ペア探し", ru = "++энергия · пары", zh_CN = "++精力 · 配对" }
+icon = "box"
+gtk_icon = "applications-games-symbolic"
+emoji = "🃏"
+cooldown_secs = 40.0
+
+[[actions]]
+id = "mg_cat_melody"
+group = "minigames"
+mode = "minigame"
+minigame = "cat_lullaby"
+name = { pl = "Kocia Kołysanka", en = "Purr Melody", de = "Schnurr-Melodie", es = "Melodía Gatuna", fr = "Mélodie Ronron", it = "Melodia Felina", ja = "ねこメロディ", ru = "Кошачья мелодия", zh_CN = "猫咪旋律" }
+short_name = { pl = "Melodia", en = "Melody", de = "Melodie", es = "Melodía", fr = "Mélodie", it = "Melodia", ja = "メロディ", ru = "Мелодия", zh_CN = "旋律" }
+subtitle = { pl = "++nastrój · rytm", en = "++mood · sequence", de = "++Stimmung · Folge", es = "++ánimo · ritmo", fr = "++humeur · rythme", it = "++umore · ritmo", ja = "++ごきげん · リズム", ru = "++настроение · ритм", zh_CN = "++心情 · 节奏" }
+icon = "mood"
+gtk_icon = "audio-x-generic-symbolic"
+emoji = "🎵"
+cooldown_secs = 40.0
+
+[[actions]]
+id = "mg_fur_brush"
+group = "minigames"
+mode = "minigame"
+minigame = "fur_grooming"
+name = { pl = "Czesanie Futerka", en = "Gentle Brushing", de = "Sanftes Bürsten", es = "Cepillado Suave", fr = "Brossage Doux", it = "Spazzolata Dolce", ja = "やさしくブラッシング", ru = "Нежное вычёсывание", zh_CN = "温柔梳毛" }
+short_name = { pl = "Czesanie", en = "Brush", de = "Bürsten", es = "Cepillar", fr = "Brosser", it = "Spazzola", ja = "梳毛", ru = "Щётка", zh_CN = "梳毛" }
+subtitle = { pl = "++czystość · czułość", en = "++hygiene · gentle", de = "++Hygiene · sanft", es = "++higiene · suave", fr = "++hygiène · doux", it = "++igiene · dolce", ja = "++清潔 · やさしく", ru = "++чистота · нежно", zh_CN = "++清洁 · 轻柔" }
+icon = "brush"
+gtk_icon = "starred-symbolic"
+emoji = "✨"
+cooldown_secs = 40.0
+
+# --- Declarative Mini-games ---
+
+[[minigames]]
+id = "fish_shuffle"
+template = "cup_shuffle"
+title = { pl = "Gdzie jest rybka?", en = "Find the Hidden Fish!", de = "Wo ist der Fisch versteckt?", es = "¡Encuentra el pez escondido!", fr = "Trouvez le poisson caché !", it = "Trova il pesce nascosto!", ja = "かくれたおさかなを探そう！", ru = "Найди спрятанную рыбку!", zh_CN = "找出藏起来的小鱼！" }
+instruction = { pl = "Śledź karton z rybką podczas tasowania i wskaż właściwe pudełko!", en = "Follow the cardboard box hiding the fish as they shuffle, then pick it!", de = "Verfolge den Karton mit dem Fisch beim Mischen und wähle ihn aus!", es = "¡Sigue la caja que esconde el pez mientras se mezclan y elígela!", fr = "Suivez la boîte cachant le poisson pendant le mélange puis choisissez-la !", it = "Segui la scatola che nasconde il pesce mentre si mescolano e sceglila!", ja = "シャッフルされる箱を目で追って、おさかなの入った箱を当てよう！", ru = "Следи за коробкой с рыбкой во время перемешивания и выбери её!", zh_CN = "盯紧藏着小鱼的纸箱，洗牌结束后选出它！" }
+accent_color = "#FFA348"
+min_effects = { hunger = 8.0, mood = 2.0 }
+max_effects = { hunger = 34.0, mood = 10.0 }
+min_coins = 3
+max_coins = 14
+sound_win = "happy"
+sound_fail = "sulking"
+[minigames.params]
+rounds = 3
+cups = 3
+swaps_base = 4
+swap_duration_ms = 390
+cup_emoji = "📦"
+target_item = { label = { pl = "Rybka", en = "Fish", de = "Fisch", es = "Pescado", fr = "Poisson", it = "Pesce", ja = "おさかな", ru = "Рыбка", zh_CN = "小鱼" }, emoji = "🐟" }
+
+[[minigames]]
+id = "cardboard_memo"
+template = "memory_match"
+title = { pl = "Kartonowe Memo", en = "Cardboard Box Memory", de = "Karton-Memory", es = "Memoria de Cajas de Cartón", fr = "Mémo des Cartons", it = "Memo delle Scatole", ja = "ダンボール箱メモリー", ru = "Коробочное мемо", zh_CN = "纸箱记忆翻翻乐" }
+instruction = { pl = "Odkrywaj kartony i dopasuj wszystkie kocie pary przed końcem czasu!", en = "Flip cardboard boxes and match all the kitty pairs before time runs out!", de = "Öffne die Kartons und finde alle Katzen-Paare, bevor die Zeit abläuft!", es = "¡Abre las cajas y encuentra todas las parejas gatunas antes de que acabe el tiempo!", fr = "Retournez les cartons et associez toutes les paires félines avant la fin du temps !", it = "Apri le scatole e abbina tutte le coppie feline prima che scada il tempo!", ja = "箱をめくって制限時間内にねこのペアをぜんぶ見つけよう！", ru = "Открывай коробки и найди все кошачьи пары до истечения времени!", zh_CN = "翻开纸箱，在时间结束前配对所有猫咪物品！" }
+accent_color = "#F8C846"
+min_effects = { energy = 8.0, mood = 2.0 }
+max_effects = { energy = 34.0, mood = 10.0 }
+min_coins = 3
+max_coins = 15
+sound_win = "happy"
+sound_fail = "sulking"
+[minigames.params]
+pairs = 6
+duration_secs = 38.0
+cover_emoji = "📦"
+items = [
+    { label = { pl = "Rybka", en = "Fish", de = "Fisch", es = "Pez", fr = "Poisson", it = "Pesce", ja = "さかな", ru = "Рыбка", zh_CN = "小鱼" }, emoji = "🐟" },
+    { label = { pl = "Myszka", en = "Mouse", de = "Maus", es = "Ratón", fr = "Souris", it = "Topo", ja = "ねずみ", ru = "Мышка", zh_CN = "小老鼠" }, emoji = "🐭" },
+    { label = { pl = "Włóczka", en = "Yarn", de = "Wolle", es = "Lana", fr = "Laine", it = "Gomitolo", ja = "毛糸", ru = "Клубок", zh_CN = "毛线球" }, emoji = "🧶" },
+    { label = { pl = "Mleczko", en = "Milk", de = "Milch", es = "Leche", fr = "Lait", it = "Latte", ja = "ミルク", ru = "Молоко", zh_CN = "牛奶" }, emoji = "🥛" },
+    { label = { pl = "Dzwonek", en = "Bell", de = "Glöckchen", es = "Cascabel", fr = "Grelot", it = "Campanella", ja = "すず", ru = "Звонок", zh_CN = "铃铛" }, emoji = "🔔" },
+    { label = { pl = "Księżyc", en = "Moon", de = "Mond", es = "Luna", fr = "Lune", it = "Luna", ja = "お月さま", ru = "Луна", zh_CN = "月亮" }, emoji = "🌙" },
+    { label = { pl = "Motylek", en = "Butterfly", de = "Falter", es = "Mariposa", fr = "Papillon", it = "Farfalla", ja = "ちょう", ru = "Бабочка", zh_CN = "蝴蝶" }, emoji = "🦋" },
+    { label = { pl = "Łapka", en = "Paw", de = "Pfote", es = "Patita", fr = "Patte", it = "Zampina", ja = "にくきゅう", ru = "Лапка", zh_CN = "猫爪" }, emoji = "🐾" },
+]
+
+[[minigames]]
+id = "cat_lullaby"
+template = "sequence_repeat"
+title = { pl = "Kocia Kołysanka", en = "Kitty Purr Melody", de = "Kätzchen-Melodie", es = "Melodía del Gatito", fr = "Mélodie du Chaton", it = "Melodia del Gattino", ja = "子猫のメロディ", ru = "Кошачья колыбельная", zh_CN = "小猫摇篮曲" }
+instruction = { pl = "Zapamiętaj kolejność kocich dźwięków i powtórz melodię!", en = "Remember the sequence of kitty sounds and repeat the melody!", de = "Merke dir die Reihenfolge der Kätzchen-Töne und wiederhole sie!", es = "¡Recuerda el orden de los sonidos gatunos y repite la melodía!", fr = "Mémorisez l'ordre des sons du chaton et répétez la mélodie !", it = "Ricorda la sequenza dei suoni del gattino e ripeti la melodia!", ja = "子猫の鳴き声の順番を覚えて同じように繰り返そう！", ru = "Запомни порядок кошачьих звуков и повтори мелодию!", zh_CN = "记住小猫声音的顺序并重复这段旋律！" }
+accent_color = "#FF78A8"
+min_effects = { mood = 10.0, energy = 2.0 }
+max_effects = { mood = 36.0, energy = 10.0 }
+min_coins = 4
+max_coins = 16
+sound_win = "happy"
+sound_fail = "sulking"
+[minigames.params]
+rounds = 4
+start_len = 2
+step_ms = 520
+pads = [
+    { label = { pl = "Miau", en = "Meow", de = "Miau", es = "Miau", fr = "Miaou", it = "Miao", ja = "にゃー", ru = "Мяу", zh_CN = "喵" }, emoji = "🐾", sound = "chirp" },
+    { label = { pl = "Dzwonek", en = "Bell", de = "Glöckchen", es = "Cascabel", fr = "Grelot", it = "Campanella", ja = "ちりん", ru = "Звонок", zh_CN = "铃铛" }, emoji = "🔔", sound = "happy" },
+    { label = { pl = "Mruk", en = "Purr", de = "Schnurr", es = "Ronroneo", fr = "Ronron", it = "Fusa", ja = "ごろごろ", ru = "Мур", zh_CN = "呼噜" }, emoji = "⭐", sound = "vocal" },
+    { label = { pl = "Zzz", en = "Nap", de = "Schlummer", es = "Siesta", fr = "Dodo", it = "Nanna", ja = "すやすや", ru = "Сон", zh_CN = "打盹" }, emoji = "🌙", sound = "yawn" },
+]
+
+[[minigames]]
+id = "fur_grooming"
+template = "pet_zone"
+title = { pl = "Czesanie Futerka", en = "Gentle Fur Brushing", de = "Sanftes Fellbürsten", es = "Cepillado Suave", fr = "Brossage tout doux", it = "Spazzolata Delicata", ja = "ふわふわブラッシング", ru = "Нежное вычёсывание", zh_CN = "轻柔梳毛时光" }
+instruction = { pl = "Przesuwaj kursor delikatnie w świecącej strefie. Uciekaj, gdy kotek się jeży!", en = "Move gently inside the glowing zone to brush. Pull away when the kitty bristles!", de = "Bewege dich sanft in der leuchtenden Zone. Ziehe zurück, wenn sich das Kätzchen sträubt!", es = "Muévete suave dentro de la zona brillante. ¡Apártate cuando el gatito se erice!", fr = "Déplacez-vous doucement dans la zone lumineuse. Retirez-vous quand le chaton se hérisse !", it = "Muoviti dolcemente nella zona luminosa. Allontanati quando il gattino si infastidisce!", ja = "光るエリアの中をやさしくなでよう。ぷんすかマークが出たら手を離して！", ru = "Плавно води внутри светящейся зоны. Убирай курсор, когда котёнок сердится!", zh_CN = "在发光区域内轻柔移动来梳毛，小猫炸毛时快躲开！" }
+accent_color = "#62C4F0"
+min_effects = { hygiene = 10.0, mood = 2.0 }
+max_effects = { hygiene = 36.0, mood = 10.0 }
+min_coins = 3
+max_coins = 15
+sound_win = "happy"
+sound_fail = "sulking"
+[minigames.params]
+duration_secs = 16.0
+zone_radius = 46.0
+zone_speed = 68.0
+danger_chance = 0.30
+target_progress = 100.0
+zone_emoji = "✨"
+danger_emoji = "💢"
+safe_label = { pl = "✨ Czesz delikatnie!", en = "✨ Brush gently!", de = "✨ Sanft bürsten!", es = "✨ ¡Cepilla suave!", fr = "✨ Brossez doucement !", it = "✨ Spazzola piano!", ja = "✨ やさしく梳かそう！", ru = "✨ Чеши нежно!", zh_CN = "✨ 轻轻梳毛！" }
+danger_label = { pl = "💢 Uwaga, pazurki!", en = "💢 Watch the claws!", de = "💢 Vorsicht, Krallen!", es = "💢 ¡Cuidado con las uñas!", fr = "💢 Gare aux griffes !", it = "💢 Attento agli artigli!", ja = "💢 ツメに気をつけて！", ru = "💢 Осторожно, коготки!", zh_CN = "💢 小心爪子！" }
 
 [hooks.head_rub]
 effects = { mood = 2.0 }

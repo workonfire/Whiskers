@@ -116,7 +116,24 @@ impl CharacterIcons {
                         }
                     }
                 }
-                MinigameConfig::TimingBar { .. } | MinigameConfig::CommandType { .. } => {}
+                MinigameConfig::MemoryMatch { params } => {
+                    for item in &params.items {
+                        if let Some(icon) = &item.icon {
+                            refs.insert(icon.clone());
+                        }
+                    }
+                }
+                MinigameConfig::CupShuffle { params } => {
+                    if let Some(item) = &params.target_item
+                        && let Some(icon) = &item.icon
+                    {
+                        refs.insert(icon.clone());
+                    }
+                }
+                MinigameConfig::TimingBar { .. }
+                | MinigameConfig::CommandType { .. }
+                | MinigameConfig::SequenceRepeat { .. }
+                | MinigameConfig::PetZone { .. } => {}
             }
         }
 

@@ -262,8 +262,13 @@ fn builtin_manifests_have_valid_explicit_care_schemas() {
         );
         let schema = manifest.resolved_care_schema();
         assert_eq!(schema.needs.len(), 4);
-        assert_eq!(schema.action_groups.len(), 2);
-        assert_eq!(schema.actions.len(), 9);
+        assert_eq!(schema.action_groups.len(), 3);
+        assert_eq!(schema.actions.len(), 13);
+        assert_eq!(schema.minigames.len(), 4);
+        assert!(schema.minigames.iter().any(|m| matches!(m.config, whiskers_core::MinigameConfig::CupShuffle { .. })));
+        assert!(schema.minigames.iter().any(|m| matches!(m.config, whiskers_core::MinigameConfig::MemoryMatch { .. })));
+        assert!(schema.minigames.iter().any(|m| matches!(m.config, whiskers_core::MinigameConfig::SequenceRepeat { .. })));
+        assert!(schema.minigames.iter().any(|m| matches!(m.config, whiskers_core::MinigameConfig::PetZone { .. })));
         assert!(schema.hooks.head_rub.is_some());
         assert!(schema.hooks.laser_pounce.is_some());
         assert!(schema.hooks.ball_bat.is_some());

@@ -23,8 +23,9 @@ fn renders_speech_bubble_and_hit_tests_actions() {
     let mut bubble = QuickMenuBubble::new();
 
     let cfg = bubble.begin_open(160, 160, 2.0, model.compute_card_height());
+    let expected_h = model.popup_logical_height();
     assert_eq!(cfg.width, POPUP_LOGICAL_W);
-    assert_eq!(cfg.height, POPUP_LOGICAL_H);
+    assert_eq!(cfg.height, expected_h);
 
     bubble.on_configured(-70, -350, cfg.width, cfg.height);
     assert!(bubble.is_configured());
@@ -33,28 +34,30 @@ fn renders_speech_bubble_and_hit_tests_actions() {
     bubble.render(&model, 2.0);
     assert_eq!(
         bubble.buffer_size(),
-        (POPUP_LOGICAL_W * 2, POPUP_LOGICAL_H * 2)
+        (POPUP_LOGICAL_W * 2, expected_h * 2)
     );
     assert_eq!(
         bubble.data().len(),
-        (POPUP_LOGICAL_W * 2 * POPUP_LOGICAL_H * 2 * 4) as usize
+        (POPUP_LOGICAL_W * 2 * expected_h * 2 * 4) as usize
     );
     // Should contain visible non-transparent pixels.
     assert!(bubble.data().chunks_exact(4).any(|px| px[3] > 200));
 
     // Fractional HiDPI scale (e.g. KDE 125% and 150%) produces exact rounded physical buffers.
     bubble.render(&model, 1.25);
-    assert_eq!(bubble.buffer_size(), (405, 480));
-    assert_eq!(bubble.data().len(), 405 * 480 * 4);
+    let h_125 = (expected_h as f32 * 1.25).round() as u32;
+    assert_eq!(bubble.buffer_size(), (405, h_125));
+    assert_eq!(bubble.data().len(), (405 * h_125 * 4) as usize);
     assert!(!bubble.needs_render(&model, 1.25));
     assert!(bubble.needs_render(&model, 1.5));
 
     bubble.render(&model, 1.5);
-    assert_eq!(bubble.buffer_size(), (486, 576));
-    assert_eq!(bubble.data().len(), 486 * 576 * 4);
+    let h_150 = (expected_h as f32 * 1.5).round() as u32;
+    assert_eq!(bubble.buffer_size(), (486, h_150));
+    assert_eq!(bubble.data().len(), (486 * h_150 * 4) as usize);
 
-    // Every expected action zone should be present (5 foods + 4 care + 3 toys + 1 focus + 3 footer = 16).
-    assert_eq!(bubble.hit_zones.len(), 16);
+    // Every expected action zone should be present (5 foods + 4 care + 4 minigames + 3 toys + 1 focus + 3 footer = 20).
+    assert_eq!(bubble.hit_zones.len(), 20);
 
     // Clicking inside the first food button triggers TriggerAction("milk").
     let milk_action = QuickMenuAction::TriggerAction("milk".into());
@@ -105,8 +108,8 @@ fn care_action_cooldowns_disable_hit_zones_while_wake_remains_clickable() {
     bubble.on_configured(-70, -350, cfg.width, cfg.height);
     bubble.render(&model, 1.0);
 
-    // Only Milk (1 food) + Pet, Sleep, Brush are on cooldown (4 removed from 16 -> 12); other 4 foods & Bath stay clickable.
-    assert_eq!(bubble.hit_zones.len(), 12);
+    // Only Milk (1 food) + Pet, Sleep, Brush are on cooldown (4 removed from 20 -> 16); other foods, Bath & minigames stay clickable.
+    assert_eq!(bubble.hit_zones.len(), 16);
     assert!(!bubble.hit_zones.iter().any(|z| z.action == QuickMenuAction::TriggerAction("milk".into())));
     assert!(bubble.hit_zones.iter().any(|z| z.action == QuickMenuAction::TriggerAction("fish".into())));
     assert!(!bubble.hit_zones.iter().any(|z| z.action == QuickMenuAction::TriggerAction("pet".into())));
@@ -387,9 +390,19 @@ fn full_needs_disable_quick_menu_hit_zones_and_tray_items() {
     bubble.on_configured(-70, -350, cfg.width, cfg.height);
     bubble.render(&model, 1.0);
 
-    // 5 foods + brush + bath are disabled (7 removed from 16 -> 9 clickable zones).
-    assert_eq!(bubble.hit_zones.len(), 9);
-    for blocked in ["milk", "fish", "ramen", "tuna", "treat", "brush", "bath"] {
+    // 5 foods + brush + bath + 2 minigames targeting hunger/hygiene are disabled (9 removed from 20 -> 11 clickable zones).
+    assert_eq!(bubble.hit_zones.len(), 11);
+    for blocked in [
+        "milk",
+        "fish",
+        "ramen",
+        "tuna",
+        "treat",
+        "brush",
+        "bath",
+        "mg_ramen_shuffle",
+        "mg_ear_petting",
+    ] {
         assert!(
             !bubble
                 .hit_zones
@@ -400,6 +413,8 @@ fn full_needs_disable_quick_menu_hit_zones_and_tray_items() {
     }
     assert!(bubble.hit_zones.iter().any(|z| z.action == QuickMenuAction::TriggerAction("pet".into())));
     assert!(bubble.hit_zones.iter().any(|z| z.action == QuickMenuAction::TriggerAction("sleep".into())));
+    assert!(bubble.hit_zones.iter().any(|z| z.action == QuickMenuAction::TriggerAction("mg_cafe_memo".into())));
+    assert!(bubble.hit_zones.iter().any(|z| z.action == QuickMenuAction::TriggerAction("mg_lofi_beat".into())));
 
     // Tray mirrors the same enabled/disabled state.
     let tray_view =

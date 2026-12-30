@@ -6,13 +6,15 @@ use gtk4::glib;
 use gtk4::prelude::*;
 use whiskers_core::{CatchDropParams, Language, LocalizedText, MinigameItemSpec, TextKey, tr};
 
-use super::SimpleRng;
+use super::{SimpleRng, rounded_fill};
 
 const PLAYFIELD_W: f32 = 360.0;
 const PLAYFIELD_H: f32 = 220.0;
 const PADDLE_W: f32 = 82.0;
 const PADDLE_H: f32 = 22.0;
 const PADDLE_Y: f32 = PLAYFIELD_H - 28.0;
+const DROP_PILL_W: f32 = 82.0;
+const DROP_PILL_H: f32 = 24.0;
 
 #[derive(Debug, Clone)]
 pub struct FallingDrop {
@@ -21,6 +23,18 @@ pub struct FallingDrop {
     pub speed: f32,
     pub is_good: bool,
     pub label: String,
+    pub emoji: Option<String>,
+}
+
+impl FallingDrop {
+    pub fn display_text(&self) -> String {
+        let short: String = self.label.chars().take(9).collect();
+        match self.emoji.as_deref().map(str::trim) {
+            Some(em) if !em.is_empty() && !short.is_empty() => format!("{em} {short}"),
+            Some(em) if !em.is_empty() => em.to_string(),
+            _ => short,
+        }
+    }
 }
 
 /// Pure headless state for the `catch_drop` mini-game template.
@@ -138,7 +152,8 @@ impl CatchDropState {
             .rng
             .pick_weighted_item(&self.good_items, &self.bad_items, 0.28);
         let label = item.label.resolve(self.lang).to_string();
-        let x = self.rng.range(28.0, PLAYFIELD_W - 28.0);
+        let emoji = item.emoji.clone().filter(|s| !s.trim().is_empty());
+        let x = self.rng.range(46.0, PLAYFIELD_W - 46.0);
         let speed = self.fall_speed * self.rng.range(0.85, 1.2);
         self.drops.push(FallingDrop {
             x,
@@ -146,6 +161,7 @@ impl CatchDropState {
             speed,
             is_good,
             label,
+            emoji,
         });
     }
 
@@ -185,6 +201,17 @@ pub(super) fn build_catch_drop_view(
         .hexpand(true)
         .build();
 
+    let label_layer = gtk4::Fixed::builder()
+        .can_target(false)
+        .overflow(gtk4::Overflow::Hidden)
+        .build();
+    let drop_labels: Rc<RefCell<Vec<gtk4::Label>>> = Rc::new(RefCell::new(Vec::new()));
+
+    let playfield = gtk4::Overlay::new();
+    playfield.set_child(Some(&area));
+    playfield.add_overlay(&label_layer);
+    playfield.set_clip_overlay(&label_layer, true);
+
     {
         let st = Rc::clone(&state);
         area.set_draw_func(move |_area, cr, w, h| {
@@ -195,8 +222,7 @@ pub(super) fn build_catch_drop_view(
 
             // Playfield backdrop
             cr.set_source_rgba(0.13, 0.14, 0.17, 1.0);
-            cr.rectangle(0.0, 0.0, PLAYFIELD_W as f64, PLAYFIELD_H as f64);
-            let _ = cr.fill();
+            let _ = rounded_fill(cr, 0.0, 0.0, PLAYFIELD_W as f64, PLAYFIELD_H as f64, 10.0);
 
             cr.select_font_face(
                 "Sans",
@@ -211,10 +237,10 @@ pub(super) fn build_catch_drop_view(
                 accent_rgb[2] as f64 / 255.0,
             );
 
-            // Falling items
+            // Falling items (rounded pills; crisp color emoji + text drawn on Pango overlay)
             for drop in &s.drops {
-                let pill_w = 64.0;
-                let pill_h = 22.0;
+                let pill_w = DROP_PILL_W as f64;
+                let pill_h = DROP_PILL_H as f64;
                 let rx = drop.x as f64 - pill_w * 0.5;
                 let ry = drop.y as f64 - pill_h * 0.5;
                 if drop.is_good {
@@ -222,25 +248,13 @@ pub(super) fn build_catch_drop_view(
                 } else {
                     cr.set_source_rgba(0.90, 0.28, 0.34, 0.92);
                 }
-                cr.rectangle(rx, ry, pill_w, pill_h);
-                let _ = cr.fill();
-
-                cr.set_source_rgba(1.0, 1.0, 1.0, 0.98);
-                let short: String = drop.label.chars().take(9).collect();
-                if let Ok(ext) = cr.text_extents(&short) {
-                    cr.move_to(
-                        drop.x as f64 - ext.width() * 0.5,
-                        drop.y as f64 + ext.height() * 0.35,
-                    );
-                    let _ = cr.show_text(&short);
-                }
+                let _ = rounded_fill(cr, rx, ry, pill_w, pill_h, 8.0);
             }
 
             // Player catcher paddle
             let px = s.player_x as f64 - PADDLE_W as f64 * 0.5;
             cr.set_source_rgba(0.26, 0.80, 0.56, 0.95);
-            cr.rectangle(px, PADDLE_Y as f64, PADDLE_W as f64, PADDLE_H as f64);
-            let _ = cr.fill();
+            let _ = rounded_fill(cr, px, PADDLE_Y as f64, PADDLE_W as f64, PADDLE_H as f64, 8.0);
             cr.set_source_rgba(0.08, 0.12, 0.16, 1.0);
             if let Ok(ext) = cr.text_extents(&s.player_label) {
                 cr.move_to(
@@ -276,7 +290,7 @@ pub(super) fn build_catch_drop_view(
     stage_card.add_css_class("mg-stage-card");
     stage_card.append(&hud);
     stage_card.append(&time_bar);
-    stage_card.append(&area);
+    stage_card.append(&playfield);
     stage_card.append(&hint_lbl);
 
     let root = gtk4::Box::builder()
@@ -322,6 +336,8 @@ pub(super) fn build_catch_drop_view(
     {
         let st = Rc::clone(&state);
         let area = area.clone();
+        let label_layer = label_layer.clone();
+        let drop_labels = Rc::clone(&drop_labels);
         let score_lbl = score_lbl.clone();
         let timer_lbl = timer_lbl.clone();
         let time_bar = time_bar.clone();
@@ -340,6 +356,38 @@ pub(super) fn build_catch_drop_view(
                 score_lbl.set_label(&txt);
                 timer_lbl.set_label(&format!("⏱ {:.1}s", s.remaining_secs));
                 time_bar.set_fraction((s.remaining_secs / s.duration_secs).clamp(0.0, 1.0) as f64);
+
+                let aw = area.width().max(1) as f64;
+                let ah = area.height().max(1) as f64;
+                let sx = aw / PLAYFIELD_W as f64;
+                let sy = ah / PLAYFIELD_H as f64;
+                let mut pool = drop_labels.borrow_mut();
+                while pool.len() < s.drops.len() {
+                    let lbl = gtk4::Label::builder()
+                        .halign(gtk4::Align::Center)
+                        .valign(gtk4::Align::Center)
+                        .ellipsize(gtk4::pango::EllipsizeMode::End)
+                        .width_request(DROP_PILL_W as i32)
+                        .height_request(DROP_PILL_H as i32)
+                        .can_target(false)
+                        .build();
+                    lbl.add_css_class("mg-drop-label");
+                    label_layer.put(&lbl, 0.0, -50.0);
+                    pool.push(lbl);
+                }
+                for (i, lbl) in pool.iter().enumerate() {
+                    if let Some(drop) = s.drops.get(i) {
+                        lbl.set_label(&drop.display_text());
+                        let pw = DROP_PILL_W as f64 * sx;
+                        let ph = DROP_PILL_H as f64 * sy;
+                        lbl.set_size_request(pw.round() as i32, ph.round() as i32);
+                        label_layer.move_(lbl, drop.x as f64 * sx - pw * 0.5, drop.y as f64 * sy - ph * 0.5);
+                        lbl.set_visible(true);
+                    } else {
+                        lbl.set_visible(false);
+                    }
+                }
+
                 if s.is_finished() {
                     Some(s.final_score())
                 } else {

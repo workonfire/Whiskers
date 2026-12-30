@@ -6,7 +6,7 @@ use std::sync::{
 use std::time::Duration;
 
 use whiskers_assets::ResolvedCharacter;
-use whiskers_core::{PetSettings, ShopCategory};
+use whiskers_core::{PetSettings, ShopCategory, SoundId};
 use whiskers_ipc::{IpcRequest, IpcResponse, PetSnapshot};
 
 use crate::quick_menu::QuickMenuAction;
@@ -23,6 +23,7 @@ pub enum DaemonCommand {
         score: f32,
         reply: Sender<IpcResponse>,
     },
+    PlaySound(SoundId),
     ToggleLaser,
     ToggleBall,
     ToggleBox,
@@ -180,6 +181,10 @@ pub(crate) fn spawn_ipc_thread(cmd_tx: Sender<DaemonCommand>, running: Arc<Atomi
                         },
                         |resp| resp,
                     ),
+                    IpcRequest::PlaySound { sound } => {
+                        let _ = tx.send(DaemonCommand::PlaySound(sound));
+                        IpcResponse::Ok
+                    }
                     IpcRequest::ToggleLaser => {
                         let _ = tx.send(DaemonCommand::ToggleLaser);
                         IpcResponse::Ok

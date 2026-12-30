@@ -4,9 +4,9 @@ use std::time::Duration;
 
 use gtk4::glib;
 use gtk4::prelude::*;
-use whiskers_core::{Language, TextKey, TimingBarParams, tr};
+use whiskers_core::{Language, LocalizedText, TextKey, TimingBarParams, tr};
 
-use super::SimpleRng;
+use super::{SimpleRng, rounded_fill};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TimingHitGrade {
@@ -35,11 +35,16 @@ pub struct TimingBarState {
 }
 
 impl TimingBarState {
-    pub fn new(params: &TimingBarParams, seed: u64) -> Self {
+    pub fn new(params: &TimingBarParams, lang: Language, seed: u64) -> Self {
         let mut rng = SimpleRng::new(seed);
         let total_rounds = params.rounds.clamp(1, 10);
         let base_width = params.target_width.clamp(0.10, 0.45);
         let target_center = rng.range(0.24, 0.76);
+        let labels = params
+            .labels
+            .iter()
+            .map(|lbl: &LocalizedText| lbl.resolve(lang).to_string())
+            .collect();
         Self {
             total_rounds,
             current_round: 0,
@@ -52,7 +57,7 @@ impl TimingBarState {
             round_scores: Vec::with_capacity(total_rounds as usize),
             last_grade: None,
             pause_remaining: 0.0,
-            labels: params.labels.clone(),
+            labels,
             rng,
         }
     }
@@ -148,7 +153,7 @@ pub(super) fn build_timing_bar_view(
     on_finish: Rc<dyn Fn(f32)>,
 ) -> gtk4::Box {
     let seed = whiskers_core::unix_now() ^ 0x71A1_0001;
-    let state = Rc::new(RefCell::new(TimingBarState::new(params, seed)));
+    let state = Rc::new(RefCell::new(TimingBarState::new(params, lang, seed)));
 
     let hud_row = gtk4::Box::builder()
         .orientation(gtk4::Orientation::Horizontal)
@@ -335,25 +340,6 @@ pub(super) fn build_timing_bar_view(
     }
 
     root
-}
-
-fn rounded_fill(
-    cr: &gtk4::cairo::Context,
-    x: f64,
-    y: f64,
-    w: f64,
-    h: f64,
-    r: f64,
-) -> Result<(), gtk4::cairo::Error> {
-    let r = r.min(w * 0.5).min(h * 0.5);
-    let pi = std::f64::consts::PI;
-    cr.new_sub_path();
-    cr.arc(x + w - r, y + r, r, -pi * 0.5, 0.0);
-    cr.arc(x + w - r, y + h - r, r, 0.0, pi * 0.5);
-    cr.arc(x + r, y + h - r, r, pi * 0.5, pi);
-    cr.arc(x + r, y + r, r, pi, pi * 1.5);
-    cr.close_path();
-    cr.fill()
 }
 
 #[cfg(test)]

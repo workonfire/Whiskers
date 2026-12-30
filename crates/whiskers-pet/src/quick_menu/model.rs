@@ -22,8 +22,6 @@ pub(super) const GROUP_GAP: f32 = 7.0;
 pub(super) const FIXED_CHROME_H: f32 = 228.0;
 
 pub const POPUP_LOGICAL_W: u32 = (CARD_W + SHADOW_PAD_X * 2.0) as u32; // 324
-#[cfg(test)]
-pub(crate) const POPUP_LOGICAL_H: u32 = (DEFAULT_CARD_H + SHADOW_PAD_Y * 2.0) as u32; // 384
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum QuickMenuAction {

@@ -1,5 +1,9 @@
 mod catch_drop;
 mod command_type;
+mod cup_shuffle;
+mod memory_match;
+mod pet_zone;
+mod sequence_repeat;
 mod timing_bar;
 mod whack_targets;
 
@@ -11,7 +15,7 @@ use std::sync::Once;
 use gtk4::prelude::*;
 use libadwaita as adw;
 use libadwaita::prelude::*;
-use whiskers_core::{CareSchema, Language, MinigameConfig, MinigameSpec, TextKey, tr};
+use whiskers_core::{CareSchema, Language, MinigameConfig, MinigameSpec, SoundId, TextKey, tr};
 use whiskers_ipc::{IpcRequest, IpcResponse};
 
 use crate::gtk_util::{APP_ID, clear_box_children, install_css_provider};
@@ -317,6 +321,32 @@ fn build_minigame_content(session: MinigameSession) -> adw::ToolbarView {
             Rc::clone(&cancelled),
             Rc::clone(&on_finish),
         ),
+        MinigameConfig::MemoryMatch { params } => memory_match::build_memory_match_view(
+            params,
+            lang,
+            Rc::clone(&cancelled),
+            Rc::clone(&on_finish),
+        ),
+        MinigameConfig::SequenceRepeat { params } => sequence_repeat::build_sequence_repeat_view(
+            params,
+            lang,
+            Rc::clone(&cancelled),
+            Rc::clone(&on_finish),
+        ),
+        MinigameConfig::CupShuffle { params } => cup_shuffle::build_cup_shuffle_view(
+            params,
+            accent_rgb,
+            lang,
+            Rc::clone(&cancelled),
+            Rc::clone(&on_finish),
+        ),
+        MinigameConfig::PetZone { params } => pet_zone::build_pet_zone_view(
+            params,
+            accent_rgb,
+            lang,
+            Rc::clone(&cancelled),
+            Rc::clone(&on_finish),
+        ),
     };
     body_slot.append(&game_widget);
 
@@ -420,4 +450,54 @@ fn build_result_summary(
     box_root.append(&close_btn);
 
     box_root
+}
+
+pub(crate) fn rounded_path(
+    cr: &gtk4::cairo::Context,
+    x: f64,
+    y: f64,
+    w: f64,
+    h: f64,
+    r: f64,
+) {
+    let r = r.min(w * 0.5).min(h * 0.5).max(0.0);
+    let pi = std::f64::consts::PI;
+    cr.new_sub_path();
+    cr.arc(x + w - r, y + r, r, -pi * 0.5, 0.0);
+    cr.arc(x + w - r, y + h - r, r, 0.0, pi * 0.5);
+    cr.arc(x + r, y + h - r, r, pi * 0.5, pi);
+    cr.arc(x + r, y + r, r, pi, pi * 1.5);
+    cr.close_path();
+}
+
+pub(crate) fn rounded_fill(
+    cr: &gtk4::cairo::Context,
+    x: f64,
+    y: f64,
+    w: f64,
+    h: f64,
+    r: f64,
+) -> Result<(), gtk4::cairo::Error> {
+    rounded_path(cr, x, y, w, h, r);
+    cr.fill()
+}
+
+pub(crate) fn rounded_stroke(
+    cr: &gtk4::cairo::Context,
+    x: f64,
+    y: f64,
+    w: f64,
+    h: f64,
+    r: f64,
+) -> Result<(), gtk4::cairo::Error> {
+    rounded_path(cr, x, y, w, h, r);
+    cr.stroke()
+}
+
+/// Fires a non-blocking sound request to `whiskers-pet` so mini-games can play audio cues
+/// without stalling the GTK4 main loop.
+pub(crate) fn play_sound_async(sound: SoundId) {
+    std::thread::spawn(move || {
+        let _ = whiskers_ipc::send_request(&IpcRequest::PlaySound { sound });
+    });
 }

@@ -13,7 +13,10 @@ use super::DaemonApp;
 impl DaemonApp {
     pub(super) fn process_commands(&mut self) {
         while let Some(cmd) = self.pending_cmd.take().or_else(|| self.cmd_rx.try_recv().ok()) {
-            let mutates_tray = !matches!(cmd, DaemonCommand::GetSnapshot { .. });
+            let mutates_tray = !matches!(
+                cmd,
+                DaemonCommand::GetSnapshot { .. } | DaemonCommand::PlaySound(_)
+            );
             self.handle_command(cmd);
             if mutates_tray {
                 self.tray_dirty = true;
@@ -34,6 +37,11 @@ impl DaemonApp {
                 score,
                 reply,
             } => self.handle_complete_minigame(session_token, &action_id, score, reply),
+            DaemonCommand::PlaySound(sound) => {
+                if !self.settings.muted {
+                    self.audio.play_sound_id(&sound);
+                }
+            }
             DaemonCommand::ToggleLaser => {
                 self.manual_hidden = false;
                 self.sim.toggle_laser();

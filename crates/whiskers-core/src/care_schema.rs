@@ -10,8 +10,9 @@ use crate::i18n::Language;
 
 pub use localized::{LocalizedText, SoundId, is_need_full, parse_hex_color_rgb};
 pub use minigame::{
-    CatchDropParams, CommandInputMode, CommandPromptSpec, CommandTypeParams, MinigameConfig,
-    MinigameItemSpec, MinigameSpec, TimingBarParams, WhackTargetsParams,
+    CatchDropParams, CommandInputMode, CommandPromptSpec, CommandTypeParams, CupShuffleParams,
+    MemoryMatchParams, MinigameConfig, MinigameItemSpec, MinigameSpec, PetZoneParams,
+    SequencePadSpec, SequenceRepeatParams, TimingBarParams, WhackTargetsParams,
 };
 
 /// Current `character.toml` manifest schema version supporting declarative needs,

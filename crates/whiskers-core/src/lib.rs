@@ -16,10 +16,11 @@ pub use care::{
 pub use care_schema::{
     ActionGroupSpec, ActionGroupStyle, ActionMode, ActionRewardSpec, ActionSpec,
     CURRENT_CHARACTER_SCHEMA_VERSION, CareSchema, CatchDropParams, CharacterHooks,
-    CommandInputMode, CommandPromptSpec, CommandTypeParams, EffectHook, HeadRubHook,
-    LocalizedText, MinigameConfig, MinigameItemSpec, MinigameSpec, NeedSpec, NeedThresholdSpec,
-    ParticleKind, SoundId, SustainedHook, TimingBarParams, WhackTargetsParams, is_need_full,
-    parse_hex_color_rgb,
+    CommandInputMode, CommandPromptSpec, CommandTypeParams, CupShuffleParams, EffectHook,
+    HeadRubHook, LocalizedText, MemoryMatchParams, MinigameConfig, MinigameItemSpec, MinigameSpec,
+    NeedSpec, NeedThresholdSpec, ParticleKind, PetZoneParams, SequencePadSpec,
+    SequenceRepeatParams, SoundId, SustainedHook, TimingBarParams, WhackTargetsParams,
+    is_need_full, parse_hex_color_rgb,
 };
 pub use economy::{CharacterLoadout, EconomyState, ShopCategory, ShopItemInfo, ShopTier};
 pub use i18n::{Language, LanguagePreference, TextKey, detect_language_from_env, system_language, tr};

@@ -598,6 +598,78 @@ msgstr ""
 msgid "Type command and press Enter…"
 msgstr ""
 
+#. MinigameMemoryPairs
+msgid "Pairs: {matched} / {total}"
+msgstr ""
+
+#. MinigameMemoryMoves
+msgid "Moves: {moves}"
+msgstr ""
+
+#. MinigameSeqWatch
+msgid "👀 Watch & listen…"
+msgstr ""
+
+#. MinigameSeqRepeat
+msgid "🐾 Your turn! ({done} / {len})"
+msgstr ""
+
+#. MinigameSeqCorrect
+msgid "✨ Nice!"
+msgstr ""
+
+#. MinigameSeqWrong
+msgid "✗ Oops!"
+msgstr ""
+
+#. MinigameSeqControls
+msgid "Click pads or press keys 1–4"
+msgstr ""
+
+#. MinigameShuffleWatch
+msgid "👀 Watch carefully…"
+msgstr ""
+
+#. MinigameShuffleShuffling
+msgid "📦 Shuffling…"
+msgstr ""
+
+#. MinigameShufflePick
+msgid "👆 Pick a box! (1–{cups})"
+msgstr ""
+
+#. MinigameShuffleFound
+msgid "🎉 Found it!"
+msgstr ""
+
+#. MinigameShuffleEmpty
+msgid "😿 Empty!"
+msgstr ""
+
+#. MinigamePetProgress
+msgid "Purr: {pct}%"
+msgstr ""
+
+#. MinigamePetSafe
+msgid "💛 Pet gently!"
+msgstr ""
+
+#. MinigamePetWarning
+msgid "⚠️ Watch out…"
+msgstr ""
+
+#. MinigamePetDanger
+msgid "💢 Don't touch!"
+msgstr ""
+
+#. MinigamePetTooFast
+msgid "🐢 Slower!"
+msgstr ""
+
+#. MinigamePetControls
+msgid "Move mouse gently inside the glowing zone (or arrow / WASD keys)"
+msgstr ""
+
 #. SectionUpdates
 msgid "Updates"
 msgstr ""

@@ -452,6 +452,13 @@ style = "tiles"
 show_in_quick_menu = true
 quick_menu_max_items = 4
 
+[[action_groups]]
+id = "minigames"
+title = { pl = "Mini-gierki", en = "Mini-games", de = "Minispiele", es = "Minijuegos", fr = "Mini-jeux", it = "Minigiochi", ja = "ミニゲーム", ru = "Мини-игры", zh_CN = "小游戏" }
+style = "tiles"
+show_in_quick_menu = true
+quick_menu_max_items = 4
+
 [[actions]]
 id = "milk"
 group = "feeding"
@@ -670,6 +677,155 @@ coins = 4
 cooldown_secs = 60.0
 cooldown_group = "groom"
 if_any_below = { hygiene = 85.0 }
+
+# --- Mini-game Launchers ---
+
+[[actions]]
+id = "mg_ramen_shuffle"
+group = "minigames"
+mode = "minigame"
+minigame = "ramen_shuffle"
+name = { pl = "Gdzie jest ramen?", en = "Find the Ramen!", de = "Wo ist der Ramen?", es = "¿Dónde está el ramen?", fr = "Où est le ramen ?", it = "Dov'è il ramen?", ja = "ラーメンはどこ？", ru = "Где рамен?", zh_CN = "拉面在哪儿？" }
+short_name = { pl = "Ramen", en = "Ramen", de = "Ramen", es = "Ramen", fr = "Ramen", it = "Ramen", ja = "ラーメン", ru = "Рамен", zh_CN = "拉面" }
+subtitle = { pl = "++głód · kawiarnia", en = "++hunger · café", de = "++Hunger · Café", es = "++hambre · café", fr = "++faim · café", it = "++fame · caffè", ja = "++満腹 · カフェ", ru = "++голод · кафе", zh_CN = "++饱食 · 咖啡馆" }
+icon = "ramen"
+gtk_icon = "emoji-food-symbolic"
+emoji = "🥡"
+cooldown_secs = 40.0
+
+[[actions]]
+id = "mg_cafe_memo"
+group = "minigames"
+mode = "minigame"
+minigame = "cafe_memo"
+name = { pl = "Kawiarniane Memo", en = "Café Memory", de = "Café-Memo", es = "Memoria del Café", fr = "Mémo Café", it = "Memo Caffè", ja = "カフェ神経衰弱", ru = "Кафе-мемо", zh_CN = "咖啡馆翻翻乐" }
+short_name = { pl = "Memo", en = "Memo", de = "Memo", es = "Memo", fr = "Mémo", it = "Memo", ja = "メモ", ru = "Мемо", zh_CN = "翻翻乐" }
+subtitle = { pl = "++energia · pary", en = "++energy · pairs", de = "++Energie · Paare", es = "++energía · parejas", fr = "++énergie · paires", it = "++energia · coppie", ja = "++元気 · ペア探し", ru = "++энергия · пары", zh_CN = "++精力 · 配对" }
+icon = "box"
+gtk_icon = "applications-games-symbolic"
+emoji = "🃏"
+cooldown_secs = 40.0
+
+[[actions]]
+id = "mg_lofi_beat"
+group = "minigames"
+mode = "minigame"
+minigame = "lofi_beat"
+name = { pl = "Lo-Fi Rytm", en = "Lo-Fi Beat", de = "Lo-Fi-Beat", es = "Ritmo Lo-Fi", fr = "Rythme Lo-Fi", it = "Ritmo Lo-Fi", ja = "Lo-Fi ビート", ru = "Lo-Fi ритм", zh_CN = "Lo-Fi 节拍" }
+short_name = { pl = "Lo-Fi", en = "Lo-Fi", de = "Lo-Fi", es = "Lo-Fi", fr = "Lo-Fi", it = "Lo-Fi", ja = "Lo-Fi", ru = "Lo-Fi", zh_CN = "Lo-Fi" }
+subtitle = { pl = "++nastrój · słuchawki", en = "++mood · headphones", de = "++Stimmung · Kopfhörer", es = "++ánimo · auriculares", fr = "++humeur · casque", it = "++umore · cuffie", ja = "++ごきげん · ヘッドホン", ru = "++настроение · наушники", zh_CN = "++心情 · 耳机" }
+icon = "mood"
+gtk_icon = "audio-x-generic-symbolic"
+emoji = "🎧"
+cooldown_secs = 40.0
+
+[[actions]]
+id = "mg_ear_petting"
+group = "minigames"
+mode = "minigame"
+minigame = "ear_grooming"
+name = { pl = "Głaskanie za Uszkiem", en = "Ear Scritches", de = "Öhrchen-Kraulen", es = "Mimos en la Oreja", fr = "Gratouilles d'Oreille", it = "Coccole alle Orecchie", ja = "みみうらナデナデ", ru = "Почесать за ушком", zh_CN = "挠挠猫耳" }
+short_name = { pl = "Uszko", en = "Scritch", de = "Kraulen", es = "Mimos", fr = "Câlins", it = "Coccole", ja = "なでなで", ru = "Ушко", zh_CN = "挠耳朵" }
+subtitle = { pl = "++czystość · relaks", en = "++hygiene · cozy", de = "++Hygiene · gemütlich", es = "++higiene · relax", fr = "++hygiène · doux", it = "++igiene · relax", ja = "++清潔 · リラックス", ru = "++чистота · уют", zh_CN = "++清洁 · 放松" }
+icon = "brush"
+gtk_icon = "starred-symbolic"
+emoji = "✨"
+cooldown_secs = 40.0
+
+# --- Declarative Mini-games ---
+
+[[minigames]]
+id = "ramen_shuffle"
+template = "cup_shuffle"
+title = { pl = "Gdzie jest ramen?", en = "Find the Warm Ramen!", de = "Wo ist der warme Ramen?", es = "¡Encuentra el ramen caliente!", fr = "Trouvez le ramen chaud !", it = "Trova il ramen caldo!", ja = "あったかラーメンはどこ？", ru = "Найди горячий рамен!", zh_CN = "找出热腾腾的拉面！" }
+instruction = { pl = "Śledź pudełko z ramenem podczas tasowania i wskaż, gdzie się ukrył!", en = "Track the takeout box hiding the ramen as they shuffle, then pick it!", de = "Verfolge die Box mit dem Ramen beim Mischen und wähle sie aus!", es = "¡Sigue la caja con el ramen mientras se mezclan y elígela!", fr = "Suivez la boîte cachant le ramen pendant le mélange puis choisissez-la !", it = "Segui la scatola con il ramen mentre si mescolano e sceglila!", ja = "シャッフルされる箱を目で追って、ラーメンの入った箱を当てよう！", ru = "Следи за коробочкой с раменом при перемешивании и выбери её!", zh_CN = "盯紧藏着拉面的餐盒，洗牌结束后选出它！" }
+accent_color = "#FFA348"
+min_effects = { hunger = 8.0, mood = 2.0 }
+max_effects = { hunger = 34.0, mood = 10.0 }
+min_coins = 3
+max_coins = 14
+sound_win = "happy"
+sound_fail = "sulking"
+[minigames.params]
+rounds = 3
+cups = 3
+swaps_base = 4
+swap_duration_ms = 370
+cup_emoji = "🥡"
+target_item = { label = { pl = "Ramen", en = "Ramen", de = "Ramen", es = "Ramen", fr = "Ramen", it = "Ramen", ja = "ラーメン", ru = "Рамен", zh_CN = "拉面" }, emoji = "🍜" }
+
+[[minigames]]
+id = "cafe_memo"
+template = "memory_match"
+title = { pl = "Kawiarniane Memo", en = "Cozy Café Memory", de = "Gemütliches Café-Memory", es = "Memoria de Cafetería", fr = "Mémo du Café", it = "Memo della Caffetteria", ja = "まったりカフェメモリー", ru = "Уютное кафе-мемо", zh_CN = "温馨咖啡馆翻翻乐" }
+instruction = { pl = "Odkrywaj pudełka z kociej kawiarni i dopasuj wszystkie pary!", en = "Flip cozy café boxes and match all the pairs before time runs out!", de = "Öffne die Café-Boxen und finde alle Paare, bevor die Zeit abläuft!", es = "¡Abre las cajas de la cafetería y encuentra todas las parejas a tiempo!", fr = "Ouvrez les boîtes du café et associez toutes les paires avant la fin du temps !", it = "Apri le scatole del caffè e abbina tutte le coppie prima che scada il tempo!", ja = "カフェの箱をめくって制限時間内にペアをぜんぶ揃えよう！", ru = "Открывай коробочки из кафе и найди все пары до конца таймера!", zh_CN = "翻开咖啡馆礼盒，在时间结束前配对所有物品！" }
+accent_color = "#F8C846"
+min_effects = { energy = 8.0, mood = 2.0 }
+max_effects = { energy = 34.0, mood = 10.0 }
+min_coins = 3
+max_coins = 15
+sound_win = "happy"
+sound_fail = "sulking"
+[minigames.params]
+pairs = 6
+duration_secs = 38.0
+cover_emoji = "🎁"
+items = [
+    { label = { pl = "Matcha", en = "Matcha", de = "Matcha", es = "Matcha", fr = "Matcha", it = "Matcha", ja = "抹茶", ru = "Матча", zh_CN = "抹茶" }, emoji = "🍵" },
+    { label = { pl = "Ramen", en = "Ramen", de = "Ramen", es = "Ramen", fr = "Ramen", it = "Ramen", ja = "ラーメン", ru = "Рамен", zh_CN = "拉面" }, emoji = "🍜" },
+    { label = { pl = "Słuchawki", en = "Headset", de = "Kopfhörer", es = "Cascos", fr = "Casque", it = "Cuffie", ja = "ヘッドホン", ru = "Наушники", zh_CN = "耳机" }, emoji = "🎧" },
+    { label = { pl = "Boba", en = "Boba", de = "Boba", es = "Boba", fr = "Boba", it = "Boba", ja = "タピオカ", ru = "Боба", zh_CN = "奶茶" }, emoji = "🧋" },
+    { label = { pl = "Onigiri", en = "Onigiri", de = "Onigiri", es = "Onigiri", fr = "Onigiri", it = "Onigiri", ja = "おにぎり", ru = "Онигири", zh_CN = "饭团" }, emoji = "🍙" },
+    { label = { pl = "Gwiazdka", en = "Star", de = "Stern", es = "Estrella", fr = "Étoile", it = "Stella", ja = "ほし", ru = "Звезда", zh_CN = "星星" }, emoji = "⭐" },
+    { label = { pl = "Truskawka", en = "Berry", de = "Beere", es = "Fresa", fr = "Fraise", it = "Fragola", ja = "いちご", ru = "Клубника", zh_CN = "草莓" }, emoji = "🍓" },
+    { label = { pl = "Łapka", en = "Paw", de = "Pfote", es = "Patita", fr = "Patte", it = "Zampina", ja = "にくきゅう", ru = "Лапка", zh_CN = "猫爪" }, emoji = "🐾" },
+]
+
+[[minigames]]
+id = "lofi_beat"
+template = "sequence_repeat"
+title = { pl = "Lo-Fi Rytm", en = "Cat-Ear Lo-Fi Beat", de = "Katzenohr-Lo-Fi-Beat", es = "Ritmo Lo-Fi Gatuno", fr = "Rythme Lo-Fi Félin", it = "Ritmo Lo-Fi Felino", ja = "猫耳 Lo-Fi ビート", ru = "Lo-Fi ритм в наушниках", zh_CN = "猫耳 Lo-Fi 节拍" }
+instruction = { pl = "Słuchaj sekwencji lo-fi w kocich słuchawkach i odtwórz rytm!", en = "Listen to the cozy lo-fi sequence and repeat the beat!", de = "Hör dir die Lo-Fi-Sequenz an und wiederhole den Beat!", es = "¡Escucha la secuencia lo-fi y repite el ritmo!", fr = "Écoutez la séquence lo-fi et répétez le rythme !", it = "Ascolta la sequenza lo-fi e ripeti il ritmo!", ja = "猫耳ヘッドホンの Lo-Fi シーケンスを聴いてリズムを繰り返そう！", ru = "Послушай уютную lo-fi мелодию и повтори ритм!", zh_CN = "聆听猫耳耳机里的 Lo-Fi 旋律并重复节拍！" }
+accent_color = "#9E84E4"
+min_effects = { mood = 10.0, energy = 2.0 }
+max_effects = { mood = 36.0, energy = 10.0 }
+min_coins = 4
+max_coins = 16
+sound_win = "happy"
+sound_fail = "sulking"
+[minigames.params]
+rounds = 4
+start_len = 2
+step_ms = 500
+pads = [
+    { label = { pl = "Beat", en = "Beat", de = "Beat", es = "Beat", fr = "Beat", it = "Beat", ja = "ビート", ru = "Бит", zh_CN = "节拍" }, emoji = "🎧", sound = "bounce" },
+    { label = { pl = "Synth", en = "Synth", de = "Synth", es = "Synth", fr = "Synth", it = "Synth", ja = "シンセ", ru = "Синт", zh_CN = "合成器" }, emoji = "🎵", sound = "chirp" },
+    { label = { pl = "Dzwonek", en = "Chime", de = "Klang", es = "Campana", fr = "Carillon", it = "Campanello", ja = "チャイム", ru = "Звон", zh_CN = "风铃" }, emoji = "✨", sound = "happy" },
+    { label = { pl = "Bass", en = "Bass", de = "Bass", es = "Bajo", fr = "Basse", it = "Basso", ja = "ベース", ru = "Бас", zh_CN = "贝斯" }, emoji = "🌙", sound = "vocal" },
+]
+
+[[minigames]]
+id = "ear_grooming"
+template = "pet_zone"
+title = { pl = "Głaskanie za Uszkiem", en = "Cozy Ear Scritches", de = "Sanftes Öhrchen-Kraulen", es = "Mimos detrás de la Oreja", fr = "Gratouilles derrière l'Oreille", it = "Coccole dietro l'Orecchio", ja = "まったり耳うらナデナデ", ru = "Уютное почесывание за ушком", zh_CN = "温柔挠挠猫耳" }
+instruction = { pl = "Przesuwaj kursor delikatnie w świecącej strefie. Zatrzymaj się, gdy pojawiają się łaskotki!", en = "Glide gently inside the glowing zone to brush & scritch. Pull away when ticklish!", de = "Gleite sanft in der leuchtenden Zone. Ziehe zurück, wenn es kitzelig wird!", es = "Desliza suavemente en la zona brillante. ¡Apártate cuando le den cosquillas!", fr = "Glissez doucement dans la zone lumineuse. Retirez-vous quand ça chatouille !", it = "Scorri piano nella zona luminosa. Allontanati quando soffre il solletico!", ja = "光るエリアをやさしくなでよう。くすぐったいサインが出たら離してね！", ru = "Плавно води курсором в светящейся зоне. Убирай руку, когда щекотно!", zh_CN = "在发光区域内轻柔移动来梳毛抚摸，怕痒提示出现时快躲开！" }
+accent_color = "#62C4F0"
+min_effects = { hygiene = 10.0, mood = 2.0 }
+max_effects = { hygiene = 36.0, mood = 10.0 }
+min_coins = 3
+max_coins = 15
+sound_win = "happy"
+sound_fail = "sulking"
+[minigames.params]
+duration_secs = 16.0
+zone_radius = 46.0
+zone_speed = 72.0
+danger_chance = 0.30
+target_progress = 100.0
+zone_emoji = "✨"
+danger_emoji = "💢"
+safe_label = { pl = "✨ Głaszcz delikatnie!", en = "✨ Scritch gently!", de = "✨ Sanft kraulen!", es = "✨ ¡Acaricia suave!", fr = "✨ Grattez doucement !", it = "✨ Accarezza piano!", ja = "✨ やさしくなでて！", ru = "✨ Гладь нежно!", zh_CN = "✨ 轻轻挠挠！" }
+danger_label = { pl = "💢 Uwaga, łaskotki!", en = "💢 Ticklish spot!", de = "💢 Kitzelige Stelle!", es = "💢 ¡Zona de cosquillas!", fr = "💢 Zone chatouilleuse !", it = "💢 Punto sensibile!", ja = "💢 くすぐったいよ！", ru = "💢 Щекотно!", zh_CN = "💢 好痒别碰！" }
 
 [hooks.head_rub]
 effects = { mood = 2.0 }
