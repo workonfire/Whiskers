@@ -651,6 +651,231 @@ fn renders_gentoo_wardrobe_outfits_accessories_and_colors() {
 }
 
 #[test]
+fn renders_fedora_wardrobe_outfits_accessories_and_colors() {
+    let fedora_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../assets/characters/fedora");
+    let loaded = LoadedCharacter::load_from_dir(&fedora_dir)
+        .expect("assets/characters/fedora should load");
+    let skin = loaded.resolve_skin("default").unwrap();
+    let fedora = ResolvedCharacter {
+        manifest: loaded.manifest,
+        character_root: loaded.root_dir,
+        skin,
+        wardrobe: loaded.wardrobe,
+        icons: loaded.icons,
+    };
+
+    let mut renderer = PetRenderer::new(1.0, fedora);
+    let mut base_frame = sample_frame(PetState::Idle);
+    base_frame.outfit = "none".into();
+    base_frame.accessory = "none".into();
+    base_frame.color_variant = "default".into();
+    renderer.render(&base_frame);
+    let base_pixels = renderer.data().to_vec();
+
+    // Equip outfit + accessory + color variant -> visibly distinct output.
+    let mut dressed = base_frame.clone();
+    dressed.outfit = "royal_cape".into();
+    dressed.accessory = "crown".into();
+    dressed.color_variant = "crimson".into();
+    renderer.render(&dressed);
+    assert_ne!(renderer.data(), base_pixels.as_slice());
+
+    // Glasses accessory is hidden during `focus` and `updating` (Fedora wears built-in glasses there).
+    let mut updating_no_acc = sample_frame(PetState::ActionPlaying {
+        action_id: "dnf_upgrade".into(),
+        animation: "updating".into(),
+        fallback_animations: vec!["eat".into(), "idle".into()],
+        particle: ParticleKind::Code,
+        particle_color: None,
+    });
+    updating_no_acc.outfit = "sweater".into();
+    updating_no_acc.accessory = "none".into();
+    renderer.render(&updating_no_acc);
+    let updating_without_glasses = renderer.data().to_vec();
+
+    let mut updating_with_glasses = updating_no_acc.clone();
+    updating_with_glasses.accessory = "glasses".into();
+    renderer.render(&updating_with_glasses);
+    assert_eq!(
+        renderer.data(),
+        updating_without_glasses.as_slice(),
+        "glasses accessory should stay hidden during updating"
+    );
+
+    // Rainbow & Shiny tier animations render cleanly across states.
+    for state in [
+        PetState::Walking,
+        PetState::ChasingLaser,
+        PetState::Sitting,
+        PetState::InBox,
+        PetState::SustainedAction {
+            action_id: "selinux_shield".into(),
+            animation: "shielding".into(),
+            fallback_animations: vec!["sleep".into(), "idle".into()],
+            particle: ParticleKind::Sparkle,
+        },
+    ] {
+        let mut f = sample_frame(state);
+        f.outfit = "rainbow_cape".into();
+        f.accessory = "star_halo".into();
+        f.color_variant = "starlight_gold".into();
+        renderer.render(&f);
+        assert!(!renderer.compute_input_rects().is_empty());
+    }
+}
+
+#[test]
+fn renders_debian_wardrobe_outfits_accessories_and_colors() {
+    let debian_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../assets/characters/debian");
+    let loaded = LoadedCharacter::load_from_dir(&debian_dir)
+        .expect("assets/characters/debian should load");
+    let skin = loaded.resolve_skin("default").unwrap();
+    let debian = ResolvedCharacter {
+        manifest: loaded.manifest,
+        character_root: loaded.root_dir,
+        skin,
+        wardrobe: loaded.wardrobe,
+        icons: loaded.icons,
+    };
+
+    let mut renderer = PetRenderer::new(1.0, debian);
+    let mut base_frame = sample_frame(PetState::Idle);
+    base_frame.outfit = "none".into();
+    base_frame.accessory = "none".into();
+    base_frame.color_variant = "default".into();
+    renderer.render(&base_frame);
+    let base_pixels = renderer.data().to_vec();
+
+    // Equip outfit + accessory + color variant -> visibly distinct output.
+    let mut dressed = base_frame.clone();
+    dressed.outfit = "royal_cape".into();
+    dressed.accessory = "crown".into();
+    dressed.color_variant = "crimson".into();
+    renderer.render(&dressed);
+    assert_ne!(renderer.data(), base_pixels.as_slice());
+
+    // Glasses accessory is hidden during `focus` and `updating` (Debian wears built-in glasses there).
+    let mut updating_no_acc = sample_frame(PetState::ActionPlaying {
+        action_id: "apt_upgrade".into(),
+        animation: "updating".into(),
+        fallback_animations: vec!["eat".into(), "idle".into()],
+        particle: ParticleKind::Code,
+        particle_color: None,
+    });
+    updating_no_acc.outfit = "sweater".into();
+    updating_no_acc.accessory = "none".into();
+    renderer.render(&updating_no_acc);
+    let updating_without_glasses = renderer.data().to_vec();
+
+    let mut updating_with_glasses = updating_no_acc.clone();
+    updating_with_glasses.accessory = "glasses".into();
+    renderer.render(&updating_with_glasses);
+    assert_eq!(
+        renderer.data(),
+        updating_without_glasses.as_slice(),
+        "glasses accessory should stay hidden during updating"
+    );
+
+    // Rainbow & Shiny tier animations render cleanly across states.
+    for state in [
+        PetState::Walking,
+        PetState::ChasingLaser,
+        PetState::Sitting,
+        PetState::InBox,
+        PetState::SustainedAction {
+            action_id: "stable_nap".into(),
+            animation: "stabilizing".into(),
+            fallback_animations: vec!["sleep".into(), "idle".into()],
+            particle: ParticleKind::Sparkle,
+        },
+    ] {
+        let mut f = sample_frame(state);
+        f.outfit = "rainbow_cape".into();
+        f.accessory = "star_halo".into();
+        f.color_variant = "starlight_gold".into();
+        renderer.render(&f);
+        assert!(!renderer.compute_input_rects().is_empty());
+    }
+}
+
+#[test]
+fn renders_mint_wardrobe_outfits_accessories_and_colors() {
+    let mint_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../assets/characters/mint");
+    let loaded = LoadedCharacter::load_from_dir(&mint_dir)
+        .expect("assets/characters/mint should load");
+    let skin = loaded.resolve_skin("default").unwrap();
+    let mint = ResolvedCharacter {
+        manifest: loaded.manifest,
+        character_root: loaded.root_dir,
+        skin,
+        wardrobe: loaded.wardrobe,
+        icons: loaded.icons,
+    };
+
+    let mut renderer = PetRenderer::new(1.0, mint);
+    let mut base_frame = sample_frame(PetState::Idle);
+    base_frame.outfit = "none".into();
+    base_frame.accessory = "none".into();
+    base_frame.color_variant = "default".into();
+    renderer.render(&base_frame);
+    let base_pixels = renderer.data().to_vec();
+
+    // Equip outfit + accessory + color variant -> visibly distinct output.
+    let mut dressed = base_frame.clone();
+    dressed.outfit = "royal_cape".into();
+    dressed.accessory = "crown".into();
+    dressed.color_variant = "cinnamon_amber".into();
+    renderer.render(&dressed);
+    assert_ne!(renderer.data(), base_pixels.as_slice());
+
+    // Glasses accessory is hidden during `focus` and `updating` (Mint wears built-in glasses there).
+    let mut updating_no_acc = sample_frame(PetState::ActionPlaying {
+        action_id: "mint_update".into(),
+        animation: "updating".into(),
+        fallback_animations: vec!["eat".into(), "idle".into()],
+        particle: ParticleKind::Code,
+        particle_color: None,
+    });
+    updating_no_acc.outfit = "sweater".into();
+    updating_no_acc.accessory = "none".into();
+    renderer.render(&updating_no_acc);
+    let updating_without_glasses = renderer.data().to_vec();
+
+    let mut updating_with_glasses = updating_no_acc.clone();
+    updating_with_glasses.accessory = "glasses".into();
+    renderer.render(&updating_with_glasses);
+    assert_eq!(
+        renderer.data(),
+        updating_without_glasses.as_slice(),
+        "glasses accessory should stay hidden during updating"
+    );
+
+    // Rainbow & Shiny tier animations render cleanly across states.
+    for state in [
+        PetState::Walking,
+        PetState::ChasingLaser,
+        PetState::Sitting,
+        PetState::InBox,
+        PetState::SustainedAction {
+            action_id: "mint_tea_chill".into(),
+            animation: "brewing".into(),
+            fallback_animations: vec!["sleep".into(), "idle".into()],
+            particle: ParticleKind::Sparkle,
+        },
+    ] {
+        let mut f = sample_frame(state);
+        f.outfit = "rainbow_cape".into();
+        f.accessory = "star_halo".into();
+        f.color_variant = "starlight_gold".into();
+        renderer.render(&f);
+        assert!(!renderer.compute_input_rects().is_empty());
+    }
+}
+
+#[test]
 fn cjk_and_cyrillic_need_bubbles_render_cleanly() {
     use whiskers_core::LocalizedText;
 

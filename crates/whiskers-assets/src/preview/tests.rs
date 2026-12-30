@@ -114,6 +114,129 @@ fn loads_and_renders_gentoo_wardrobe_previews() {
 }
 
 #[test]
+fn loads_and_renders_fedora_wardrobe_previews() {
+    let chars_root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../assets/characters");
+    let fedora = load_preview_from_dirs(&[chars_root], "fedora", "default")
+        .expect("fedora preview assets should load from assets/characters/fedora");
+
+    assert_eq!(fedora.manifest.character.id, "fedora");
+    assert!(fedora.base_idle.is_some());
+    for outfit_id in ["sweater", "raincoat", "pajamas", "rainbow_cape", "cape", "royal_cape"] {
+        assert!(
+            fedora.outfit_idles.contains_key(outfit_id),
+            "fedora preview missing outfit '{outfit_id}'"
+        );
+    }
+    for acc_id in [
+        "leaf",
+        "bell",
+        "bowtie",
+        "ribbon",
+        "glasses",
+        "rainbow_scarf",
+        "crown",
+        "star_halo",
+    ] {
+        let thumb = fedora
+            .render_accessory_thumbnail_rgba(acc_id, 64)
+            .unwrap_or_else(|| panic!("fedora accessory thumbnail failed for '{acc_id}'"));
+        assert_eq!(thumb.len(), 64 * 64 * 4);
+        assert!(thumb.iter().skip(3).step_by(4).any(|&a| a > 0));
+    }
+
+    let base_rgba = fedora.render_idle_rgba("none", "none", "default", 80, 80);
+    let dressed_rgba = fedora.render_idle_rgba("royal_cape", "crown", "crimson", 80, 80);
+    assert_eq!(base_rgba.len(), 80 * 80 * 4);
+    assert_ne!(base_rgba, dressed_rgba);
+    assert!(!fedora.color_swatch_rgbs("silverblue").is_empty());
+    assert!(!fedora.color_swatch_rgbs("crimson").is_empty());
+    assert!(!fedora.color_swatch_rgbs("starlight_gold").is_empty());
+}
+
+#[test]
+fn loads_and_renders_debian_wardrobe_previews() {
+    let chars_root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../assets/characters");
+    let debian = load_preview_from_dirs(&[chars_root], "debian", "default")
+        .expect("debian preview assets should load from assets/characters/debian");
+
+    assert_eq!(debian.manifest.character.id, "debian");
+    assert!(debian.base_idle.is_some());
+    for outfit_id in ["sweater", "raincoat", "pajamas", "rainbow_cape", "cape", "royal_cape"] {
+        assert!(
+            debian.outfit_idles.contains_key(outfit_id),
+            "debian preview missing outfit '{outfit_id}'"
+        );
+    }
+    for acc_id in [
+        "leaf",
+        "bell",
+        "bowtie",
+        "ribbon",
+        "glasses",
+        "rainbow_scarf",
+        "crown",
+        "star_halo",
+    ] {
+        let thumb = debian
+            .render_accessory_thumbnail_rgba(acc_id, 64)
+            .unwrap_or_else(|| panic!("debian accessory thumbnail failed for '{acc_id}'"));
+        assert_eq!(thumb.len(), 64 * 64 * 4);
+        assert!(thumb.iter().skip(3).step_by(4).any(|&a| a > 0));
+    }
+
+    let base_rgba = debian.render_idle_rgba("none", "none", "default", 80, 80);
+    let dressed_rgba = debian.render_idle_rgba("royal_cape", "crown", "crimson", 80, 80);
+    assert_eq!(base_rgba.len(), 80 * 80 * 4);
+    assert_ne!(base_rgba, dressed_rgba);
+    assert!(!debian.color_swatch_rgbs("crimson").is_empty());
+    assert!(!debian.color_swatch_rgbs("lavender").is_empty());
+    assert!(!debian.color_swatch_rgbs("starlight_gold").is_empty());
+}
+
+#[test]
+fn loads_and_renders_mint_wardrobe_previews() {
+    let chars_root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../assets/characters");
+    let mint = load_preview_from_dirs(&[chars_root], "mint", "default")
+        .expect("mint preview assets should load from assets/characters/mint");
+
+    assert_eq!(mint.manifest.character.id, "mint");
+    assert!(mint.base_idle.is_some());
+    for outfit_id in ["sweater", "raincoat", "pajamas", "rainbow_cape", "cape", "royal_cape"] {
+        assert!(
+            mint.outfit_idles.contains_key(outfit_id),
+            "mint preview missing outfit '{outfit_id}'"
+        );
+    }
+    for acc_id in [
+        "leaf",
+        "bell",
+        "bowtie",
+        "ribbon",
+        "glasses",
+        "rainbow_scarf",
+        "crown",
+        "star_halo",
+    ] {
+        let thumb = mint
+            .render_accessory_thumbnail_rgba(acc_id, 64)
+            .unwrap_or_else(|| panic!("mint accessory thumbnail failed for '{acc_id}'"));
+        assert_eq!(thumb.len(), 64 * 64 * 4);
+        assert!(thumb.iter().skip(3).step_by(4).any(|&a| a > 0));
+    }
+
+    let base_rgba = mint.render_idle_rgba("none", "none", "default", 80, 80);
+    let dressed_rgba = mint.render_idle_rgba("royal_cape", "crown", "cinnamon_amber", 80, 80);
+    assert_eq!(base_rgba.len(), 80 * 80 * 4);
+    assert_ne!(base_rgba, dressed_rgba);
+    assert!(!mint.color_swatch_rgbs("emerald").is_empty());
+    assert!(!mint.color_swatch_rgbs("cinnamon_amber").is_empty());
+    assert!(!mint.color_swatch_rgbs("starlight_gold").is_empty());
+}
+
+#[test]
 fn animates_rainbow_and_shiny_previews_over_time() {
     let catboy = load_character_preview_assets("catboy", "default");
     assert!(!catboy.loadout_has_animated_tier("hoodie", "none", "default"));

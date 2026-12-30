@@ -1,0 +1,941 @@
+[character]
+id = "debian"
+name = "Debian"
+category = "linux_distros"
+author = "Whiskers"
+version = "0.1.0"
+schema_version = 1
+default_skin = "default"
+base_width = 160
+base_height = 160
+pixel_art = true
+voice_profile = "cute"
+default_facing = "right"
+
+[palette]
+outline = [89, 16, 42, 255]
+skin = [255, 212, 228, 255]
+hoodie = [255, 128, 170, 255]
+
+[hitboxes.head]
+x = 46
+y = 32
+width = 76
+height = 58
+
+[hitboxes.body]
+x = 20
+y = 86
+width = 120
+height = 60
+
+[anchors]
+bubble_x = 80
+bubble_y = 14
+perch_foot_offset = 10
+
+# --- Sprite-Sheet Animations (80x80 pixel-art SVG per frame) ---
+
+[animations.idle]
+frames = 4
+fps = 5.0
+looping = true
+sprite_sheet = "sprites/idle.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.walk]
+frames = 4
+fps = 8.0
+looping = true
+sprite_sheet = "sprites/walk.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.run]
+frames = 4
+fps = 12.0
+looping = true
+sprite_sheet = "sprites/run.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.sit]
+frames = 4
+fps = 4.0
+looping = true
+sprite_sheet = "sprites/sit.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.stretch]
+frames = 4
+fps = 5.0
+looping = true
+sprite_sheet = "sprites/stretch.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.dragged]
+frames = 2
+fps = 8.0
+looping = true
+sprite_sheet = "sprites/dragged.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.fall]
+frames = 2
+fps = 10.0
+looping = true
+sprite_sheet = "sprites/fall.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.land]
+frames = 2
+fps = 8.0
+looping = false
+sprite_sheet = "sprites/land.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.petted]
+frames = 4
+fps = 7.0
+looping = true
+sprite_sheet = "sprites/petted.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.eat]
+frames = 4
+fps = 8.0
+looping = true
+sprite_sheet = "sprites/eat.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.sleep]
+frames = 4
+fps = 3.0
+looping = true
+sprite_sheet = "sprites/sleep.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.groom]
+frames = 4
+fps = 6.0
+looping = true
+sprite_sheet = "sprites/groom.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.focus]
+frames = 4
+fps = 4.0
+looping = true
+sprite_sheet = "sprites/focus.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.mischief]
+frames = 4
+fps = 8.0
+looping = true
+sprite_sheet = "sprites/mischief.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.in_box]
+frames = 4
+fps = 4.0
+looping = true
+sprite_sheet = "sprites/in_box.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.perch]
+frames = 4
+fps = 4.0
+looping = true
+sprite_sheet = "sprites/perch.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.updating]
+frames = 4
+fps = 8.0
+looping = true
+sprite_sheet = "sprites/updating.svg"
+frame_width = 80
+frame_height = 80
+
+[animations.stabilizing]
+frames = 4
+fps = 4.0
+looping = true
+sprite_sheet = "sprites/stabilizing.svg"
+frame_width = 80
+frame_height = 80
+
+# --- Data-driven Wardrobe Catalog & Pose Anchors for Debian ---
+
+[wardrobe.anchors.crown]
+hidden = ["sleep"]
+[wardrobe.anchors.crown.offsets]
+idle = [[0, 0], [0, 1], [0, -1], [0, 0]]
+walk = [[1, 2], [2, -3], [1, 2], [0, -2]]
+run = [[4, 3], [5, -2], [3, 2], [5, -2]]
+sit = [[0, 5], [0, 6], [0, 5], [0, 6]]
+stretch = [[0, 6], [0, -4], [0, -5], [0, 1]]
+dragged = [[-6, -10], [0, -10]]
+fall = [[-4, -9], [-1, -8]]
+land = [[0, 10], [0, 1]]
+petted = [[0, 4], [0, 6], [0, 3], [0, 6]]
+eat = [[-4, 1], [-4, 4], [-4, 1], [-4, 4]]
+groom = [[1, 2], [-1, 2], [1, 2], [-1, 2]]
+focus = [[-5, 2], [-5, 3], [-5, 2], [-5, 3]]
+mischief = [[-3, 2], [3, -3], [3, 2], [-3, -2]]
+in_box = [[-3, 3], [-3, 4], [-3, 4], [-3, 3]]
+perch = [[0, 1], [0, 2], [0, 1], [0, 2]]
+updating = [[-7, 2], [-7, -1], [-7, 2], [-7, -1]]
+stabilizing = [[-6, 8], [-6, 9], [-6, 8], [-6, 9]]
+
+[wardrobe.anchors.ear]
+hidden = ["sleep"]
+[wardrobe.anchors.ear.offsets]
+idle = [[0, 0], [0, 2], [0, -1], [0, 2]]
+walk = [[0, 2], [3, -4], [0, 3], [0, -3]]
+run = [[3, 2], [5, -4], [3, 1], [5, -3]]
+sit = [[-1, 6], [-1, 7], [-1, 6], [-1, 7]]
+stretch = [[-1, 7], [1, -4], [1, -5], [0, 1]]
+dragged = [[-5, -8], [1, -10]]
+fall = [[-3, -8], [-1, -9]]
+land = [[-1, 10], [0, 1]]
+petted = [[-1, 4], [-1, 7], [0, 3], [-1, 6]]
+eat = [[-4, 2], [-5, 4], [-4, 2], [-5, 4]]
+groom = [[0, 2], [-1, 3], [0, 2], [-1, 3]]
+focus = [[-5, 3], [-5, 3], [-5, 3], [-5, 3]]
+mischief = [[-3, 4], [3, -3], [3, 2], [-3, 0]]
+in_box = [[-3, 3], [-3, 4], [-3, 5], [-3, 4]]
+perch = [[0, 2], [0, 2], [0, 2], [0, 2]]
+updating = [[-7, 3], [-6, -1], [-7, 3], [-6, -1]]
+stabilizing = [[-6, 8], [-6, 9], [-6, 8], [-6, 9]]
+
+[wardrobe.anchors.head]
+hidden = ["sleep"]
+[wardrobe.anchors.head.offsets]
+idle = [[0, 0], [0, 1], [0, 0], [0, 0]]
+walk = [[1, 2], [3, -2], [1, 2], [0, -2]]
+run = [[3, 2], [5, -2], [3, 2], [5, -2]]
+sit = [[0, 4], [0, 5], [0, 4], [0, 5]]
+stretch = [[0, 5], [0, -2], [0, -3], [0, 0]]
+dragged = [[-5, -9], [-1, -9]]
+fall = [[-3, -8], [-2, -8]]
+land = [[0, 8], [0, 1]]
+petted = [[0, 3], [0, 5], [0, 2], [0, 4]]
+eat = [[-3, 1], [-3, 3], [-3, 1], [-3, 3]]
+groom = [[0, 2], [0, 2], [0, 2], [0, 2]]
+focus = [[-5, 2], [-5, 3], [-5, 2], [-5, 3]]
+mischief = [[-2, 2], [2, -3], [2, 2], [-2, -2]]
+in_box = [[-3, 2], [-3, 4], [-3, 4], [-3, 3]]
+perch = [[0, 1], [0, 1], [0, 1], [0, 1]]
+updating = [[-7, 2], [-7, -1], [-7, 2], [-7, -1]]
+stabilizing = [[-6, 7], [-6, 8], [-6, 7], [-6, 8]]
+
+[wardrobe.anchors.neck]
+hidden = ["sleep", "in_box"]
+[wardrobe.anchors.neck.offsets]
+idle = [[0, 0], [0, 1], [0, 0], [0, 0]]
+walk = [[1, 2], [3, -2], [1, 2], [0, -2]]
+run = [[3, 2], [5, -2], [3, 2], [5, -2]]
+sit = [[0, 4], [0, 5], [0, 4], [0, 5]]
+stretch = [[0, 5], [0, -2], [0, -3], [0, 0]]
+dragged = [[-5, -9], [-1, -9]]
+fall = [[-3, -8], [-2, -8]]
+land = [[0, 8], [0, 1]]
+petted = [[0, 3], [0, 5], [0, 2], [0, 4]]
+eat = [[-3, 1], [-3, 3], [-3, 1], [-3, 3]]
+groom = [[0, 2], [0, 2], [0, 2], [0, 2]]
+focus = [[-5, 2], [-5, 3], [-5, 2], [-5, 3]]
+mischief = [[-2, 2], [2, -3], [2, 2], [-2, -2]]
+perch = [[0, 1], [0, 1], [0, 1], [0, 1]]
+updating = [[-7, 2], [-7, -1], [-7, 2], [-7, -1]]
+stabilizing = [[-6, 7], [-6, 8], [-6, 7], [-6, 8]]
+
+[[wardrobe.outfits]]
+id = "none"
+name = { en = "Default (No Outfit)", pl = "Domyślny (Bez ubranka)", de = "Standard (Kein Outfit)", es = "Predeterminado (Sin atuendo)", fr = "Par défaut (Sans tenue)", it = "Predefinito (Nessun abito)", ja = "デフォルト（衣装なし）", ru = "По умолчанию (Без наряда)", zh_CN = "默认（无服装）" }
+price = 0
+
+[[wardrobe.outfits]]
+id = "sweater"
+name = { en = "Cozy Sweater", pl = "Ciepły Sweterek", de = "Kuscheliger Pullover", es = "Suéter Acogedor", fr = "Pull Douillet", it = "Maglione Accogliente", ja = "あったかセーター", ru = "Уютный свитер", zh_CN = "温暖毛衣" }
+price = 300
+mode = "overlay"
+dir = "wardrobe/outfits/sweater"
+
+[[wardrobe.outfits]]
+id = "raincoat"
+name = { en = "Yellow Raincoat", pl = "Żółty Płaszczyk", de = "Gelber Regenmantel", es = "Impermeable Amarillo", fr = "Imperméable Jaune", it = "Impermeabile Giallo", ja = "黄色いレインコート", ru = "Жёлтый дождевик", zh_CN = "黄色雨衣" }
+price = 480
+mode = "overlay"
+dir = "wardrobe/outfits/raincoat"
+
+[[wardrobe.outfits]]
+id = "pajamas"
+name = { en = "Starry Pajamas", pl = "Piżamka w Gwiazdki", de = "Sternenpyjama", es = "Pijama Estrellado", fr = "Pyjama Étoilé", it = "Pigiama Stellato", ja = "星空パジャマ", ru = "Звёздная пижама", zh_CN = "星空睡衣" }
+price = 650
+mode = "overlay"
+dir = "wardrobe/outfits/pajamas"
+
+[[wardrobe.outfits]]
+id = "rainbow_cape"
+name = { en = "Rainbow Cape", pl = "Tęczowa Pelerynka", de = "Regenbogen-Umhang", es = "Capa Arcoíris", fr = "Cape Arc-en-ciel", it = "Mantello Arcobaleno", ja = "レインボーマント", ru = "Радужный плащ", zh_CN = "彩虹斗篷" }
+price = 1150
+tier = "rainbow"
+mode = "overlay"
+dir = "wardrobe/outfits/rainbow_cape"
+
+[[wardrobe.outfits]]
+id = "cape"
+name = { en = "Starlight Cape", pl = "Gwiezdna Pelerynka", de = "Sternenlicht-Umhang", es = "Capa Luz de Estrellas", fr = "Cape Étoilée", it = "Mantello Stellare", ja = "星明かりのマント", ru = "Звёздный плащ", zh_CN = "星光斗篷" }
+price = 1600
+tier = "shiny"
+mode = "overlay"
+dir = "wardrobe/outfits/cape"
+
+[[wardrobe.outfits]]
+id = "royal_cape"
+name = { en = "Royal Gold Cape", pl = "Królewska Peleryna", de = "Königlicher Goldumhang", es = "Capa Real Dorada", fr = "Cape Royale Dorée", it = "Mantello Reale Dorato", ja = "ロイヤルゴールドマント", ru = "Королевский золотой плащ", zh_CN = "皇家金丝斗篷" }
+price = 2200
+tier = "shiny"
+mode = "overlay"
+dir = "wardrobe/outfits/royal_cape"
+
+[[wardrobe.accessories]]
+id = "none"
+name = { en = "No Accessory", pl = "Brak akcesorium", de = "Kein Accessoire", es = "Sin accesorio", fr = "Aucun accessoire", it = "Nessun accessorio", ja = "アクセサリーなし", ru = "Без аксессуара", zh_CN = "无配饰" }
+price = 0
+
+[[wardrobe.accessories]]
+id = "leaf"
+name = { en = "Sprout Leaf", pl = "Zielony Listek", de = "Grünes Blättchen", es = "Hojita Verde", fr = "Jeune Feuille", it = "Fogliolina Verde", ja = "若葉", ru = "Зелёный листик", zh_CN = "小嫩叶" }
+price = 150
+anchor = "crown"
+sprite = "wardrobe/accessories/leaf.svg"
+
+[[wardrobe.accessories]]
+id = "bell"
+name = { en = "Collar Bell", pl = "Dzwoneczek na szyję", de = "Halsband-Glöckchen", es = "Cascabel de Collar", fr = "Grelot de Collier", it = "Campanellino da Collare", ja = "首輪の鈴", ru = "Колокольчик на ошейник", zh_CN = "项圈铃铛" }
+price = 220
+anchor = "neck"
+sprite = "wardrobe/accessories/bell.svg"
+
+[[wardrobe.accessories]]
+id = "bowtie"
+name = { en = "Dapper Bowtie", pl = "Elegancka Muszka", de = "Schicke Fliege", es = "Pajarita Elegante", fr = "Nœud Papillon Chic", it = "Papillon Elegante", ja = "おしゃれ蝶ネクタイ", ru = "Элегантная бабочка", zh_CN = "精致领结" }
+price = 320
+anchor = "neck"
+sprite = "wardrobe/accessories/bowtie.svg"
+
+[[wardrobe.accessories]]
+id = "ribbon"
+name = { en = "Ear Ribbon", pl = "Kokardka przy uszku", de = "Ohr-Schleife", es = "Lazo en la Oreja", fr = "Ruban d'Oreille", it = "Fiocco sull'Orecchio", ja = "耳リボン", ru = "Бантик на ушко", zh_CN = "耳边蝴蝶结" }
+price = 380
+anchor = "ear"
+sprite = "wardrobe/accessories/ribbon.svg"
+
+[[wardrobe.accessories]]
+id = "glasses"
+name = { en = "Round Glasses", pl = "Okrągłe Okulary", de = "Runde Brille", es = "Gafas Redondas", fr = "Lunettes Rondes", it = "Occhiali Rotondi", ja = "丸メガネ", ru = "Круглые очки", zh_CN = "圆框眼镜" }
+price = 420
+anchor = "head"
+hidden_animations = ["focus", "updating"]
+sprite = "wardrobe/accessories/glasses.svg"
+
+[[wardrobe.accessories]]
+id = "rainbow_scarf"
+name = { en = "Rainbow Scarf", pl = "Tęczowy Szalik", de = "Regenbogen-Schal", es = "Bufanda Arcoíris", fr = "Écharpe Arc-en-ciel", it = "Sciarpa Arcobaleno", ja = "レインボーマフラー", ru = "Радужный шарф", zh_CN = "彩虹围巾" }
+price = 950
+tier = "rainbow"
+anchor = "neck"
+sprite = "wardrobe/accessories/rainbow_scarf.svg"
+
+[[wardrobe.accessories]]
+id = "crown"
+name = { en = "Mini Crown", pl = "Mini Korona", de = "Mini-Krone", es = "Mini Corona", fr = "Mini Couronne", it = "Mini Corona", ja = "ミニ王冠", ru = "Мини-корона", zh_CN = "迷你皇冠" }
+price = 1650
+tier = "shiny"
+anchor = "crown"
+sprite = "wardrobe/accessories/crown.svg"
+
+[[wardrobe.accessories]]
+id = "star_halo"
+name = { en = "Starlight Halo", pl = "Gwiezdna Aureola", de = "Sternenlicht-Heiligenschein", es = "Aureola Estelar", fr = "Auréole Étoilée", it = "Aureola Stellare", ja = "星明かりのヘイロー", ru = "Звёздный нимб", zh_CN = "星光光环" }
+price = 2100
+tier = "shiny"
+anchor = "crown"
+sprite = "wardrobe/accessories/star_halo.svg"
+
+[wardrobe.color_groups]
+body = ["#59102A", "#7A1438", "#D62960", "#E35887", "#FF80AA", "#FFA6C4", "#FFB5CE", "#FFD4E4"]
+
+[[wardrobe.colors]]
+id = "default"
+name = { en = "Debian Swirl (Default)", pl = "Debian Swirl (Domyślny)", de = "Debian-Swirl (Standard)", es = "Espiral Debian (Predeterminado)", fr = "Spirale Debian (Par défaut)", it = "Spirale Debian (Predefinito)", ja = "Debian スワール（デフォルト）", ru = "Спираль Debian (По умолчанию)", zh_CN = "Debian 旋涡粉（默认）" }
+price = 0
+
+[[wardrobe.colors]]
+id = "crimson"
+name = { en = "Classic Debian Red", pl = "Klasyczna Czerwień Debiana", de = "Klassisches Debian-Rot", es = "Rojo Debian Clásico", fr = "Rouge Debian Classique", it = "Rosso Debian Classico", ja = "クラシック Debian レッド", ru = "Классический красный Debian", zh_CN = "经典 Debian 红" }
+price = 200
+[wardrobe.colors.palette]
+body = ["#450A1E", "#630D2B", "#A80840", "#C4124F", "#D70A53", "#F04A7C", "#F6789E", "#FFB8CE"]
+
+[[wardrobe.colors]]
+id = "midnight"
+name = { en = "Midnight Navy", pl = "Nocny Granat", de = "Mitternachtsblau", es = "Azul Medianoche", fr = "Bleu Nuit", it = "Blu Notte", ja = "ミッドナイトネイビー", ru = "Полуночный синий", zh_CN = "午夜藏蓝" }
+price = 250
+[wardrobe.colors.palette]
+body = ["#131C42", "#1B295E", "#2C4DA0", "#426CC8", "#618EE8", "#8AB2FA", "#A5C4FC", "#D4E4FF"]
+
+[[wardrobe.colors]]
+id = "mint"
+name = { en = "Terminal Mint", pl = "Miętowy Terminal", de = "Terminal-Minze", es = "Menta Terminal", fr = "Menthe Terminal", it = "Menta Terminale", ja = "ターミナルミント", ru = "Мятный терминал", zh_CN = "终端薄荷绿" }
+price = 350
+[wardrobe.colors.palette]
+body = ["#123D30", "#184F3E", "#1F966D", "#34BA8C", "#54DAA9", "#82ECC5", "#A2F4D6", "#D2FCEE"]
+
+[[wardrobe.colors]]
+id = "lavender"
+name = { en = "Lavender Sid", pl = "Lawendowy Sid", de = "Lavendel-Sid", es = "Lavanda Sid", fr = "Lavande Sid", it = "Lavanda Sid", ja = "ラベンダー Sid", ru = "Лавандовый Sid", zh_CN = "薰衣草 Sid" }
+price = 550
+[wardrobe.colors.palette]
+body = ["#2D1D54", "#3E2873", "#6F4AC6", "#8B66E0", "#AA88F7", "#C6AEFF", "#D5C2FF", "#ECE2FF"]
+
+[[wardrobe.colors]]
+id = "prism_rainbow"
+name = { en = "Rainbow Prism", pl = "Tęczowy Pryzmat", de = "Regenbogenprisma", es = "Prisma Arcoíris", fr = "Prisme Arc-en-ciel", it = "Prisma Arcobaleno", ja = "レインボープリズム", ru = "Радужная призма", zh_CN = "彩虹棱镜" }
+price = 950
+tier = "rainbow"
+[wardrobe.colors.palette]
+body = ["#2A163E", "#3A1D56", "#7842CC", "#9B62EE", "#BC88FF", "#D8B0FF", "#E6C6FF", "#F5E2FF"]
+
+[[wardrobe.colors]]
+id = "starlight_gold"
+name = { en = "Starlight Gold", pl = "Błyszczące Złoto", de = "Sternenlicht-Gold", es = "Oro Estelar", fr = "Or Étoilé", it = "Oro Stellare", ja = "スターライトゴールド", ru = "Звёздное золото", zh_CN = "星光金" }
+price = 1850
+tier = "shiny"
+[wardrobe.colors.palette]
+body = ["#3E2606", "#54340A", "#B87810", "#DC9A20", "#F8BE38", "#FFDB6C", "#FFE896", "#FFF6CC"]
+
+# --- Declarative Sound Mappings ---
+
+[sounds]
+happy = ["sounds/debian_happy_1.wav", "sounds/debian_happy_2.wav"]
+apt_sync = ["sounds/apt_sync_1.wav", "sounds/apt_sync_2.wav"]
+deb_pop = ["sounds/deb_pop_1.wav", "sounds/deb_pop_2.wav"]
+dpkg_tick = ["sounds/dpkg_tick_1.wav", "sounds/dpkg_tick_2.wav"]
+apt_clean = ["sounds/apt_clean_1.wav", "sounds/apt_clean_2.wav"]
+lts_purr = "sounds/lts_purr_*.wav"
+minigame_win = "sounds/minigame_win.wav"
+minigame_fail = "sounds/minigame_fail.wav"
+
+# --- Declarative Virtual Tamagotchi Needs (v2) ---
+
+[[needs]]
+id = "apt"
+name = { pl = "Pakiety APT", en = "APT Packages", de = "APT-Pakete", es = "Paquetes APT", fr = "Paquets APT", it = "Pacchetti APT", ja = "APT パッケージ", ru = "Пакеты APT", zh_CN = "APT 软件包" }
+short_name = "APT"
+icon = "icons/apt.svg"
+gtk_icon = "software-update-available-symbolic"
+emoji = "📦"
+color = "#D70A53"
+initial = 86.0
+min_floor = 10.0
+decay_per_sec = 0.017
+focus_decay_scale = 0.5
+offline_decay_per_sec = 0.006
+offline_min_floor = 16.0
+warn_below = 30.0
+sulk_below = 16.0
+bubble = "apt upgrade!"
+status_high = { pl = "Stabilny jak skała!", en = "Rock-solid Stable!", de = "Felsenfest stabil!", es = "¡Estable como una roca!", fr = "Solide comme un roc !", it = "Stabile come una roccia!", ja = "岩のように安定！", ru = "Надёжен как скала!", zh_CN = "稳如磐石！" }
+status_mid = { pl = "Czekają łatki APT", en = "Security updates ready", de = "Sicherheitsupdates bereit", es = "Parches APT listos", fr = "Mises à jour APT prêtes", it = "Patch APT pronte", ja = "セキュリティ更新待機中", ru = "Ждут обновления APT", zh_CN = "有安全更新可用" }
+status_low = { pl = "Czas na sudo apt upgrade!", en = "Time for apt upgrade!", de = "Zeit für apt upgrade!", es = "¡Hora de apt upgrade!", fr = "Il est temps de lancer apt upgrade !", it = "È ora di apt upgrade!", ja = "apt upgrade の時間！", ru = "Пора на apt upgrade!", zh_CN = "该运行 apt upgrade 了！" }
+
+[[needs]]
+id = "stability"
+name = { pl = "Stabilność i Uptime", en = "Rock-Solid Uptime", de = "Stabilität & Uptime", es = "Estabilidad y Uptime", fr = "Stabilité et Uptime", it = "Stabilità e Uptime", ja = "安定性と Uptime", ru = "Стабильность и аптайм", zh_CN = "稳健运行时间" }
+short_name = "Stable"
+icon = "icons/stable.svg"
+gtk_icon = "emblem-ok-symbolic"
+emoji = "🪨"
+color = "#FF709E"
+initial = 87.0
+min_floor = 10.0
+decay_per_sec = 0.013
+focus_decay_scale = 0.45
+offline_decay_per_sec = 0.004
+offline_min_floor = 18.0
+warn_below = 30.0
+sulk_below = 15.0
+bubble = { pl = "Sprawdź dpkg!", en = "Check dpkg!", de = "dpkg prüfen!", es = "¡Revisa dpkg!", fr = "Vérifiez dpkg !", it = "Controlla dpkg!", ja = "dpkg を確認！", ru = "Проверь dpkg!", zh_CN = "检查 dpkg！" }
+status_high = { pl = "Uptime: 365 dni OωO", en = "Uptime: 365 days OωO", de = "Uptime: 365 Tage OωO", es = "Uptime: 365 días OωO", fr = "Uptime : 365 jours OωO", it = "Uptime: 365 giorni OωO", ja = "稼働 365 日 OωO", ru = "Аптайм: 365 дней OωO", zh_CN = "稳定运行 365 天 OωO" }
+status_mid = { pl = "Warto puścić dpkg --audit", en = "Could run dpkg --audit", de = "dpkg --audit wäre gut", es = "Conviene dpkg --audit", fr = "Un coup de dpkg --audit", it = "Serve dpkg --audit", ja = "そろそろ dpkg --audit", ru = "Стоит запустить dpkg --audit", zh_CN = "可以跑一下 dpkg --audit" }
+status_low = { pl = "Potrzebne dpkg --configure!", en = "Needs dpkg --configure!", de = "Braucht dpkg --configure!", es = "¡Necesita dpkg --configure!", fr = "Besoin de dpkg --configure !", it = "Serve dpkg --configure!", ja = "dpkg --configure が必要！", ru = "Нужен dpkg --configure!", zh_CN = "需要 dpkg --configure！" }
+
+[[needs]]
+id = "dfsg"
+name = { pl = "Czystość DFSG", en = "DFSG & APT Cache", de = "DFSG & APT-Cache", es = "DFSG y Caché APT", fr = "DFSG et Cache APT", it = "DFSG e Cache APT", ja = "DFSG と APT キャッシュ", ru = "Чистота DFSG и кэш", zh_CN = "DFSG 与 APT 缓存" }
+short_name = "DFSG"
+icon = "icons/dfsg.svg"
+gtk_icon = "user-trash-symbolic"
+emoji = "🧹"
+color = "#E85D88"
+initial = 85.0
+min_floor = 10.0
+decay_per_sec = 0.012
+focus_decay_scale = 0.5
+offline_decay_per_sec = 0.005
+offline_min_floor = 16.0
+warn_below = 30.0
+bubble = "apt autoremove!"
+status_high = { pl = "100% DFSG i porządek!", en = "100% Free & spotless!", de = "100% DFSG & blitzsauber!", es = "¡100% DFSG e impecable!", fr = "100% libre et impeccable !", it = "100% DFSG e splendente!", ja = "100% DFSG＆ぴかぴか！", ru = "100% DFSG и чистота!", zh_CN = "100% 自由且整洁！" }
+status_mid = { pl = "Zbierają się stare .deb", en = "Old .deb files piling up", de = "Alte .deb sammeln sich", es = "Se acumulan .deb viejos", fr = "De vieux .deb s'accumulent", it = "Vecchi .deb in accumulo", ja = "古い .deb が溜まってきた", ru = "Копятся старые .deb", zh_CN = "旧 .deb 包正在堆积" }
+status_low = { pl = "Wyczyść /var/cache/apt!", en = "Clean /var/cache/apt!", de = "/var/cache/apt aufräumen!", es = "¡Limpia /var/cache/apt!", fr = "Nettoyez /var/cache/apt !", it = "Pulisci /var/cache/apt!", ja = "/var/cache/apt を清掃しよう！", ru = "Очисти /var/cache/apt!", zh_CN = "快清理 /var/cache/apt！" }
+
+[[needs]]
+id = "zen"
+name = { pl = "Zen Debiana", en = "Debian Zen", de = "Debian-Zen", es = "Zen Debian", fr = "Zen Debian", it = "Zen Debian", ja = "Debian 禅", ru = "Дзен Debian", zh_CN = "Debian 禅意" }
+short_name = "Zen"
+icon = "icons/handbook.svg"
+gtk_icon = "emote-love-symbolic"
+emoji = "🩷"
+color = "#F59AB8"
+initial = 86.0
+min_floor = 10.0
+decay_per_sec = 0.013
+focus_decay_scale = 0.45
+offline_decay_per_sec = 0.005
+offline_min_floor = 16.0
+warn_below = 30.0
+sulk_below = 18.0
+bubble = "Debian Handbook!"
+status_high = { pl = "The Universal OS OωO", en = "The Universal OS OωO" }
+status_mid = { pl = "Chce trochę uwagi", en = "Could use some love", de = "Braucht etwas Zuneigung", es = "Quiere un poco de cariño", fr = "Aimerait un peu d'attention", it = "Vuole un po' di affetto", ja = "少しかまってほしい", ru = "Хочет немного внимания", zh_CN = "想要一点关爱" }
+status_low = { pl = "Tęskni za opieką i LTS!", en = "Needs care & LTS zen!", de = "Braucht Pflege & LTS-Zen!", es = "¡Necesita mimos y zen LTS!", fr = "A besoin de soins et de LTS !", it = "Vuole cure e zen LTS!", ja = "お世話と LTS 禅が必要！", ru = "Скучает по уходу и LTS!", zh_CN = "需要关爱和 LTS 禅意！" }
+
+# --- Named Action Groups ---
+
+[[action_groups]]
+id = "apt_cmds"
+title = { pl = "APT i dpkg", en = "APT & dpkg", de = "APT & dpkg", es = "APT y dpkg", fr = "APT et dpkg", it = "APT e dpkg", ja = "APT と dpkg", ru = "APT и dpkg", zh_CN = "APT 与 dpkg" }
+style = "strip"
+show_in_quick_menu = true
+quick_menu_max_items = 4
+
+[[action_groups]]
+id = "care"
+title = { pl = "Opieka i LTS", en = "Care & LTS", de = "Pflege & LTS", es = "Cuidados y LTS", fr = "Soins et LTS", it = "Cura e LTS", ja = "お世話と LTS", ru = "Уход и LTS", zh_CN = "照料与 LTS" }
+style = "tiles"
+show_in_quick_menu = true
+quick_menu_max_items = 2
+
+[[action_groups]]
+id = "minigames"
+title = { pl = "Mini-gierki", en = "Mini-games", de = "Minispiele", es = "Minijuegos", fr = "Mini-jeux", it = "Minigiochi", ja = "ミニゲーム", ru = "Мини-игры", zh_CN = "小游戏" }
+style = "tiles"
+show_in_quick_menu = true
+quick_menu_max_items = 4
+
+# --- Strip Actions: Quick Virtual APT / dpkg Commands ---
+
+[[actions]]
+id = "apt_upgrade"
+group = "apt_cmds"
+mode = "instant"
+name = "apt upgrade"
+short_name = "APT"
+subtitle = { pl = "++APT · -DFSG", en = "++APT · -DFSG" }
+tooltip = { pl = "Wirtualna aktualizacja pakietów przez APT", en = "Virtual package upgrade via APT", de = "Virtuelles Paket-Upgrade über APT", es = "Actualización virtual de paquetes con APT", fr = "Mise à niveau virtuelle des paquets via APT", it = "Aggiornamento virtuale pacchetti tramite APT", ja = "APT による仮想パッケージ更新", ru = "Виртуальное обновление пакетов через APT", zh_CN = "通过 APT 虚拟升级软件包" }
+icon = "icons/apt.svg"
+gtk_icon = "software-update-available-symbolic"
+emoji = "📦"
+cooldown_secs = 28.0
+duration_secs = 2.6
+squash_y = 0.92
+animation = "updating"
+fallback_animations = ["eat", "idle"]
+state_label = { pl = "Aktualizuje (apt upgrade)", en = "Upgrading (apt upgrade)", de = "Aktualisiert (apt upgrade)", es = "Actualizando (apt upgrade)", fr = "Mise à jour (apt upgrade)", it = "Aggiornamento (apt upgrade)", ja = "更新中 (apt upgrade)", ru = "Обновляет (apt upgrade)", zh_CN = "正在升级 (apt upgrade)" }
+sound = "apt_sync"
+particle = "code"
+particle_color = "#D70A53"
+effects = { apt = 22.0, dfsg = -5.0, zen = 3.0 }
+[actions.reward]
+coins = 5
+cooldown_secs = 60.0
+cooldown_group = "debian_sync"
+if_any_below = { apt = 85.0 }
+
+[[actions]]
+id = "apt_backports"
+group = "apt_cmds"
+mode = "instant"
+name = "Backports"
+short_name = "Backports"
+subtitle = { pl = "+APT · +Stable", en = "+APT · +Stable" }
+tooltip = { pl = "Wirtualne pobranie świeżego pakietu z Debian Backports", en = "Virtual package refresh from Debian Backports", de = "Virtuelles Paket-Update aus Debian Backports", es = "Actualización virtual desde Debian Backports", fr = "Rafraîchissement virtuel depuis Debian Backports", it = "Aggiornamento virtuale da Debian Backports", ja = "Debian Backports からの仮想パッケージ取得", ru = "Виртуальное обновление из Debian Backports", zh_CN = "从 Debian Backports 虚拟获取新版本" }
+icon = "icons/backports.svg"
+gtk_icon = "package-x-generic-symbolic"
+emoji = "🌀"
+cooldown_secs = 30.0
+duration_secs = 2.4
+squash_y = 0.90
+animation = "eat"
+fallback_animations = ["updating", "idle"]
+state_label = { pl = "Instaluje z Backports", en = "Pulling from Backports", de = "Holt aus Backports", es = "Instalando desde Backports", fr = "Installation depuis Backports", it = "Installazione da Backports", ja = "Backports から取得中", ru = "Ставит из Backports", zh_CN = "正在从 Backports 获取" }
+sound = "deb_pop"
+particle = "sparkle"
+particle_color = "#FF709E"
+effects = { apt = 14.0, stability = 8.0, zen = 4.0 }
+[actions.reward]
+coins = 5
+cooldown_secs = 60.0
+cooldown_group = "debian_sync"
+if_any_below = { apt = 85.0, stability = 85.0 }
+
+[[actions]]
+id = "dpkg_check"
+group = "apt_cmds"
+mode = "instant"
+name = "dpkg --configure"
+short_name = "dpkg"
+subtitle = { pl = "++Stable · +zen", en = "++Stable · +zen", de = "++Stable · +Zen", es = "++Stable · +zen", fr = "++Stable · +zen", it = "++Stable · +zen", ja = "++Stable · +禅", ru = "++Stable · +дзен", zh_CN = "++Stable · +禅意" }
+tooltip = { pl = "Wirtualna weryfikacja i konfiguracja bazy dpkg", en = "Virtual dpkg database check & configure", de = "Virtuelle Prüfung & Konfiguration der dpkg-Datenbank", es = "Verificación y configuración virtual de dpkg", fr = "Vérification et configuration virtuelle de dpkg", it = "Verifica e configurazione virtuale di dpkg", ja = "仮想 dpkg データベース検証と設定", ru = "Виртуальная проверка и настройка базы dpkg", zh_CN = "虚拟检查并配置 dpkg 数据库" }
+icon = "icons/stable.svg"
+gtk_icon = "emblem-ok-symbolic"
+emoji = "🪨"
+cooldown_secs = 28.0
+duration_secs = 2.3
+squash_y = 0.94
+animation = "focus"
+fallback_animations = ["idle"]
+state_label = { pl = "Sprawdza bazę dpkg", en = "Checking dpkg database", de = "Prüft dpkg-Datenbank", es = "Revisando base dpkg", fr = "Vérification de dpkg", it = "Controllo database dpkg", ja = "dpkg データベース確認中", ru = "Проверяет базу dpkg", zh_CN = "正在检查 dpkg 数据库" }
+sound = "dpkg_tick"
+particle = "badge"
+particle_color = "#E85D88"
+effects = { stability = 20.0, zen = 3.0 }
+[actions.reward]
+coins = 4
+cooldown_secs = 60.0
+cooldown_group = "debian_dpkg"
+if_any_below = { stability = 85.0 }
+
+[[actions]]
+id = "apt_autoremove"
+group = "apt_cmds"
+mode = "instant"
+name = "apt autoremove"
+short_name = "Clean"
+subtitle = { pl = "++DFSG · +Stable", en = "++DFSG · +Stable" }
+tooltip = { pl = "Wirtualne sprzątanie starych plików .deb i nieużywanych bibliotek", en = "Virtual cleanup of old .deb cache & unused libs", de = "Virtuelle Bereinigung alter .deb-Dateien & Bibliotheken", es = "Limpieza virtual de .deb antiguos y librerías sin usar", fr = "Nettoyage virtuel des anciens .deb et bibliothèques inutilisées", it = "Pulizia virtuale di vecchi .deb e librerie inutilizzate", ja = "古い .deb キャッシュと不要ライブラリの仮想清掃", ru = "Виртуальная очистка старых .deb и ненужных библиотек", zh_CN = "虚拟清理旧 .deb 缓存与无用库" }
+icon = "icons/dfsg.svg"
+gtk_icon = "user-trash-symbolic"
+emoji = "🧹"
+cooldown_secs = 28.0
+duration_secs = 2.3
+squash_y = 0.93
+animation = "groom"
+fallback_animations = ["idle"]
+state_label = { pl = "Sprząta (apt autoremove)", en = "Cleaning (apt autoremove)", de = "Räumt auf (apt autoremove)", es = "Limpiando (apt autoremove)", fr = "Nettoyage (apt autoremove)", it = "Pulizia (apt autoremove)", ja = "清掃中 (apt autoremove)", ru = "Чистит (apt autoremove)", zh_CN = "正在清理 (apt autoremove)" }
+sound = "apt_clean"
+particle = "sparkle"
+particle_color = "#FFD44A"
+effects = { dfsg = 22.0, stability = 4.0 }
+[actions.reward]
+coins = 4
+cooldown_secs = 60.0
+cooldown_group = "debian_clean"
+if_any_below = { dfsg = 85.0 }
+
+# --- Care & LTS Tiles ---
+
+[[actions]]
+id = "pet_debian"
+group = "care"
+mode = "instant"
+name = { pl = "Pogłaszcz Debiana", en = "Pet Debian", de = "Debian streicheln", es = "Acariciar a Debian", fr = "Caresser Debian", it = "Accarezza Debian", ja = "Debian をなでる", ru = "Погладить Debian", zh_CN = "抚摸 Debian" }
+short_name = { pl = "Głaszcz", en = "Pet", de = "Streicheln", es = "Mimos", fr = "Caresser", it = "Coccola", ja = "なでる", ru = "Гладить", zh_CN = "摸摸" }
+subtitle = { pl = "+zen Debiana", en = "+Debian zen", de = "+Debian-Zen", es = "+zen Debian", fr = "+zen Debian", it = "+zen Debian", ja = "+Debian 禅", ru = "+дзен Debian", zh_CN = "+Debian 禅意" }
+icon = "heart"
+gtk_icon = "emote-love-symbolic"
+emoji = "🩷"
+cooldown_secs = 20.0
+duration_secs = 1.9
+squash_y = 0.91
+animation = "petted"
+fallback_animations = ["idle"]
+state_label = { pl = "Szczęśliwy Debian (OωO)", en = "Happy Debian (OωO)", de = "Glückliches Debian (OωO)", es = "Debian feliz (OωO)", fr = "Debian heureux (OωO)", it = "Debian felice (OωO)", ja = "ごきげん Debian (OωO)", ru = "Довольный Debian (OωO)", zh_CN = "开心的 Debian (OωO)" }
+sound = "happy"
+particle = "hearts"
+effects = { zen = 8.0 }
+[actions.reward]
+coins = 3
+cooldown_secs = 15.0
+
+[[actions]]
+id = "stable_nap"
+group = "care"
+mode = "toggle_state"
+name = { pl = "Tryb LTS", en = "LTS Zen Mode", de = "LTS-Zen-Modus", es = "Modo Zen LTS", fr = "Mode Zen LTS", it = "Modalità Zen LTS", ja = "LTS 禅モード", ru = "Режим LTS", zh_CN = "LTS 禅定模式" }
+short_name = "LTS"
+active_name = { pl = "Zakończ LTS", en = "Exit LTS", de = "LTS beenden", es = "Salir de LTS", fr = "Quitter LTS", it = "Esci da LTS", ja = "LTS 終了", ru = "Выйти из LTS", zh_CN = "退出 LTS" }
+active_short_name = { pl = "Stop", en = "Stop", de = "Stopp", es = "Parar", fr = "Stop", it = "Stop", ja = "停止", ru = "Стоп", zh_CN = "停止" }
+subtitle = { pl = "++Stable · spokój", en = "++Stable · chill", de = "++Stable · Ruhe", es = "++Stable · calma", fr = "++Stable · calme", it = "++Stable · relax", ja = "++Stable · 安心", ru = "++Stable · покой", zh_CN = "++Stable · 静心" }
+active_subtitle = { pl = "Spokojny tryb LTS", en = "LTS stability active", de = "LTS-Stabilität aktiv", es = "Estabilidad LTS activa", fr = "Stabilité LTS active", it = "Stabilità LTS attiva", ja = "LTS 安定モード中", ru = "Стабильность LTS активна", zh_CN = "LTS 稳定运行中" }
+icon = "icons/lts_zen.svg"
+active_icon = "sun"
+gtk_icon = "emblem-ok-symbolic"
+active_gtk_icon = "weather-clear-symbolic"
+emoji = "💎"
+cooldown_secs = 20.0
+animation = "stabilizing"
+fallback_animations = ["sleep", "sit", "idle"]
+exit_animation = "stretch"
+exit_duration_secs = 1.5
+state_label = { pl = "Debian Stable LTS", en = "Debian Stable LTS" }
+sound = "lts_purr"
+exit_sound = "happy"
+ambient_sound = "lts_purr"
+ambient_interval_secs = [18.0, 32.0]
+particle = "sparkle"
+particle_color = "#FFE066"
+per_sec_effects = { stability = 0.85, zen = 0.16 }
+decay_multiplier = 0.35
+auto_exit_when = { need = "stability", gte = 98.0 }
+auto_enter_when = { need = "stability", lt = 18.0 }
+
+# --- Mini-game Launchers ---
+
+[[actions]]
+id = "mg_sources_sync"
+group = "minigames"
+mode = "minigame"
+minigame = "mirror_sync"
+name = { pl = "Sources i Backports", en = "Sources & Backports", de = "Sources & Backports", es = "Sources y Backports", fr = "Sources et Backports", it = "Sources e Backports", ja = "Sources と Backports", ru = "Sources и Backports", zh_CN = "软件源与 Backports" }
+short_name = "Sources"
+subtitle = { pl = "++Stable · refleks", en = "++Stable · timing", de = "++Stable · Timing", es = "++Stable · reflejos", fr = "++Stable · timing", it = "++Stable · tempismo", ja = "++Stable · タイミング", ru = "++Stable · реакция", zh_CN = "++Stable · 时机" }
+icon = "icons/backports.svg"
+gtk_icon = "network-transmit-receive-symbolic"
+emoji = "🌀"
+cooldown_secs = 40.0
+
+[[actions]]
+id = "mg_deb_sweep"
+group = "minigames"
+mode = "minigame"
+minigame = "deb_sweep"
+name = { pl = "Sprzątanie APT", en = "APT Cache Sweep", de = "APT-Cache aufräumen", es = "Limpieza APT", fr = "Nettoyage APT", it = "Pulizia APT", ja = "APT キャッシュ清掃", ru = "Чистка кэша APT", zh_CN = "APT 缓存大扫除" }
+short_name = "DFSG"
+subtitle = { pl = "++DFSG · ++APT", en = "++DFSG · ++APT" }
+icon = "icons/dfsg.svg"
+gtk_icon = "user-trash-symbolic"
+emoji = "🧹"
+cooldown_secs = 40.0
+
+[[actions]]
+id = "mg_apt_catch"
+group = "minigames"
+mode = "minigame"
+minigame = "deb_catch"
+name = { pl = "Łap Paczki .deb", en = "Catch .deb Packages", de = ".deb-Pakete fangen", es = "Atrapa Paquetes .deb", fr = "Attrape-Paquets .deb", it = "Prendi Pacchetti .deb", ja = ".deb キャッチ", ru = "Лови пакеты .deb", zh_CN = "接 .deb 软件包" }
+short_name = ".deb"
+subtitle = { pl = "++APT · zręczność", en = "++APT · arcade", de = "++APT · Arcade", es = "++APT · arcade", fr = "++APT · arcade", it = "++APT · arcade", ja = "++APT · アーケード", ru = "++APT · аркада", zh_CN = "++APT · 街机" }
+icon = "icons/apt.svg"
+gtk_icon = "package-x-generic-symbolic"
+emoji = "📦"
+cooldown_secs = 40.0
+
+[[actions]]
+id = "mg_debian_quiz"
+group = "minigames"
+mode = "minigame"
+minigame = "debian_quiz"
+name = { pl = "Sprint Terminala", en = "Terminal Sprint", de = "Terminal-Sprint", es = "Sprint de Terminal", fr = "Sprint Terminal", it = "Sprint Terminale", ja = "ターミナルスプリント", ru = "Спринт терминала", zh_CN = "终端冲刺" }
+short_name = "Terminal"
+subtitle = { pl = "++zen · komendy Debian", en = "++zen · Debian cmds", de = "++Zen · Debian-Befehle", es = "++zen · comandos Debian", fr = "++zen · commandes Debian", it = "++zen · comandi Debian", ja = "++禅 · Debian コマンド", ru = "++дзен · команды Debian", zh_CN = "++禅意 · Debian 命令" }
+icon = "terminal"
+gtk_icon = "utilities-terminal-symbolic"
+emoji = "⌨️"
+cooldown_secs = 45.0
+
+# --- Declarative Mini-games (all 4 templates) ---
+
+[[minigames]]
+id = "mirror_sync"
+template = "timing_bar"
+title = { pl = "APT Sources — Zsynchronizuj repozytoria!", en = "APT Sources — Sync Your Repositories!", de = "APT Sources — Repositories synchronisieren!", es = "APT Sources — ¡Sincroniza tus repositorios!", fr = "APT Sources — Synchronisez vos dépôts !", it = "APT Sources — Sincronizza i repository!", ja = "APT Sources — リポジトリを同期しよう！", ru = "APT Sources — Синхронизируй репозитории!", zh_CN = "APT Sources — 同步软件源！" }
+instruction = { pl = "Zatrzymaj wskaźnik w strefie celu, aby bezpiecznie zsynchronizować źródła Stable i Backports.", en = "Stop the marker inside the target zone to cleanly sync Stable & Backports sources.", de = "Stoppe den Marker in der Zielzone, um Stable- und Backports-Quellen zu synchronisieren.", es = "Detén el marcador en la zona objetivo para sincronizar Stable y Backports.", fr = "Arrêtez le curseur dans la zone cible pour synchroniser Stable et Backports.", it = "Ferma l'indicatore nella zona obiettivo per sincronizzare Stable e Backports.", ja = "マーカーをターゲットゾーン内で止めて Stable と Backports を同期しよう。", ru = "Останови маркер в целевой зоне, чтобы синхронизировать Stable и Backports.", zh_CN = "将指针停在目标区域内以安全同步 Stable 和 Backports 软件源。" }
+accent_color = "#D70A53"
+min_effects = { stability = 8.0, zen = 2.0 }
+max_effects = { stability = 36.0, zen = 12.0 }
+min_coins = 3
+max_coins = 14
+sound_win = "minigame_win"
+sound_fail = "minigame_fail"
+[minigames.params]
+rounds = 4
+speed = 1.18
+target_width = 0.24
+shrink_per_round = 0.03
+labels = ["deb.debian.org", "security.debian.org", "stable-backports", "dpkg --audit"]
+
+[[minigames]]
+id = "deb_sweep"
+template = "whack_targets"
+title = { pl = "apt autoremove — Sprzątanie Cache!", en = "apt autoremove — APT Cache Sweep!", de = "apt autoremove — APT-Cache aufräumen!", es = "apt autoremove — ¡Limpieza de Caché APT!", fr = "apt autoremove — Nettoyage du Cache APT !", it = "apt autoremove — Pulizia Cache APT!", ja = "apt autoremove — APT キャッシュ清掃！", ru = "apt autoremove — Чистка кэша APT!", zh_CN = "apt autoremove — 清理 APT 缓存！" }
+instruction = { pl = "Usuwaj stare pliki .deb, osierocone biblioteki i śmieci cache, ale nie ruszaj sources.list ani dpkg/status!", en = "Clear old .deb archives & orphan libs, but protect sources.list and dpkg/status!", de = "Entferne alte .deb-Archive & Waisen-Libs, aber schütze sources.list und dpkg/status!", es = "Elimina .deb antiguos y librerías huérfanas, ¡pero protege sources.list y dpkg/status!", fr = "Supprimez les vieux .deb et libs orphelines, mais protégez sources.list et dpkg/status !", it = "Rimuovi vecchi .deb e librerie orfane, ma proteggi sources.list e dpkg/status!", ja = "古い .deb と孤立ライブラリを消して、sources.list と dpkg/status を守ろう！", ru = "Удаляй старые .deb и сироты, но береги sources.list и dpkg/status!", zh_CN = "清除旧 .deb 包和孤立库，但要保护好 sources.list 和 dpkg/status！" }
+accent_color = "#E85D88"
+min_effects = { dfsg = 8.0, apt = 4.0 }
+max_effects = { dfsg = 30.0, apt = 18.0, zen = 6.0 }
+min_coins = 3
+max_coins = 14
+sound_win = "minigame_win"
+sound_fail = "minigame_fail"
+[minigames.params]
+duration_secs = 15.0
+grid_cols = 3
+grid_rows = 3
+spawn_interval_ms = 720
+target_ttl_ms = 1400
+target_score = 10
+good_items = [
+    { label = "old.deb", icon = "trash", emoji = "🗑️", color = "#FFD44A" },
+    { label = { pl = "sierota lib", en = "orphan lib", de = "Waisen-Lib", es = "lib huérfana", fr = "lib orpheline", it = "lib orfana", ja = "孤立ライブラリ", ru = "сирота lib", zh_CN = "孤立库" }, icon = "package", emoji = "📦", color = "#FF80AA" },
+    { label = "apt.cache", icon = "wrench", emoji = "🧹", color = "#E85D88" },
+]
+bad_items = [
+    { label = "sources.list", icon = "shield", emoji = "🛡️", color = "#E05263" },
+    { label = "dpkg/status", icon = "warning", emoji = "⚠️", color = "#E05263" },
+]
+
+[[minigames]]
+id = "deb_catch"
+template = "catch_drop"
+title = { pl = "apt upgrade — Łap Paczki .deb!", en = "apt upgrade — Catch .deb Packages!", de = "apt upgrade — .deb-Pakete fangen!", es = "apt upgrade — ¡Atrapa Paquetes .deb!", fr = "apt upgrade — Attrapez les Paquets .deb !", it = "apt upgrade — Prendi i Pacchetti .deb!", ja = "apt upgrade — .deb パッケージをキャッチ！", ru = "apt upgrade — Лови пакеты .deb!", zh_CN = "apt upgrade — 接住 .deb 软件包！" }
+instruction = { pl = "Łap stabilne pakiety Debiana i unikaj dpkg lock, błędów GPG oraz FrankenDebian!", en = "Catch rock-solid Debian packages and dodge dpkg locks, GPG errors, and FrankenDebian!", de = "Fange stabile Debian-Pakete und weiche dpkg-Locks, GPG-Fehlern und FrankenDebian aus!", es = "¡Atrapa paquetes estables de Debian y esquiva dpkg lock, errores GPG y FrankenDebian!", fr = "Attrapez des paquets Debian ultra-stables et évitez dpkg lock, erreurs GPG et FrankenDebian !", it = "Prendi pacchetti Debian stabilissimi ed evita dpkg lock, errori GPG e FrankenDebian!", ja = "安定版 Debian パッケージをキャッチして、dpkg lock・GPG エラー・FrankenDebian を避けよう！", ru = "Лови стабильные пакеты Debian и избегай dpkg lock, ошибок GPG и FrankenDebian!", zh_CN = "接住稳健的 Debian 软件包，避开 dpkg 锁、GPG 错误和 FrankenDebian！" }
+accent_color = "#D70A53"
+min_effects = { apt = 8.0 }
+max_effects = { apt = 34.0, zen = 8.0 }
+min_coins = 3
+max_coins = 14
+sound_win = "minigame_win"
+sound_fail = "minigame_fail"
+[minigames.params]
+duration_secs = 18.0
+player_label = "Debian"
+fall_speed = 185.0
+spawn_interval_ms = 600
+target_score = 10
+good_items = [
+    { label = "apt", icon = "update", emoji = "📦", color = "#D70A53" },
+    { label = "dpkg", icon = "wrench", emoji = "⚙️", color = "#FF80AA" },
+    { label = "linux-image", icon = "cpu", emoji = "🐧", color = "#E85D88" },
+    { label = "glibc", icon = "package", emoji = "🧱", color = "#FF80AA" },
+    { label = "systemd", icon = "wrench", emoji = "⚙️", color = "#D70A53" },
+    { label = "openssh", icon = "shield", emoji = "🔐", color = "#5CC8A4" },
+    { label = "gnupg", icon = "shield", emoji = "🔑", color = "#FFD44A" },
+    { label = "backports", icon = "star", emoji = "🌀", color = "#FF709E" },
+    { label = "firefox-esr", icon = "network", emoji = "🦊", color = "#FF8552" },
+    { label = "vim", icon = "terminal", emoji = "📝", color = "#63E685" },
+    { label = "tmux", icon = "terminal", emoji = "🪟", color = "#5CC8A4" },
+    { label = "bash", icon = "terminal", emoji = "⌨️", color = "#FF80AA" },
+    { label = "git", icon = "wrench", emoji = "🌿", color = "#5CC8A4" },
+    { label = "gcc", icon = "wrench", emoji = "🛠️", color = "#6AC5F3" },
+    { label = "python3", icon = "package", emoji = "🐍", color = "#FFD44A" },
+    { label = "nginx", icon = "network", emoji = "🌐", color = "#63E685" },
+    { label = "postgresql", icon = "package", emoji = "🐘", color = "#6AC5F3" },
+    { label = "ufw", icon = "shield", emoji = "🛡️", color = "#E85D88" },
+    { label = "pipewire", icon = "star", emoji = "🎵", color = "#9E84E4" },
+    { label = "wayland", icon = "star", emoji = "🌊", color = "#6AC5F3" },
+    { label = "mesa", icon = "star", emoji = "✨", color = "#6BE68B" },
+    { label = "synaptic", icon = "package", emoji = "🧩", color = "#FF80AA" },
+    { label = "curl", icon = "network", emoji = "📡", color = "#5CC8A4" },
+    { label = "debian", icon = "star", emoji = "🌀", color = "#D70A53" },
+]
+bad_items = [
+    { label = "dpkg lock!", icon = "warning", emoji = "🔒", color = "#E05263" },
+    { label = "FrankenDeb", icon = "warning", emoji = "🧟", color = "#E05263" },
+    { label = "broken dep", icon = "warning", emoji = "💥", color = "#FF7B54" },
+    { label = "GPG err", icon = "warning", emoji = "🔑", color = "#E05263" },
+    { label = "404 repo", icon = "warning", emoji = "❌", color = "#FF7B54" },
+    { label = "sid break", icon = "warning", emoji = "⚠️", color = "#E05263" },
+    { label = "segfault", icon = "warning", emoji = "💀", color = "#E05263" },
+]
+
+[[minigames]]
+id = "debian_quiz"
+template = "command_type"
+title = { pl = "Sprint Terminala Debian", en = "Debian Terminal Sprint", de = "Debian Terminal-Sprint", es = "Sprint de Terminal Debian", fr = "Sprint Terminal Debian", it = "Sprint Terminale Debian", ja = "Debian ターミナルスプリント", ru = "Спринт терминала Debian", zh_CN = "Debian 终端冲刺" }
+instruction = { pl = "Wpisz lub wybierz właściwą komendę Debian / APT / dpkg (czysto wirtualny quiz!).", en = "Type or pick the right Debian / APT / dpkg command (purely virtual quiz!).", de = "Tippe oder wähle den richtigen Debian-/APT-/dpkg-Befehl (rein virtuelles Quiz!).", es = "Escribe o elige el comando correcto de Debian / APT / dpkg (¡quiz puramente virtual!).", fr = "Tapez ou choisissez la bonne commande Debian / APT / dpkg (quiz purement virtuel !).", it = "Digita o scegli il comando Debian / APT / dpkg corretto (quiz puramente virtuale!).", ja = "正しい Debian / APT / dpkg コマンドを入力または選択しよう（仮想クイズ！）。", ru = "Введи или выбери правильную команду Debian / APT / dpkg (чисто виртуальная викторина!).", zh_CN = "输入或选择正确的 Debian / APT / dpkg 命令（纯虚拟问答！）。" }
+accent_color = "#D70A53"
+min_effects = { zen = 8.0, apt = 4.0 }
+max_effects = { zen = 30.0, apt = 14.0 }
+min_coins = 4
+max_coins = 16
+sound_win = "minigame_win"
+sound_fail = "minigame_fail"
+[minigames.params]
+mode = "type_or_choice"
+rounds = 5
+time_per_round_secs = 14.0
+prompts = [
+    { prompt = { pl = "Odśwież indeksy repozytoriów APT", en = "Refresh APT repository package lists", de = "APT-Paketlisten aktualisieren", es = "Actualizar las listas de paquetes de APT", fr = "Actualiser les listes de paquets APT", it = "Aggiorna gli elenchi pacchetti APT", ja = "APT リポジトリのパッケージ一覧を更新", ru = "Обновить индексы репозиториев APT", zh_CN = "刷新 APT 软件源软件包列表" }, answer = "sudo apt update", distractors = ["sudo apt remove", "dpkg -l"] },
+    { prompt = { pl = "Zainstaluj dostępne aktualizacje pakietów APT", en = "Upgrade installed packages with APT", de = "Installierte Pakete mit APT aktualisieren", es = "Actualizar paquetes instalados con APT", fr = "Mettre à jour les paquets installés avec APT", it = "Aggiorna i pacchetti installati con APT", ja = "APT でインストール済みパッケージを更新", ru = "Обновить установленные пакеты через APT", zh_CN = "使用 APT 升级已安装的软件包" }, answer = "sudo apt upgrade", distractors = ["sudo apt purge", "apt search"] },
+    { prompt = { pl = "Pełna aktualizacja z obsługą nowych zależności", en = "Full upgrade handling changing dependencies", de = "Vollständiges Upgrade inkl. Abhängigkeitsänderungen", es = "Actualización completa resolviendo nuevas dependencias", fr = "Mise à niveau complète gérant les dépendances", it = "Aggiornamento completo gestendo nuove dipendenze", ja = "依存関係の変化も含めた完全アップグレード", ru = "Полное обновление с разрешением новых зависимостей", zh_CN = "处理依赖变更的完整系统升级" }, answer = "sudo apt full-upgrade", distractors = ["sudo apt autoclean", "apt show"] },
+    { prompt = { pl = "Usuń automatycznie zainstalowane zbędne pakiety", en = "Remove unused automatically installed packages", de = "Nicht mehr benötigte automatische Pakete entfernen", es = "Eliminar paquetes automáticos sin usar", fr = "Supprimer les paquets automatiques inutilisés", it = "Rimuovi pacchetti automatici inutilizzati", ja = "不要になった自動インストールパッケージを削除", ru = "Удалить неиспользуемые авто-пакеты", zh_CN = "移除不再需要的自动安装软件包" }, answer = "sudo apt autoremove", distractors = ["sudo apt update", "dpkg --audit"] },
+    { prompt = { pl = "Usuń pakiet wraz z jego plikami konfiguracyjnymi", en = "Remove a package along with its config files", de = "Paket samt Konfigurationsdateien entfernen", es = "Eliminar un paquete junto con su configuración", fr = "Supprimer un paquet avec ses fichiers de config", it = "Rimuovi un pacchetto insieme ai suoi file di config", ja = "パッケージと設定ファイルをまとめて削除", ru = "Удалить пакет вместе с конфигами", zh_CN = "彻底删除软件包及其配置文件" }, answer = "sudo apt purge", distractors = ["sudo apt hold", "apt list"] },
+    { prompt = { pl = "Wyszukaj pakiet w repozytoriach APT", en = "Search APT repositories for a package", de = "Paket in APT-Repositories suchen", es = "Buscar un paquete en repositorios APT", fr = "Rechercher un paquet dans les dépôts APT", it = "Cerca un pacchetto nei repository APT", ja = "APT リポジトリからパッケージを検索", ru = "Найти пакет в репозиториях APT", zh_CN = "在 APT 仓库中搜索软件包" }, answer = "apt search", distractors = ["apt clean", "dpkg -r"] },
+    { prompt = { pl = "Wyświetl szczegółowe informacje o pakiecie", en = "Display detailed package metadata", de = "Detaillierte Paketinformationen anzeigen", es = "Mostrar información detallada de un paquete", fr = "Afficher les détails d'un paquet", it = "Mostra i dettagli di un pacchetto", ja = "パッケージの詳細情報を表示", ru = "Показать подробную информацию о пакете", zh_CN = "查看软件包详细信息" }, answer = "apt show", distractors = ["apt edit-sources", "dpkg -i"] },
+    { prompt = { pl = "Wylistuj pakiety gotowe do aktualizacji", en = "List packages that can be upgraded", de = "Aktualisierbare Pakete auflisten", es = "Listar paquetes con actualizaciones disponibles", fr = "Lister les paquets pouvant être mis à jour", it = "Elenca i pacchetti aggiornabili", ja = "更新可能なパッケージを一覧表示", ru = "Показать пакеты, доступные для обновления", zh_CN = "列出可升级的软件包" }, answer = "apt list --upgradable", distractors = ["apt-cache stats", "dpkg -s"] },
+    { prompt = { pl = "Sprawdź wersję, priorytety i źródło pakietu", en = "Inspect installed/candidate versions & pin priority", de = "Installierte/Kandidaten-Versionen & Pin-Priorität prüfen", es = "Ver versiones disponibles y prioridad de un paquete", fr = "Vérifier les versions et priorités d'un paquet", it = "Controlla versioni e priorità di un pacchetto", ja = "パッケージのバージョン候補と優先度を確認", ru = "Проверить версии и приоритеты пакета", zh_CN = "查看软件包版本候选与源优先级" }, answer = "apt-cache policy", distractors = ["apt-cache rdepends", "dpkg --list"] },
+    { prompt = { pl = "Wylistuj wszystkie zainstalowane pakiety (dpkg)", en = "List all installed packages (dpkg)", de = "Alle installierten Pakete auflisten (dpkg)", es = "Listar todos los paquetes instalados (dpkg)", fr = "Lister tous les paquets installés (dpkg)", it = "Elenca tutti i pacchetti installati (dpkg)", ja = "インストール済みパッケージを一覧表示 (dpkg)", ru = "Показать все установленные пакеты (dpkg)", zh_CN = "列出所有已安装软件包 (dpkg)" }, answer = "dpkg -l", distractors = ["dpkg -P", "apt-get check"] },
+    { prompt = { pl = "Sprawdź, do jakiego pakietu należy plik (dpkg)", en = "Find which installed package owns a file (dpkg)", de = "Herausfinden, welchem Paket eine Datei gehört (dpkg)", es = "Buscar a qué paquete pertenece un archivo (dpkg)", fr = "Trouver quel paquet possède un fichier (dpkg)", it = "Scopri a quale pacchetto appartiene un file (dpkg)", ja = "ファイルを所有するパッケージを調べる (dpkg)", ru = "Узнать, какому пакету принадлежит файл (dpkg)", zh_CN = "查找文件所属的已安装软件包 (dpkg)" }, answer = "dpkg -S", distractors = ["dpkg -L", "dpkg -i"] },
+    { prompt = { pl = "Zainstaluj lokalny plik paczki .deb", en = "Install a local .deb package file", de = "Lokale .deb-Paketdatei installieren", es = "Instalar un archivo local .deb", fr = "Installer un fichier .deb local", it = "Installa un file .deb locale", ja = "ローカルの .deb ファイルをインストール", ru = "Установить локальный файл .deb", zh_CN = "安装本地 .deb 软件包文件" }, answer = "sudo dpkg -i", distractors = ["sudo dpkg -r", "apt search"] },
+    { prompt = { pl = "Dokończ konfigurację przerwanych pakietów dpkg", en = "Finish configuring unpacked/interrupted packages", de = "Konfiguration unterbrochener Pakete abschließen", es = "Terminar de configurar paquetes interrumpidos", fr = "Terminer la configuration des paquets interrompus", it = "Completa la configurazione dei pacchetti interrotti", ja = "未設定・中断されたパッケージの設定を完了", ru = "Завершить настройку прерванных пакетов dpkg", zh_CN = "完成未配置或中断软件包的配置" }, answer = "sudo dpkg --configure -a", distractors = ["sudo dpkg --purge", "apt update"] },
+    { prompt = { pl = "Napraw uszkodzone zależności w APT", en = "Repair broken dependencies in APT", de = "Defekte Abhängigkeiten in APT reparieren", es = "Reparar dependencias rotas en APT", fr = "Réparer les dépendances cassées dans APT", it = "Ripara le dipendenze rotte in APT", ja = "APT の破損した依存関係を修復", ru = "Починить сломанные зависимости в APT", zh_CN = "修复 APT 中损坏的依赖关系" }, answer = "sudo apt --fix-broken install", distractors = ["sudo apt clean", "dpkg --audit"] },
+    { prompt = { pl = "Wyczyść cały lokalny cache pobranych .deb", en = "Clear the entire local .deb download cache", de = "Gesamten lokalen .deb-Download-Cache leeren", es = "Vaciar toda la caché local de .deb descargados", fr = "Vider tout le cache local des .deb téléchargés", it = "Svuota l'intera cache locale dei .deb scaricati", ja = "ローカルの .deb ダウンロードキャッシュを全消去", ru = "Очистить весь локальный кэш загруженных .deb", zh_CN = "清空全部本地下载的 .deb 缓存" }, answer = "sudo apt clean", distractors = ["sudo apt update", "dpkg -l"] },
+    { prompt = { pl = "Wybierz domyślną alternatywę (np. edytor) w Debianie", en = "Choose a default system alternative (e.g. editor)", de = "Standard-Alternative im System wählen (z. B. Editor)", es = "Elegir una alternativa por defecto del sistema", fr = "Choisir une alternative par défaut du système", it = "Scegli un'alternativa predefinita di sistema", ja = "デフォルトの代替コマンド（エディタ等）を選択", ru = "Выбрать системную альтернативу по умолчанию", zh_CN = "配置系统默认替代程序（如编辑器）" }, answer = "sudo update-alternatives --config", distractors = ["sudo dpkg-reconfigure", "apt show"] },
+    { prompt = { pl = "Sprawdź wersję i nazwę kodową wydania Debiana", en = "Display Debian release version and codename", de = "Debian-Version und Codenamen anzeigen", es = "Mostrar versión y nombre en clave de Debian", fr = "Afficher la version et le nom de code Debian", it = "Mostra versione e nome in codice di Debian", ja = "Debian のリリースバージョンとコードネームを表示", ru = "Показать версию и кодовое имя релиза Debian", zh_CN = "查看 Debian 发行版版本与代号" }, answer = "lsb_release -a", distractors = ["uname -m", "apt-cache policy"] },
+    { prompt = { pl = "Sprawdź pakiety non-free (Virtual Richard M. Stallman)", en = "Audit non-free packages (Virtual Richard M. Stallman)", de = "Non-free-Pakete prüfen (Virtual Richard M. Stallman)", es = "Auditar paquetes non-free (Virtual Richard M. Stallman)", fr = "Vérifier les paquets non-free (Virtual Richard M. Stallman)", it = "Controlla pacchetti non-free (Virtual Richard M. Stallman)", ja = "non-free パッケージを検査 (Virtual Richard M. Stallman)", ru = "Проверить пакеты non-free (Virtual Richard M. Stallman)", zh_CN = "检查非自由软件包 (Virtual Richard M. Stallman)" }, answer = "vrms", distractors = ["dpkg -S", "apt autoremove"] },
+    { prompt = { pl = "Włącz i od razu uruchom usługę systemd", en = "Enable and start a systemd service now", de = "systemd-Dienst aktivieren und sofort starten", es = "Habilitar e iniciar un servicio systemd ahora", fr = "Activer et démarrer un service systemd immédiatement", it = "Abilita e avvia subito un servizio systemd", ja = "systemd サービスを有効化して今すぐ起動", ru = "Включить и сразу запустить службу systemd", zh_CN = "启用并立即启动 systemd 服务" }, answer = "systemctl enable --now", distractors = ["systemctl status", "systemctl mask"] },
+    { prompt = { pl = "Pokaż błędy z bieżącego rozruchu (journald)", en = "Show errors from the current boot (journald)", de = "Fehler des aktuellen Systemstarts anzeigen (journald)", es = "Mostrar errores del arranque actual (journald)", fr = "Afficher les erreurs du démarrage actuel (journald)", it = "Mostra gli errori dell'avvio corrente (journald)", ja = "今回の起動時のエラーを表示 (journald)", ru = "Показать ошибки текущей загрузки (journald)", zh_CN = "显示本次启动的错误日志 (journald)" }, answer = "journalctl -p err -b", distractors = ["dmesg -c", "systemctl --failed"] },
+]
+
+# --- Gameplay Hooks (Toys, Head Rub, Pomodoro) ---
+
+[hooks.head_rub]
+effects = { zen = 3.0 }
+animation = "petted"
+fallback_animations = ["idle"]
+duration_secs = 1.4
+sound = "happy"
+particle = "hearts"
+reward_coins = 3
+reward_cooldown_secs = 20.0
+
+[hooks.laser_pounce]
+effects = { zen = 2.0, apt = 0.8 }
+
+[hooks.ball_bat]
+effects = { zen = 2.0, dfsg = 0.8 }
+
+[hooks.in_box]
+per_sec_effects = { zen = 0.35, stability = 0.25 }
+
+[hooks.pomodoro_work_complete]
+effects = { zen = 8.0, apt = 5.0, stability = 4.0 }

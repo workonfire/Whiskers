@@ -176,3 +176,37 @@ fn declarative_sounds_manifest_supports_custom_ids_lists_wildcards_and_skin_over
 
     let _ = std::fs::remove_dir_all(&base);
 }
+
+#[test]
+fn distro_character_wav_assets_decode_cleanly() {
+    let global_dirs = vec![repo_sounds_dir()];
+    for char_id in ["fedora", "debian", "mint"] {
+        let char_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join(format!("../../assets/characters/{char_id}"));
+        let manifest = whiskers_assets::CharacterManifest::load_from_dir(&char_dir)
+            .unwrap_or_else(|e| panic!("{char_id} character.toml should load: {e}"));
+        let roots = vec![char_dir];
+
+        for sound_key in manifest.sounds.entries.keys() {
+            let paths = find_sound_assets_for_id(
+                &SoundId::from(sound_key.as_str()),
+                VoiceProfile::Cute,
+                &manifest.sounds,
+                &roots,
+                &global_dirs,
+            );
+            assert!(
+                !paths.is_empty(),
+                "{char_id} sound '{sound_key}' resolved to 0 files"
+            );
+            for path in paths {
+                let file = File::open(&path)
+                    .unwrap_or_else(|e| panic!("failed to open {}: {e}", path.display()));
+                let decoder = Decoder::try_from(file)
+                    .unwrap_or_else(|e| panic!("failed to decode {}: {e}", path.display()));
+                assert!(decoder.sample_rate().get() >= 16_000);
+                assert!(decoder.take(256).count() > 0);
+            }
+        }
+    }
+}

@@ -13,11 +13,11 @@
 
 ## Characters
 
-| Catboy | Kitten | Arch | Gentoo |
-| :---: | :---: | :---: | :---: |
-| <img src="assets/previews/catboy.svg" width="120" height="120" alt="Catboy" /> | <img src="assets/previews/kitten.svg" width="120" height="120" alt="Kitten" /> | <img src="assets/previews/arch.svg" width="120" height="120" alt="Arch" /> | <img src="assets/previews/gentoo.svg" width="120" height="120" alt="Gentoo" /> |
-| `catboy` · *Cats* | `kitten` · *Cats* | `arch` · *Linux Distros* | `gentoo` · *Linux Distros* |
-| Classic care & wardrobe | Classic care & wardrobe | Virtual `pacman` care & 4 mini-games | Virtual Portage care & 4 mini-games |
+| Catboy | Kitten | Arch | Gentoo | Fedora | Debian | Linux Mint |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| <img src="assets/previews/catboy.svg" width="120" height="120" alt="Catboy" /> | <img src="assets/previews/kitten.svg" width="120" height="120" alt="Kitten" /> | <img src="assets/previews/arch.svg" width="120" height="120" alt="Arch" /> | <img src="assets/previews/gentoo.svg" width="120" height="120" alt="Gentoo" /> | <img src="assets/previews/fedora.svg" width="120" height="120" alt="Fedora" /> | <img src="assets/previews/debian.svg" width="120" height="120" alt="Debian" /> | <img src="assets/previews/mint.svg" width="120" height="120" alt="Linux Mint" /> |
+| `catboy` · *Cats* | `kitten` · *Cats* | `arch` · *Linux Distros* | `gentoo` · *Linux Distros* | `fedora` · *Linux Distros* | `debian` · *Linux Distros* | `mint` · *Linux Distros* |
+| Classic care & wardrobe | Classic care & wardrobe | Virtual `pacman` care & 4 mini-games | Virtual Portage care & 4 mini-games | Virtual DNF5 & SELinux care & 4 mini-games | Virtual APT & LTS care & 4 mini-games | Virtual Mint & Timeshift care & 4 mini-games |
 
 ## Playing
 
@@ -55,7 +55,7 @@ Wardrobe items come in rarity/prestige tiers (**Common**, **Rare**, **Epic**, **
 
 ## Linux Distro Characters
 
-Alongside the classic feline companions (**Catboy** and **Kitten**), Whiskers ships with dedicated **Linux distribution** characters — **Arch** and **Gentoo**.
+Alongside the classic feline companions (**Catboy** and **Kitten**), Whiskers ships with dedicated **Linux distribution** characters — **Arch**, **Gentoo**, **Fedora**, **Debian**, and **Linux Mint**.
 
 > [!NOTE]
 > All Linux distro commands and mini-games are **100% virtual and sandboxed** — Whiskers never runs real package manager or shell commands on your machine.
@@ -80,7 +80,34 @@ Each Linux character replaces standard pet needs with distro-themed Tamagotchi s
   3. **Catch Ebuilds** *(arcade drop)* — catch Gentoo packages (`portage`, `gcc`, `llvm`, `openrc`, `ccache`, …) while dodging `99°C CPU`, `OOM kill`, and `6h build`.
   4. **Gentoo Terminal Sprint** *(quiz)* — type or pick the right Portage/OpenRC command across 20 prompts (`emerge -auDN @world`, `dispatch-conf`, `eselect profile list`, `revdep-rebuild`, …).
 
-Both Arch and Gentoo also support all standard desktop interactions: head rubs, Laser Pointer, Yarn Ball, Cardboard Box, window perching, Pomodoro Focus mode, and earning Fish Coins.
+### Fedora
+- **Custom Needs:** *DNF5 Freshness*, *SELinux Shield*, *Flatpak & Copr*, and *Workstation Zen*.
+- **Quick Commands & Care:** `dnf upgrade`, `flatpak update`, `restorecon -Rv`, `dnf autoremove`, *Pet Fedora*, and toggleable **Enforcing Mode** (recharges SELinux Shield over time with custom `shielding` animation and serene shield chime audio).
+- **Mini-games:**
+  1. **SELinux Policy** *(timing bar)* — stop the indicator inside the target zone to lock Enforcing rules (`setenforce 1`, `restorecon -Rv`, `semanage fcontext`, `audit2allow`).
+  2. **RPM Sweep** *(whack targets)* — clear old `.rpm` cache and unused runtimes without touching `kernel-core` or `dnf5.conf`.
+  3. **Catch RPMs** *(arcade drop)* — catch fresh Fedora packages (`dnf5`, `kernel`, `selinux`, `flatpak`, `podman`, `rpm-ostree`, …) while dodging `AVC deny!`, `GPG fail`, and `dep loop`.
+  4. **Fedora Terminal Sprint** *(quiz)* — type or pick the right Fedora/DNF5/SELinux command across 20 prompts (`sudo dnf upgrade`, `dnf provides`, `sudo dnf copr enable`, `rpm-ostree status`, `podman ps`, …).
+
+### Debian
+- **Custom Needs:** *APT Packages*, *Rock-Solid Uptime*, *DFSG & APT Cache*, and *Debian Zen*.
+- **Quick Commands & Care:** `apt upgrade`, *Backports*, `dpkg --configure`, `apt autoremove`, *Pet Debian*, and toggleable **LTS Zen Mode** (recharges Rock-Solid Uptime over time with custom `stabilizing` animation and serene LTS chord audio).
+- **Mini-games:**
+  1. **Sources & Backports** *(timing bar)* — stop the indicator inside the target zone to cleanly sync Stable & Backports (`deb.debian.org`, `security.debian.org`, `stable-backports`, `dpkg --audit`).
+  2. **APT Cache Sweep** *(whack targets)* — clear old `.deb` archives and orphan libraries without touching `sources.list` or `dpkg/status`.
+  3. **Catch .deb Packages** *(arcade drop)* — catch rock-solid Debian packages (`apt`, `dpkg`, `openssh`, `backports`, `firefox-esr`, …) while dodging `dpkg lock!`, `FrankenDeb`, and `sid break`.
+  4. **Debian Terminal Sprint** *(quiz)* — type or pick the right Debian/APT/dpkg command across 20 prompts (`sudo apt update`, `sudo apt full-upgrade`, `sudo dpkg --configure -a`, `vrms`, `apt-cache policy`, …).
+
+### Linux Mint
+- **Custom Needs:** *Update Manager*, *Timeshift Snapshots*, *Cinnamon & Spices*, and *Mint Zen*.
+- **Quick Commands & Care:** `mintupdate`, `Timeshift`, *Cinnamon Spices*, `apt autoremove`, *Pet Linux Mint*, and toggleable **Mint Tea Break** (recharges Timeshift & Zen over time with custom `brewing` steaming-teacup animation and serene ambient audio).
+- **Mini-games:**
+  1. **Timeshift Snapshot** *(timing bar)* — stop the indicator inside the target zone to lock clean snapshots (`RSYNC /`, `BTRFS @`, `@home snap`, `GRUB verify`).
+  2. **No-Snap Sweep** *(whack targets)* — clear stray `snapd!`, old kernels, and APT cache without touching `timeshift` or `cinnamon`.
+  3. **Catch Mint Packages** *(arcade drop)* — catch cozy Linux Mint packages (`cinnamon`, `nemo`, `mintupdate`, `timeshift`, `flatpak`, `warpinator`, …) while dodging `snapd!`, `broken ppa`, and `dpkg lock!`.
+  4. **Linux Mint Terminal Sprint** *(quiz)* — type or pick the right Mint/Cinnamon/Timeshift/APT command across 20 prompts (`sudo timeshift --create`, `mintupdate`, `cinnamon --replace`, `inxi -Fxz`, `flatpak install flathub`, …).
+
+All Linux distro characters also support all standard desktop interactions: head rubs, Laser Pointer, Yarn Ball, Cardboard Box, window perching, Pomodoro Focus mode, and earning Fish Coins.
 
 ---
 
@@ -138,7 +165,7 @@ You do not need to duplicate an entire character to add a new skin — drop a sk
    ```
 2. **Draw your sprite sheets:**
    - Whiskers natively supports both **`.svg`** (rendered via `resvg`) and **`.png`** (RGBA with transparency).
-   - Arrange animation frames **horizontally in a single row** (`width = frame_width * frames`, `height = frame_height`). For built-in characters (`catboy`, `kitten`, `arch`, `gentoo`), each frame is `80×80` pixels (scaled to `160×160` base size with `pixel_art = true`).
+   - Arrange animation frames **horizontally in a single row** (`width = frame_width * frames`, `height = frame_height`). For built-in characters (`catboy`, `kitten`, `arch`, `gentoo`, `fedora`, `debian`, `mint`), each frame is `80×80` pixels (scaled to `160×160` base size with `pixel_art = true`).
    - Standard animation names are `idle`, `walk`, `run`, `sit`, `stretch`, `dragged`, `fall`, `land`, `petted`, `eat`, `sleep`, `groom`, `focus`, `mischief`, `in_box`, and `perch`.
    - Any sprite sheet you don't override in `skins/<my_skin>/sprites/` automatically falls back to the character's default sprites.
 3. **Test your skin:**
@@ -178,7 +205,7 @@ collar = "#5CC8A4"
 
 Use the built-in manifests as templates:
 - Cat character + skins & wardrobe: [assets/characters/catboy/character.toml](assets/characters/catboy/character.toml), [assets/characters/catboy/skins/default/manifest.toml](assets/characters/catboy/skins/default/manifest.toml), [assets/characters/catboy/skins/sakura/manifest.toml](assets/characters/catboy/skins/sakura/manifest.toml)
-- Declarative custom needs, sounds & mini-games: [assets/characters/arch/character.toml](assets/characters/arch/character.toml), [assets/characters/gentoo/character.toml](assets/characters/gentoo/character.toml)
+- Declarative custom needs, sounds & mini-games: [assets/characters/arch/character.toml](assets/characters/arch/character.toml), [assets/characters/gentoo/character.toml](assets/characters/gentoo/character.toml), [assets/characters/fedora/character.toml](assets/characters/fedora/character.toml), [assets/characters/debian/character.toml](assets/characters/debian/character.toml), [assets/characters/mint/character.toml](assets/characters/mint/character.toml)
 
 ---
 
