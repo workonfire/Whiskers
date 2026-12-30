@@ -3,7 +3,7 @@ use std::sync::mpsc::Sender;
 
 use whiskers_assets::{ResolvedCharacter, discover_character_summaries, load_character_and_skin};
 use whiskers_core::{ActionTriggerResult, PetSettings, PetSimulation};
-use whiskers_ipc::{IpcResponse, PetSnapshot};
+use whiskers_ipc::{DesktopBridgeStatus, IpcResponse, PetSnapshot};
 
 use crate::cli::{UiLaunchMode, launch_ui};
 use crate::ipc_server::DaemonCommand;
@@ -333,6 +333,7 @@ impl DaemonApp {
 
     fn build_snapshot(&self) -> PetSnapshot {
         let (sx, sy) = self.sim.window_position();
+        let bridge = self.window.bridge_info();
         PetSnapshot {
             x: sx,
             y: sy,
@@ -353,6 +354,13 @@ impl DaemonApp {
             economy: self.sim.economy.clone(),
             backend: self.backend_kind.as_str().to_string(),
             gnome_helper_active: self.window.gnome_helper_active(),
+            desktop_bridge: DesktopBridgeStatus {
+                name: bridge.name,
+                window_geometry: bridge.window_geometry,
+                fullscreen_detection: bridge.fullscreen_detection,
+                global_cursor: bridge.global_cursor,
+                overview_detection: bridge.overview_detection,
+            },
             monitors: self.window.monitors(),
             active_monitor_id: self.window.active_monitor_id(),
             total_time_spent_secs: self.sim.total_time_spent_secs(),

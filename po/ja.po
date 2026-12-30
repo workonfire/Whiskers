@@ -847,3 +847,36 @@ msgstr "{n}分"
 msgctxt "duration_unit"
 msgid "{n}s"
 msgstr "{n}秒"
+
+
+#. LabelCompositorIntegration
+msgid "Desktop integration"
+msgstr "デスクトップ統合"
+
+#. BridgeNameGenericWayland
+msgid "Generic Wayland"
+msgstr "汎用 Wayland"
+
+#. BridgeCapWindowPerch
+msgid "Window perching"
+msgstr "ウィンドウ上にとまる"
+
+#. BridgeCapFullscreen
+msgid "Fullscreen hide"
+msgstr "全画面時に非表示"
+
+#. BridgeCapGlobalCursor
+msgid "Global cursor"
+msgstr "グローバルカーソル"
+
+#. BridgeCapOverview
+msgid "Overview hide"
+msgstr "オーバービュー時に非表示"
+
+#. BridgeCapBasicOnly
+msgid "Overlay only (no window tracking)"
+msgstr "オーバーレイのみ（ウィンドウ追跡なし）"
+
+#. BridgeStatusDisconnected
+msgid "Not connected"
+msgstr "未接続"

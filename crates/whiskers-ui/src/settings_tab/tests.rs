@@ -102,3 +102,103 @@ fn formats_total_time_spent_across_ranges_and_languages() {
         "1時間 1分 5秒"
     );
 }
+
+#[test]
+fn formats_desktop_bridge_status_across_compositors_and_languages() {
+    use whiskers_core::{
+        CareSchema, EconomyState, Facing, PetState, PomodoroPhase, PomodoroSnapshot, ToySnapshot,
+    };
+    use whiskers_ipc::DesktopBridgeStatus;
+
+    let pl = Language::from_code("pl").unwrap();
+
+    assert_eq!(format_bridge_status(Language::EN, None), "Not connected");
+    assert_eq!(format_bridge_status(pl, None), "Niepołączony");
+
+    let make_snap = |backend: &str, bridge: DesktopBridgeStatus| PetSnapshot {
+        x: 0,
+        y: 0,
+        width: 160,
+        height: 160,
+        state: PetState::Idle,
+        facing: Facing::Right,
+        care_schema: CareSchema::default(),
+        needs: Default::default(),
+        action_cooldowns: Default::default(),
+        active_sustained_action: None,
+        settings: PetSettings::default(),
+        shop_catalog: Vec::new(),
+        hidden: false,
+        auto_hidden_fullscreen: false,
+        pomodoro: PomodoroSnapshot {
+            phase: PomodoroPhase::Idle,
+            work_minutes: 25,
+            break_minutes: 5,
+            remaining_secs: 0,
+            completed_sessions: 0,
+        },
+        toys: ToySnapshot::default(),
+        economy: EconomyState::default(),
+        backend: backend.to_string(),
+        gnome_helper_active: false,
+        desktop_bridge: bridge,
+        monitors: Vec::new(),
+        active_monitor_id: None,
+        total_time_spent_secs: 0,
+    };
+
+    let hypr = make_snap(
+        "wayland-layer-shell",
+        DesktopBridgeStatus {
+            name: Some("hyprland".into()),
+            window_geometry: true,
+            fullscreen_detection: true,
+            global_cursor: true,
+            overview_detection: false,
+        },
+    );
+    assert_eq!(
+        format_bridge_status(Language::EN, Some(&hypr)),
+        "Hyprland IPC · Window perching · Fullscreen hide · Global cursor"
+    );
+    assert_eq!(
+        format_bridge_status(pl, Some(&hypr)),
+        "Hyprland IPC · Siadanie na oknach · Ukrywanie w pełnym ekranie · Globalny kursor"
+    );
+
+    let niri = make_snap(
+        "wayland-layer-shell",
+        DesktopBridgeStatus {
+            name: Some("niri".into()),
+            window_geometry: true,
+            fullscreen_detection: true,
+            global_cursor: false,
+            overview_detection: true,
+        },
+    );
+    assert_eq!(
+        format_bridge_status(pl, Some(&niri)),
+        "Niri IPC · Siadanie na oknach · Ukrywanie w pełnym ekranie · Ukrywanie w podglądzie"
+    );
+
+    let wlr_ft = make_snap(
+        "wayland-layer-shell",
+        DesktopBridgeStatus {
+            name: Some("wlr-foreign-toplevel".into()),
+            window_geometry: false,
+            fullscreen_detection: true,
+            global_cursor: false,
+            overview_detection: false,
+        },
+    );
+    assert_eq!(
+        format_bridge_status(Language::EN, Some(&wlr_ft)),
+        "Wayland (foreign-toplevel) · Fullscreen hide"
+    );
+
+    let generic = make_snap("wayland-layer-shell", DesktopBridgeStatus::default());
+    assert_eq!(
+        format_bridge_status(pl, Some(&generic)),
+        "Standardowy Wayland · Tylko nakładka (bez śledzenia okien)"
+    );
+}

@@ -59,6 +59,7 @@ pub(crate) struct SettingsTabInner {
     volume_scale: gtk4::Scale,
     monitor_row: adw::ComboRow,
     auto_hide_fs_row: adw::SwitchRow,
+    bridge_status_row: adw::ActionRow,
     auto_check_updates_row: adw::SwitchRow,
     check_updates_row: adw::ActionRow,
     check_updates_btn: gtk4::Button,
@@ -74,6 +75,7 @@ pub(crate) struct SettingsTabInner {
     lang_labels: RefCell<Vec<String>>,
     monitor_ids: RefCell<Vec<Option<String>>>,
     monitor_labels: RefCell<Vec<String>>,
+    last_bridge_subtitle: RefCell<String>,
     syncing: Cell<bool>,
     #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     gnome_wayland_session: bool,
@@ -103,6 +105,7 @@ struct SystemGroupWidgets {
     group: adw::PreferencesGroup,
     monitor_row: adw::ComboRow,
     auto_hide_fs_row: adw::SwitchRow,
+    bridge_status_row: adw::ActionRow,
 }
 
 struct UpdatesGroupWidgets {
@@ -228,13 +231,19 @@ fn build_system_group(lang: Language, settings: &PetSettings) -> SystemGroupWidg
         .subtitle(tr(lang, TextKey::LabelAutoHideFullscreenSubtitle))
         .active(settings.auto_hide_fullscreen)
         .build();
+    let bridge_status_row = adw::ActionRow::builder()
+        .title(tr(lang, TextKey::LabelCompositorIntegration))
+        .subtitle(tr(lang, TextKey::BridgeStatusDisconnected))
+        .build();
     group.add(&monitor_row);
     group.add(&auto_hide_fs_row);
+    group.add(&bridge_status_row);
 
     SystemGroupWidgets {
         group,
         monitor_row,
         auto_hide_fs_row,
+        bridge_status_row,
     }
 }
 
@@ -413,6 +422,7 @@ impl SettingsTab {
                 volume_scale: behavior.volume_scale,
                 monitor_row: system.monitor_row,
                 auto_hide_fs_row: system.auto_hide_fs_row,
+                bridge_status_row: system.bridge_status_row,
                 auto_check_updates_row: updates.auto_check_row,
                 check_updates_row: updates.check_row,
                 check_updates_btn: updates.check_btn,
@@ -428,6 +438,9 @@ impl SettingsTab {
                 lang_labels: RefCell::new(appearance.lang_labels),
                 monitor_ids: RefCell::new(vec![None]),
                 monitor_labels: RefCell::new(Vec::new()),
+                last_bridge_subtitle: RefCell::new(
+                    tr(initial_lang, TextKey::BridgeStatusDisconnected).to_string(),
+                ),
                 syncing: Cell::new(false),
                 gnome_wayland_session,
             }),
@@ -618,6 +631,12 @@ impl SettingsTab {
 
         self.sync_monitors(lang, settings, snap);
 
+        let next_bridge_subtitle = format_bridge_status(lang, snap);
+        if *self.last_bridge_subtitle.borrow() != next_bridge_subtitle {
+            self.bridge_status_row.set_subtitle(&next_bridge_subtitle);
+            *self.last_bridge_subtitle.borrow_mut() = next_bridge_subtitle;
+        }
+
         #[cfg(target_os = "linux")]
         {
             let show_gnome_section = should_show_gnome_extension_section(
@@ -696,6 +715,8 @@ impl SettingsTab {
             .set_title(tr(lang, TextKey::LabelAutoHideFullscreen));
         self.auto_hide_fs_row
             .set_subtitle(tr(lang, TextKey::LabelAutoHideFullscreenSubtitle));
+        self.bridge_status_row
+            .set_title(tr(lang, TextKey::LabelCompositorIntegration));
         self.auto_check_updates_row
             .set_title(tr(lang, TextKey::LabelAutoCheckUpdates));
         self.auto_check_updates_row
@@ -922,6 +943,51 @@ fn format_total_time_spent(lang: Language, total_secs: u64) -> String {
     }
     parts.push(fmt_unit(TextKey::DurationSeconds, secs));
     parts.join(" ")
+}
+
+fn format_bridge_status(lang: Language, snap: Option<&PetSnapshot>) -> String {
+    let Some(s) = snap else {
+        return tr(lang, TextKey::BridgeStatusDisconnected).to_string();
+    };
+    let bridge = &s.desktop_bridge;
+    let label = match bridge.name.as_deref() {
+        Some("hyprland") => "Hyprland IPC",
+        Some("niri") => "Niri IPC",
+        Some("sway") => "Sway IPC",
+        Some("kwin") => "KDE KWin",
+        Some("wlr-foreign-toplevel") => "Wayland (foreign-toplevel)",
+        Some("gnome-helper") => "GNOME Shell",
+        Some("x11-ewmh") => "X11 (EWMH)",
+        Some("win32") => "Windows (Win32)",
+        Some(other) => other,
+        None => match s.backend.as_str() {
+            "gnome-wayland" => "GNOME Wayland",
+            "x11" => "X11",
+            "windows" => "Windows",
+            "headless" => "Headless",
+            _ => tr(lang, TextKey::BridgeNameGenericWayland),
+        },
+    };
+
+    let mut caps = Vec::with_capacity(4);
+    if bridge.window_geometry {
+        caps.push(tr(lang, TextKey::BridgeCapWindowPerch));
+    }
+    if bridge.fullscreen_detection {
+        caps.push(tr(lang, TextKey::BridgeCapFullscreen));
+    }
+    if bridge.global_cursor {
+        caps.push(tr(lang, TextKey::BridgeCapGlobalCursor));
+    }
+    if bridge.overview_detection {
+        caps.push(tr(lang, TextKey::BridgeCapOverview));
+    }
+
+    if caps.is_empty() {
+        format!("{label} · {}", tr(lang, TextKey::BridgeCapBasicOnly))
+    } else {
+        format!("{label} · {}", caps.join(" · "))
+    }
 }
 
 #[cfg(any(target_os = "linux", test))]

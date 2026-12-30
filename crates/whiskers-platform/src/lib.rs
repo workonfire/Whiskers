@@ -3,9 +3,17 @@ pub mod headless;
 #[cfg(target_os = "linux")]
 pub mod gnome_dbus;
 #[cfg(target_os = "linux")]
+pub mod hyprland;
+#[cfg(target_os = "linux")]
 pub mod kwin_dbus;
 #[cfg(target_os = "linux")]
+pub mod niri;
+#[cfg(target_os = "linux")]
+pub mod sway;
+#[cfg(target_os = "linux")]
 pub mod wayland;
+#[cfg(target_os = "linux")]
+pub mod wayland_bridge;
 #[cfg(target_os = "linux")]
 pub mod x11;
 
@@ -408,11 +416,27 @@ pub struct WindowConfig {
     pub icon_rgba_premultiplied: Option<(u32, u32, Vec<u8>)>,
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct WindowBridgeInfo {
+    /// Short identifier of the active compositor/desktop integration bridge
+    /// (e.g. `"hyprland"`, `"niri"`, `"sway"`, `"kwin"`, `"wlr-foreign-toplevel"`,
+    /// `"gnome-helper"`, `"x11-ewmh"`, `"win32"`), or `None` when none is active.
+    pub name: Option<String>,
+    pub window_geometry: bool,
+    pub fullscreen_detection: bool,
+    pub global_cursor: bool,
+    pub overview_detection: bool,
+}
+
 /// Platform-agnostic interface for the small transparent desktop pet window.
 pub trait PetWindow {
     fn backend_kind(&self) -> BackendKind;
     fn gnome_helper_active(&self) -> bool {
         false
+    }
+    /// Reports the active compositor/desktop integration bridge and its supported capabilities.
+    fn bridge_info(&self) -> WindowBridgeInfo {
+        WindowBridgeInfo::default()
     }
     fn screen_bounds(&self) -> ScreenBounds;
     /// Returns all currently connected monitors with primary monitor metadata.

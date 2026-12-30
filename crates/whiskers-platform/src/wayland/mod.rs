@@ -1,3 +1,4 @@
+mod foreign_toplevel;
 mod handlers;
 mod kde_output_order;
 mod overlays;
@@ -40,9 +41,10 @@ use whiskers_core::{MonitorInfo, ScreenBounds, monitor_at_point, select_monitor}
 use crate::{
     APP_ICON_NAME, BackendKind, InputRect, PET_APP_ID, PET_WINDOW_TITLE, PetWindow, PlatformError,
     PlatformEvent, PopupConfig, WindowPerchAnchor, gnome_dbus::GnomeHelperClient,
-    kwin_dbus::KWinHelperClient,
+    wayland_bridge::WaylandBridgeHost,
 };
 
+use self::foreign_toplevel::WlrForeignToplevelState;
 use self::kde_output_order::bind_kde_output_order;
 use self::state::{
     FractionalScaleTarget, WaylandAppState, WaylandSurfaceMode, detect_primary_fallback_hint,
@@ -168,7 +170,8 @@ impl WaylandPetWindow {
             gnome_laser_visible: false,
             gnome_laser_pos: (i32::MIN, i32::MIN),
             gnome_helper: None,
-            kwin_helper: None,
+            desktop_bridge: None,
+            wlr_foreign_toplevel: None,
             gnome_registered: false,
             gnome_anchor: None,
             gnome_anchor_active: false,
@@ -187,7 +190,20 @@ impl WaylandPetWindow {
         }
 
         let backend_kind = if use_layer_shell {
-            state.kwin_helper = KWinHelperClient::try_connect();
+            state.desktop_bridge = WaylandBridgeHost::try_detect();
+            if state.desktop_bridge.is_none()
+                && let Some((ft_state, ft_bridge)) = WlrForeignToplevelState::bind(&globals, &qh)
+            {
+                state.wlr_foreign_toplevel = Some(ft_state);
+                state.desktop_bridge = Some(WaylandBridgeHost::new(Box::new(ft_bridge)));
+            }
+            if let Some(bridge) = state.desktop_bridge.as_ref() {
+                tracing::info!(
+                    bridge = bridge.name(),
+                    capabilities = ?bridge.capabilities(),
+                    "Active Wayland compositor desktop bridge"
+                );
+            }
             BackendKind::WaylandLayerShell
         } else {
             let helper = GnomeHelperClient::try_connect();
@@ -496,6 +512,29 @@ impl PetWindow for WaylandPetWindow {
             .unwrap_or(false)
     }
 
+    fn bridge_info(&self) -> crate::WindowBridgeInfo {
+        if let Some(bridge) = self.state.desktop_bridge.as_ref() {
+            let caps = bridge.capabilities();
+            return crate::WindowBridgeInfo {
+                name: Some(bridge.name().to_string()),
+                window_geometry: caps.window_geometry,
+                fullscreen_detection: caps.fullscreen_detection,
+                global_cursor: caps.global_cursor,
+                overview_detection: caps.overview_detection,
+            };
+        }
+        if self.gnome_helper_active() {
+            return crate::WindowBridgeInfo {
+                name: Some("gnome-helper".to_string()),
+                window_geometry: true,
+                fullscreen_detection: true,
+                global_cursor: true,
+                overview_detection: false,
+            };
+        }
+        crate::WindowBridgeInfo::default()
+    }
+
     fn screen_bounds(&self) -> ScreenBounds {
         self.state.screen_bounds
     }
@@ -711,8 +750,8 @@ impl PetWindow for WaylandPetWindow {
                 return Some(pos);
             }
         }
-        if let Some(kwin) = self.state.kwin_helper.as_ref() {
-            if let Some(pos) = kwin.cursor_position() {
+        if let Some(bridge) = self.state.desktop_bridge.as_mut() {
+            if let Some(pos) = bridge.cursor_position() {
                 return Some(pos);
             }
         }
@@ -731,8 +770,8 @@ impl PetWindow for WaylandPetWindow {
         if let Some(helper) = self.state.gnome_helper.as_mut() {
             return helper.is_fullscreen_active();
         }
-        if let Some(kwin) = self.state.kwin_helper.as_ref() {
-            return kwin.is_fullscreen_active(self.state.screen_bounds);
+        if let Some(bridge) = self.state.desktop_bridge.as_mut() {
+            return bridge.is_fullscreen_active(self.state.screen_bounds);
         }
         false
     }
@@ -741,8 +780,8 @@ impl PetWindow for WaylandPetWindow {
         if let Some(helper) = self.state.gnome_helper.as_mut() {
             return helper.get_active_window_rect();
         }
-        if let Some(kwin) = self.state.kwin_helper.as_mut() {
-            return kwin.active_window_rect();
+        if let Some(bridge) = self.state.desktop_bridge.as_mut() {
+            return bridge.active_window_rect();
         }
         None
     }
@@ -757,8 +796,8 @@ impl PetWindow for WaylandPetWindow {
         if let Some(helper) = self.state.gnome_helper.as_mut() {
             return helper.find_perch_window_at(x, y, pet_width as i32, pet_height as i32);
         }
-        if let Some(kwin) = self.state.kwin_helper.as_mut() {
-            return kwin.find_perch_window_at(
+        if let Some(bridge) = self.state.desktop_bridge.as_mut() {
+            return bridge.find_perch_window_at(
                 x,
                 y,
                 pet_width,
@@ -770,8 +809,8 @@ impl PetWindow for WaylandPetWindow {
     }
 
     fn set_window_perch_anchor(&mut self, anchor: Option<WindowPerchAnchor>) {
-        if let Some(kwin) = self.state.kwin_helper.as_mut() {
-            kwin.set_window_perch_anchor(anchor);
+        if let Some(bridge) = self.state.desktop_bridge.as_mut() {
+            bridge.set_window_perch_anchor(anchor);
             return;
         }
         let same_key = match (self.state.gnome_anchor, anchor) {

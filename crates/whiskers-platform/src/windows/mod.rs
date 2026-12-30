@@ -161,6 +161,16 @@ impl PetWindow for WindowsPetWindow {
         BackendKind::Windows
     }
 
+    fn bridge_info(&self) -> crate::WindowBridgeInfo {
+        crate::WindowBridgeInfo {
+            name: Some("win32".to_string()),
+            window_geometry: true,
+            fullscreen_detection: true,
+            global_cursor: true,
+            overview_detection: false,
+        }
+    }
+
     fn screen_bounds(&self) -> ScreenBounds {
         self.bounds
     }

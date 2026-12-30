@@ -3434,6 +3434,8 @@ dependencies = [
 name = "whiskers-platform"
 version = "1.0.0"
 dependencies = [
+ "serde",
+ "serde_json",
  "smithay-client-toolkit",
  "thiserror 2.0.21",
  "tracing",

@@ -4,7 +4,12 @@ use std::sync::{Arc, Mutex};
 use whiskers_core::ScreenBounds;
 use zbus::blocking::Connection;
 
-use crate::{PET_APP_ID, PET_WINDOW_TITLE, WindowPerchAnchor, is_perch_occluded_by};
+use crate::{
+    PET_APP_ID, PET_WINDOW_TITLE,
+    wayland_bridge::{
+        BridgeCapabilities, DesktopSnapshot, DesktopWindowInfo, WaylandDesktopBridge,
+    },
+};
 
 const KWIN_BUS_NAME: &str = "org.kde.KWin";
 const KWIN_SCRIPTING_PATH: &str = "/Scripting";
@@ -15,24 +20,11 @@ const KWIN_PLUGIN_NAME: &str = "whiskers_window_bridge";
 const BRIDGE_OBJECT_PATH: &str = "/eu/wzium/Whiskers/KWinBridge";
 const BRIDGE_IFACE_NAME: &str = "eu.wzium.Whiskers.KWinBridge";
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct KWinWindowInfo {
-    pub id: String,
-    pub bounds: ScreenBounds,
-    pub active: bool,
-    pub fullscreen: bool,
-}
-
-#[derive(Debug, Clone, Default)]
-struct CachedKWinDesktopState {
-    /// Normal visible windows on the current desktop & activity, ordered front-to-back (topmost first).
-    windows: Vec<KWinWindowInfo>,
-    /// Bounds of fullscreen windows currently active on the current desktop & activity.
-    fullscreen_rects: Vec<ScreenBounds>,
-}
+/// Backwards-compatible alias for KWin window entries.
+pub type KWinWindowInfo = DesktopWindowInfo;
 
 struct KWinBridgeInterface {
-    state: Arc<Mutex<CachedKWinDesktopState>>,
+    state: Arc<Mutex<Arc<DesktopSnapshot>>>,
     cursor_pos: Arc<Mutex<Option<(f32, f32)>>>,
 }
 
@@ -40,7 +32,7 @@ struct KWinBridgeInterface {
 impl KWinBridgeInterface {
     #[zbus(name = "UpdateState")]
     fn update_state(&self, payload: &str) {
-        let parsed = parse_kwin_state_payload(payload);
+        let parsed = Arc::new(parse_kwin_state_payload(payload));
         if let Ok(mut guard) = self.state.lock() {
             *guard = parsed;
         }
@@ -64,11 +56,8 @@ pub struct KWinHelperClient {
     client_conn: Connection,
     script_id: i32,
     script_path: PathBuf,
-    state: Arc<Mutex<CachedKWinDesktopState>>,
+    state: Arc<Mutex<Arc<DesktopSnapshot>>>,
     cursor_pos: Arc<Mutex<Option<(f32, f32)>>>,
-    candidate_perch_window: Option<(String, ScreenBounds)>,
-    latched_window_id: Option<String>,
-    latched_anchor: Option<WindowPerchAnchor>,
 }
 
 impl KWinHelperClient {
@@ -92,7 +81,7 @@ impl KWinHelperClient {
             return None;
         }
 
-        let state = Arc::new(Mutex::new(CachedKWinDesktopState::default()));
+        let state = Arc::new(Mutex::new(Arc::new(DesktopSnapshot::default())));
         let cursor_pos = Arc::new(Mutex::new(None));
         let pid = std::process::id();
         let bus_name = format!("eu.wzium.Whiskers.KWinBridge.p{pid}");
@@ -191,9 +180,6 @@ impl KWinHelperClient {
             script_path,
             state,
             cursor_pos,
-            candidate_perch_window: None,
-            latched_window_id: None,
-            latched_anchor: None,
         })
     }
 
@@ -202,163 +188,35 @@ impl KWinHelperClient {
         self.cursor_pos.lock().ok().and_then(|g| *g)
     }
 
-    pub fn is_fullscreen_active(&self, monitor_bounds: ScreenBounds) -> bool {
-        let Ok(guard) = self.state.lock() else {
-            return false;
-        };
-        is_fullscreen_on_monitor(&guard, monitor_bounds)
+    /// Returns the latest desktop snapshot pushed by the KWin script.
+    pub fn snapshot(&self) -> Arc<DesktopSnapshot> {
+        self.state
+            .lock()
+            .map(|g| Arc::clone(&g))
+            .unwrap_or_else(|_| Arc::new(DesktopSnapshot::default()))
+    }
+}
+
+impl WaylandDesktopBridge for KWinHelperClient {
+    fn name(&self) -> &'static str {
+        "kwin"
     }
 
-    pub fn active_window_rect(&mut self) -> Option<ScreenBounds> {
-        let guard = self.state.lock().ok()?;
-        resolve_active_window_rect(&guard, &mut self.latched_window_id, &mut self.latched_anchor)
-    }
-
-    pub fn find_perch_window_at(
-        &mut self,
-        x: i32,
-        y: i32,
-        pet_width: u32,
-        pet_height: u32,
-        monitor_bounds: ScreenBounds,
-    ) -> Option<ScreenBounds> {
-        let guard = self.state.lock().ok()?;
-        find_perch_window_in_state(
-            &guard,
-            x,
-            y,
-            pet_width,
-            pet_height,
-            monitor_bounds,
-            &mut self.candidate_perch_window,
-            &mut self.latched_window_id,
-            &mut self.latched_anchor,
-        )
-    }
-
-    pub fn set_window_perch_anchor(&mut self, anchor: Option<WindowPerchAnchor>) {
-        let Some(anchor) = anchor else {
-            self.latched_window_id = None;
-            self.latched_anchor = None;
-            return;
-        };
-        let Ok(guard) = self.state.lock() else {
-            return;
-        };
-        self.latched_anchor = Some(anchor);
-        if let Some(existing_id) = self.latched_window_id.as_deref() {
-            if guard
-                .windows
-                .iter()
-                .any(|w| w.id == existing_id && !w.fullscreen)
-            {
-                return;
-            }
+    fn capabilities(&self) -> BridgeCapabilities {
+        BridgeCapabilities {
+            window_geometry: true,
+            fullscreen_detection: true,
+            global_cursor: true,
+            overview_detection: false,
         }
-        latch_window_in_state(
-            &guard,
-            anchor.target_rect,
-            &self.candidate_perch_window,
-            &mut self.latched_window_id,
-        );
-    }
-}
-
-fn is_fullscreen_on_monitor(state: &CachedKWinDesktopState, monitor_bounds: ScreenBounds) -> bool {
-    state
-        .fullscreen_rects
-        .iter()
-        .any(|r| r.intersects(monitor_bounds))
-}
-
-fn resolve_active_window_rect(
-    state: &CachedKWinDesktopState,
-    latched_window_id: &mut Option<String>,
-    latched_anchor: &mut Option<WindowPerchAnchor>,
-) -> Option<ScreenBounds> {
-    if let Some(latched_id) = latched_window_id.as_deref() {
-        if let Some((idx, win)) = state
-            .windows
-            .iter()
-            .enumerate()
-            .find(|(_, w)| w.id == latched_id && !w.fullscreen)
-        {
-            // `state.windows` is ordered front-to-back: any window in `..idx` is stacked above `win`.
-            let occluded = state.windows[..idx]
-                .iter()
-                .any(|above| is_perch_occluded_by(win.bounds, *latched_anchor, above.bounds));
-            if occluded {
-                *latched_window_id = None;
-                *latched_anchor = None;
-                return None;
-            }
-            return Some(win.bounds);
-        }
-        // The perched window disappeared (minimized/closed/fullscreened/moved desktop):
-        // return None once so the pet cleanly hops off instead of teleporting to another window.
-        *latched_window_id = None;
-        *latched_anchor = None;
-        return None;
     }
 
-    state
-        .windows
-        .iter()
-        .find(|w| w.active && !w.fullscreen)
-        .map(|w| w.bounds)
-}
-
-fn find_perch_window_in_state(
-    state: &CachedKWinDesktopState,
-    x: i32,
-    y: i32,
-    _pet_width: u32,
-    pet_height: u32,
-    monitor_bounds: ScreenBounds,
-    candidate_perch_window: &mut Option<(String, ScreenBounds)>,
-    latched_window_id: &mut Option<String>,
-    latched_anchor: &mut Option<WindowPerchAnchor>,
-) -> Option<ScreenBounds> {
-    // `windows` is already ordered front-to-back (topmost visible window first).
-    let candidates = state
-        .windows
-        .iter()
-        .filter(|w| !w.fullscreen)
-        .map(|w| (w.id.clone(), w.bounds));
-
-    if let Some((id, rect)) =
-        crate::find_perch_candidate(candidates, x, y, pet_height, monitor_bounds, true)
-    {
-        *candidate_perch_window = Some((id, rect));
-        return Some(rect);
+    fn desktop_snapshot(&mut self) -> Arc<DesktopSnapshot> {
+        self.snapshot()
     }
 
-    *candidate_perch_window = None;
-    resolve_active_window_rect(state, latched_window_id, latched_anchor)
-}
-
-fn latch_window_in_state(
-    state: &CachedKWinDesktopState,
-    target: ScreenBounds,
-    candidate_perch_window: &Option<(String, ScreenBounds)>,
-    latched_window_id: &mut Option<String>,
-) {
-    if let Some((id, rect)) = candidate_perch_window
-        && crate::rects_nearly_equal(*rect, target)
-    {
-        *latched_window_id = Some(id.clone());
-        return;
-    }
-    if let Some(win) = state
-        .windows
-        .iter()
-        .find(|w| !w.fullscreen && crate::rects_nearly_equal(w.bounds, target))
-    {
-        *latched_window_id = Some(win.id.clone());
-        return;
-    }
-    if let Some(active) = state.windows.iter().find(|w| w.active && !w.fullscreen) {
-        *latched_window_id = Some(active.id.clone());
+    fn cursor_position(&mut self) -> Option<(f32, f32)> {
+        KWinHelperClient::cursor_position(self)
     }
 }
 
@@ -443,8 +301,8 @@ fn kwin_script_temp_path(pid: u32) -> PathBuf {
     base.join(format!("whiskers-kwin-bridge-{pid}.js"))
 }
 
-fn parse_kwin_state_payload(payload: &str) -> CachedKWinDesktopState {
-    let mut state = CachedKWinDesktopState::default();
+pub(crate) fn parse_kwin_state_payload(payload: &str) -> DesktopSnapshot {
+    let mut state = DesktopSnapshot::default();
     for line in payload.lines() {
         let mut parts = line.split('\t');
         if parts.next() != Some("W") {
@@ -470,7 +328,7 @@ fn parse_kwin_state_payload(payload: &str) -> CachedKWinDesktopState {
         if fullscreen {
             state.fullscreen_rects.push(bounds);
         }
-        state.windows.push(KWinWindowInfo {
+        state.windows.push(DesktopWindowInfo {
             id: id.to_string(),
             bounds,
             active,

@@ -295,6 +295,16 @@ impl PetWindow for X11PetWindow {
         BackendKind::X11
     }
 
+    fn bridge_info(&self) -> crate::WindowBridgeInfo {
+        crate::WindowBridgeInfo {
+            name: Some("x11-ewmh".to_string()),
+            window_geometry: true,
+            fullscreen_detection: true,
+            global_cursor: true,
+            overview_detection: false,
+        }
+    }
+
     fn screen_bounds(&self) -> ScreenBounds {
         self.bounds
     }

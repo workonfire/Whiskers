@@ -65,6 +65,20 @@ pub enum IpcRequest {
     Shutdown,
 }
 
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DesktopBridgeStatus {
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub window_geometry: bool,
+    #[serde(default)]
+    pub fullscreen_detection: bool,
+    #[serde(default)]
+    pub global_cursor: bool,
+    #[serde(default)]
+    pub overview_detection: bool,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct PetSnapshot {
     pub x: i32,
@@ -94,6 +108,8 @@ pub struct PetSnapshot {
     pub economy: EconomyState,
     pub backend: String,
     pub gnome_helper_active: bool,
+    #[serde(default)]
+    pub desktop_bridge: DesktopBridgeStatus,
     #[serde(default)]
     pub monitors: Vec<MonitorInfo>,
     #[serde(default)]

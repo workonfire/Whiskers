@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
@@ -13,6 +14,7 @@ use smithay_client_toolkit::{
     },
     shm::{Shm, slot::SlotPool},
 };
+use smithay_client_toolkit::reexports::client::Proxy;
 use smithay_client_toolkit::reexports::client::protocol::{
     wl_keyboard, wl_output, wl_pointer, wl_seat, wl_surface,
 };
@@ -29,9 +31,10 @@ use whiskers_core::{MonitorInfo, ScreenBounds};
 use crate::{
     InputRect, PlatformEvent, WindowPerchAnchor,
     gnome_dbus::{GnomeHelperClient, query_mutter_primary_connector},
-    kwin_dbus::KWinHelperClient,
+    wayland_bridge::WaylandBridgeHost,
 };
 
+use super::foreign_toplevel::WlrForeignToplevelState;
 use super::kde_output_order::KdeOutputOrderShared;
 use super::overlays::{ActiveWaylandLaser, ActiveWaylandPopup};
 
@@ -93,7 +96,8 @@ pub(super) struct WaylandAppState {
     pub(super) gnome_laser_visible: bool,
     pub(super) gnome_laser_pos: (i32, i32),
     pub(super) gnome_helper: Option<GnomeHelperClient>,
-    pub(super) kwin_helper: Option<KWinHelperClient>,
+    pub(super) desktop_bridge: Option<WaylandBridgeHost>,
+    pub(super) wlr_foreign_toplevel: Option<WlrForeignToplevelState>,
     pub(super) gnome_registered: bool,
     pub(super) gnome_anchor: Option<WindowPerchAnchor>,
     pub(super) gnome_anchor_active: bool,
@@ -189,10 +193,16 @@ impl WaylandAppState {
 
         // Determine primary output connector name from authoritative desktop sources:
         // 1) KDE Plasma's kde_output_order_v1 (live, first output is primary)
-        // 2) Cached Mutter DisplayConfig / XWayland XRandR primary connector hint
+        // 2) Active compositor bridge (e.g. Hyprland/Niri/Sway focused/primary output)
+        // 3) Cached Mutter DisplayConfig / XWayland XRandR primary connector hint
         let primary_name: Option<String> = kde_order
             .first()
             .cloned()
+            .or_else(|| {
+                self.desktop_bridge
+                    .as_mut()
+                    .and_then(|b| b.primary_output())
+            })
             .or_else(|| self.primary_fallback_hint.clone());
 
         let mut matched_primary = false;
@@ -270,6 +280,13 @@ impl WaylandAppState {
         });
 
         self.monitors = wl_entries.iter().map(|(m, _)| m.clone()).collect();
+        if let Some(ft) = self.wlr_foreign_toplevel.as_mut() {
+            let output_bounds: HashMap<_, _> = wl_entries
+                .iter()
+                .map(|(m, out)| (out.id(), m.bounds))
+                .collect();
+            ft.sync_outputs(output_bounds);
+        }
         self.output_handles = wl_entries
             .into_iter()
             .map(|(m, out)| (m.id, out))

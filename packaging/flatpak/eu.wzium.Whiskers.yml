@@ -11,8 +11,15 @@ finish-args:
   - --socket=fallback-x11
   - --socket=pulseaudio
   - --filesystem=xdg-run/pipewire-0:ro
+  # Native Hyprland IPC sockets ($XDG_RUNTIME_DIR/hypr/<sig>/.socket*.sock).
+  # Note: Niri ($NIRI_SOCKET) and Sway ($SWAYSOCK) place dynamically named sockets directly in
+  # $XDG_RUNTIME_DIR; Flatpak users on Niri/Sway can opt in via
+  # `flatpak override --user --filesystem=xdg-run eu.wzium.Whiskers` (universal Wayland
+  # zwlr_foreign_toplevel_management_v1 fullscreen detection works out of the box via --socket=wayland).
+  - --filesystem=xdg-run/hypr
   - --device=dri
   - --talk-name=org.kde.StatusNotifierWatcher
+  - --talk-name=org.kde.KWin
   - --talk-name=eu.wzium.Whiskers.GnomeHelper
 build-options:
   append-path: /usr/lib/sdk/rust-stable/bin

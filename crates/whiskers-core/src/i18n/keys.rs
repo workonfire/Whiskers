@@ -209,4 +209,12 @@ pub const TEXT_KEYS: &[(&str, Option<&str>, &str)] = &[
     ("DurationHours", Some("duration_unit"), "{n}h"),
     ("DurationMinutes", Some("duration_unit"), "{n}m"),
     ("DurationSeconds", Some("duration_unit"), "{n}s"),
+    ("LabelCompositorIntegration", None, "Desktop integration"),
+    ("BridgeNameGenericWayland", None, "Generic Wayland"),
+    ("BridgeCapWindowPerch", None, "Window perching"),
+    ("BridgeCapFullscreen", None, "Fullscreen hide"),
+    ("BridgeCapGlobalCursor", None, "Global cursor"),
+    ("BridgeCapOverview", None, "Overview hide"),
+    ("BridgeCapBasicOnly", None, "Overlay only (no window tracking)"),
+    ("BridgeStatusDisconnected", None, "Not connected"),
 ];

@@ -117,12 +117,36 @@ Alongside **Catboy** and **Kitten**, Whiskers includes five Linux distro charact
 
 ## Platform Support
 
-| Platform | Backend |
-|---|---|
-| **Linux (Wayland: KDE, Hyprland, Sway, Niri, COSMIC)** | `smithay-client-toolkit` (`wlr-layer-shell` `Layer::Overlay` + `wl_shm` + `wl_region`) |
-| **Linux (GNOME Wayland)** | `smithay-client-toolkit` (`xdg_toplevel`) + companion GNOME Shell extension `gnome-extension/` over D-Bus (`zbus`) — zero XWayland |
-| **Linux (X11)** | `x11rb` (32-bit ARGB visual + `XShape` click-through + EWMH active window/fullscreen) |
-| **Windows** | Win32 API via `windows` crate (`WS_EX_TOPMOST \| WS_EX_TOOLWINDOW \| WS_EX_LAYERED` + `UpdateLayeredWindow`) |
+| Platform / Compositor | Backend & Desktop Integration | Supported Features |
+|---|---|---|
+| **KDE Plasma (Wayland)** | `wlr-layer-shell` + KWin D-Bus scripting bridge (`org.kde.KWin`) | Window perching, fullscreen auto-hide, global cursor & laser |
+| **Hyprland** | `wlr-layer-shell` + native Unix IPC (`.socket.sock` / `.socket2.sock`) | Window perching, fullscreen auto-hide, global cursor & laser |
+| **Niri** | `wlr-layer-shell` + native JSON IPC (`$NIRI_SOCKET` `EventStream`) | Window perching (floating / viewport tiles), fullscreen & Overview auto-hide |
+| **Sway / Scroll** | `wlr-layer-shell` + native binary IPC (`$SWAYSOCK`) | Window perching, per-monitor & global fullscreen auto-hide |
+| **COSMIC, River, Labwc, Wayfire, wlroots** | `wlr-layer-shell` + `zwlr_foreign_toplevel_management_v1` fallback | Overlay, click-through & per-monitor fullscreen auto-hide |
+| **GNOME Wayland** | `xdg_toplevel` + companion GNOME Shell extension `gnome-extension/` over D-Bus (`zbus`) — zero XWayland | Window perching (compositor-anchored), fullscreen auto-hide, global cursor & laser |
+| **Linux (X11)** | `x11rb` (32-bit ARGB visual + `XShape` click-through + EWMH) | Window perching, fullscreen auto-hide, global cursor & laser |
+| **Windows** | Win32 API via `windows` crate (`WS_EX_TOPMOST \| WS_EX_TOOLWINDOW \| WS_EX_LAYERED` + `UpdateLayeredWindow`) | Window perching, fullscreen auto-hide, global cursor & laser |
+
+You can inspect the active compositor bridge and its detected capabilities at any time under **Settings → System → Desktop integration** in `whiskers-ui`.
+
+<details>
+<summary><strong>Wayland Window Manager Tips (Hyprland, Niri, Sway &amp; Flatpak)</strong></summary>
+
+- **Hyprland `layerrule`:** If your Hyprland config applies global blur, drop shadows, or fade/slide animations to layer surfaces, disable them for Whiskers' layer namespaces (`whiskers-pet` and `whiskers-laser`):
+  ```conf
+  # Hyprland 0.45+ (check your Hyprland version syntax if using older `layerrule = noanim, ...`)
+  layerrule = noanim, ^(whiskers-pet|whiskers-laser)$
+  layerrule = noblur, ^(whiskers-pet|whiskers-laser)$
+  layerrule = noshadow, ^(whiskers-pet|whiskers-laser)$
+  ```
+- **Niri & Sway global cursor:** Niri and Sway intentionally do not expose global cursor coordinates over IPC, so gaze tracking and laser pointer only react over the pet's surface (window perching, fullscreen auto-hide, and Niri Overview auto-hide work automatically).
+- **Flatpak IPC socket access:** The bundled Flatpak manifest grants `--filesystem=xdg-run/hypr` (Hyprland) and `--socket=wayland` (universal `zwlr_foreign_toplevel_management_v1` fullscreen detection). Because Niri (`$NIRI_SOCKET`) and Sway (`$SWAYSOCK`) place dynamically named sockets directly in `$XDG_RUNTIME_DIR`, enable full IPC perching inside Flatpak with:
+  ```bash
+  flatpak override --user --filesystem=xdg-run eu.wzium.Whiskers
+  ```
+
+</details>
 
 ## Building & Installing
 
