@@ -1593,3 +1593,72 @@ fn total_time_spent_accumulates_and_persists_across_saves() {
     }
     assert_eq!(restored.total_time_spent_secs(), 5);
 }
+
+#[test]
+fn laser_chase_stops_clear_of_cursor_across_directions_scales_and_edges() {
+    let bounds = ScreenBounds::new(0, 0, 1920, 1080);
+    let cases = [
+        ((80, 80), (400.0, 500.0), (1200.0, 500.0)),   // horizontal right
+        ((80, 80), (1200.0, 500.0), (400.0, 500.0)),   // horizontal left
+        ((80, 80), (800.0, 900.0), (800.0, 200.0)),    // vertical up
+        ((80, 80), (800.0, 200.0), (800.0, 900.0)),    // vertical down
+        ((80, 80), (400.0, 800.0), (1100.0, 250.0)),   // diagonal
+        ((160, 160), (300.0, 700.0), (1100.0, 400.0)), // 2x scale
+        ((320, 320), (200.0, 700.0), (1400.0, 300.0)), // 4x scale
+        ((80, 80), (900.0, 500.0), (1910.0, 10.0)),    // top-right screen corner
+        ((80, 80), (900.0, 500.0), (1910.0, 1070.0)),  // bottom-right taskbar corner
+    ];
+
+    for (size, start, cursor) in cases {
+        let mut sim = classic_sim(bounds, size);
+        sim.pos = Vec2::new(start.0, start.1);
+        sim.enter_state(PetState::Idle, 3.0);
+        sim.toggle_laser();
+        sim.set_cursor_global(cursor.0, cursor.1);
+        let _ = sim.take_sound_ids();
+
+        for _ in 0..360 {
+            sim.tick(1.0 / 60.0);
+        }
+
+        let (wx, wy) = sim.window_position();
+        let w = size.0 as f32;
+        let h = size.1 as f32;
+        let gap_x = (cursor.0 - (wx as f32 + w * 0.5)).abs() - w * 0.5;
+        let gap_y = (cursor.1 - (wy as f32 + h * 0.5)).abs() - h * 0.5;
+        assert!(
+            gap_x >= 8.0 || gap_y >= 8.0,
+            "pet window ({wx},{wy},{w}x{h}) overlapped cursor {cursor:?} (gap_x={gap_x:.1}, gap_y={gap_y:.1})"
+        );
+        // Should still be close enough to trigger excited laser pounce sounds!
+        let sounds = sim.take_sound_ids();
+        assert!(
+            !sounds.is_empty(),
+            "pet should still pounce near cursor {cursor:?} for size {size:?}"
+        );
+    }
+}
+
+#[test]
+fn laser_monitor_crossing_does_not_jump_onto_cursor_near_seam() {
+    let mon1 = ScreenBounds::new(0, 0, 1920, 1080);
+    let mut sim = classic_sim(mon1, (80, 80));
+    sim.pos = Vec2::new(1700.0, 500.0);
+    sim.enter_state(PetState::Idle, 3.0);
+    sim.toggle_laser();
+
+    // Cursor only 20px onto the second monitor: crossing to x=1920 would land right on it.
+    sim.set_cursor_global(1940.0, 540.0);
+    for _ in 0..120 {
+        sim.tick(1.0 / 60.0);
+        assert!(
+            sim.laser_monitor_crossing_probe().is_none(),
+            "must not teleport onto cursor just past monitor seam"
+        );
+    }
+    let (wx, _) = sim.window_position();
+    assert!(
+        (wx + 80) as f32 <= 1940.0 - 8.0,
+        "pet window must remain clear of cursor near monitor seam"
+    );
+}

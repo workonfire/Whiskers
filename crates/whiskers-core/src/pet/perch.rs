@@ -1,7 +1,7 @@
 use crate::care_schema::SoundId;
 use crate::physics::{ScreenBounds, Vec2};
 
-use super::{PetSimulation, PetState};
+use super::{LASER_CURSOR_PADDING, PetSimulation, PetState};
 
 impl PetSimulation {
     pub fn set_bounds(&mut self, bounds: ScreenBounds) {
@@ -272,12 +272,14 @@ impl PetSimulation {
         let pet_h = self.size.1 as f32;
         let eps = 2.0;
 
-        let at_right =
-            cursor.x > self.bounds.right() && self.pos.x >= self.bounds.max_pet_x(pet_w) - eps;
-        let at_left = cursor.x < self.bounds.left() && self.pos.x <= self.bounds.left() + eps;
-        let at_bottom =
-            cursor.y > self.bounds.bottom() && self.pos.y >= self.bounds.floor_y(pet_h) - eps;
-        let at_top = cursor.y < self.bounds.top() && self.pos.y <= self.bounds.top() + eps;
+        let at_right = cursor.x >= self.bounds.right() + pet_w + LASER_CURSOR_PADDING
+            && self.pos.x >= self.bounds.max_pet_x(pet_w) - eps;
+        let at_left = cursor.x <= self.bounds.left() - pet_w - LASER_CURSOR_PADDING
+            && self.pos.x <= self.bounds.left() + eps;
+        let at_bottom = cursor.y >= self.bounds.bottom() + pet_h + LASER_CURSOR_PADDING
+            && self.pos.y >= self.bounds.floor_y(pet_h) - eps;
+        let at_top = cursor.y <= self.bounds.top() - pet_h - LASER_CURSOR_PADDING
+            && self.pos.y <= self.bounds.top() + eps;
 
         let center_x = self.pos.x + pet_w * 0.5;
         let center_y = self.pos.y + pet_h * 0.5;

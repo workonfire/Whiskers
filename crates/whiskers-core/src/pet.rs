@@ -23,6 +23,9 @@ use crate::pomodoro::PomodoroTimer;
 use crate::toys::ToyState;
 
 const COIN_POPUP_DURATION_SECS: f32 = 1.8;
+/// Minimum logical-pixel gap kept between the pet window edges and the mouse cursor
+/// while chasing the laser so the pet stops beside the dot instead of blocking clicks.
+const LASER_CURSOR_PADDING: f32 = 10.0;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct PendingMinigame {

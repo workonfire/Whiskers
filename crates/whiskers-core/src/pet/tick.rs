@@ -2,7 +2,7 @@ use crate::care_schema::{ActionMode, SoundId};
 use crate::physics::Vec2;
 use crate::pomodoro::{PomodoroEvent, work_reward_coins};
 
-use super::{COIN_POPUP_DURATION_SECS, Facing, PetSimulation, PetState};
+use super::{COIN_POPUP_DURATION_SECS, Facing, LASER_CURSOR_PADDING, PetSimulation, PetState};
 
 impl PetSimulation {
     pub fn tick(&mut self, dt: f32) {
@@ -363,16 +363,27 @@ impl PetSimulation {
             let dx = cursor.x - center_x;
             let dy = cursor.y - center_y;
             let dist = dx.hypot(dy);
-            if dist > 14.0 {
-                if dx.abs() > 4.0 {
-                    self.facing = if dx > 0.0 {
-                        Facing::Right
-                    } else {
-                        Facing::Left
-                    };
-                }
+            if dx.abs() > 4.0 {
+                self.facing = if dx > 0.0 {
+                    Facing::Right
+                } else {
+                    Facing::Left
+                };
+            }
+            // Stop just outside the pet's window rectangle so the cursor stays uncovered
+            // and clicks pass straight to desktop controls instead of hitting the pet.
+            const LASER_STOP_HYSTERESIS: f32 = 2.0;
+            let stop_rx = pet_w * 0.5 + LASER_CURSOR_PADDING;
+            let stop_ry = pet_h * 0.5 + LASER_CURSOR_PADDING;
+            let box_ratio = (dx.abs() / stop_rx).max(dy.abs() / stop_ry);
+            let remaining = if box_ratio > 1.0 {
+                (dist - dist / box_ratio).max(0.0)
+            } else {
+                0.0
+            };
+            if remaining > LASER_STOP_HYSTERESIS {
                 let sprint = self.physics.run_speed * self.move_speed_multiplier;
-                let step = (sprint * dt).min((dist - 12.0).max(0.0));
+                let step = (sprint * dt).min(remaining);
                 let ux = dx / dist;
                 let uy = dy / dist;
                 let prev = self.pos;
