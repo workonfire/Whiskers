@@ -453,6 +453,9 @@ pub struct SaveData {
     pub pomodoro_completed: u32,
     #[serde(default)]
     pub economy: EconomyState,
+    /// Cumulative active time spent running Whiskers across sessions (in whole seconds).
+    #[serde(default)]
+    pub total_time_spent_secs: u64,
 }
 
 impl Default for SaveData {
@@ -464,6 +467,7 @@ impl Default for SaveData {
             last_saved_unix: unix_now(),
             pomodoro_completed: 0,
             economy: EconomyState::default(),
+            total_time_spent_secs: 0,
         }
     }
 }

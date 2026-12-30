@@ -102,6 +102,12 @@ impl PetSimulation {
 
     fn tick_timers(&mut self, dt: f32) {
         self.total_time += dt;
+        self.total_time_spent_frac += dt as f64;
+        if self.total_time_spent_frac >= 1.0 {
+            let whole = self.total_time_spent_frac.floor() as u64;
+            self.total_time_spent_secs = self.total_time_spent_secs.saturating_add(whole);
+            self.total_time_spent_frac -= whole as f64;
+        }
         self.state_time += dt;
         self.update_blink(dt);
 

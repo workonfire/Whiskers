@@ -1,6 +1,6 @@
 # Maintainer: workonfire <kolucki62@gmail.com>
 pkgname=whiskers
-pkgver=0.1.0
+pkgver=1.0.0
 pkgrel=1
 pkgdesc='Lightweight desktop pet'
 arch=('x86_64' 'aarch64')

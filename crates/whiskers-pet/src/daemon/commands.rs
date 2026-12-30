@@ -355,6 +355,7 @@ impl DaemonApp {
             gnome_helper_active: self.window.gnome_helper_active(),
             monitors: self.window.monitors(),
             active_monitor_id: self.window.active_monitor_id(),
+            total_time_spent_secs: self.sim.total_time_spent_secs(),
         }
     }
 

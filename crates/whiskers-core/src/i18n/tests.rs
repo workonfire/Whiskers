@@ -201,6 +201,9 @@ fn loads_all_bundled_languages_with_complete_catalogs_and_locale_aliases() {
         assert!(!tr(lang, TextKey::TabSettings).is_empty());
         assert!(!tr(lang, TextKey::LanguageSystemAuto).is_empty());
         assert!(!tr(lang, TextKey::UpdateErrorLaunchFailed).is_empty());
+        assert!(!tr(lang, TextKey::SectionStatistics).is_empty());
+        assert!(!tr(lang, TextKey::LabelTotalTimeSpent).is_empty());
+        assert!(tr(lang, TextKey::DurationSeconds).contains("{n}"));
     }
 
     // Simplified Chinese aliases resolve cleanly.

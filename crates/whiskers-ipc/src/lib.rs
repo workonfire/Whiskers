@@ -98,6 +98,8 @@ pub struct PetSnapshot {
     pub monitors: Vec<MonitorInfo>,
     #[serde(default)]
     pub active_monitor_id: Option<String>,
+    #[serde(default)]
+    pub total_time_spent_secs: u64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

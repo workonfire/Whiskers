@@ -254,10 +254,13 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
         return;
     }
 
-    let initial_settings = match whiskers_ipc::send_request(&IpcRequest::GetSnapshot) {
-        Ok(IpcResponse::Snapshot(snap)) => snap.settings,
-        _ => load_state().map(|s| s.settings).unwrap_or_default(),
-    };
+    let (initial_settings, initial_total_time_secs) =
+        match whiskers_ipc::send_request(&IpcRequest::GetSnapshot) {
+            Ok(IpcResponse::Snapshot(snap)) => (snap.settings, snap.total_time_spent_secs),
+            _ => load_state()
+                .map(|s| (s.settings, s.total_time_spent_secs))
+                .unwrap_or_else(|| (PetSettings::default(), 0)),
+        };
 
     let lang = initial_settings.resolved_language();
     crate::locale::apply_gtk_language(lang);
@@ -359,6 +362,7 @@ pub fn build_main_window(app: &adw::Application, open_settings: bool) {
     let settings_tab = SettingsTab::build(
         lang,
         Rc::clone(&settings_state),
+        initial_total_time_secs,
         toast_overlay.clone(),
         Rc::clone(&tab_on_changed),
         updater.clone(),

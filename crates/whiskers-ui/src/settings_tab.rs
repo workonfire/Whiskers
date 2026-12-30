@@ -44,6 +44,7 @@ pub(crate) struct SettingsTabInner {
     system_group: adw::PreferencesGroup,
     updates_group: adw::PreferencesGroup,
     gnome_group: adw::PreferencesGroup,
+    stats_group: adw::PreferencesGroup,
     about_section: AboutSection,
     lang_row: adw::ComboRow,
     scale_row: adw::ActionRow,
@@ -63,8 +64,11 @@ pub(crate) struct SettingsTabInner {
     check_updates_btn: gtk4::Button,
     gnome_status_row: adw::ActionRow,
     gnome_install_btn: gtk4::Button,
+    total_time_row: adw::ActionRow,
+    total_time_label: gtk4::Label,
     settings_state: Rc<RefCell<PetSettings>>,
     last_lang: Cell<Language>,
+    last_total_time_secs: Cell<u64>,
     base_px_size: Cell<(f32, f32)>,
     pending_scale_push: Cell<bool>,
     lang_labels: RefCell<Vec<String>>,
@@ -112,6 +116,12 @@ struct GnomeGroupWidgets {
     group: adw::PreferencesGroup,
     status_row: adw::ActionRow,
     install_btn: gtk4::Button,
+}
+
+struct StatsGroupWidgets {
+    group: adw::PreferencesGroup,
+    total_time_row: adw::ActionRow,
+    total_time_label: gtk4::Label,
 }
 
 fn build_appearance_group(
@@ -301,10 +311,40 @@ fn build_gnome_group(lang: Language, gnome_wayland_session: bool) -> GnomeGroupW
     }
 }
 
+fn build_stats_group(lang: Language, total_time_secs: u64) -> StatsGroupWidgets {
+    let group = adw::PreferencesGroup::builder()
+        .title(glib::markup_escape_text(tr(
+            lang,
+            TextKey::SectionStatistics,
+        )))
+        .build();
+
+    let total_time_label = gtk4::Label::builder()
+        .label(format_total_time_spent(lang, total_time_secs))
+        .valign(gtk4::Align::Center)
+        .build();
+    total_time_label.add_css_class("dim-label");
+    total_time_label.add_css_class("numeric");
+
+    let total_time_row = adw::ActionRow::builder()
+        .title(tr(lang, TextKey::LabelTotalTimeSpent))
+        .subtitle(tr(lang, TextKey::LabelTotalTimeSpentSubtitle))
+        .build();
+    total_time_row.add_suffix(&total_time_label);
+    group.add(&total_time_row);
+
+    StatsGroupWidgets {
+        group,
+        total_time_row,
+        total_time_label,
+    }
+}
+
 impl SettingsTab {
     pub(crate) fn build(
         initial_lang: Language,
         settings_state: Rc<RefCell<PetSettings>>,
+        initial_total_time_secs: u64,
         #[cfg_attr(not(target_os = "linux"), allow(unused_variables))]
         toast_overlay: adw::ToastOverlay,
         on_changed: Rc<dyn Fn()>,
@@ -319,6 +359,7 @@ impl SettingsTab {
         let system = build_system_group(initial_lang, &initial_settings);
         let updates = build_updates_group(initial_lang, &updater);
         let gnome = build_gnome_group(initial_lang, gnome_wayland_session);
+        let stats = build_stats_group(initial_lang, initial_total_time_secs);
         let about_section = AboutSection::build(initial_lang, Rc::clone(&settings_state));
 
         let settings_box = gtk4::Box::builder()
@@ -337,6 +378,7 @@ impl SettingsTab {
         }
         #[cfg(target_os = "linux")]
         settings_box.append(&gnome.group);
+        settings_box.append(&stats.group);
         settings_box.append(&about_section.group);
 
         let clamp = adw::Clamp::builder()
@@ -356,6 +398,7 @@ impl SettingsTab {
                 system_group: system.group,
                 updates_group: updates.group,
                 gnome_group: gnome.group,
+                stats_group: stats.group,
                 about_section,
                 lang_row: appearance.lang_row,
                 scale_row: appearance.scale_row,
@@ -375,8 +418,11 @@ impl SettingsTab {
                 check_updates_btn: updates.check_btn,
                 gnome_status_row: gnome.status_row,
                 gnome_install_btn: gnome.install_btn,
+                total_time_row: stats.total_time_row,
+                total_time_label: stats.total_time_label,
                 settings_state,
                 last_lang: Cell::new(initial_lang),
+                last_total_time_secs: Cell::new(initial_total_time_secs),
                 base_px_size: Cell::new(default_base_px),
                 pending_scale_push: Cell::new(false),
                 lang_labels: RefCell::new(appearance.lang_labels),
@@ -557,9 +603,17 @@ impl SettingsTab {
             }
         }
 
-        if self.last_lang.get() != lang {
+        let prev_secs = self.last_total_time_secs.get();
+        let cur_secs = snap.map(|s| s.total_time_spent_secs).unwrap_or(prev_secs);
+        let lang_changed = self.last_lang.get() != lang;
+        if lang_changed {
             self.last_lang.set(lang);
             self.sync_translations(lang);
+        }
+        if lang_changed || cur_secs != prev_secs {
+            self.last_total_time_secs.set(cur_secs);
+            self.total_time_label
+                .set_label(&format_total_time_spent(lang, cur_secs));
         }
 
         self.sync_monitors(lang, settings, snap);
@@ -618,6 +672,10 @@ impl SettingsTab {
             lang,
             TextKey::SectionGnomeHelper,
         )));
+        self.stats_group.set_title(&glib::markup_escape_text(tr(
+            lang,
+            TextKey::SectionStatistics,
+        )));
 
         self.lang_row.set_title(tr(lang, TextKey::LabelLanguage));
         self.lang_row
@@ -650,6 +708,10 @@ impl SettingsTab {
             .set_title(tr(lang, TextKey::LabelGnomeStatus));
         self.gnome_install_btn
             .set_label(tr(lang, TextKey::ActionInstallGnomeHelper));
+        self.total_time_row
+            .set_title(tr(lang, TextKey::LabelTotalTimeSpent));
+        self.total_time_row
+            .set_subtitle(tr(lang, TextKey::LabelTotalTimeSpentSubtitle));
         self.about_section.sync(lang);
     }
 
@@ -838,6 +900,28 @@ fn format_scale_subtitle(scale: f32, base_px: (f32, f32)) -> String {
     let w = (base_px.0 * scale).round().max(1.0) as u32;
     let h = (base_px.1 * scale).round().max(1.0) as u32;
     format!("{pct}% ({w}×{h} px)")
+}
+
+fn format_total_time_spent(lang: Language, total_secs: u64) -> String {
+    let days = total_secs / 86_400;
+    let hours = (total_secs % 86_400) / 3_600;
+    let mins = (total_secs % 3_600) / 60;
+    let secs = total_secs % 60;
+
+    let fmt_unit = |key: TextKey, value: u64| tr(lang, key).replace("{n}", &value.to_string());
+
+    let mut parts = Vec::with_capacity(4);
+    if days > 0 {
+        parts.push(fmt_unit(TextKey::DurationDays, days));
+    }
+    if days > 0 || hours > 0 {
+        parts.push(fmt_unit(TextKey::DurationHours, hours));
+    }
+    if days > 0 || hours > 0 || mins > 0 {
+        parts.push(fmt_unit(TextKey::DurationMinutes, mins));
+    }
+    parts.push(fmt_unit(TextKey::DurationSeconds, secs));
+    parts.join(" ")
 }
 
 #[cfg(any(target_os = "linux", test))]

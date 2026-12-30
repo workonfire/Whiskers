@@ -76,3 +76,29 @@ fn language_combo_mapping_and_labels_include_auto_system_option() {
     assert!(pl_labels.iter().any(|l| l == "English"));
     assert!(pl_labels.iter().any(|l| l == "Polski"));
 }
+
+#[test]
+fn formats_total_time_spent_across_ranges_and_languages() {
+    let pl = Language::from_code("pl").unwrap();
+    let ja = Language::from_code("ja").unwrap();
+
+    assert_eq!(format_total_time_spent(Language::EN, 0), "0s");
+    assert_eq!(format_total_time_spent(Language::EN, 45), "45s");
+    assert_eq!(format_total_time_spent(Language::EN, 60), "1m 0s");
+    assert_eq!(format_total_time_spent(Language::EN, 3_665), "1h 1m 5s");
+    assert_eq!(
+        format_total_time_spent(Language::EN, 2 * 86_400 + 3 * 3_600 + 4 * 60 + 5),
+        "2d 3h 4m 5s"
+    );
+
+    assert_eq!(format_total_time_spent(pl, 0), "0 s");
+    assert_eq!(
+        format_total_time_spent(pl, 86_400 + 2 * 3_600 + 15 * 60 + 9),
+        "1 d 2 godz. 15 min 9 s"
+    );
+
+    assert_eq!(
+        format_total_time_spent(ja, 3_665),
+        "1時間 1分 5秒"
+    );
+}

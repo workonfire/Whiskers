@@ -43,6 +43,10 @@ pub struct PetSimulation {
     pub facing: Facing,
     pub state_time: f32,
     pub total_time: f32,
+    /// Cumulative active time spent running Whiskers across sessions (whole seconds).
+    total_time_spent_secs: u64,
+    /// Fractional second accumulator for `total_time_spent_secs`.
+    total_time_spent_frac: f64,
     /// Authoritative declarative need values for the currently active character.
     pub need_values: CharacterNeedState,
     /// Authoritative per-action and per-reward cooldowns for the currently active character.
@@ -146,6 +150,8 @@ impl PetSimulation {
             facing: Facing::Right,
             state_time: 0.0,
             total_time: 0.0,
+            total_time_spent_secs: 0,
+            total_time_spent_frac: 0.0,
             need_values,
             action_cooldowns: ActionCooldowns::default(),
             move_speed_multiplier: 1.0,
@@ -219,6 +225,10 @@ impl PetSimulation {
 
     pub fn active_character_id(&self) -> &str {
         &self.active_character_id
+    }
+
+    pub fn total_time_spent_secs(&self) -> u64 {
+        self.total_time_spent_secs
     }
 
     pub fn need_value(&self, need_id: &str) -> f32 {
@@ -364,6 +374,8 @@ impl PetSimulation {
         self.saved_character_needs = sanitized.character_needs.clone();
         self.pomodoro.completed_sessions = sanitized.pomodoro_completed;
         self.economy = sanitized.economy.clone();
+        self.total_time_spent_secs = sanitized.total_time_spent_secs;
+        self.total_time_spent_frac = 0.0;
         if !self.active_catalog.is_empty() {
             self.economy
                 .ensure_defaults_for(&self.active_character_id, &self.active_catalog);
@@ -398,6 +410,7 @@ impl PetSimulation {
             last_saved_unix: now,
             pomodoro_completed: self.pomodoro.completed_sessions,
             economy: self.economy.clone(),
+            total_time_spent_secs: self.total_time_spent_secs,
         }
     }
 

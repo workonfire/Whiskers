@@ -1561,3 +1561,35 @@ fn character_catalog_before_care_schema_still_freezes_and_restores_needs() {
     sim.switch_character("arch", arch_schema, Vec::new());
     assert!((sim.need_value("freshness") - 33.0).abs() < 1e-4);
 }
+
+#[test]
+fn total_time_spent_accumulates_and_persists_across_saves() {
+    let bounds = ScreenBounds::new(0, 0, 1920, 1080);
+    let mut sim = classic_sim(bounds, (80, 80));
+    assert_eq!(sim.total_time_spent_secs(), 0);
+
+    // 50 ticks of 0.05s = 2.50s -> 2 whole seconds accumulated.
+    for _ in 0..50 {
+        sim.tick(0.05);
+    }
+    assert_eq!(sim.total_time_spent_secs(), 2);
+
+    // Another 10 ticks of 0.05s = +0.50s -> reaches 3 whole seconds.
+    for _ in 0..10 {
+        sim.tick(0.05);
+    }
+    assert_eq!(sim.total_time_spent_secs(), 3);
+
+    let save = sim.to_save_data(&PetSettings::default());
+    assert_eq!(save.total_time_spent_secs, 3);
+
+    // Restoring into a new simulation continues counting from the saved total.
+    let mut restored = classic_sim(bounds, (80, 80));
+    restored.restore_from_save(&save);
+    assert_eq!(restored.total_time_spent_secs(), 3);
+
+    for _ in 0..40 {
+        restored.tick(0.05);
+    }
+    assert_eq!(restored.total_time_spent_secs(), 5);
+}

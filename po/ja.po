@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Whiskers 0.1.0\n"
+"Project-Id-Version: Whiskers 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/workonfire/Whiskers/issues\n"
 "POT-Creation-Date: 2026-12-28 00:00+0100\n"
 "PO-Revision-Date: 2026-12-28 23:30+0100\n"
@@ -815,3 +815,35 @@ msgstr "ダウンロードしたインストーラーファイルが見つかり
 #. UpdateErrorLaunchFailed
 msgid "Failed to launch the installer: {error}"
 msgstr "インストーラーの起動に失敗しました：{error}"
+
+#. SectionStatistics
+msgid "Statistics"
+msgstr "統計"
+
+#. LabelTotalTimeSpent
+msgid "Total time spent in Whiskers"
+msgstr "Whiskersでの合計時間"
+
+#. LabelTotalTimeSpentSubtitle
+msgid "Cumulative time spent with Whiskers running"
+msgstr "Whiskersを実行していた累計時間"
+
+#. DurationDays
+msgctxt "duration_unit"
+msgid "{n}d"
+msgstr "{n}日"
+
+#. DurationHours
+msgctxt "duration_unit"
+msgid "{n}h"
+msgstr "{n}時間"
+
+#. DurationMinutes
+msgctxt "duration_unit"
+msgid "{n}m"
+msgstr "{n}分"
+
+#. DurationSeconds
+msgctxt "duration_unit"
+msgid "{n}s"
+msgstr "{n}秒"

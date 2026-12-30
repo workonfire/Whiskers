@@ -202,4 +202,11 @@ pub const TEXT_KEYS: &[(&str, Option<&str>, &str)] = &[
     ("UpdateErrorChecksumMismatch", None, "Downloaded file checksum does not match. The update was aborted."),
     ("UpdateErrorInstallerMissing", None, "Downloaded installer file could not be found."),
     ("UpdateErrorLaunchFailed", None, "Failed to launch the installer: {error}"),
+    ("SectionStatistics", None, "Statistics"),
+    ("LabelTotalTimeSpent", None, "Total time spent in Whiskers"),
+    ("LabelTotalTimeSpentSubtitle", None, "Cumulative time spent with Whiskers running"),
+    ("DurationDays", Some("duration_unit"), "{n}d"),
+    ("DurationHours", Some("duration_unit"), "{n}h"),
+    ("DurationMinutes", Some("duration_unit"), "{n}m"),
+    ("DurationSeconds", Some("duration_unit"), "{n}s"),
 ];
