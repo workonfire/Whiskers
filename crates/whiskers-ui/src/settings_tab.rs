@@ -54,6 +54,9 @@ pub(crate) struct SettingsTabInner {
     opacity_row: adw::ActionRow,
     opacity_scale: gtk4::Scale,
     sit_windows_row: adw::SwitchRow,
+    react_to_music_row: adw::ExpanderRow,
+    music_players_row: adw::SwitchRow,
+    music_browsers_row: adw::SwitchRow,
     muted_row: adw::SwitchRow,
     volume_row: adw::ActionRow,
     volume_scale: gtk4::Scale,
@@ -96,6 +99,9 @@ struct AppearanceGroupWidgets {
 struct BehaviorGroupWidgets {
     group: adw::PreferencesGroup,
     sit_windows_row: adw::SwitchRow,
+    react_to_music_row: adw::ExpanderRow,
+    music_players_row: adw::SwitchRow,
+    music_browsers_row: adw::SwitchRow,
     muted_row: adw::SwitchRow,
     volume_row: adw::ActionRow,
     volume_scale: gtk4::Scale,
@@ -190,6 +196,24 @@ fn build_behavior_group(lang: Language, settings: &PetSettings) -> BehaviorGroup
         .subtitle(tr(lang, TextKey::LabelSitOnWindowsSubtitle))
         .active(settings.sit_on_windows)
         .build();
+    let react_to_music_row = adw::ExpanderRow::builder()
+        .title(tr(lang, TextKey::LabelReactToMusic))
+        .subtitle(tr(lang, TextKey::LabelReactToMusicSubtitle))
+        .show_enable_switch(true)
+        .enable_expansion(settings.react_to_music)
+        .build();
+    let music_players_row = adw::SwitchRow::builder()
+        .title(tr(lang, TextKey::LabelMusicDetectPlayers))
+        .subtitle(tr(lang, TextKey::LabelMusicDetectPlayersSubtitle))
+        .active(settings.music_detect_players)
+        .build();
+    let music_browsers_row = adw::SwitchRow::builder()
+        .title(tr(lang, TextKey::LabelMusicDetectBrowsers))
+        .subtitle(tr(lang, TextKey::LabelMusicDetectBrowsersSubtitle))
+        .active(settings.music_detect_browsers)
+        .build();
+    react_to_music_row.add_row(&music_players_row);
+    react_to_music_row.add_row(&music_browsers_row);
     let muted_row = adw::SwitchRow::builder()
         .title(tr(lang, TextKey::LabelMuted))
         .active(settings.muted)
@@ -203,12 +227,16 @@ fn build_behavior_group(lang: Language, settings: &PetSettings) -> BehaviorGroup
     );
 
     group.add(&sit_windows_row);
+    group.add(&react_to_music_row);
     group.add(&muted_row);
     group.add(&volume_row);
 
     BehaviorGroupWidgets {
         group,
         sit_windows_row,
+        react_to_music_row,
+        music_players_row,
+        music_browsers_row,
         muted_row,
         volume_row,
         volume_scale,
@@ -417,6 +445,9 @@ impl SettingsTab {
                 opacity_row: appearance.opacity_row,
                 opacity_scale: appearance.opacity_scale,
                 sit_windows_row: behavior.sit_windows_row,
+                react_to_music_row: behavior.react_to_music_row,
+                music_players_row: behavior.music_players_row,
+                music_browsers_row: behavior.music_browsers_row,
                 muted_row: behavior.muted_row,
                 volume_row: behavior.volume_row,
                 volume_scale: behavior.volume_scale,
@@ -480,6 +511,9 @@ impl SettingsTab {
             muted: self.muted_row.is_active(),
             auto_hide_fullscreen: self.auto_hide_fs_row.is_active(),
             sit_on_windows: self.sit_windows_row.is_active(),
+            react_to_music: self.react_to_music_row.enables_expansion(),
+            music_detect_players: self.music_players_row.is_active(),
+            music_detect_browsers: self.music_browsers_row.is_active(),
             character_id,
             skin_id,
             character_skins,
@@ -541,6 +575,21 @@ impl SettingsTab {
         {
             let tab = self.clone();
             self.sit_windows_row
+                .connect_active_notify(move |_| tab.push_settings());
+        }
+        {
+            let tab = self.clone();
+            self.react_to_music_row
+                .connect_enable_expansion_notify(move |_| tab.push_settings());
+        }
+        {
+            let tab = self.clone();
+            self.music_players_row
+                .connect_active_notify(move |_| tab.push_settings());
+        }
+        {
+            let tab = self.clone();
+            self.music_browsers_row
                 .connect_active_notify(move |_| tab.push_settings());
         }
         {
@@ -706,6 +755,18 @@ impl SettingsTab {
             .set_title(tr(lang, TextKey::LabelSitOnWindows));
         self.sit_windows_row
             .set_subtitle(tr(lang, TextKey::LabelSitOnWindowsSubtitle));
+        self.react_to_music_row
+            .set_title(tr(lang, TextKey::LabelReactToMusic));
+        self.react_to_music_row
+            .set_subtitle(tr(lang, TextKey::LabelReactToMusicSubtitle));
+        self.music_players_row
+            .set_title(tr(lang, TextKey::LabelMusicDetectPlayers));
+        self.music_players_row
+            .set_subtitle(tr(lang, TextKey::LabelMusicDetectPlayersSubtitle));
+        self.music_browsers_row
+            .set_title(tr(lang, TextKey::LabelMusicDetectBrowsers));
+        self.music_browsers_row
+            .set_subtitle(tr(lang, TextKey::LabelMusicDetectBrowsersSubtitle));
         self.muted_row.set_title(tr(lang, TextKey::LabelMuted));
         self.volume_row.set_title(tr(lang, TextKey::LabelVolume));
         self.monitor_row.set_title(tr(lang, TextKey::LabelMonitor));

@@ -87,6 +87,7 @@ impl PetSimulation {
         self.toys.laser_active = false;
         self.toys.ball = None;
         self.ball_on_window = false;
+        self.music_on_window = false;
         self.toys.box_active = false;
         self.vel = Vec2::ZERO;
         if self.is_on_floor_state() && self.is_above_floor() {
@@ -240,6 +241,7 @@ impl PetSimulation {
                         .animation
                         .clone()
                         .unwrap_or_else(|| "idle".to_string());
+                    self.music_on_window = false;
                     self.enter_state(
                         PetState::ActionPlaying {
                             action_id: action.id.clone(),
@@ -355,6 +357,7 @@ impl PetSimulation {
             let particle_color = act.particle_color_rgb();
             let animation = act.animation.unwrap_or_else(|| "idle".to_string());
             self.toys.box_active = false;
+            self.music_on_window = false;
             self.vel = Vec2::ZERO;
             self.squash_y = act.squash_y.unwrap_or(0.92);
             self.enter_state(
@@ -385,6 +388,7 @@ impl PetSimulation {
         if self.toys.laser_active {
             self.toys.ball = None;
             self.ball_on_window = false;
+            self.music_on_window = false;
             self.toys.box_active = false;
             self.perch_placed_by_user = false;
             self.push_sound(SoundId::CHIRP);
@@ -434,14 +438,14 @@ impl PetSimulation {
             Facing::Left => -1.0,
         };
 
-        let on_window = matches!(self.state, PetState::PerchingOnWindow)
-            || (matches!(self.state, PetState::ChasingBall) && self.ball_on_window);
+        let on_window = self.is_perched_on_window();
         if on_window {
             if let Some(win) = self.valid_perch_window() {
                 let wb = self.window_ball_bounds(win);
                 let spawn_x = (self.pos.x + pet_w * 0.5 + dir * 70.0)
                     .clamp(wb.left() + 20.0, (wb.right() - 20.0).max(wb.left() + 20.0));
                 let spawn_y = (wb.bottom() - 36.0).max(wb.top() + 20.0);
+                self.music_on_window = false;
                 self.ball_on_window = true;
                 self.last_perch_win_origin = Some((win.left(), win.top()));
                 self.toys.ball = Some(BallToy::spawn(
@@ -481,6 +485,7 @@ impl PetSimulation {
             self.toys.laser_active = false;
             self.toys.ball = None;
             self.ball_on_window = false;
+            self.music_on_window = false;
             self.vel = Vec2::ZERO;
             self.squash_y = 0.86;
             self.push_sound(SoundId::HAPPY);
@@ -503,6 +508,7 @@ impl PetSimulation {
         self.toys.laser_active = false;
         self.toys.ball = None;
         self.ball_on_window = false;
+        self.music_on_window = false;
         self.toys.box_active = false;
         self.pomodoro.start(work_mins, break_mins);
         self.push_sound(SoundId::POMODORO_BELL);

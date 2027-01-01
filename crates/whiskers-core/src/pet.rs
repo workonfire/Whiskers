@@ -126,6 +126,10 @@ pub struct PetSimulation {
     /// When `true`, the active yarn ball bounces along the perched window's top edge
     /// so the pet runs smoothly across the window instead of hopping off.
     ball_on_window: bool,
+    /// External OS media playback signal (`true` when music/media is playing and enabled).
+    music_playing: bool,
+    /// When `true`, the pet is listening to music while perched on a desktop window's top edge.
+    music_on_window: bool,
     /// Last observed `(win.left(), win.top())` of the perched window so moving the window
     /// carries both the pet and the yarn ball smoothly along with it.
     last_perch_win_origin: Option<(f32, f32)>,
@@ -204,6 +208,8 @@ impl PetSimulation {
             blink_duration: 0.0,
             anchored_for_menu: false,
             ball_on_window: false,
+            music_playing: false,
+            music_on_window: false,
             last_perch_win_origin: None,
             window_latch_cooldown: 0.0,
         }
@@ -262,9 +268,25 @@ impl PetSimulation {
         self.move_speed_multiplier = settings.move_speed.clamp(0.3, 2.5);
         self.opacity = settings.opacity.clamp(0.3, 1.0);
         self.sit_on_windows = settings.sit_on_windows;
-        if !self.sit_on_windows && matches!(self.state, PetState::PerchingOnWindow) {
+        if !self.sit_on_windows && self.is_perched_on_window() {
+            self.ball_on_window = false;
+            self.music_on_window = false;
+            self.perch_placed_by_user = false;
             self.enter_state(PetState::Falling, 0.0);
         }
+        if !settings.react_to_music
+            || (!settings.music_detect_players && !settings.music_detect_browsers)
+        {
+            self.set_music_playing(false);
+        }
+    }
+
+    pub fn set_music_playing(&mut self, playing: bool) {
+        self.music_playing = playing;
+    }
+
+    pub fn is_music_playing(&self) -> bool {
+        self.music_playing
     }
 
     /// Configures character-specific logical size, normalized head hitbox `[x0, y0, x1, y1]`,
@@ -429,7 +451,7 @@ impl PetSimulation {
         self.pos.x = (old_center_x - pet_w * 0.5)
             .clamp(self.bounds.left(), self.bounds.max_pet_x(pet_w));
         self.pos.y = (old_bottom - pet_h).clamp(self.bounds.top(), self.bounds.floor_y(pet_h));
-        if matches!(self.state, PetState::PerchingOnWindow) {
+        if self.is_perched_on_window() {
             if let Some(win) = self.active_window {
                 self.perch_rel_x = self.pos.x - win.left();
             }
@@ -522,7 +544,7 @@ impl PetSimulation {
             } => BubbleKind::from_particle(*particle, *particle_color),
             PetState::SustainedAction { particle, .. } => BubbleKind::from_particle(*particle, None),
             PetState::Sulking => self.sulking_need_bubble(),
-            PetState::FocusWorking => Some(BubbleKind::MusicNotes),
+            PetState::FocusWorking | PetState::ListeningMusic => Some(BubbleKind::MusicNotes),
             PetState::FocusBreak => Some(BubbleKind::WaterBreak),
             PetState::Dragged if self.is_hovering_perch_target() => Some(BubbleKind::Sparkle),
             PetState::Dragged | PetState::Falling => None,
@@ -586,7 +608,7 @@ impl PetSimulation {
     }
 
     fn is_on_floor_state(&self) -> bool {
-        self.is_grounded_state() && !matches!(self.state, PetState::PerchingOnWindow)
+        self.is_grounded_state() && !self.is_perched_on_window()
     }
 
     fn is_above_floor(&self) -> bool {

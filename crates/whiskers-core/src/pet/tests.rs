@@ -1662,3 +1662,120 @@ fn laser_monitor_crossing_does_not_jump_onto_cursor_near_seam() {
         "pet window must remain clear of cursor near monitor seam"
     );
 }
+
+
+#[test]
+fn listening_music_transitions_cleanly_on_floor_and_respects_priorities() {
+    let bounds = ScreenBounds::new(0, 0, 1920, 1080);
+    let mut sim = classic_sim(bounds, (80, 80));
+    sim.pos = Vec2::new(600.0, bounds.floor_y(80.0));
+    sim.enter_state(PetState::Idle, 5.0);
+
+    // Turning music on moves Idle -> ListeningMusic with MusicNotes bubble and "music" animation.
+    sim.set_music_playing(true);
+    sim.tick(0.05);
+    assert_eq!(sim.state, PetState::ListeningMusic);
+    assert!(!sim.is_perched_on_window());
+    let frame = sim.animation_frame();
+    assert_eq!(frame.state.animation_name(), "music");
+    assert_eq!(frame.bubble, Some(BubbleKind::MusicNotes));
+    assert!(frame.grounded);
+
+    // Higher-priority activities (e.g. Pomodoro or toys) interrupt music cleanly.
+    sim.start_pomodoro(25, 5);
+    sim.tick(0.05);
+    assert_eq!(sim.state, PetState::FocusWorking);
+    sim.reset_pomodoro();
+    sim.tick(0.05);
+    assert_eq!(sim.state, PetState::ListeningMusic);
+
+    // Laser pointer also takes precedence over music, then returns to music when turned off.
+    sim.toggle_laser();
+    sim.tick(0.05);
+    assert_eq!(sim.state, PetState::ChasingLaser);
+    sim.toggle_laser();
+    sim.tick(0.05);
+    assert_eq!(sim.state, PetState::ListeningMusic);
+
+    // Stopping music returns smoothly to Idle.
+    sim.set_music_playing(false);
+    sim.tick(0.05);
+    assert_eq!(sim.state, PetState::Idle);
+}
+
+#[test]
+fn listening_music_works_while_perched_on_window_and_tracks_window_moves() {
+    let bounds = ScreenBounds::new(0, 0, 1920, 1080);
+    let win = ScreenBounds::new(400, 300, 800, 500);
+    let mut sim = classic_sim(bounds, (80, 80));
+    sim.set_active_window(Some(win));
+    sim.pos = Vec2::new(620.0, 230.0);
+    sim.latch_onto_window(win, true, 0.0);
+    assert_eq!(sim.state, PetState::PerchingOnWindow);
+    let initial_y = sim.pos.y;
+
+    // Starting music keeps the pet perched on the window while entering ListeningMusic.
+    sim.set_music_playing(true);
+    sim.tick(1.0 / 60.0);
+    assert_eq!(sim.state, PetState::ListeningMusic);
+    assert!(sim.is_perched_on_window());
+    assert!(sim.window_perch_offset().is_some());
+    assert!(!sim.animation_frame().grounded);
+    assert_eq!(sim.animation_frame().bubble, Some(BubbleKind::MusicNotes));
+
+    // Dragging the window carries the music-listening pet along with it.
+    let moved_win = ScreenBounds::new(win.x + 180, win.y + 70, win.width, win.height);
+    sim.set_active_window(Some(moved_win));
+    sim.tick(1.0 / 60.0);
+    assert_eq!(sim.state, PetState::ListeningMusic);
+    assert!(sim.is_perched_on_window());
+    assert!((sim.pos.x - (620.0 + 180.0)).abs() < 0.01);
+    assert!((sim.pos.y - (initial_y + 70.0)).abs() < 0.01);
+
+    // Stopping music returns smoothly to PerchingOnWindow (still perched!).
+    sim.set_music_playing(false);
+    sim.tick(1.0 / 60.0);
+    assert_eq!(sim.state, PetState::PerchingOnWindow);
+    assert!(sim.is_perched_on_window());
+
+    // Starting music again then closing the window makes the pet fall and resume music on the floor.
+    sim.set_music_playing(true);
+    sim.tick(1.0 / 60.0);
+    assert_eq!(sim.state, PetState::ListeningMusic);
+    assert!(sim.is_perched_on_window());
+
+    sim.set_active_window(None);
+    sim.tick(1.0 / 60.0);
+    assert_eq!(sim.state, PetState::Falling);
+    assert!(!sim.is_perched_on_window());
+
+    // Let gravity bring the pet to the floor and finish landing.
+    for _ in 0..240 {
+        sim.tick(0.02);
+    }
+    assert_eq!(sim.state, PetState::ListeningMusic);
+    assert!(!sim.is_perched_on_window());
+}
+
+#[test]
+fn music_settings_default_enabled_and_apply_settings_clears_active_music() {
+    let parsed: PetSettings = serde_json::from_str("{}").unwrap();
+    assert!(parsed.react_to_music);
+    assert!(parsed.music_detect_players);
+    assert!(parsed.music_detect_browsers);
+
+    let bounds = ScreenBounds::new(0, 0, 1920, 1080);
+    let mut sim = classic_sim(bounds, (80, 80));
+    sim.pos = Vec2::new(600.0, bounds.floor_y(80.0));
+    sim.enter_state(PetState::Idle, 5.0);
+    sim.set_music_playing(true);
+    sim.tick(0.05);
+    assert_eq!(sim.state, PetState::ListeningMusic);
+
+    let mut disabled = PetSettings::default();
+    disabled.react_to_music = false;
+    sim.apply_settings(&disabled);
+    sim.tick(0.05);
+    assert!(!sim.is_music_playing());
+    assert_eq!(sim.state, PetState::Idle);
+}

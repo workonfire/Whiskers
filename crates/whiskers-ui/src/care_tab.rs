@@ -859,6 +859,7 @@ impl CareTab {
             || matches!(
                 s.state,
                 PetState::FocusWorking
+                    | PetState::ListeningMusic
                     | PetState::ChasingLaser
                     | PetState::ChasingBall
                     | PetState::ActionPlaying { .. }

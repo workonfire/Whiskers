@@ -13,7 +13,10 @@ use whiskers_assets::load_character_and_skin;
 use whiskers_core::{PetSettings, PetSimulation, load_state, save_state};
 #[cfg(target_os = "linux")]
 use whiskers_core::{TextKey, tr};
-use whiskers_platform::{BackendKind, PetWindow, WindowConfig, WindowPerchAnchor, create_pet_window};
+use whiskers_platform::{
+    BackendKind, MediaMonitor, MediaMonitorConfig, PetWindow, WindowConfig, WindowPerchAnchor,
+    create_pet_window,
+};
 
 use crate::audio::AudioEngine;
 use crate::cli::CliArgs;
@@ -41,6 +44,7 @@ pub(crate) struct DaemonApp {
     renderer: PetRenderer,
     quick_menu: QuickMenuBubble,
     audio: AudioEngine,
+    media_monitor: MediaMonitor,
     tray_controller: Option<TrayController>,
     cmd_tx: Sender<DaemonCommand>,
     cmd_rx: Receiver<DaemonCommand>,
@@ -203,6 +207,11 @@ impl DaemonApp {
             sounds_manifest,
             asset_roots,
         );
+        let media_monitor = if backend_kind == BackendKind::Headless {
+            MediaMonitor::disabled()
+        } else {
+            MediaMonitor::start(media_config_from_settings(&settings))
+        };
 
         let (init_x, init_y) = sim.window_position();
         window.set_position(init_x, init_y);
@@ -246,6 +255,7 @@ impl DaemonApp {
             renderer,
             quick_menu,
             audio,
+            media_monitor,
             tray_controller,
             cmd_tx,
             cmd_rx,
@@ -507,5 +517,13 @@ impl DaemonApp {
         }
 
         tracing::info!(frames = self.frame_count, "whiskers-pet stopped cleanly");
+    }
+}
+
+pub(super) fn media_config_from_settings(settings: &PetSettings) -> MediaMonitorConfig {
+    MediaMonitorConfig {
+        enabled: settings.react_to_music,
+        detect_players: settings.music_detect_players,
+        detect_browsers: settings.music_detect_browsers,
     }
 }

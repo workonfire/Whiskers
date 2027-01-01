@@ -880,3 +880,31 @@ msgstr "Solo overlay (nessun tracciamento finestre)"
 #. BridgeStatusDisconnected
 msgid "Not connected"
 msgstr "Non connesso"
+
+#. StateListeningMusic
+msgid "Listening to music"
+msgstr "Ascolta musica"
+
+#. LabelReactToMusic
+msgid "React to music"
+msgstr "Reagisci alla musica"
+
+#. LabelReactToMusicSubtitle
+msgid "Your pet puts on headphones and vibes when music is playing"
+msgstr "Il tuo compagno indossa le cuffie e segue il ritmo quando c'è musica"
+
+#. LabelMusicDetectPlayers
+msgid "Detect media players"
+msgstr "Rileva lettori multimediali"
+
+#. LabelMusicDetectPlayersSubtitle
+msgid "Spotify, VLC, mpv, Rhythmbox, Apple Music, etc."
+msgstr "Spotify, VLC, mpv, Rhythmbox, Apple Music, ecc."
+
+#. LabelMusicDetectBrowsers
+msgid "Detect web browsers"
+msgstr "Rileva browser web"
+
+#. LabelMusicDetectBrowsersSubtitle
+msgid "YouTube, Spotify Web, SoundCloud in Firefox, Chrome, etc."
+msgstr "YouTube, Spotify Web, SoundCloud in Firefox, Chrome, ecc."

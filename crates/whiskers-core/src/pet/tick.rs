@@ -41,7 +41,10 @@ impl PetSimulation {
                 if !self.toys.box_active || self.pomodoro.is_working() {
                     let dur = self.rand_range(1.2, 2.4);
                     self.enter_state(PetState::Idle, dur);
-                } else if self.ambient_sound_cooldown <= 0.0 && self.state_time > 5.0 {
+                } else if !self.music_playing
+                    && self.ambient_sound_cooldown <= 0.0
+                    && self.state_time > 5.0
+                {
                     self.push_sound(SoundId::HAPPY);
                     self.ambient_sound_cooldown = self.rand_range(28.0, 48.0);
                 }
@@ -54,6 +57,7 @@ impl PetSimulation {
                     self.enter_state(PetState::Idle, dur);
                 }
             }
+            PetState::ListeningMusic => self.tick_listening_music(),
             PetState::Walking => self.tick_walking(dt),
             PetState::SustainedAction { .. } => {
                 self.tick_sustained_action(active_sustained.as_ref());
@@ -77,6 +81,7 @@ impl PetSimulation {
         self.vel = Vec2::ZERO;
 
         if !self.pomodoro.is_working()
+            && !self.music_playing
             && self.ambient_sound_cooldown <= 0.0
             && self.state_time > 4.0
         {
@@ -183,7 +188,7 @@ impl PetSimulation {
                 }
             }
         } else {
-            if !matches!(self.state, PetState::PerchingOnWindow) {
+            if !self.is_perched_on_window() {
                 self.last_perch_win_origin = None;
             }
             self.bounds
@@ -330,6 +335,9 @@ impl PetSimulation {
                 self.enter_state(PetState::ChasingBall, 0.0);
             } else if self.toys.box_active {
                 self.enter_state(PetState::InBox, 0.0);
+            } else if self.music_playing {
+                self.music_on_window = false;
+                self.enter_state(PetState::ListeningMusic, 0.0);
             } else {
                 let dur = self.rand_range(1.2, 2.8);
                 self.enter_state(PetState::Idle, dur);
@@ -565,7 +573,15 @@ impl PetSimulation {
                 return;
             }
 
+            // Music starts while perched on a window -> put on headphones right on the window!
+            if self.music_playing && !self.pomodoro.is_working() && !self.toys.box_active {
+                self.music_on_window = true;
+                self.enter_state(PetState::ListeningMusic, 0.0);
+                return;
+            }
+
             if !self.pomodoro.is_working()
+                && !self.music_playing
                 && self.ambient_sound_cooldown <= 0.0
                 && self.state_time > 5.0
             {
@@ -631,10 +647,111 @@ impl PetSimulation {
         }
     }
 
+    fn tick_listening_music(&mut self) {
+        self.dangle_angle = 0.0;
+        self.vel = Vec2::ZERO;
+
+        if self.music_on_window {
+            let pet_w = self.size.0 as f32;
+            let pet_h = self.size.1 as f32;
+
+            if !self.anchored_for_menu && self.toys.laser_active && !self.pomodoro.is_working() {
+                self.music_on_window = false;
+                self.perch_placed_by_user = false;
+                self.ball_on_window = false;
+                self.enter_state(PetState::ChasingLaser, 0.0);
+                return;
+            }
+
+            if let Some(win) = self.valid_perch_window() {
+                let target_y = self.perch_target_y(win);
+                let min_win_x = win.left() + 10.0;
+                let max_win_x = win.right() - pet_w - 10.0;
+                let (min_wx, max_wx) = self.perch_x_range(win);
+                if max_win_x >= min_win_x {
+                    let clamped_in_win =
+                        (win.left() + self.perch_rel_x).clamp(min_win_x, max_win_x);
+                    self.perch_rel_x = clamped_in_win - win.left();
+                }
+                self.pos.x = (win.left() + self.perch_rel_x).clamp(min_wx, max_wx);
+                self.pos.y = target_y;
+                self.last_perch_win_origin = Some((win.left(), win.top()));
+
+                if !self.anchored_for_menu && self.toys.ball.is_some() && !self.pomodoro.is_working()
+                {
+                    self.music_on_window = false;
+                    self.ball_on_window = true;
+                    self.enter_state(PetState::ChasingBall, 0.0);
+                    return;
+                }
+
+                let wants_floor = self.pomodoro.is_working() || self.toys.box_active;
+                if !self.anchored_for_menu && wants_floor {
+                    self.music_on_window = false;
+                    self.perch_placed_by_user = false;
+                    self.window_latch_cooldown = 0.8;
+                    self.vel = Vec2::new(
+                        match self.facing {
+                            Facing::Right => 110.0,
+                            Facing::Left => -110.0,
+                        },
+                        -220.0,
+                    );
+                    self.pos.y = (self.pos.y + 18.0).min(self.bounds.floor_y(pet_h));
+                    self.enter_state(PetState::Falling, 0.0);
+                    return;
+                }
+
+                if !self.music_playing {
+                    self.music_on_window = false;
+                    let dur = if self.perch_placed_by_user {
+                        0.0
+                    } else {
+                        self.rand_range(6.0, 12.0)
+                    };
+                    self.enter_state(PetState::PerchingOnWindow, dur);
+                }
+            } else {
+                self.music_on_window = false;
+                self.perch_placed_by_user = false;
+                self.window_latch_cooldown = 0.6;
+                self.enter_state(PetState::Falling, 0.0);
+            }
+            return;
+        }
+
+        if self.pomodoro.is_working() {
+            self.enter_state(PetState::FocusWorking, 0.0);
+        } else if self.pomodoro.is_break() {
+            self.enter_state(PetState::FocusBreak, 0.0);
+        } else if !self.anchored_for_menu && self.toys.laser_active {
+            self.enter_state(PetState::ChasingLaser, 0.0);
+        } else if !self.anchored_for_menu && self.toys.ball.is_some() {
+            self.enter_state(PetState::ChasingBall, 0.0);
+        } else if self.toys.box_active {
+            self.enter_state(PetState::InBox, 0.0);
+        } else if !self.music_playing {
+            let dur = self.rand_range(1.5, 3.0);
+            self.enter_state(PetState::Idle, dur);
+        }
+    }
+
     fn tick_walking(&mut self, dt: f32) {
         if self.anchored_for_menu {
             self.vel.x = 0.0;
             self.enter_state(PetState::Idle, 2.0);
+            return;
+        }
+        if self.music_playing
+            && !self.pomodoro.is_working()
+            && !self.pomodoro.is_break()
+            && !self.toys.laser_active
+            && self.toys.ball.is_none()
+            && !self.toys.box_active
+        {
+            self.vel = Vec2::ZERO;
+            self.music_on_window = false;
+            self.enter_state(PetState::ListeningMusic, 0.0);
             return;
         }
         self.dangle_angle = 0.0;
@@ -693,6 +810,19 @@ impl PetSimulation {
         self.dangle_angle = 0.0;
         self.vel = Vec2::ZERO;
 
+        if self.music_playing
+            && !self.pomodoro.is_working()
+            && !self.pomodoro.is_break()
+            && !self.toys.laser_active
+            && self.toys.ball.is_none()
+            && !self.toys.box_active
+            && matches!(self.state, PetState::Idle | PetState::Sitting | PetState::Stretching)
+        {
+            self.music_on_window = false;
+            self.enter_state(PetState::ListeningMusic, 0.0);
+            return;
+        }
+
         if matches!(self.state, PetState::Idle | PetState::Sitting)
             && self.cursor_turn_cooldown <= 0.0
         {
@@ -712,6 +842,7 @@ impl PetSimulation {
                         self.facing = desired;
                         self.cursor_turn_cooldown = 1.8;
                         if !self.pomodoro.is_working()
+                            && !self.music_playing
                             && self.ambient_sound_cooldown <= 0.0
                             && self.rand_f32() < 0.22
                         {
@@ -760,6 +891,11 @@ impl PetSimulation {
         }
         if self.toys.box_active {
             self.enter_state(PetState::InBox, 0.0);
+            return;
+        }
+        if self.music_playing {
+            self.music_on_window = false;
+            self.enter_state(PetState::ListeningMusic, 0.0);
             return;
         }
 
@@ -892,7 +1028,7 @@ impl PetSimulation {
     }
 
     fn maybe_emit_idle_chatter(&mut self) {
-        if self.ambient_sound_cooldown > 0.0 || self.pomodoro.is_working() {
+        if self.ambient_sound_cooldown > 0.0 || self.pomodoro.is_working() || self.music_playing {
             return;
         }
         let any_low = self

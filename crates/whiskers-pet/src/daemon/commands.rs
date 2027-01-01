@@ -8,7 +8,7 @@ use whiskers_ipc::{DesktopBridgeStatus, IpcResponse, PetSnapshot};
 use crate::cli::{UiLaunchMode, launch_ui};
 use crate::ipc_server::DaemonCommand;
 
-use super::DaemonApp;
+use super::{DaemonApp, media_config_from_settings};
 
 impl DaemonApp {
     pub(super) fn process_commands(&mut self) {
@@ -293,6 +293,8 @@ impl DaemonApp {
         self.renderer.set_language(self.settings.resolved_language());
         self.audio
             .set_volume(self.settings.volume, self.settings.muted);
+        self.media_monitor
+            .set_config(media_config_from_settings(&self.settings));
 
         if appearance_changed {
             self.spawn_character_load(target_char, target_skin, None);

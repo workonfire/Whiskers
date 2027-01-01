@@ -132,6 +132,14 @@ sprite_sheet = "sprites/focus.svg"
 frame_width = 80
 frame_height = 80
 
+[animations.music]
+frames = 4
+fps = 5.5
+looping = true
+sprite_sheet = "sprites/music.svg"
+frame_width = 80
+frame_height = 80
+
 [animations.mischief]
 frames = 4
 fps = 8.0
@@ -173,6 +181,7 @@ petted = [[0, 0], [0, -2], [0, 0], [0, -2]]
 eat = [[0, 0], [0, 2], [0, 0], [0, 2]]
 groom = [[0, 4], [0, 6], [0, 4], [0, 6]]
 focus = [[0, 4], [0, 4], [0, 4], [0, 4]]
+music = [[0, 4], [1, 6], [0, 3], [-1, 6]]
 mischief = [[0, -2], [0, 0], [0, -2], [0, 0]]
 in_box = [[0, 3], [0, 5], [0, 5], [0, 3]]
 
@@ -191,6 +200,7 @@ petted = [[0, 0], [0, -2], [0, 0], [0, -2]]
 eat = [[0, 0], [0, 2], [0, 0], [0, 2]]
 groom = [[0, 4], [0, 6], [0, 4], [0, 6]]
 focus = [[0, 4], [0, 4], [0, 4], [0, 4]]
+music = [[0, 4], [0, 4], [0, 4], [0, 4]]
 mischief = [[0, -2], [0, 0], [0, -2], [0, 0]]
 
 [[wardrobe.outfits]]
@@ -277,7 +287,7 @@ id = "headphones"
 name = { en = "Cat-Ear Headphones", pl = "Kocie Słuchawki", de = "Katzenohr-Kopfhörer", es = "Auriculares con Orejas de Gato", fr = "Casque Oreilles de Chat", it = "Cuffie con Orecchie di Gatto", ja = "猫耳ヘッドホン", ru = "Наушники с кошачьими ушками", zh_CN = "猫耳耳机" }
 price = 650
 anchor = "head"
-hidden_animations = ["focus"]
+hidden_animations = ["focus", "music"]
 sprite = "wardrobe/accessories/headphones.svg"
 animation_sprites = { walk = "wardrobe/accessories/headphones_side.svg", run = "wardrobe/accessories/headphones_side.svg" }
 

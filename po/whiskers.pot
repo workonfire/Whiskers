@@ -878,3 +878,31 @@ msgstr ""
 #. BridgeStatusDisconnected
 msgid "Not connected"
 msgstr ""
+
+#. StateListeningMusic
+msgid "Listening to music"
+msgstr ""
+
+#. LabelReactToMusic
+msgid "React to music"
+msgstr ""
+
+#. LabelReactToMusicSubtitle
+msgid "Your pet puts on headphones and vibes when music is playing"
+msgstr ""
+
+#. LabelMusicDetectPlayers
+msgid "Detect media players"
+msgstr ""
+
+#. LabelMusicDetectPlayersSubtitle
+msgid "Spotify, VLC, mpv, Rhythmbox, Apple Music, etc."
+msgstr ""
+
+#. LabelMusicDetectBrowsers
+msgid "Detect web browsers"
+msgstr ""
+
+#. LabelMusicDetectBrowsersSubtitle
+msgid "YouTube, Spotify Web, SoundCloud in Firefox, Chrome, etc."
+msgstr ""

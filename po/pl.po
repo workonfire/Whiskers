@@ -880,3 +880,31 @@ msgstr "Tylko nakładka (bez śledzenia okien)"
 #. BridgeStatusDisconnected
 msgid "Not connected"
 msgstr "Niepołączony"
+
+#. StateListeningMusic
+msgid "Listening to music"
+msgstr "Słucha muzyki"
+
+#. LabelReactToMusic
+msgid "React to music"
+msgstr "Reaguj na muzykę"
+
+#. LabelReactToMusicSubtitle
+msgid "Your pet puts on headphones and vibes when music is playing"
+msgstr "Zwierzak zakłada słuchawki i buja się, gdy gra muzyka"
+
+#. LabelMusicDetectPlayers
+msgid "Detect media players"
+msgstr "Wykrywaj odtwarzacze"
+
+#. LabelMusicDetectPlayersSubtitle
+msgid "Spotify, VLC, mpv, Rhythmbox, Apple Music, etc."
+msgstr "Spotify, VLC, mpv, Rhythmbox, Apple Music itp."
+
+#. LabelMusicDetectBrowsers
+msgid "Detect web browsers"
+msgstr "Wykrywaj przeglądarki"
+
+#. LabelMusicDetectBrowsersSubtitle
+msgid "YouTube, Spotify Web, SoundCloud in Firefox, Chrome, etc."
+msgstr "YouTube, Spotify Web, SoundCloud w Firefoxie, Chrome itp."

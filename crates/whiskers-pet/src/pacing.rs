@@ -53,6 +53,7 @@ pub(crate) fn cursor_poll_interval(
         | PetState::ActionPlaying { .. }
         | PetState::Stretching
         | PetState::FocusBreak
+        | PetState::ListeningMusic
         | PetState::Sulking
         | PetState::Landing { .. } => None,
 
@@ -72,7 +73,7 @@ pub(crate) fn target_frame_interval(sim: &PetSimulation, effectively_hidden: boo
     if effectively_hidden {
         return HIDDEN_POLL_INTERVAL;
     }
-    if sim.toys.ball.is_some() || sim.toys.laser_active {
+    if sim.toys.ball.is_some() || sim.toys.laser_active || sim.is_perched_on_window() {
         return Duration::from_secs_f64(1.0 / 60.0);
     }
     let state_interval = match &sim.state {
@@ -93,6 +94,7 @@ pub(crate) fn target_frame_interval(sim: &PetSimulation, effectively_hidden: boo
         | PetState::Sitting
         | PetState::Sulking
         | PetState::FocusWorking
+        | PetState::ListeningMusic
         | PetState::InBox => Duration::from_secs_f64(1.0 / 12.0),
 
         PetState::SustainedAction { .. } => Duration::from_secs_f64(1.0 / 5.0),

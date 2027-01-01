@@ -338,7 +338,8 @@ impl PetRenderer {
                 PetState::Sitting
                 | PetState::SustainedAction { .. }
                 | PetState::Sulking
-                | PetState::FocusWorking => &self.static_paths.shadow_36,
+                | PetState::FocusWorking
+                | PetState::ListeningMusic => &self.static_paths.shadow_36,
                 PetState::InBox => &self.static_paths.shadow_44,
                 PetState::Landing { hard: true } => &self.static_paths.shadow_40,
                 _ => &self.static_paths.shadow_30,

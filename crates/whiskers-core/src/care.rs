@@ -292,6 +292,12 @@ pub struct PetSettings {
     pub auto_hide_fullscreen: bool,
     #[serde(default = "default_true")]
     pub sit_on_windows: bool,
+    #[serde(default = "default_true")]
+    pub react_to_music: bool,
+    #[serde(default = "default_true")]
+    pub music_detect_players: bool,
+    #[serde(default = "default_true")]
+    pub music_detect_browsers: bool,
     #[serde(default = "default_character_id")]
     pub character_id: String,
     #[serde(default = "default_skin_id")]
@@ -318,6 +324,9 @@ impl Default for PetSettings {
             muted: false,
             auto_hide_fullscreen: true,
             sit_on_windows: true,
+            react_to_music: true,
+            music_detect_players: true,
+            music_detect_browsers: true,
             character_id: default_character_id(),
             skin_id: default_skin_id(),
             character_skins: HashMap::new(),

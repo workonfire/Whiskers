@@ -880,3 +880,31 @@ msgstr "仅覆盖层（无窗口跟踪）"
 #. BridgeStatusDisconnected
 msgid "Not connected"
 msgstr "未连接"
+
+#. StateListeningMusic
+msgid "Listening to music"
+msgstr "正在听音乐"
+
+#. LabelReactToMusic
+msgid "React to music"
+msgstr "随音乐律动"
+
+#. LabelReactToMusicSubtitle
+msgid "Your pet puts on headphones and vibes when music is playing"
+msgstr "播放音乐时宠物会戴上耳机跟着节奏摇摆"
+
+#. LabelMusicDetectPlayers
+msgid "Detect media players"
+msgstr "检测媒体播放器"
+
+#. LabelMusicDetectPlayersSubtitle
+msgid "Spotify, VLC, mpv, Rhythmbox, Apple Music, etc."
+msgstr "Spotify、VLC、mpv、Rhythmbox、Apple Music 等"
+
+#. LabelMusicDetectBrowsers
+msgid "Detect web browsers"
+msgstr "检测网页浏览器"
+
+#. LabelMusicDetectBrowsersSubtitle
+msgid "YouTube, Spotify Web, SoundCloud in Firefox, Chrome, etc."
+msgstr "Firefox、Chrome 等浏览器中的 YouTube、Spotify Web、SoundCloud"

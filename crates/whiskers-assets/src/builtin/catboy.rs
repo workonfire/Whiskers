@@ -29,6 +29,7 @@ macro_rules! embed_catboy_full_anim_set {
             ("sleep", 4),
             ("groom", 4),
             ("focus", 4),
+            ("music", 4),
             ("mischief", 4),
             ("in_box", 4),
             ("perch", 4),
@@ -52,6 +53,7 @@ macro_rules! embed_catboy_outfit_anim_set {
             ("eat", 4),
             ("groom", 4),
             ("focus", 4),
+            ("music", 4),
             ("mischief", 4),
             ("perch", 4),
         )

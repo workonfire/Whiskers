@@ -115,6 +115,7 @@ pub const TEXT_KEYS: &[(&str, Option<&str>, &str)] = &[
     ("StateInBox", None, "In cardboard box"),
     ("StateFocusWorking", None, "Studying (headphones on)"),
     ("StateFocusBreak", None, "Break time! Stretch!"),
+    ("StateListeningMusic", None, "Listening to music"),
     ("StateMischief", None, "Playful! :3"),
     ("ActionAbout", None, "About Whiskers"),
     ("SectionAbout", None, "About"),
@@ -217,4 +218,10 @@ pub const TEXT_KEYS: &[(&str, Option<&str>, &str)] = &[
     ("BridgeCapOverview", None, "Overview hide"),
     ("BridgeCapBasicOnly", None, "Overlay only (no window tracking)"),
     ("BridgeStatusDisconnected", None, "Not connected"),
+    ("LabelReactToMusic", None, "React to music"),
+    ("LabelReactToMusicSubtitle", None, "Your pet puts on headphones and vibes when music is playing"),
+    ("LabelMusicDetectPlayers", None, "Detect media players"),
+    ("LabelMusicDetectPlayersSubtitle", None, "Spotify, VLC, mpv, Rhythmbox, Apple Music, etc."),
+    ("LabelMusicDetectBrowsers", None, "Detect web browsers"),
+    ("LabelMusicDetectBrowsersSubtitle", None, "YouTube, Spotify Web, SoundCloud in Firefox, Chrome, etc."),
 ];

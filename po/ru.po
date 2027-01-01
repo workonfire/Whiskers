@@ -880,3 +880,31 @@ msgstr "Только оверлей (без отслеживания окон)"
 #. BridgeStatusDisconnected
 msgid "Not connected"
 msgstr "Не подключено"
+
+#. StateListeningMusic
+msgid "Listening to music"
+msgstr "Слушает музыку"
+
+#. LabelReactToMusic
+msgid "React to music"
+msgstr "Реагировать на музыку"
+
+#. LabelReactToMusicSubtitle
+msgid "Your pet puts on headphones and vibes when music is playing"
+msgstr "Питомец надевает наушники и качает головой под музыку"
+
+#. LabelMusicDetectPlayers
+msgid "Detect media players"
+msgstr "Обнаруживать медиаплееры"
+
+#. LabelMusicDetectPlayersSubtitle
+msgid "Spotify, VLC, mpv, Rhythmbox, Apple Music, etc."
+msgstr "Spotify, VLC, mpv, Rhythmbox, Apple Music и др."
+
+#. LabelMusicDetectBrowsers
+msgid "Detect web browsers"
+msgstr "Обнаруживать веб-браузеры"
+
+#. LabelMusicDetectBrowsersSubtitle
+msgid "YouTube, Spotify Web, SoundCloud in Firefox, Chrome, etc."
+msgstr "YouTube, Spotify Web, SoundCloud в Firefox, Chrome и др."

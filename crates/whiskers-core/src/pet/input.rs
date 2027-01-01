@@ -9,6 +9,7 @@ impl PetSimulation {
         self.dragging = true;
         self.drag_moved_this_tick = false;
         self.perch_placed_by_user = false;
+        self.music_on_window = false;
         self.toys.box_active = false;
         self.grab_offset = Vec2::new(local_x, local_y);
         self.last_cursor = Some(Vec2::new(global_x, global_y));
@@ -134,6 +135,7 @@ impl PetSimulation {
                                 .set_reward_secs("head_rub", hook.reward_cooldown_secs);
                         }
                         let animation = hook.animation.unwrap_or_else(|| "petted".to_string());
+                        self.music_on_window = false;
                         self.enter_state(
                             PetState::ActionPlaying {
                                 action_id: "head_rub".to_string(),

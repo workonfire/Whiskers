@@ -52,8 +52,10 @@ impl PetSimulation {
             .clamp(bounds.left(), bounds.max_pet_x(pet_w));
 
         let new_floor = bounds.floor_y(pet_h);
-        if matches!(self.state, PetState::PerchingOnWindow) {
+        if self.is_perched_on_window() {
             self.perch_placed_by_user = false;
+            self.ball_on_window = false;
+            self.music_on_window = false;
             self.active_window = None;
             self.pos.y = (new_floor - 120.0).max(bounds.top());
             self.vel = Vec2::ZERO;
@@ -180,10 +182,11 @@ impl PetSimulation {
         self.enter_state(PetState::PerchingOnWindow, duration);
     }
 
-    /// Returns `true` when the pet is currently standing/running on top of a desktop window.
+    /// Returns `true` when the pet is currently standing/running/listening on top of a desktop window.
     pub fn is_perched_on_window(&self) -> bool {
         matches!(self.state, PetState::PerchingOnWindow)
             || (matches!(self.state, PetState::ChasingBall) && self.ball_on_window)
+            || (matches!(self.state, PetState::ListeningMusic) && self.music_on_window)
     }
 
     pub(super) fn valid_perch_window(&self) -> Option<ScreenBounds> {
@@ -228,20 +231,30 @@ impl PetSimulation {
             && self.toys.laser_active
             && matches!(
                 self.state,
-                PetState::Idle | PetState::Sitting | PetState::PerchingOnWindow
+                PetState::Idle
+                    | PetState::Sitting
+                    | PetState::PerchingOnWindow
+                    | PetState::ListeningMusic
             )
         {
             self.perch_placed_by_user = false;
             self.ball_on_window = false;
+            self.music_on_window = false;
             self.enter_state(PetState::ChasingLaser, 0.0);
         } else if !self.pomodoro.is_working()
             && self.toys.ball.is_some()
             && matches!(
                 self.state,
-                PetState::Idle | PetState::Sitting | PetState::PerchingOnWindow
+                PetState::Idle
+                    | PetState::Sitting
+                    | PetState::PerchingOnWindow
+                    | PetState::ListeningMusic
             )
         {
-            if self.ball_on_window && self.valid_perch_window().is_some() {
+            let on_win = self.ball_on_window || self.music_on_window;
+            self.music_on_window = false;
+            if on_win && self.valid_perch_window().is_some() {
+                self.ball_on_window = true;
                 self.enter_state(PetState::ChasingBall, 0.0);
             } else if self.is_on_floor_state() && self.is_above_floor() {
                 self.ball_on_window = false;

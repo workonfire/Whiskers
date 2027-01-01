@@ -30,6 +30,7 @@ macro_rules! embed_kitten_full_anim_set {
             ("sleep", 4),
             ("groom", 4),
             ("focus", 4),
+            ("music", 4),
             ("mischief", 4),
             ("in_box", 4),
             ("perch", 4),
@@ -53,6 +54,7 @@ macro_rules! embed_kitten_outfit_anim_set {
             ("sleep", 4),
             ("groom", 4),
             ("focus", 4),
+            ("music", 4),
             ("mischief", 4),
             ("perch", 4),
         )

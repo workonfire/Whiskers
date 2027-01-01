@@ -29,6 +29,12 @@ impl DaemonApp {
             self.fullscreen_hidden = false;
         }
 
+        let music_playing = self.settings.react_to_music && self.media_monitor.is_playing();
+        if self.sim.is_music_playing() != music_playing {
+            self.sim.set_music_playing(music_playing);
+            self.tray_dirty = true;
+        }
+
         let effectively_hidden = self.manual_hidden || self.fullscreen_hidden;
         if !self.settings.sit_on_windows {
             self.sim.set_active_window(None);

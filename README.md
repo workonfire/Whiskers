@@ -355,7 +355,7 @@ Drop a skin folder under the target character's ID — any omitted animation fal
 2. **Draw your sprite sheets:**
    - Supports **`.svg`** (rendered via `resvg`) and **`.png`** (RGBA).
    - Arrange animation frames **horizontally in a single row** (`width = frame_width * frames`, `height = frame_height`). Built-in characters use `80×80` frames (scaled to `160×160` with `pixel_art = true`).
-   - Standard animation names: `idle`, `walk`, `run`, `sit`, `stretch`, `dragged`, `fall`, `land`, `petted`, `eat`, `sleep`, `groom`, `focus`, `mischief`, `in_box`, `perch`.
+   - Standard animation names: `idle`, `walk`, `run`, `sit`, `stretch`, `dragged`, `fall`, `land`, `petted`, `eat`, `sleep`, `groom`, `focus`, `music`, `mischief`, `in_box`, `perch`.
 3. **Test your skin:** select it in the **Shop** tab of `whiskers-ui` or run:
    ```bash
    whiskers-pet --character catboy --skin my_skin

@@ -47,6 +47,7 @@ pub enum PetState {
     InBox,
     FocusWorking,
     FocusBreak,
+    ListeningMusic,
     Mischief,
     PerchingOnWindow,
 }
@@ -91,6 +92,7 @@ impl PetState {
             Self::InBox => TextKey::StateInBox,
             Self::FocusWorking => TextKey::StateFocusWorking,
             Self::FocusBreak => TextKey::StateFocusBreak,
+            Self::ListeningMusic => TextKey::StateListeningMusic,
             Self::Mischief => TextKey::StateMischief,
             Self::PerchingOnWindow => TextKey::StatePerchingOnWindow,
         }
@@ -133,6 +135,7 @@ impl PetState {
                 animation.as_str()
             }
             Self::FocusWorking => "focus",
+            Self::ListeningMusic => "music",
             Self::Mischief => "mischief",
         }
     }

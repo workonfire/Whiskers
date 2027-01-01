@@ -880,3 +880,31 @@ msgstr "オーバーレイのみ（ウィンドウ追跡なし）"
 #. BridgeStatusDisconnected
 msgid "Not connected"
 msgstr "未接続"
+
+#. StateListeningMusic
+msgid "Listening to music"
+msgstr "音楽を聴いています"
+
+#. LabelReactToMusic
+msgid "React to music"
+msgstr "音楽に反応する"
+
+#. LabelReactToMusicSubtitle
+msgid "Your pet puts on headphones and vibes when music is playing"
+msgstr "音楽が再生されるとヘッドホンをつけてリズムに乗ります"
+
+#. LabelMusicDetectPlayers
+msgid "Detect media players"
+msgstr "メディアプレーヤーを検出"
+
+#. LabelMusicDetectPlayersSubtitle
+msgid "Spotify, VLC, mpv, Rhythmbox, Apple Music, etc."
+msgstr "Spotify、VLC、mpv、Rhythmbox、Apple Music など"
+
+#. LabelMusicDetectBrowsers
+msgid "Detect web browsers"
+msgstr "Web ブラウザーを検出"
+
+#. LabelMusicDetectBrowsersSubtitle
+msgid "YouTube, Spotify Web, SoundCloud in Firefox, Chrome, etc."
+msgstr "Firefox や Chrome などの YouTube、Spotify Web、SoundCloud"

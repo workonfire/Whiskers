@@ -34,6 +34,11 @@ fn builtin_characters_load_all_declared_skins_and_wardrobe_assets() {
                 "{char_id}/{} missing idle sprite sheet",
                 skin.manifest.skin.id
             );
+            assert!(
+                skin.sheets.contains_key("music"),
+                "{char_id}/{} missing music sprite sheet",
+                skin.manifest.skin.id
+            );
         }
         for outfit in &character.manifest.wardrobe.outfits {
             if outfit.dir.is_some() {
@@ -43,6 +48,11 @@ fn builtin_characters_load_all_declared_skins_and_wardrobe_assets() {
                 assert!(
                     !sheets.is_empty(),
                     "{char_id} outfit '{}' loaded zero animations",
+                    outfit.id
+                );
+                assert!(
+                    sheets.contains_key("music"),
+                    "{char_id} outfit '{}' missing music animation sheet",
                     outfit.id
                 );
             }
@@ -335,6 +345,7 @@ fn loads_arch_character_pack_with_valid_schema_sprites_icons_and_sounds() {
         "sleep",
         "groom",
         "focus",
+        "music",
         "mischief",
         "in_box",
         "perch",
@@ -555,6 +566,7 @@ fn loads_gentoo_character_pack_with_valid_schema_sprites_icons_and_sounds() {
         "sleep",
         "groom",
         "focus",
+        "music",
         "mischief",
         "in_box",
         "perch",
@@ -776,6 +788,7 @@ fn loads_fedora_character_pack_with_valid_schema_sprites_icons_and_sounds() {
         "sleep",
         "groom",
         "focus",
+        "music",
         "mischief",
         "in_box",
         "perch",
@@ -997,6 +1010,7 @@ fn loads_debian_character_pack_with_valid_schema_sprites_icons_and_sounds() {
         "sleep",
         "groom",
         "focus",
+        "music",
         "mischief",
         "in_box",
         "perch",
@@ -1218,6 +1232,7 @@ fn loads_mint_character_pack_with_valid_schema_sprites_icons_and_sounds() {
         "sleep",
         "groom",
         "focus",
+        "music",
         "mischief",
         "in_box",
         "perch",

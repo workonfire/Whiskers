@@ -1,4 +1,7 @@
 pub mod headless;
+pub mod media;
+
+pub use media::{MediaMonitor, MediaMonitorConfig, MediaPlaybackState, MediaSourceKind};
 
 #[cfg(target_os = "linux")]
 pub mod gnome_dbus;

@@ -33,6 +33,7 @@ pub(super) fn animation_fallbacks(anim_name: &str) -> &'static [&'static str] {
         "sleep" => &["sleep", "sit", "idle"],
         "groom" => &["groom", "sit", "idle"],
         "focus" => &["focus", "sit", "idle"],
+        "music" => &["music", "focus", "sit", "idle"],
         "mischief" => &["mischief", "walk", "idle"],
         _ => &["idle"],
     }

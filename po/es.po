@@ -880,3 +880,31 @@ msgstr "Solo superposición (sin seguimiento de ventanas)"
 #. BridgeStatusDisconnected
 msgid "Not connected"
 msgstr "No conectado"
+
+#. StateListeningMusic
+msgid "Listening to music"
+msgstr "Escuchando música"
+
+#. LabelReactToMusic
+msgid "React to music"
+msgstr "Reaccionar a la música"
+
+#. LabelReactToMusicSubtitle
+msgid "Your pet puts on headphones and vibes when music is playing"
+msgstr "Tu mascota se pone auriculares y disfruta al ritmo de la música"
+
+#. LabelMusicDetectPlayers
+msgid "Detect media players"
+msgstr "Detectar reproductores"
+
+#. LabelMusicDetectPlayersSubtitle
+msgid "Spotify, VLC, mpv, Rhythmbox, Apple Music, etc."
+msgstr "Spotify, VLC, mpv, Rhythmbox, Apple Music, etc."
+
+#. LabelMusicDetectBrowsers
+msgid "Detect web browsers"
+msgstr "Detectar navegadores"
+
+#. LabelMusicDetectBrowsersSubtitle
+msgid "YouTube, Spotify Web, SoundCloud in Firefox, Chrome, etc."
+msgstr "YouTube, Spotify Web, SoundCloud en Firefox, Chrome, etc."
